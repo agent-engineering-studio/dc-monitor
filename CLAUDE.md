@@ -41,4 +41,4 @@ La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'am
 
 ## Stato al primo commit
 
-Verificato solo con test su dati sintetici. Non ancora eseguite contro i servizi reali: la lettura Overpass e le chiamate Sentinel-2 e Sentinel-5P. Le soglie di `verify.Rules` non sono tarate. L'ordine di lavoro consigliato è nella issue "Roadmap".
+Verificato solo con test su dati sintetici. Non ancora eseguite contro i servizi reali: la lettura Overpass e le chiamate Sentinel-2 e Sentinel-5P. Le soglie di `verify.Rules` non sono tarate. L'ordine di lavoro e le dipendenze fra le issue sono nella issue #15 (Roadmap), fissata in cima all'elenco.
