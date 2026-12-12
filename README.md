@@ -1,0 +1,123 @@
+# dc-monitor
+
+Prototipo di un sito che mappa i data center su OpenStreetMap e ne stima le emissioni, con i dati Copernicus come livello di verifica. Paese pilota: Italia. La struttura è per paese, quindi si estende al mondo ripetendo la stessa esecuzione.
+
+## Che cosa calcola, e che cosa no
+
+Il numero principale è una **stima**, non una misura. Un data center inquina soprattutto attraverso l'elettricità che consuma, e quelle emissioni escono dalle centrali che alimentano la rete, non dall'edificio. Nessun satellite le vede sopra il sito. Per questo il modello ha due livelli tenuti separati.
+
+**Livello 1, stimato.** Per ogni sito:
+
+    emissioni (t CO2/anno) = potenza IT (MW) × fattore di carico × PUE × 8760 h × intensità della rete (g CO2/kWh) / 1000
+
+È una stima *location-based* delle emissioni da consumo elettrico (Scope 2). Non include i generatori in loco, i contratti di acquisto di energia rinnovabile, l'acqua, le emissioni incorporate nella costruzione e nell'hardware.
+
+**Livello 2, verificato.** Copernicus non conferma le tonnellate stimate: controlla due ingredienti del calcolo e può smentirli. Ogni sito riceve uno stato di verifica, descritto più sotto. Il satellite può azzerare una stima o segnalarla come incompleta, mai certificarne il valore.
+
+## Da dove vengono i dati
+
+L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `telecom=data_center`, `building=data_center` e `industrial=data_centre` in entrambe le grafie. Licenza ODbL: serve l'attribuzione, già presente sulla mappa.
+
+L'intensità carbonica della rete è il dato annuo per paese di Ember (CC BY 4.0), letto dal dataset energia di Our World in Data su GitHub. Per l'Italia il valore 2025 è 284,78 g CO2/kWh.
+
+Il totale nazionale di potenza IT serve per la calibrazione e va fornito a mano. Per l'Italia l'Osservatorio Data Center del Politecnico di Milano indica 609 MW IT installati nel 2025.
+
+Le osservazioni satellitari vengono dalla Statistical API di Sentinel Hub sul Copernicus Data Space Ecosystem: NDVI da Sentinel-2 (`sentinel-2-l2a`, pixel di 10 m) e NO2 troposferico da Sentinel-5P (`sentinel-5p-l2`, pixel di circa 3,5 × 5,5 km). Servono credenziali OAuth gratuite.
+
+## Come viene stimata la potenza di un sito
+
+La potenza dei singoli data center non è pubblica e in OSM quasi mai compare. Il modello la ricava dalla geometria, con tre casi a affidabilità decrescente.
+
+Un **edificio** mappato vale la sua impronta, moltiplicata per i piani (`building:levels`, uno se assente), per una densità di potenza IT. Un **campus** di cui è mappato solo il terreno vale il 30% della sua area alla stessa densità. Un sito mappato come semplice **punto** riceve una potenza di default.
+
+I doppi conteggi vengono rimossi prima della stima: un punto dentro un poligono è lo stesso sito mappato due volte, un campus che contiene edifici mappati viene sostituito dai suoi edifici.
+
+Se è noto il totale nazionale, le stime vengono riscalate perché la loro somma coincida con quel totale. In quel caso OSM decide solo come la potenza si ripartisce tra i siti, e il fattore di correzione `k` nel riepilogo dice quanto le densità ipotizzate erano lontane dal dato reale.
+
+## Lo stato di verifica satellitare
+
+Si attiva con `--verify` e produce uno fra quattro esiti per sito.
+
+**Coerente.** L'impronta risulta costruita e, dove il segnale è misurabile, l'NO2 non è aumentato dopo l'apertura.
+
+**Sottostimato.** L'NO2 attorno al sito è aumentato dopo l'apertura. È l'indizio di una combustione in loco, turbine o generatori, che la stima da rete non contiene.
+
+**Smentito.** L'impronta è ancora terreno vegetato. La stima del sito viene azzerata e la sua potenza non entra nella ripartizione.
+
+**Non verificabile.** Il sito è mappato come punto, ha un'impronta sotto i 1000 m², oppure mancano osservazioni utili.
+
+I due controlli funzionano così.
+
+Il controllo **edificio** legge la serie mensile di NDVI Sentinel-2 dentro l'impronta. NDVI medio dell'ultimo anno sopra 0,40 significa vegetazione, quindi sito smentito. Sotto 0,25 significa superficie costruita o suolo nudo, quindi compatibile. L'ultimo mese vegetato della serie data la rimozione della vegetazione, usata come data di apertura.
+
+Il controllo **NO2** confronta il rapporto fra il valore sul sito e lo sfondo regionale nei 24 mesi prima dell'apertura con lo stesso rapporto dopo, saltando i primi 6 mesi. Un aumento di almeno il 20% è un'anomalia. Il confronto sullo stesso luogo elimina l'effetto della città vicina, che renderebbe ingannevole il valore assoluto. Viene eseguito solo sui siti sopra i 20 MW stimati e solo se la data di apertura cade nel periodo osservato.
+
+Tre limiti vanno detti chiaramente. L'NDVI non distingue un edificio finito da un cantiere o da un piazzale: il controllo può smentire, non certificare che il data center sia in funzione. La data di apertura è in realtà la data di inizio cantiere. Le soglie in `pipeline/verify.py` sono scelte iniziali, non tarate su casi reali: vanno calibrate sui primi siti di cui si conosce la storia.
+
+## Le ipotesi, tutte in un file
+
+Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vanno sostituite con valori reali dove gli operatori li pubblicano.
+
+- Densità di potenza IT: 0,3 / 0,8 / 1,5 kW per m² di superficie lorda (basso / centrale / alto).
+- Fattore di carico, cioè carico medio su potenza nominale: 0,4 / 0,6 / 0,8.
+- PUE: 1,2 / 1,5 / 1,8.
+- Potenza di un sito mappato come punto: 0,1 / 0,5 / 2 MW.
+- Copertura edificata di un campus: 30%.
+
+## Primo risultato: il totale italiano
+
+Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
+
+    609 MW × 0,6 × 1,5 × 8760 h = 4,80 TWh/anno
+    4,80 TWh × 284,78 g/kWh    = 1,37 Mt CO2/anno   (forbice 0,73 – 2,19)
+
+Questo numero non dipende da OSM. La ripartizione per sito richiede di eseguire la pipeline.
+
+## Come si esegue
+
+    python -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+
+    # stima per l'Italia, calibrata sul totale nazionale
+    python -m pipeline.run --country IT --national-mw 609
+
+    # mappa su http://127.0.0.1:8000
+    uvicorn api.main:app
+
+    # con la verifica satellitare (Sentinel-2 su tutti i poligoni, Sentinel-5P sui 25 siti più grandi)
+    export CDSE_CLIENT_ID=...  CDSE_CLIENT_SECRET=...
+    python -m pipeline.run --country IT --national-mw 609 --verify --verify-from 2018-07-01 --verify-to 2026-12-01
+
+    # test
+    python -m pytest -q
+
+L'esecuzione scrive `data/sites_IT.geojson` e `data/summary_IT.json`. L'API espone `/api/countries`, `/api/countries/{paese}/sites` e `/api/countries/{paese}/summary`.
+
+## Stato delle verifiche
+
+Verificato con test automatici su geometrie e serie di valore noto: calcolo delle aree, ricomposizione dei multipoligoni, rimozione dei doppi conteggi, aritmetica delle emissioni, calibrazione, regole dello stato di verifica, azzeramento dei siti smentiti, API e intestazioni di sicurezza. La pagina è stata controllata in un browser su dati sintetici, su desktop e su mobile, compreso il fatto che i nomi presi da OSM non possano iniettare HTML.
+
+**Non verificato contro i servizi reali:** la chiamata a Overpass e le chiamate alla Statistical API di Copernicus per Sentinel-2 e Sentinel-5P. La verifica su un periodo di otto anni fa una richiesta per poligono e due per ciascun sito osservato con Sentinel-5P: il consumo della quota gratuita del Copernicus Data Space non è stato misurato. L'ambiente in cui il prototipo è stato scritto non raggiunge quei servizi. Il formato della richiesta e della risposta Copernicus segue la documentazione ufficiale, ma la prima esecuzione vera è da considerare un collaudo. Nessuna scansione di sicurezza dinamica è stata eseguita.
+
+Un tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, è fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium, per cui va aggiunto alla pipeline un lettore GeoJSON (oggi `--overpass-json` accetta solo il formato Overpass).
+
+## Limiti da conoscere prima di pubblicare numeri
+
+La copertura di OSM è disomogenea: molti data center non sono mappati o lo sono come edifici industriali generici. Con la calibrazione il totale nazionale resta corretto, ma la potenza dei siti mancanti viene attribuita a quelli presenti.
+
+La densità di potenza varia di un ordine di grandezza tra una sala di colocation e un campus per l'IA. Il valore per sito ha quindi una forbice molto larga e va presentato sempre con l'etichetta di affidabilità.
+
+Il fattore di rete è una media annua nazionale. Non distingue le zone di mercato, le ore del giorno, né chi compra energia rinnovabile.
+
+Le istanze Overpass pubbliche sono pensate per uso leggero. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto planet elaborato con osmium.
+
+I server di tile di openstreetmap.org non sono adatti a un sito con traffico. In produzione servono tile proprie o un fornitore.
+
+## Prossimi passi
+
+1. Collaudo su dati reali per l'Italia e confronto dei siti più grandi con le potenze dichiarate dagli operatori.
+2. Tabella di potenze dichiarate che sostituisce la stima geometrica dove esiste, con la fonte di ogni valore.
+3. Livello visivo NO2 sulla mappa tramite un'istanza WMS del Copernicus Data Space.
+4. Taratura delle soglie di verifica su siti dalla storia nota, e ricerca dei tag OSM `power=generator` nel perimetro come secondo indizio di generazione in loco.
+5. Intensità oraria per zona con i dataset storici di Electricity Maps (ODbL).
+6. Estensione agli altri paesi, PostGIS al posto dei file, aggiornamento pianificato.

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data center e emissioni</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="panel">
+    <header>
+      <h1>Data center e emissioni</h1>
+      <label for="country">Paese</label>
+      <select id="country"></select>
+    </header>
+
+    <section id="headline" aria-live="polite">
+      <p class="kicker">Emissioni stimate da consumo elettrico</p>
+      <p class="big"><span id="mt">–</span> <small>Mt CO₂ / anno</small></p>
+      <p class="range">forbice <span id="mt-range">–</span></p>
+    </section>
+
+    <dl id="facts">
+      <div><dt>Siti mappati</dt><dd id="f-sites">–</dd></div>
+      <div><dt>Potenza IT</dt><dd id="f-mw">–</dd></div>
+      <div><dt>Consumo elettrico</dt><dd id="f-twh">–</dd></div>
+      <div><dt>Intensità della rete</dt><dd id="f-ci">–</dd></div>
+    </dl>
+
+    <section>
+      <h2>Come leggere la mappa</h2>
+      <div id="colorby-box" hidden>
+        <label for="colorby">Colora i siti per</label>
+        <select id="colorby">
+          <option value="verification">Stato di verifica satellitare</option>
+          <option value="confidence">Affidabilità della stima</option>
+        </select>
+      </div>
+      <ul class="legend" id="legend"></ul>
+      <p>L'area del cerchio è proporzionale alle emissioni stimate del sito.</p>
+      <p id="verification"></p>
+    </section>
+
+    <section>
+      <h2>Che cosa è stimato e che cosa no</h2>
+      <p id="method"></p>
+      <p id="calibration"></p>
+    </section>
+
+    <footer>
+      <p id="updated"></p>
+      <p id="sources"></p>
+    </footer>
+  </aside>
+  <main id="map" aria-label="Mappa dei data center"></main>
+  <p id="status" role="status"></p>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

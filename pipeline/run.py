@@ -1,0 +1,93 @@
+"""Esecuzione della pipeline per un paese.
+
+    python -m pipeline.run --country IT --national-mw 609
+    python -m pipeline.run --country IT --national-mw 609 --verify --verify-from 2018-07-01 --verify-to 2026-12-01
+    python -m pipeline.run --country IT --overpass-json dump.json     # senza rete, da un export Overpass
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import carbon, osm, s5p, verify
+from .config import SOURCES, Assumptions
+from .estimate import estimate
+
+ROOT = Path(__file__).resolve().parent.parent
+STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
+
+
+def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: Path | None = None,
+        with_verify: bool = False, verify_from: str | None = None, verify_to: str | None = None,
+        no2_top: int = 25, rules: verify.Rules | None = None) -> dict:
+    country = country.upper()
+    if not osm.ISO2_RE.match(country):
+        raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
+    a, rules = Assumptions(), rules or verify.Rules()
+    raw = json.loads(overpass_json.read_text(encoding="utf-8")) if overpass_json else osm.fetch(country)
+    sites, meta = osm.parse(raw)
+    if not sites:
+        print(f"ATTENZIONE: nessun data center trovato in OSM per {country}: la mappa sarà vuota.")
+    ci, ci_year = carbon.carbon_intensity(country, out_dir / "cache")
+
+    verification = {"performed": False}
+    if with_verify:
+        if not (verify_from and verify_to):
+            raise SystemExit("--verify richiede --verify-from e --verify-to (AAAA-MM-GG)")
+        token = s5p.get_token()
+        # 1. Sentinel-2 prima della stima: un sito smentito non deve ricevere potenza.
+        buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules)
+        refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
+        features, summary = estimate(sites, ci, a, national_mw, excluded=refuted)
+        # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
+        no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
+                               buildings, verify_from, verify_to, rules, top=no2_top)
+        for f in features:
+            b = buildings[f["properties"]["id"]]
+            n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito"})
+            f["properties"]["verification"] = {"status": verify.status(b, n), "building": b, "no2": n}
+        counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
+        verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict()}
+    else:
+        features, summary = estimate(sites, ci, a, national_mw)
+
+    summary = {
+        "country": country,
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "carbon_intensity_g_kwh": ci, "carbon_intensity_year": ci_year,
+        **meta, **summary,
+        "verification": verification,
+        "assumptions": a.to_dict(), "sources": SOURCES,
+        "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
+                       "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"sites_{country}.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False), encoding="utf-8")
+    (out_dir / f"summary_{country}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    return summary
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Stima le emissioni dei data center di un paese")
+    p.add_argument("--country", required=True, help="ISO 3166-1 alpha-2, es. IT")
+    p.add_argument("--national-mw", type=float, help="Potenza IT installata nazionale (MW) per la calibrazione")
+    p.add_argument("--overpass-json", type=Path, help="Risposta Overpass già salvata, per lavorare senza rete")
+    p.add_argument("--out", type=Path, default=ROOT / "data")
+    p.add_argument("--verify", action="store_true", help="Verifica satellitare Sentinel-2 e Sentinel-5P (richiede credenziali CDSE)")
+    p.add_argument("--verify-from", help="Inizio del periodo osservato, es. 2018-07-01")
+    p.add_argument("--verify-to", help="Fine del periodo osservato")
+    p.add_argument("--no2-top", type=int, default=25, help="Numero massimo di siti osservati con Sentinel-5P")
+    args = p.parse_args()
+    s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to, args.no2_top)
+    t = s["total_mtco2_y"]
+    print(f'{s["country"]}: {s["sites"]} siti, {s["total_it_mw"]["central"]} MW IT, '
+          f'{t["central"]} MtCO2/anno (forbice {t["low"]}-{t["high"]}), k={s["calibration_factor_k"]}')
+    if s["verification"]["performed"]:
+        print("Verifica satellitare: " + ", ".join(f"{n} {st}" for st, n in s["verification"]["by_status"].items()))
+
+
+if __name__ == "__main__":
+    main()
