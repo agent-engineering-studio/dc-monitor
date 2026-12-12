@@ -1,0 +1,44 @@
+# dc-monitor: istruzioni per Claude Code
+
+Sito che mappa i data center su OpenStreetMap, ne stima le emissioni e usa Copernicus come verifica. Il README spiega il modello, le fonti e i limiti: leggilo prima di lavorare a una issue.
+
+## Il principio che non si tocca
+
+Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore. Nessun testo dell'interfaccia, del README o dell'API deve dire o lasciar intendere che Copernicus "conferma" o "misura" le emissioni di un sito. Ogni numero mostrato porta la sua forbice e la sua etichetta di affidabilità.
+
+## Come è fatto
+
+- `pipeline/config.py`: tutte le ipotesi della stima (densità, carico, PUE). Sono scelte dichiarate.
+- `pipeline/osm.py`: lettura Overpass, geometria, rimozione dei doppi conteggi.
+- `pipeline/carbon.py`: intensità carbonica per paese (Ember via Our World in Data).
+- `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione.
+- `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space.
+- `pipeline/verify.py`: regole dello stato di verifica (funzioni pure) e raccolta delle osservazioni.
+- `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson` e `data/summary_XX.json`.
+- `api/main.py`: API FastAPI di sola lettura e file statici.
+- `web/`: mappa Leaflet senza build, Leaflet è in `web/vendor/`.
+
+## Comandi
+
+    python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+    python -m pytest -q
+    python -m pipeline.run --country IT --national-mw 609
+    uvicorn api.main:app --reload
+
+La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente. Non scrivere mai credenziali in file tracciati.
+
+## Regole di lavoro
+
+- Una issue per ramo e per pull request. Il titolo del commit dice cosa cambia, il corpo cita la issue.
+- I test non usano la rete: i servizi esterni si sostituiscono con funzioni finte o risposte registrate in `tests/fixtures/`.
+- La logica che decide (stime, soglie, classificazioni) sta in funzioni pure con test su valori noti. Le chiamate di rete stanno in funzioni separate.
+- Ogni nuova ipotesi numerica va in `config.py` o in `verify.Rules`, con un commento che dice che cosa rappresenta, e va elencata nel README.
+- Ogni dato esterno nuovo porta fonte, licenza e data di lettura nel riepilogo e nel README.
+- I testi che arrivano da OpenStreetMap entrano nella pagina solo con `textContent`, mai come HTML.
+- La pagina non usa script o stili da domini esterni. Se serve una nuova origine, aggiorna la Content-Security-Policy in `api/main.py` e spiega perché nella pull request.
+- Interfaccia, commenti e documentazione sono in italiano. Nel README e nei testi niente tabelle: prosa ed elenchi.
+- Se un servizio reale risponde in modo diverso da quanto il codice si aspetta, correggi il codice e aggiungi un test con la risposta osservata.
+
+## Stato al primo commit
+
+Verificato solo con test su dati sintetici. Non ancora eseguite contro i servizi reali: la lettura Overpass e le chiamate Sentinel-2 e Sentinel-5P. Le soglie di `verify.Rules` non sono tarate. L'ordine di lavoro consigliato è nella issue "Roadmap".
