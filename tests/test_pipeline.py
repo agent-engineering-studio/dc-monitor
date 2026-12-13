@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from pipeline import osm, s5p, sentinel2, verify
 from pipeline.config import Assumptions, Range
-from pipeline.estimate import energy_mwh, emissions_tco2, estimate
+from pipeline.estimate import emissions_tco2, energy_mwh, estimate
 
 LAT0, LON0 = 45.5, 9.2
 M_LAT = 1 / 111194.93                      # gradi per metro in latitudine
@@ -136,7 +136,9 @@ def test_s5p_request_and_parsing():
     req = s5p.build_request(45.5, 9.2, 0.05, "2026-01-01", "2026-03-01")
     assert req["input"]["data"][0]["type"] == "sentinel-5p-l2"
     assert req["input"]["bounds"]["bbox"] == pytest.approx([9.15, 45.45, 9.25, 45.55])
-    stats = lambda mean, n, nodata: {"outputs": {"no2": {"bands": {"B0": {"stats": {"mean": mean, "sampleCount": n, "noDataCount": nodata}}}}}}
+    def stats(mean, n, nodata):
+        return {"outputs": {"no2": {"bands": {"B0": {"stats": {"mean": mean, "sampleCount": n, "noDataCount": nodata}}}}}}
+
     payload = {"data": [
         {"interval": {"from": "2026-01-01T00:00:00Z", "to": "2026-02-01T00:00:00Z"}, **stats(1.2e-4, 4, 0)},
         {"interval": {"from": "2026-02-01T00:00:00Z", "to": "2026-03-01T00:00:00Z"}, **stats("NaN", 4, 4)},
@@ -146,7 +148,8 @@ def test_s5p_request_and_parsing():
 
 def test_api(tmp_path, monkeypatch, overpass):
     from api import main as api_main
-    from pipeline import carbon, run as run_mod
+    from pipeline import carbon
+    from pipeline import run as run_mod
 
     dump = tmp_path / "dump.json"
     dump.write_text(json.dumps(overpass))
@@ -303,7 +306,8 @@ def test_sentinel2_request_uses_footprint_polygon():
 
 def test_run_with_verification(tmp_path, monkeypatch, overpass):
     """A2 (w3) risulta un campo: va azzerato e la sua potenza non deve restare nel totale ripartito."""
-    from pipeline import carbon, run as run_mod
+    from pipeline import carbon
+    from pipeline import run as run_mod
 
     dump = tmp_path / "dump.json"
     dump.write_text(json.dumps(overpass))

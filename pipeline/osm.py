@@ -123,7 +123,7 @@ def ring_area_m2(ring: list[dict]) -> float:
         return 0.0
     lat0 = math.radians(sum(p["lat"] for p in ring) / len(ring))
     pts = [(EARTH_R * math.cos(lat0) * math.radians(p["lon"]), EARTH_R * math.radians(p["lat"])) for p in ring]
-    s = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:]))
+    s = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:], strict=False))
     return abs(s) / 2
 
 
