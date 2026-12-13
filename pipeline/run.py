@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from . import carbon, osm, s5p, verify
@@ -55,7 +55,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
 
     summary = {
         "country": country,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "carbon_intensity_g_kwh": ci, "carbon_intensity_year": ci_year,
         **meta, **summary,
         "verification": verification,

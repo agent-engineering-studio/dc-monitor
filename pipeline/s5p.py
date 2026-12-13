@@ -15,7 +15,7 @@ import os
 
 import requests
 
-TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+TOKEN_URL = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"  # noqa: S105 indirizzo del servizio, non una password
 STATS_URL = "https://sh.dataspace.copernicus.eu/statistics/v1"
 CRS84 = "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
 

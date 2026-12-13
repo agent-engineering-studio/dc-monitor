@@ -133,6 +133,19 @@ Limiti noti emersi dal controllo dei dieci siti più grandi, annotati e non corr
 
 Un primo tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, era fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium, per cui va aggiunto alla pipeline un lettore GeoJSON (oggi `--overpass-json` accetta solo il formato Overpass).
 
+## Controlli automatici
+
+A ogni push e pull request il flusso `.github/workflows/ci.yml` esegue:
+
+- i test, senza rete, compresi quelli che bloccano le regressioni di sicurezza (`tests/test_security.py`): intestazioni HTTP, parametro paese vincolato a due lettere, codice paese validato nella query Overpass, nessuna scrittura di HTML nella pagina, nessuno script o stile da domini esterni;
+- l'analisi statica con `ruff`, configurata in `pyproject.toml`, comprese le regole di sicurezza di bandit;
+- la ricerca di vulnerabilità note nelle dipendenze con `pip-audit`;
+- la ricerca di segreti in tutta la storia del repository con `gitleaks`, che nei log mostra il file e mai il segreto.
+
+Le versioni delle dipendenze sono fissate in `requirements.txt` e Dependabot propone ogni settimana gli aggiornamenti di Python, delle azioni di GitHub e dell'immagine Docker.
+
+**Non controllato in automatico:** la scansione dinamica dell'API. Il passo HawkScan è predisposto in `ci.yml` con la configurazione in `stackhawk.yml`, ma è spento perché manca la chiave. Per accenderlo servono un'applicazione StackHawk, i segreti di repository `HAWK_API_KEY` e `HAWK_APP_ID` e la variabile di repository `HAWKSCAN_ENABLED=true`. Non sono controllate in automatico nemmeno le chiamate reali a Overpass e Copernicus, né l'aspetto della pagina.
+
 ## Limiti da conoscere prima di pubblicare numeri
 
 La copertura di OSM è disomogenea: molti data center non sono mappati o lo sono come edifici industriali generici. Con la calibrazione il totale nazionale resta corretto, ma la potenza dei siti mancanti viene attribuita a quelli presenti.

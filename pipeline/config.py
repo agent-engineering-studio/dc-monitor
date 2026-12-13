@@ -14,7 +14,7 @@ class Range:
     central: float
     high: float
 
-    def scale(self, k: float) -> "Range":
+    def scale(self, k: float) -> Range:
         return Range(self.low * k, self.central * k, self.high * k)
 
     def round(self, n: int = 3) -> dict:

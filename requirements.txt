@@ -1,7 +1,8 @@
-requests>=2.31
-pycountry>=24.6
-fastapi>=0.115
-uvicorn>=0.30
+# Versioni fissate per avere esecuzioni riproducibili; gli aggiornamenti arrivano da Dependabot.
+requests==2.34.2
+pycountry==26.2.16
+fastapi==0.168.0
+uvicorn==0.56.0
 # solo per i test
-pytest>=8
-httpx>=0.27
+pytest==9.2.0
+httpx==0.29.0

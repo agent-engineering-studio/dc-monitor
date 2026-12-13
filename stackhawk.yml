@@ -1,0 +1,11 @@
+# Configurazione di HawkScan per la scansione dinamica dell'API (issue #12).
+# applicationId e chiave arrivano dall'ambiente, mai dal repository.
+app:
+  applicationId: ${APP_ID}
+  env: ${APP_ENV:ci}
+  host: ${APP_HOST:http://127.0.0.1:8000}
+  openApiConf:
+    path: /api/openapi.json
+hawk:
+  spider:
+    base: true
