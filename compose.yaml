@@ -1,0 +1,30 @@
+services:
+  # API di sola lettura e mappa statica.
+  web:
+    build: .
+    image: dc-monitor
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+
+  # Test: non usano la rete, quindi il contenitore gira senza.
+  test:
+    image: dc-monitor
+    build: .
+    profiles: [tools]
+    network_mode: none
+    command: python -m pytest -q -p no:cacheprovider
+
+  # Pipeline: scrive data/sites_XX.geojson e data/summary_XX.json.
+  # Le credenziali Copernicus arrivano dall'ambiente o da .env, mai dall'immagine.
+  pipeline:
+    image: dc-monitor
+    build: .
+    profiles: [tools]
+    environment:
+      - CDSE_CLIENT_ID
+      - CDSE_CLIENT_SECRET
+    volumes:
+      - ./data:/app/data
+    entrypoint: ["python", "-m", "pipeline.run"]
