@@ -29,6 +29,29 @@ DATA = Path(os.environ.get("DC_MONITOR_DATA", ROOT / "data"))
 # Paese da caricare all'avvio se i suoi dati mancano. Stringa vuota: nessun caricamento automatico.
 AUTOLOAD = os.environ.get("DC_MONITOR_AUTOLOAD", "IT").strip().upper()
 
+# Sfondo della mappa (issue #11): "pmtiles" usa il file di tile vettoriali servito in proprio,
+# "osm" i tile pubblici di tile.openstreetmap.org (solo sviluppo: la loro politica d'uso esclude un
+# sito con traffico), "auto" sceglie pmtiles se il file esiste.
+BASEMAP = os.environ.get("DC_MONITOR_BASEMAP", "auto").strip().lower()
+TILES = DATA / "tiles"
+PMTILES_FILE = "basemap.pmtiles"
+OSM_TILES = "https://tile.openstreetmap.org"
+
+
+def basemap_mode() -> str:
+    if BASEMAP in ("pmtiles", "osm"):
+        return BASEMAP
+    return "pmtiles" if (TILES / PMTILES_FILE).is_file() else "osm"
+
+
+def content_security_policy(mode: str) -> str:
+    """Script, stili, worker e dati solo dalla stessa origine. In modalità osm si aggiunge l'origine dei tile."""
+    img = "'self' data: blob:" + (f" {OSM_TILES}" if mode == "osm" else "")
+    connect = "'self'" + (f" {OSM_TILES}" if mode == "osm" else "")
+    return (f"default-src 'self'; script-src 'self'; worker-src 'self'; img-src {img}; connect-src {connect}; "
+            "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+
+
 # Stato del caricamento automatico: "fermo", "in corso", "pronto" oppure "errore".
 load_status = {"state": "fermo", "country": None, "message": ""}
 
@@ -56,9 +79,6 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    # Script e stili solo locali; le uniche origini esterne sono le tile OpenStreetMap.
-    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; "
-                               "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
 }
 
 
@@ -68,6 +88,7 @@ async def security_headers(request, call_next):
     if not request.url.path.startswith("/api/docs"):
         for k, v in SECURITY_HEADERS.items():
             response.headers.setdefault(k, v)
+        response.headers.setdefault("Content-Security-Policy", content_security_policy(basemap_mode()))
     return response
 
 
@@ -85,6 +106,13 @@ Country = PathParam(pattern=r"^[A-Za-z]{2}$", description="ISO 3166-1 alpha-2")
 @app.get("/api/countries")
 def countries() -> list[str]:
     return sorted(p.stem.removeprefix("summary_") for p in DATA.glob("summary_??.json"))
+
+
+@app.get("/api/config")
+def config() -> dict:
+    """Configurazione che serve alla pagina: quale sfondo usare."""
+    mode = basemap_mode()
+    return {"basemap": mode, "pmtiles_url": f"/tiles/{PMTILES_FILE}" if mode == "pmtiles" else None}
 
 
 @app.get("/api/status")
@@ -111,4 +139,6 @@ def download(country: str = Country) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="dc-monitor_{c}.zip"'})
 
 
+# I tile vettoriali: un solo file letto dalla pagina a pezzi, con richieste HTTP Range.
+app.mount("/tiles", StaticFiles(directory=TILES, check_dir=False), name="tiles")
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

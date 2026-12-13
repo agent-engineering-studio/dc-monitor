@@ -69,3 +69,48 @@ def test_methodology_page_is_local_and_writes_no_html():
     assert "<script>" not in html                                     # niente script in linea: la CSP li bloccherebbe
     js = (WEB / "metodologia.js").read_text(encoding="utf-8")
     assert not re.search(r"\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(", js)
+
+
+# ---------- sfondo della mappa (issue #11) ----------
+
+def test_production_basemap_never_reaches_osm_tile_servers(client, monkeypatch, tmp_path):
+    (tmp_path / "tiles").mkdir()
+    (tmp_path / "tiles" / "basemap.pmtiles").write_bytes(b"PM" + bytes(1000))
+    monkeypatch.setattr(api_main, "TILES", tmp_path / "tiles")
+    monkeypatch.setattr(api_main, "BASEMAP", "auto")
+    assert client.get("/api/config").json() == {"basemap": "pmtiles", "pmtiles_url": "/tiles/basemap.pmtiles"}
+    csp = client.get("/").headers["content-security-policy"]
+    assert "tile.openstreetmap.org" not in csp and "worker-src 'self'" in csp and "script-src 'self'" in csp
+
+
+def test_development_basemap_allows_only_osm_tile_origin(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(api_main, "TILES", tmp_path / "manca")
+    monkeypatch.setattr(api_main, "BASEMAP", "auto")
+    assert client.get("/api/config").json()["basemap"] == "osm"
+    csp = client.get("/").headers["content-security-policy"]
+    assert "img-src 'self' data: blob: https://tile.openstreetmap.org" in csp
+    monkeypatch.setattr(api_main, "BASEMAP", "pmtiles")                 # forzato: niente OSM anche senza file
+    assert "tile.openstreetmap.org" not in client.get("/").headers["content-security-policy"]
+
+
+def test_pmtiles_served_with_byte_ranges(tmp_path, monkeypatch):
+    """La pagina legge il file a pezzi: senza risposte 206 la libreria pmtiles si rifiuta di funzionare."""
+    from fastapi.staticfiles import StaticFiles
+
+    payload = bytes(range(256)) * 64
+    (tmp_path / "basemap.pmtiles").write_bytes(payload)
+    monkeypatch.setattr(api_main, "AUTOLOAD", "")
+    app = api_main.FastAPI()
+    app.mount("/tiles", StaticFiles(directory=tmp_path), name="tiles")
+    r = TestClient(app).get("/tiles/basemap.pmtiles", headers={"Range": "bytes=100-199"})
+    assert r.status_code == 206 and r.content == payload[100:200] and r.headers["content-length"] == "100"
+
+
+def test_page_uses_vendored_maplibre_without_leaflet():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert 'type="module" src="app.js"' in html and "leaflet" not in html.lower()
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'from "./vendor/maplibre/maplibre-gl.mjs"' in js
+    assert (WEB / "vendor" / "maplibre" / "maplibre-gl-worker.mjs").is_file()
+    for d in ("maplibre", "pmtiles", "basemaps"):
+        assert any((WEB / "vendor" / d).glob("LICENSE*")), d

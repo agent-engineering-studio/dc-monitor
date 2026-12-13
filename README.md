@@ -157,6 +157,20 @@ Limiti noti emersi dal controllo dei dieci siti più grandi, annotati e non corr
 
 Un primo tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, era fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium, per cui va aggiunto alla pipeline un lettore GeoJSON (oggi `--overpass-json` accetta solo il formato Overpass).
 
+## Sfondo della mappa
+
+La mappa usa MapLibre GL JS con tile vettoriali in formato PMTiles: un unico file, `data/tiles/basemap.pmtiles`, servito dalla stessa API e letto dalla pagina a pezzi con richieste HTTP Range. Lo stile è quello grigio di Protomaps, sobrio, perché i cerchi colorati restino leggibili. Font e icone sono in `web/vendor/basemaps/`. La pagina non contatta nessun altro dominio.
+
+Il file si scarica una volta con:
+
+    make tiles
+
+Il comando estrae l'Italia, fino allo zoom 12, dalla build pubblica di Protomaps del 12 dicembre 2026 (circa 585 MB, non va nel repository). Oltre lo zoom 12 MapLibre ingrandisce gli stessi tile, con meno dettaglio. Area, zoom e build si cambiano con `BBOX`, `MAXZOOM` e `PROTOMAPS_BUILD`. Allo zoom 13 il file pesa 1,2 GB, allo zoom 14 2,3 GB.
+
+La variabile `DC_MONITOR_BASEMAP` sceglie lo sfondo: `pmtiles` usa il file, `osm` i tile pubblici di tile.openstreetmap.org, `auto` (predefinito) usa il file se esiste e altrimenti i tile pubblici. I tile pubblici servono solo allo sviluppo: la politica d'uso della OpenStreetMap Foundation offre il servizio senza garanzie, vieta lo scarico massivo e può bloccare senza preavviso chi ne fa un uso pesante. La Content-Security-Policy ammette l'origine tile.openstreetmap.org solo in modalità `osm`.
+
+Limite noto: i font copiati coprono solo l'alfabeto latino. I nomi in altri alfabeti, che compaiono fuori dall'Italia, vengono disegnati con il carattere di sistema e la console del browser mostra un avviso per ogni intervallo mancante.
+
 ## Controlli automatici
 
 A ogni push e pull request il flusso `.github/workflows/ci.yml` esegue:
@@ -180,7 +194,7 @@ Il fattore di rete è una media annua nazionale. Non distingue le zone di mercat
 
 Le istanze Overpass pubbliche sono pensate per uso leggero. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto planet elaborato con osmium.
 
-I server di tile di openstreetmap.org non sono adatti a un sito con traffico. In produzione servono tile proprie o un fornitore.
+I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la mappa usa in produzione tile vettoriali serviti in proprio (vedi «Sfondo della mappa»).
 
 ## Prossimi passi
 

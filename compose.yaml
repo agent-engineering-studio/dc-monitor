@@ -5,6 +5,9 @@ services:
     image: dc-monitor
     ports:
       - "127.0.0.1:${PORT:-8000}:8000"
+    environment:
+      # auto: tile vettoriali propri se data/tiles/basemap.pmtiles esiste, altrimenti tile OSM pubblici
+      - DC_MONITOR_BASEMAP=${DC_MONITOR_BASEMAP:-auto}
     volumes:
       - ./data:/app/data
 
