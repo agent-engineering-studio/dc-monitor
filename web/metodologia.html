@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metodologia · Data center e emissioni</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="doc">
+  <main class="article">
+    <p><a href="./">← Torna alla mappa</a></p>
+    <h1>Come sono calcolati i numeri</h1>
+    <p class="lead">Questo sito <b>stima</b> quanta CO₂ è legata all'elettricità che consumano i data center di un paese. Non la misura: nessuno strumento può vederla sopra un edificio, perché esce dalle centrali che alimentano la rete. Ogni numero ha quindi una forbice, cioè un valore basso, uno centrale e uno alto.</p>
+
+    <h2>La formula</h2>
+    <p>Per ogni sito il calcolo è una catena di moltiplicazioni:</p>
+    <p class="formula">emissioni = potenza dei server × quota di utilizzo × consumo dell'edificio per raffreddamento e impianti × ore in un anno × CO₂ per ogni kWh della rete</p>
+    <p>È la stima delle emissioni da elettricità di rete, quella che i bilanci aziendali chiamano «Scope 2, location-based». Non include i generatori sul posto, i contratti di acquisto di energia rinnovabile, l'acqua e le emissioni dovute alla costruzione degli edifici e dei server.</p>
+
+    <h2>Le ipotesi</h2>
+    <p>La potenza dei singoli data center quasi mai è pubblica. Il sito la ricava dalla superficie degli edifici mappati in OpenStreetMap, con valori scelti e dichiarati:</p>
+    <ul id="assumptions"><li>Caricamento…</li></ul>
+    <p id="calibration"></p>
+
+    <h2>Quanto fidarsi di un singolo sito</h2>
+    <ul>
+      <li><b>Affidabilità media:</b> l'edificio è disegnato sulla mappa, se ne conosce la superficie.</li>
+      <li><b>Affidabilità bassa:</b> è disegnato solo il terreno del campus; si suppone che sia costruito per il 30%.</li>
+      <li><b>Affidabilità molto bassa:</b> il sito è solo un punto sulla mappa e riceve una potenza standard.</li>
+    </ul>
+    <p>Per molti siti la forbice è larga: una sala che ospita server di molti clienti e un campus per l'intelligenza artificiale possono consumare per metro quadro dieci volte di più l'una dell'altro.</p>
+
+    <h2>Che cosa fa il satellite, e che cosa non fa</h2>
+    <p>I dati dei satelliti Copernicus servono a <b>controllare due ingredienti</b> della stima, non le tonnellate. Il satellite può smentire una stima o segnalarla come incompleta, ma non può confermarne il valore. Gli esiti sono quattro:</p>
+    <ul>
+      <li><b>Coerente:</b> sull'area mappata c'è una superficie costruita e, dove si può misurare, il biossido di azoto (NO₂) nell'aria non è aumentato dopo l'apertura. Non significa che la stima sia giusta, solo che il satellite non l'ha contraddetta.</li>
+      <li><b>Sottostimato:</b> l'NO₂ attorno al sito è aumentato dopo l'apertura. È l'indizio di generatori o turbine sul posto, che la stima da rete non contiene.</li>
+      <li><b>Smentito:</b> dove la mappa indica il data center c'è ancora vegetazione. La stima del sito viene azzerata.</li>
+      <li><b>Non verificabile:</b> il sito è troppo piccolo, è solo un punto sulla mappa o mancano osservazioni utili.</li>
+    </ul>
+    <p id="verification"></p>
+
+    <h2>Generatori sul posto</h2>
+    <p>Se OpenStreetMap indica generatori a gas o a gasolio entro 300 metri da un data center, il sito lo mostra: sono emissioni dirette che la stima non conta. I generatori di emergenza, che funzionano poche ore l'anno, di solito non si distinguono dagli altri. Una centrale elettrica che alimenta la rete e confina con un data center non è contata come generazione del data center. L'assenza di generatori sulla mappa non prova che non ce ne siano.</p>
+
+    <h2>Limiti da tenere presenti</h2>
+    <ul>
+      <li>Molti data center non sono mappati in OpenStreetMap, o lo sono come capannoni generici. Quando si conosce il totale nazionale, la potenza dei siti mancanti viene attribuita a quelli presenti.</li>
+      <li>La CO₂ per kWh è una media nazionale di un anno: non distingue le zone, le ore del giorno, né chi compra energia rinnovabile.</li>
+      <li>Le soglie della verifica satellitare sono scelte iniziali, non ancora tarate su casi reali.</li>
+    </ul>
+
+    <h2>Fonti e licenze</h2>
+    <ul id="sources"><li>Caricamento…</li></ul>
+    <p>I dati pubblicati da questo sito derivano da OpenStreetMap e sono rilasciati sotto la licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>: si possono usare, modificare e ridistribuire citando la fonte e mantenendo la stessa licenza. Il codice del sito è rilasciato sotto licenza MIT. Si possono <a id="download" href="#" download>scaricare i dati</a> in CSV e GeoJSON, con licenza e fonti incluse.</p>
+
+    <h2 id="segnalazioni">Segnalare un errore</h2>
+    <p>Chi gestisce un data center, o chiunque noti un errore, può segnalarlo: un sito che non è un data center, uno che manca, un operatore sbagliato, una potenza che si ritiene lontana dal vero.</p>
+    <ol>
+      <li>Apri una <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">segnalazione</a> indicando il sito e, se possibile, un documento pubblico che sostiene la correzione.</li>
+      <li>La segnalazione viene letta e riceve una risposta pubblica.</li>
+      <li>Se l'errore è nella mappa di OpenStreetMap, va corretto lì: chiunque può farlo, e la correzione entra nel sito alla successiva elaborazione.</li>
+      <li>Se c'è una potenza dichiarata pubblicamente dall'operatore, quel valore sostituisce la stima, con la fonte citata accanto.</li>
+      <li>Una stima non viene tolta solo perché contestata: viene corretta quando c'è un dato migliore, e la forbice resta sempre visibile.</li>
+    </ol>
+    <p id="updated" class="muted"></p>
+  </main>
+  <script src="metodologia.js"></script>
+</body>
+</html>

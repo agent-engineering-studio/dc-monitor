@@ -1,0 +1,48 @@
+name: Segnalazione di un dato errato
+description: Un sito mancante, un sito che non è un data center, una stima che si ritiene sbagliata.
+title: "Segnalazione: "
+labels: [segnalazione]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie. Ogni segnalazione viene letta. Le emissioni mostrate sono stime con una forbice, non misure:
+        per correggerle serve una fonte pubblica che si possa citare. Non inserire dati personali.
+  - type: input
+    id: sito
+    attributes:
+      label: Sito
+      description: Nome come appare sulla mappa oppure link "Vedi su OpenStreetMap" del sito.
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Che cosa è sbagliato
+      options:
+        - Non è un data center
+        - Il data center esiste ma manca sulla mappa
+        - La potenza stimata è sbagliata
+        - L'operatore o il nome sono sbagliati
+        - Altro
+    validations:
+      required: true
+  - type: textarea
+    id: dettaglio
+    attributes:
+      label: Che cosa dovrebbe esserci
+    validations:
+      required: true
+  - type: input
+    id: fonte
+    attributes:
+      label: Fonte pubblica
+      description: Link a un documento pubblico (comunicato, autorizzazione, bilancio di sostenibilità) che sostiene la correzione.
+  - type: dropdown
+    id: ruolo
+    attributes:
+      label: Chi segnala
+      options:
+        - Operatore del sito
+        - Cittadino o ricercatore
+        - Altro

@@ -51,3 +51,21 @@ def test_page_loads_no_external_scripts_or_styles():
     html = (WEB / "index.html").read_text(encoding="utf-8")
     for src in re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^"]+)"', html):
         assert not re.match(r"^(https?:)?//", src), src
+
+
+def test_methodology_page_never_claims_measurement():
+    """Il principio del progetto: il satellite non conferma né misura le emissioni."""
+    text = (WEB / "metodologia.html").read_text(encoding="utf-8").lower()
+    for phrase in ("il satellite conferma", "il satellite misura", "emissioni misurate", "confermate dal satellite",
+                   "misurate dal satellite", "conferma le emissioni", "misura le emissioni"):
+        assert phrase not in text, phrase
+    assert "non può confermarne" in text and "stima" in text
+
+
+def test_methodology_page_is_local_and_writes_no_html():
+    html = (WEB / "metodologia.html").read_text(encoding="utf-8")
+    for src in re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^"]+)"', html):
+        assert not re.match(r"^(https?:)?//", src), src
+    assert "<script>" not in html                                     # niente script in linea: la CSP li bloccherebbe
+    js = (WEB / "metodologia.js").read_text(encoding="utf-8")
+    assert not re.search(r"\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(", js)

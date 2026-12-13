@@ -21,11 +21,11 @@ Il numero principale è una **stima**, non una misura. Un data center inquina so
 
 ## Da dove vengono i dati
 
-L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `telecom=data_center`, `building=data_center` e `industrial=data_centre` in entrambe le grafie. Licenza ODbL: serve l'attribuzione, già presente sulla mappa.
+L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `telecom=data_center`, `building=data_center` e `industrial=data_centre` in entrambe le grafie. Licenza ODbL 1.0, attribuzione «© OpenStreetMap contributors». Data di lettura: quella della base dati OSM riportata da Overpass, 13 dicembre 2026 per l'Italia.
 
-L'intensità carbonica della rete è il dato annuo per paese di Ember (CC BY 4.0), letto dal dataset energia di Our World in Data su GitHub. Per l'Italia il valore 2025 è 284,78 g CO2/kWh.
+L'intensità carbonica della rete è il dato annuo per paese di Ember (CC BY 4.0), letto dal dataset energia di Our World in Data su GitHub. Per l'Italia il valore 2025 è 284,78 g CO2/kWh. Data di lettura: quella del download del file, registrata a ogni esecuzione.
 
-Il totale nazionale di potenza IT serve per la calibrazione e va fornito a mano. Per l'Italia l'Osservatorio Data Center del Politecnico di Milano indica 609 MW IT installati nel 2025.
+Il totale nazionale di potenza IT serve per la calibrazione e va fornito a mano. Per l'Italia l'Osservatorio Data Center del Politecnico di Milano indica 609 MW IT installati nel 2025, valore letto il 12 dicembre 2026.
 
 Le osservazioni satellitari vengono dalla Statistical API di Sentinel Hub sul Copernicus Data Space Ecosystem: NDVI da Sentinel-2 (`sentinel-2-l2a`, pixel di 10 m) e NO2 troposferico da Sentinel-5P (`sentinel-5p-l2`, pixel di circa 3,5 × 5,5 km). Servono credenziali OAuth gratuite.
 
@@ -93,6 +93,14 @@ Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
     4,80 TWh × 284,78 g/kWh    = 1,37 Mt CO2/anno   (forbice 0,73 – 2,19)
 
 Questo numero non dipende da OSM. La ripartizione per sito richiede di eseguire la pipeline.
+
+## Licenze, metodologia e segnalazioni
+
+Il codice è rilasciato sotto licenza MIT (`LICENSE`). I dati prodotti derivano da OpenStreetMap e sono rilasciati sotto ODbL 1.0: il dettaglio, con le attribuzioni richieste da ogni fonte, è in `LICENZA_DATI.md`. Quelle valutazioni non sono un parere legale.
+
+Ogni esecuzione scrive nel riepilogo e nel file dei siti le fonti usate, con licenza e data di lettura, e la pagina le mostra nel piè di pagina. La pagina `metodologia.html` spiega a un lettore non tecnico che cosa è stimato, con quali ipotesi, che cosa fa il satellite e quali sono i limiti. Il pacchetto `/api/countries/{paese}/download` contiene CSV, GeoJSON, riepilogo e `LICENZA.txt`; nel CSV le celle che inizierebbero con `=`, `+`, `-` o `@` sono precedute da un apostrofo, perché un foglio di calcolo non le esegua come formule.
+
+Chi trova un errore lo segnala con il modulo `.github/ISSUE_TEMPLATE/segnalazione-dato.yml`, raggiungibile dalla pagina di metodologia. Finché il repository resta privato, il modulo è aperto solo ai collaboratori: per raccogliere segnalazioni dal pubblico serve rendere pubblico il repository oppure indicare un altro canale.
 
 ## Come si esegue
 

@@ -46,6 +46,13 @@
     if (cls) e.className = cls;
     return e;
   }
+  // Link solo verso https, con testo inserito come testo.
+  function safeLink(url, text) {
+    if (!/^https:\/\/[^\s"<>]+$/.test(url || "")) return null;
+    const a = el("a", text);
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
   const range = (r, f) => f.format(r.low) + " – " + f.format(r.high);
   const scheme = () => SCHEMES[$("colorby").value] || SCHEMES.confidence;
   const colorOf = (p) => (scheme().items.find((i) => i[0] === scheme().key(p)) || [0, NEUTRAL])[1];
@@ -152,7 +159,16 @@
       : "Verifica satellitare non ancora eseguita: i cerchi mostrano solo l'affidabilità della stima.";
     $("updated").textContent = "Elaborato il " + new Date(s.generated_at).toLocaleDateString("it-IT") +
       (s.osm_timestamp ? " su dati OSM del " + new Date(s.osm_timestamp).toLocaleDateString("it-IT") : "") + ".";
-    $("sources").textContent = "Fonti: " + Object.values(s.sources).join("; ") + ".";
+    const ul = $("sources");
+    ul.replaceChildren();
+    (s.sources || []).forEach((src) => {
+      const li = el("li", src.attribution + ". " + src.name + ". Licenza: ");
+      li.append(safeLink(src.license_url, src.license) || el("span", src.license));
+      if (src.read_at) li.append(el("span", ", letta il " + new Date(src.read_at).toLocaleDateString("it-IT")));
+      li.append(el("span", "."));
+      ul.append(li);
+    });
+    $("download").href = "/api/countries/" + encodeURIComponent(s.country) + "/download";
   }
 
   async function getJson(url) {

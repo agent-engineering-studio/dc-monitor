@@ -421,3 +421,68 @@ def test_small_gas_plant_counts_as_onsite_combustion():
     gens = osm.parse_generators({"elements": [_gen(2, 100, 100, "gas", kind="plant", **{"plant:output:electricity": "20 MW"})]})
     osm.attach_generation([site], gens, 300, COMBUSTION_SOURCES, RENEWABLE_SOURCES)
     assert site.onsite["combustion"] is True and "nearby_grid_plants" not in site.onsite
+
+
+# ---------- licenze e scarico dei dati (issue #8) ----------
+
+def test_csv_neutralises_formulas_from_osm_names(tmp_path, monkeypatch, overpass):
+    import csv
+    import io
+
+    from pipeline import carbon, export
+    from pipeline import run as run_mod
+
+    overpass["elements"][1]["tags"]["name"] = '=HYPERLINK("http://x","clic")'
+    overpass["elements"][1]["tags"]["operator"] = "-2+3"
+    dump = tmp_path / "dump.json"
+    dump.write_text(json.dumps(overpass))
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    run_mod.run("IT", 609, tmp_path, overpass_json=dump)
+    collection = json.loads((tmp_path / "sites_IT.geojson").read_text())
+    rows = list(csv.DictReader(io.StringIO(export.sites_csv(collection))))
+    assert len(rows) == 5
+    a1 = next(r for r in rows if r["id"] == "w2")
+    assert a1["nome"].startswith("'=") and a1["operatore"] == "'-2+3"
+    assert float(a1["emissioni_tco2_anno_basse"]) <= float(a1["emissioni_tco2_anno_centrali"]) <= float(a1["emissioni_tco2_anno_alte"])
+
+
+def test_outputs_carry_license_and_dated_sources(tmp_path, monkeypatch, overpass):
+    from pipeline import carbon
+    from pipeline import run as run_mod
+
+    dump = tmp_path / "dump.json"
+    dump.write_text(json.dumps(overpass))
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
+    summary = run_mod.run("IT", 609, tmp_path, overpass_json=dump)
+    names = [s["name"] for s in summary["sources"]]
+    assert any("OpenStreetMap" in n for n in names) and any("Ember" in n for n in names) and any("Politecnico" in n for n in names)
+    assert not any("Copernicus" in n for n in names)                               # verifica non eseguita: fonte non usata
+    assert all(s["license"] and s["attribution"] and s["read_at"] for s in summary["sources"])
+    assert summary["license"]["license"] == "ODbL 1.0"
+    geo = json.loads((tmp_path / "sites_IT.geojson").read_text())
+    assert geo["license"]["license"] == "ODbL 1.0" and geo["sources"] == summary["sources"]
+
+
+def test_download_package(tmp_path, monkeypatch, overpass):
+    import io
+    import zipfile
+
+    from api import main as api_main
+    from pipeline import carbon
+    from pipeline import run as run_mod
+
+    dump = tmp_path / "dump.json"
+    dump.write_text(json.dumps(overpass))
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    run_mod.run("IT", 609, tmp_path, overpass_json=dump)
+    monkeypatch.setattr(api_main, "DATA", tmp_path)
+    r = TestClient(api_main.app).get("/api/countries/it/download")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
+    assert 'filename="dc-monitor_IT.zip"' in r.headers["content-disposition"]
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    assert sorted(z.namelist()) == ["LICENZA.txt", "riepilogo_IT.json", "siti_IT.csv", "siti_IT.geojson"]
+    lic = z.read("LICENZA.txt").decode()
+    assert "ODbL 1.0" in lic and "OpenStreetMap" in lic and "stimate, non misurate" in lic
+    assert "conferm" not in lic.replace("non confermarne", "")
+    assert TestClient(api_main.app).get("/api/countries/FR/download").status_code == 404
