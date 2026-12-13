@@ -2,6 +2,11 @@
 
 Prototipo di un sito che mappa i data center su OpenStreetMap e ne stima le emissioni, con i dati Copernicus come livello di verifica. Paese pilota: Italia. La struttura è per paese, quindi si estende al mondo ripetendo la stessa esecuzione.
 
+
+## Obiettivo del progetto
+
+Rendere verificabili le stime dei consumi elettrici e delle emissioni associate ai data center, a partire dall’Italia. Ogni numero deve poter essere ricondotto a una fonte, a un perimetro e a ipotesi dichiarate. Il [manifesto di dc-monitor](MANIFESTO.md) spiega gli impegni del progetto e il primo traguardo del pilota.
+
 ## Che cosa calcola, e che cosa no
 
 Il numero principale è una **stima**, non una misura. Un data center inquina soprattutto attraverso l'elettricità che consuma, e quelle emissioni escono dalle centrali che alimentano la rete, non dall'edificio. Nessun satellite le vede sopra il sito. Per questo il modello ha due livelli tenuti separati.
