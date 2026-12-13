@@ -42,6 +42,11 @@ class Assumptions:
 
 HOURS_PER_YEAR = 8760
 
+# Potenza IT installata per paese (MW), usata per la calibrazione quando l'API carica
+# i dati da sola all'avvio. È un dato esterno fornito a mano, non una stima del modello.
+# IT: Osservatorio Data Center del Politecnico di Milano, 609 MW IT installati nel 2025.
+NATIONAL_IT_MW = {"IT": 609.0}
+
 SOURCES = {
     "sites": "© OpenStreetMap contributors (ODbL) via Overpass API",
     "carbon_intensity": "Ember, Yearly Electricity Data (CC BY 4.0), via Our World in Data energy dataset",

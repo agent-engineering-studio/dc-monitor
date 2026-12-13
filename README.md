@@ -80,6 +80,17 @@ Questo numero non dipende da OSM. La ripartizione per sito richiede di eseguire 
 
 ## Come si esegue
 
+Il modo più semplice è con i contenitori. Serve Docker.
+
+    make run        # avvia API e mappa su http://127.0.0.1:8000
+    make test       # test nel contenitore, senza rete
+    make pipeline COUNTRY=IT NATIONAL_MW=609     # rigenera i dati di un paese
+    make down       # ferma tutto
+
+Al primo avvio la cartella `data/` è vuota: l'API esegue da sola la pipeline per l'Italia, leggendo OpenStreetMap da Overpass, e la pagina mostra l'attesa finché i dati non sono pronti. Ci vuole circa un minuto. Il paese caricato all'avvio si sceglie con la variabile `DC_MONITOR_AUTOLOAD` (vuota per non caricare nulla); il totale nazionale usato per la calibrazione sta in `NATIONAL_IT_MW` in `pipeline/config.py`. Il caricamento parte solo all'avvio e solo se i dati mancano: nessuna richiesta alla pagina può farlo ripartire.
+
+Senza contenitori:
+
     python -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
 
@@ -102,9 +113,25 @@ L'esecuzione scrive `data/sites_IT.geojson` e `data/summary_IT.json`. L'API espo
 
 Verificato con test automatici su geometrie e serie di valore noto: calcolo delle aree, ricomposizione dei multipoligoni, rimozione dei doppi conteggi, aritmetica delle emissioni, calibrazione, regole dello stato di verifica, azzeramento dei siti smentiti, API e intestazioni di sicurezza. La pagina è stata controllata in un browser su dati sintetici, su desktop e su mobile, compreso il fatto che i nomi presi da OSM non possano iniettare HTML.
 
-**Non verificato contro i servizi reali:** la chiamata a Overpass e le chiamate alla Statistical API di Copernicus per Sentinel-2 e Sentinel-5P. La verifica su un periodo di otto anni fa una richiesta per poligono e due per ciascun sito osservato con Sentinel-5P: il consumo della quota gratuita del Copernicus Data Space non è stato misurato. L'ambiente in cui il prototipo è stato scritto non raggiunge quei servizi. Il formato della richiesta e della risposta Copernicus segue la documentazione ufficiale, ma la prima esecuzione vera è da considerare un collaudo. Nessuna scansione di sicurezza dinamica è stata eseguita.
+**Verificato contro Overpass il 13 dicembre 2026.** La query per l'Italia scritta con espressioni regolari sui valori dei tag andava in timeout su `overpass-api.de` dopo 136 secondi, mentre le altre due istanze restituivano pagine non JSON. Riscritta con confronti esatti (`telecom`, `building` e `industrial` uguali a `data_center` o `data_centre`) ha risposto in 42 secondi. La risposta è registrata in `tests/fixtures/overpass_IT_2026-12-13.json` e un test la usa.
 
-Un tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, è fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium, per cui va aggiunto alla pipeline un lettore GeoJSON (oggi `--overpass-json` accetta solo il formato Overpass).
+Il risultato su quei dati:
+
+- 77 elementi OSM: 48 way, 26 nodi, 3 relazioni.
+- 71 siti tenuti: 43 edifici, 5 campus, 23 punti. Scartati 3 punti che cadevano dentro un poligono già contato; nessun campus con edifici mappati e nessun edificio annidato.
+- 20 siti senza nome e 31 senza operatore in OSM.
+- La geometria da sola dà 181,9 MW IT. Il fattore di calibrazione `k` vale 3,35: per arrivare ai 609 MW nazionali le potenze vanno più che triplicate. La causa più probabile è la copertura incompleta di OSM, più che le densità ipotizzate, ma i dati attuali non permettono di separare le due cose (vedi #5 e #21).
+- Il totale nazionale non cambia: 1,37 Mt CO2 l'anno, forbice 0,73–2,19.
+
+Limiti noti emersi dal controllo dei dieci siti più grandi, annotati e non corretti nel codice perché non sono errori di lettura:
+
+- Il sito più grande è un campus di 14,5 ettari a Noviglio, mappato solo come terreno: vale 116 MW stimati con la copertura edificata del 30%. Il valore dipende interamente da quell'ipotesi finché la issue #5 non porta la potenza dichiarata.
+- Tre dei dieci edifici più grandi non hanno nome né operatore: sono taggati `building=data_center` ma non è possibile verificarli dalla sola OSM.
+- Dopo la calibrazione un edificio di 1582 m² su 5 piani riceve 21 MW: il numero di piani conta quanto l'impronta.
+
+**Non verificato contro i servizi reali:** le chiamate alla Statistical API di Copernicus per Sentinel-2 e Sentinel-5P. La verifica su un periodo di otto anni fa una richiesta per poligono e due per ciascun sito osservato con Sentinel-5P: il consumo della quota gratuita del Copernicus Data Space non è stato misurato. L'ambiente in cui il prototipo è stato scritto non raggiunge quei servizi. Il formato della richiesta e della risposta Copernicus segue la documentazione ufficiale, ma la prima esecuzione vera è da considerare un collaudo. Nessuna scansione di sicurezza dinamica è stata eseguita.
+
+Un primo tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, era fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium, per cui va aggiunto alla pipeline un lettore GeoJSON (oggi `--overpass-json` accetta solo il formato Overpass).
 
 ## Limiti da conoscere prima di pubblicare numeri
 
