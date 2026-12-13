@@ -19,7 +19,7 @@ jobs:
     name: Test e analisi statica
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -34,7 +34,7 @@ jobs:
     name: Vulnerabilità note nelle dipendenze
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,7 +45,7 @@ jobs:
     name: Ricerca di segreti nel repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Immagine ufficiale di gitleaks: controlla tutta la storia, stampa solo il percorso, mai il segreto (--redact).
@@ -61,7 +61,7 @@ jobs:
     env:
       DC_MONITOR_AUTOLOAD: ""
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
