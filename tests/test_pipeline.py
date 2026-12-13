@@ -109,6 +109,29 @@ def test_query_rejects_injection():
     assert 'area["ISO3166-1"="IT"]' in osm.build_query("IT")
 
 
+def test_query_uses_exact_tag_matches():
+    """Collaudo del 13/12/2026: le espressioni regolari sui valori mandavano la query in timeout."""
+    q = osm.build_query("IT")
+    assert "~" not in q
+    for key in ("telecom", "building", "industrial"):
+        for value in ("data_center", "data_centre"):
+            assert f'nwr["{key}"="{value}"](area.a);' in q
+
+
+def test_parse_real_overpass_response_for_italy():
+    """Risposta reale di overpass-api.de del 13/12/2026 (© OpenStreetMap contributors, ODbL)."""
+    from pathlib import Path
+
+    raw = json.loads((Path(__file__).parent / "fixtures" / "overpass_IT_2026-12-13.json").read_text(encoding="utf-8"))
+    assert len(raw["elements"]) == 77
+    sites, meta = osm.parse(raw)
+    assert len(sites) == 71                                    # 6 doppi conteggi o oggetti non utilizzabili
+    assert {s.kind for s in sites} == {"building", "campus", "point"}
+    assert all(s.footprint_m2 > 0 for s in sites if s.kind != "point")
+    assert all(35 < s.lat < 48 and 6 < s.lon < 19 for s in sites)
+    assert meta["osm_timestamp"] == "2026-12-13T18:44:29Z"
+
+
 def test_s5p_request_and_parsing():
     req = s5p.build_request(45.5, 9.2, 0.05, "2026-01-01", "2026-03-01")
     assert req["input"]["data"][0]["type"] == "sentinel-5p-l2"
@@ -138,6 +161,45 @@ def test_api(tmp_path, monkeypatch, overpass):
     assert c.get("/api/countries/..%2F..%2Fetc/sites").status_code in (404, 422)
     assert c.get("/api/countries/ITA/sites").status_code == 422
     assert c.get("/").headers["x-content-type-options"] == "nosniff"
+
+
+def test_autoload_runs_pipeline_once_and_reports_outcome(tmp_path, monkeypatch):
+    from api import main as api_main
+
+    calls = []
+    monkeypatch.setattr(api_main, "DATA", tmp_path)
+    monkeypatch.setattr(api_main, "load_status", {"state": "fermo", "country": None, "message": ""})
+    api_main.autoload("IT", tmp_path, runner=lambda c, mw, out: calls.append((c, mw, out)))
+    assert calls == [("IT", 609.0, tmp_path)]                  # calibrata sul totale nazionale in config
+    assert TestClient(api_main.app).get("/api/status").json() == {"state": "pronto", "country": "IT", "message": ""}
+
+    def refused(c, mw, out):
+        raise osm.OverpassError("Nessun server Overpass ha risposto con dati validi.")
+
+    api_main.autoload("IT", tmp_path, runner=refused)
+    st = TestClient(api_main.app).get("/api/status").json()
+    assert st["state"] == "errore" and "Overpass" in st["message"]
+
+
+def test_startup_loads_only_missing_data(tmp_path, monkeypatch):
+    from api import main as api_main
+
+    started = []
+    monkeypatch.setattr(api_main, "DATA", tmp_path)
+    monkeypatch.setattr(api_main, "AUTOLOAD", "IT")
+    monkeypatch.setattr(api_main, "autoload", lambda country, data_dir: started.append(country))
+    with TestClient(api_main.app):
+        pass
+    assert started == ["IT"]
+    (tmp_path / "summary_IT.json").write_text("{}")
+    with TestClient(api_main.app):
+        pass
+    assert started == ["IT"]                                   # dati presenti: nessun nuovo caricamento
+    monkeypatch.setattr(api_main, "AUTOLOAD", "")
+    (tmp_path / "summary_IT.json").unlink()
+    with TestClient(api_main.app):
+        pass
+    assert started == ["IT"]                                   # caricamento automatico spento
 
 
 class _Resp:

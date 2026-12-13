@@ -155,15 +155,32 @@
     }
   }
 
+  // Se i dati mancano, l'API li sta forse caricando da OpenStreetMap: si aspetta e si riprova.
+  async function waitForData() {
+    for (;;) {
+      let st = { state: "fermo" };
+      try { st = await getJson("/api/status"); } catch (e) { /* API non raggiungibile: gestito sotto */ }
+      if (st.state !== "in corso") return st;
+      $("status").textContent = "Carico i dati da OpenStreetMap: può volerci qualche minuto…";
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+
   (async function init() {
     const select = $("country");
     $("colorby").addEventListener("change", () => { if (current) draw(false); });
     let list = [];
     try { list = await getJson("/api/countries"); } catch (e) { /* gestito sotto */ }
     if (!list.length) {
-      $("status").textContent = "Nessun dato: esegui prima la pipeline (vedi README).";
-      select.disabled = true;
-      return;
+      const st = await waitForData();
+      try { list = await getJson("/api/countries"); } catch (e) { /* gestito sotto */ }
+      if (!list.length) {
+        $("status").textContent = st.state === "errore"
+          ? "Caricamento da OpenStreetMap non riuscito. Riavvia più tardi, oppure esegui la pipeline (vedi README)."
+          : "Nessun dato: esegui prima la pipeline (vedi README).";
+        select.disabled = true;
+        return;
+      }
     }
     const names = new Intl.DisplayNames(["it"], { type: "region" });
     list.forEach((c) => { const o = el("option", names.of(c) || c); o.value = c; select.append(o); });

@@ -1,21 +1,54 @@
 """API di sola lettura sui risultati della pipeline, più la mappa statica.
 
     uvicorn api.main:app --reload        ->  http://127.0.0.1:8000
+
+All'avvio, se mancano i dati del paese indicato in DC_MONITOR_AUTOLOAD (predefinito IT),
+l'API esegue la pipeline in un thread: la pagina mostra l'attesa e poi la mappa.
+Nessuna richiesta HTTP può far partire una scrittura: il caricamento parte solo all'avvio.
 """
 from __future__ import annotations
 
 import json
 import os
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Path as PathParam
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from pipeline import run as pipeline_run
+from pipeline.config import NATIONAL_IT_MW
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("DC_MONITOR_DATA", ROOT / "data"))
 
-app = FastAPI(title="dc-monitor", docs_url="/api/docs", openapi_url="/api/openapi.json")
+# Paese da caricare all'avvio se i suoi dati mancano. Stringa vuota: nessun caricamento automatico.
+AUTOLOAD = os.environ.get("DC_MONITOR_AUTOLOAD", "IT").strip().upper()
+
+# Stato del caricamento automatico: "fermo", "in corso", "pronto" oppure "errore".
+load_status = {"state": "fermo", "country": None, "message": ""}
+
+
+def autoload(country: str, data_dir: Path, runner=pipeline_run.run) -> None:
+    """Esegue la pipeline per un paese e registra l'esito. Non solleva eccezioni."""
+    load_status.update(state="in corso", country=country, message="")
+    try:
+        runner(country, NATIONAL_IT_MW.get(country), data_dir)
+        load_status.update(state="pronto")
+    except (Exception, SystemExit) as e:  # la pipeline esce con SystemExit sugli argomenti non validi
+        load_status.update(state="errore", message=str(e)[:500])
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if AUTOLOAD and not (DATA / f"summary_{AUTOLOAD}.json").is_file():
+        threading.Thread(target=autoload, args=(AUTOLOAD, DATA), daemon=True).start()
+    yield
+
+
+app = FastAPI(title="dc-monitor", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -50,6 +83,11 @@ Country = PathParam(pattern=r"^[A-Za-z]{2}$", description="ISO 3166-1 alpha-2")
 @app.get("/api/countries")
 def countries() -> list[str]:
     return sorted(p.stem.removeprefix("summary_") for p in DATA.glob("summary_??.json"))
+
+
+@app.get("/api/status")
+def status() -> dict:
+    return dict(load_status)
 
 
 @app.get("/api/countries/{country}/sites")
