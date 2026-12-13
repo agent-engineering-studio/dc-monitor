@@ -42,6 +42,18 @@ class Assumptions:
 
 HOURS_PER_YEAR = 8760
 
+# Generazione in loco (issue #6). Un generatore o un impianto OSM viene associato al data center
+# che lo contiene oppure, se è fuori, al sito il cui perimetro è più vicino entro questa distanza.
+ONSITE_MAX_DISTANCE_M = 300.0
+# Valori di generator:source / plant:source che indicano combustione, cioè emissioni dirette in loco.
+COMBUSTION_SOURCES = frozenset({"gas", "diesel", "oil", "gasoline", "biogas", "biomass", "coal", "waste"})
+# Un impianto (power=plant) con potenza dichiarata in OSM sopra questa soglia è una centrale che
+# alimenta la rete, non generazione al servizio del data center, anche se gli è accanto.
+# Caso osservato il 13/12/2026: la centrale a gas Enipower di Ferrera Erbognone (1030 MW).
+GRID_PLANT_MIN_MW = 100.0
+# Fonti che non emettono in loco.
+RENEWABLE_SOURCES = frozenset({"solar", "wind", "hydro"})
+
 # Potenza IT installata per paese (MW), usata per la calibrazione quando l'API carica
 # i dati da sola all'avvio. È un dato esterno fornito a mano, non una stima del modello.
 # IT: Osservatorio Data Center del Politecnico di Milano, 609 MW IT installati nel 2025.
