@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data center e emissioni</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -60,7 +60,8 @@
   <main id="map" aria-label="Mappa dei data center"></main>
   <p id="status" role="status"></p>
 
-  <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="app.js"></script>
+  <script src="vendor/pmtiles/pmtiles.js"></script>
+  <script src="vendor/basemaps/basemaps.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

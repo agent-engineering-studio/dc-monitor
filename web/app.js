@@ -1,5 +1,8 @@
 /* Mappa dei data center. I testi che arrivano da OpenStreetMap (nome, operatore)
-   sono scritti da chiunque: entrano nella pagina solo come testo, mai come HTML. */
+   sono scritti da chiunque: entrano nella pagina solo come testo, mai come HTML.
+   Sfondo: MapLibre con tile vettoriali PMTiles serviti in proprio, oppure i tile OSM in sviluppo. */
+import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
+
 (function () {
   "use strict";
   const n0 = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
@@ -33,12 +36,67 @@
   const $ = (id) => document.getElementById(id);
   let current = null;
 
-  const map = L.map("map", { preferCanvas: true }).setView([42.5, 12.5], 6);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map);
-  const layer = L.layerGroup().addTo(map);
+  // Attribuzioni: testo fisso scritto qui, non dati esterni.
+  const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+
+  function basemapStyle(cfg) {
+    const origin = window.location.origin;
+    if (cfg.basemap === "pmtiles") {
+      const protocol = new window.pmtiles.Protocol();
+      maplibregl.addProtocol("pmtiles", protocol.tile);
+      return {
+        version: 8,
+        glyphs: origin + "/vendor/basemaps/fonts/{fontstack}/{range}.pbf",
+        sprite: origin + "/vendor/basemaps/sprites/grayscale",
+        sources: {
+          protomaps: {
+            type: "vector", url: "pmtiles://" + origin + cfg.pmtiles_url,
+            attribution: '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> ' + OSM_ATTR,
+          },
+        },
+        layers: window.basemaps.layers("protomaps", window.basemaps.namedFlavor("grayscale"), { lang: "it" }),
+      };
+    }
+    return {
+      version: 8,
+      sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: OSM_ATTR } },
+      layers: [{ id: "osm", type: "raster", source: "osm" }],
+    };
+  }
+
+  let map = null, mapReady = null;
+  const byId = new Map();
+  const EMPTY = { type: "FeatureCollection", features: [] };
+
+  async function createMap() {
+    let cfg = { basemap: "osm" };
+    try { cfg = await getJson("/api/config"); } catch (e) { /* in assenza di configurazione: tile OSM */ }
+    map = new maplibregl.Map({
+      container: "map", style: basemapStyle(cfg), center: [12.5, 42.5], zoom: 5, attributionControl: false,
+    });
+    // Attribuzione sempre aperta, a ogni livello di zoom.
+    map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    mapReady = new Promise((resolve) => map.on("load", resolve)).then(() => {
+      map.addSource("sites", { type: "geojson", data: EMPTY });
+      map.addLayer({
+        id: "sites", type: "circle", source: "sites",
+        layout: { "circle-sort-key": ["-", 0, ["get", "_t"]] },   // i cerchi grandi sotto, i piccoli sopra
+        paint: {
+          "circle-radius": ["get", "_r"], "circle-color": ["get", "_color"], "circle-opacity": 0.55,
+          "circle-stroke-color": ["get", "_color"], "circle-stroke-width": 1,
+        },
+      });
+      map.on("click", "sites", (e) => {
+        const f = e.features && e.features[0];
+        const p = f && byId.get(f.properties.id);
+        if (!p) return;
+        new maplibregl.Popup({ maxWidth: "340px" }).setLngLat(f.geometry.coordinates).setDOMContent(popup(p)).addTo(map);
+      });
+      map.on("mouseenter", "sites", () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", "sites", () => { map.getCanvas().style.cursor = ""; });
+    });
+  }
 
   function el(tag, text, cls) {
     const e = document.createElement(tag);
@@ -121,20 +179,24 @@
     });
   }
 
-  function draw(fit) {
-    layer.clearLayers();
+  async function draw(fit) {
+    await mapReady;
     const feats = current.sites.features.slice().sort((a, b) => b.properties.tco2_y.central - a.properties.tco2_y.central);
     const max = feats.length && feats[0].properties.tco2_y.central > 0 ? feats[0].properties.tco2_y.central : 1;
-    const pts = [];
-    feats.forEach((f) => {
-      const p = f.properties, [lon, lat] = f.geometry.coordinates, color = colorOf(p);
-      L.circleMarker([lat, lon], {
-        radius: 4 + 22 * Math.sqrt(p.tco2_y.central / max),
-        color: color, weight: 1, fillColor: color, fillOpacity: 0.55,
-      }).bindPopup(() => popup(p), { maxWidth: 340 }).addTo(layer);
-      pts.push([lat, lon]);
+    byId.clear();
+    const bounds = new maplibregl.LngLatBounds();
+    // Le proprietà annidate non sopravvivono al motore della mappa: si passano valori piatti e si tiene l'originale per id.
+    const flat = feats.map((f) => {
+      const p = f.properties;
+      byId.set(p.id, p);
+      bounds.extend(f.geometry.coordinates);
+      return {
+        type: "Feature", geometry: f.geometry,
+        properties: { id: p.id, _t: p.tco2_y.central, _r: 4 + 22 * Math.sqrt(p.tco2_y.central / max), _color: colorOf(p) },
+      };
     });
-    if (fit && pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 12 });
+    map.getSource("sites").setData({ type: "FeatureCollection", features: flat });
+    if (fit && flat.length) map.fitBounds(bounds, { padding: 40, maxZoom: 12 });
     legend();
   }
 
@@ -202,6 +264,7 @@
   }
 
   (async function init() {
+    await createMap();
     const select = $("country");
     $("colorby").addEventListener("change", () => { if (current) draw(false); });
     let list = [];

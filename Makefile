@@ -5,6 +5,7 @@
 #   make down       ferma e rimuove i contenitori
 #   make test       esegue i test nel contenitore (senza rete)
 #   make pipeline   esegue la pipeline per un paese, es. make pipeline COUNTRY=IT NATIONAL_MW=609
+#   make tiles      scarica lo sfondo della mappa (PMTiles) per l'area BBOX fino a MAXZOOM
 
 COMPOSE     ?= docker compose
 PORT        ?= 8000
@@ -13,10 +14,16 @@ NATIONAL_MW ?=
 # Argomenti in più per la pipeline, es. ARGS="--verify"
 ARGS        ?=
 
+# Sfondo della mappa: estratto della build Protomaps, Italia fino allo zoom 12 (circa 585 MB).
+PROTOMAPS_BUILD ?= 20261212
+BBOX            ?= 6.6,35.4,18.6,47.1
+MAXZOOM         ?= 12
+PMTILES_IMAGE   ?= protomaps/go-pmtiles:v1.31.2
+
 export PORT
 
 .DEFAULT_GOAL := help
-.PHONY: help build run down test pipeline logs smoke
+.PHONY: help build run down test pipeline logs smoke tiles
 
 help:
 	@sed -n 's/^#   //p' $(MAKEFILE_LIST)
@@ -36,6 +43,11 @@ test: build
 
 pipeline: build
 	$(COMPOSE) run --rm pipeline --country $(COUNTRY) $(if $(NATIONAL_MW),--national-mw $(NATIONAL_MW)) $(ARGS)
+
+tiles:
+	mkdir -p data/tiles
+	docker run --rm -v "$(CURDIR)/data/tiles:/out" $(PMTILES_IMAGE) extract \
+		https://build.protomaps.com/$(PROTOMAPS_BUILD).pmtiles /out/basemap.pmtiles --bbox=$(BBOX) --maxzoom=$(MAXZOOM)
 
 logs:
 	$(COMPOSE) logs -f web

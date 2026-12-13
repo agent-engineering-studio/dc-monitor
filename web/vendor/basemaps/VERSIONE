@@ -1,0 +1,3 @@
+@protomaps/basemaps 5.7.2 (dist/basemaps.js), da npm. Licenza dichiarata nel package.json: BSD-3-Clause.
+fonts/: Noto Sans da protomaps/basemaps-assets, SIL Open Font License (fonts/OFL.txt); solo gli intervalli 0-255, 256-511, 8192-8447.
+sprites/: grayscale v4 da protomaps/basemaps-assets, derivati dalle icone MIT di tangrams/icons (https://github.com/tangrams/icons/blob/master/LICENSE.md).
