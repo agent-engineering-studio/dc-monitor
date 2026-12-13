@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import carbon, osm, s5p, verify
-from .config import COMBUSTION_SOURCES, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
+from .config import COMBUSTION_SOURCES, DATA_LICENSE, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,15 +69,30 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         "carbon_intensity_g_kwh": ci, "carbon_intensity_year": ci_year,
         **meta, **summary,
         "verification": verification,
-        "assumptions": a.to_dict(), "sources": SOURCES,
+        "assumptions": a.to_dict(),
+        "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
+                                national_mw is not None, verification),
+        "license": DATA_LICENSE,
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
     }
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / f"sites_{country}.geojson").write_text(
-        json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False), encoding="utf-8")
+    collection = {"type": "FeatureCollection", "license": DATA_LICENSE, "sources": summary["sources"], "features": features}
+    (out_dir / f"sites_{country}.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
     (out_dir / f"summary_{country}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     return summary
+
+
+def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrated: bool, verification: dict) -> list[dict]:
+    """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
+    out = [{**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None},
+           {**SOURCES["carbon_intensity"], "read_at": carbon_read_at}]
+    if calibrated:
+        out.append(dict(SOURCES["national_it_mw"]))
+    if verification.get("performed"):
+        out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
+                    "attribution": f'{SOURCES["copernicus"]["attribution"]} ({verification["from"][:4]}-{verification["to"][:4]})'})
+    return out
 
 
 def main() -> None:

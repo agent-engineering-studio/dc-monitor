@@ -59,8 +59,36 @@ RENEWABLE_SOURCES = frozenset({"solar", "wind", "hydro"})
 # IT: Osservatorio Data Center del Politecnico di Milano, 609 MW IT installati nel 2025.
 NATIONAL_IT_MW = {"IT": 609.0}
 
+# Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.
+# Le formule di attribuzione sono quelle indicate dai titolari; non sono un parere legale (issue #8).
 SOURCES = {
-    "sites": "© OpenStreetMap contributors (ODbL) via Overpass API",
-    "carbon_intensity": "Ember, Yearly Electricity Data (CC BY 4.0), via Our World in Data energy dataset",
-    "no2": "Copernicus Sentinel-5P TROPOMI L2 NO2, Copernicus Data Space Ecosystem",
+    "osm": {
+        "name": "OpenStreetMap, via Overpass API",
+        "license": "ODbL 1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "attribution": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright",
+    },
+    "carbon_intensity": {
+        "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
+        "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Ember (2025); Our World in Data", "url": "https://github.com/owid/energy-data",
+    },
+    "national_it_mw": {
+        "name": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT)",
+        "license": "dato citato, fornito a mano", "license_url": "",
+        "attribution": "Politecnico di Milano, Osservatorio Data Center", "url": "https://www.osservatori.net/",
+        "read_at": "2026-12-12",
+    },
+    "copernicus": {
+        "name": "Copernicus Sentinel-2 L2A e Sentinel-5P L2, Copernicus Data Space Ecosystem",
+        "license": "Dati Copernicus aperti e gratuiti",
+        "license_url": "https://dataspace.copernicus.eu/terms-and-conditions",
+        "attribution": "Contiene dati Copernicus Sentinel modificati", "url": "https://dataspace.copernicus.eu/",
+    },
+}
+
+# Licenze di ciò che questo progetto pubblica. Il file dei siti deriva da OpenStreetMap: per la
+# clausola share-alike della ODbL va rilasciato sotto ODbL.
+DATA_LICENSE = {
+    "license": "ODbL 1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "notice": "Stime di dc-monitor derivate da OpenStreetMap. Le emissioni sono stimate, non misurate.",
 }

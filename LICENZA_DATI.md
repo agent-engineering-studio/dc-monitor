@@ -1,0 +1,25 @@
+# Licenza dei dati
+
+Il codice di dc-monitor è rilasciato sotto licenza MIT (file `LICENSE`). I dati che il progetto produce hanno una licenza diversa, perché derivano da fonti con licenze proprie.
+
+## Dati prodotti
+
+I file dei siti (`sites_XX.geojson`, il CSV e il pacchetto scaricabile) sono una base di dati derivata da OpenStreetMap. La Open Database License richiede che una base di dati derivata e resa pubblica sia rilasciata con la stessa licenza: questi file sono quindi pubblicati sotto **ODbL 1.0** (https://opendatacommons.org/licenses/odbl/1-0/). Si possono usare, modificare e ridistribuire, anche a fini commerciali, citando la fonte e mantenendo la licenza.
+
+Il riepilogo nazionale (`summary_XX.json`) è pubblicato con la stessa licenza, per semplicità e perché contiene conteggi derivati da OpenStreetMap.
+
+Le mappe e le immagini prodotte dal sito sono opere prodotte ai sensi della ODbL: richiedono l'attribuzione «© OpenStreetMap contributors», sempre visibile sulla mappa.
+
+## Fonti e attribuzioni richieste
+
+- OpenStreetMap, ODbL 1.0: «© OpenStreetMap contributors», con link a https://www.openstreetmap.org/copyright.
+- Ember, Yearly Electricity Data, letto dal dataset energia di Our World in Data, CC BY 4.0: citazione di Ember e di Our World in Data.
+- Osservatorio Data Center del Politecnico di Milano: un solo valore, il totale nazionale di potenza IT, citato con la fonte.
+- Copernicus Sentinel-2 e Sentinel-5P, solo quando è eseguita la verifica satellitare: «Contiene dati Copernicus Sentinel modificati [anni]».
+- Leaflet, BSD a due clausole, licenza in `web/vendor/leaflet/LICENSE`.
+
+Ogni esecuzione della pipeline scrive nel riepilogo e nel file dei siti le fonti effettivamente usate, con licenza e data di lettura. Il pacchetto scaricabile contiene un file `LICENZA.txt` con le stesse informazioni.
+
+## Avvertenza
+
+Queste valutazioni sono state scritte per il progetto e non sono un parere legale: prima di una pubblicazione con ampia diffusione vanno fatte verificare da chi ha competenza in materia.

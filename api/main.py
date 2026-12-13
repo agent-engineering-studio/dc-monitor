@@ -16,9 +16,10 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi import Path as PathParam
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from pipeline import export
 from pipeline import run as pipeline_run
 from pipeline.config import NATIONAL_IT_MW
 
@@ -99,6 +100,15 @@ def sites(country: str = Country) -> JSONResponse:
 @app.get("/api/countries/{country}/summary")
 def summary(country: str = Country) -> JSONResponse:
     return JSONResponse(_load(f"summary_{country.upper()}.json"))
+
+
+@app.get("/api/countries/{country}/download")
+def download(country: str = Country) -> Response:
+    """Pacchetto ZIP con CSV, GeoJSON, riepilogo e licenza dei dati."""
+    c = country.upper()
+    body = export.package(c, _load(f"sites_{c}.geojson"), _load(f"summary_{c}.json"))
+    return Response(body, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="dc-monitor_{c}.zip"'})
 
 
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

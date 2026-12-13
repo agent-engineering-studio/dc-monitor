@@ -33,6 +33,16 @@ def ensure_dataset(cache_dir: Path) -> Path:
     return path
 
 
+def dataset_read_at(cache_dir: Path) -> str | None:
+    """Data in cui il dataset è stato scaricato, cioè letto, dalla fonte (AAAA-MM-GG)."""
+    path = cache_dir / "owid-energy-data.csv"
+    if not path.exists():
+        return None
+    from datetime import UTC, datetime
+
+    return datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
+
+
 def carbon_intensity(iso2: str, cache_dir: Path) -> tuple[float, int]:
     """Ritorna (gCO2/kWh, anno) per l'ultimo anno disponibile."""
     iso3 = iso2_to_iso3(iso2)

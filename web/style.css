@@ -36,6 +36,10 @@ select:focus-visible { outline: 2px solid var(--media); outline-offset: 2px; }
 .legend li { align-items: flex-start; }
 .legend .dot { margin-top: 5px; }
 
+footer a { color: var(--media); }
+footer .links { font-size: 13px; }
+.sources { margin: 0 0 8px; padding-left: 16px; }
+.sources li { margin-bottom: 4px; }
 footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 #status { position: fixed; right: 16px; bottom: 16px; margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; z-index: 1000; }
 #status:empty { display: none; }
@@ -55,3 +59,15 @@ footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
   #panel { overflow: visible; border-right: 0; border-top: 1px solid var(--line); }
   .big { font-size: 38px; }
 }
+
+/* Pagina di metodologia */
+body.doc { display: block; height: auto; }
+.article { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+.article h1 { font-size: 30px; margin: 16px 0 12px; }
+.article h2 { font-size: 13px; margin-top: 34px; }
+.article p, .article li { font-size: 16px; line-height: 1.6; }
+.article li { margin-bottom: 6px; }
+.article a { color: var(--media); }
+.article .lead { font-size: 18px; }
+.article .formula { padding: 12px 14px; border-left: 3px solid var(--accent); background: #fff; }
+.article .muted { color: var(--muted); font-size: 13px; margin-top: 32px; }
