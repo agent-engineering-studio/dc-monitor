@@ -71,7 +71,7 @@ jobs:
           python -m pipeline.run --country IT --national-mw 609 --overpass-json tests/fixtures/overpass_IT_2026-12-13.json --out data || true
           uvicorn api.main:app --host 127.0.0.1 --port 8000 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/countries && break; sleep 1; done
-      - uses: stackhawk/hawkscan-action@v2
+      - uses: stackhawk/hawkscan-action@v3
         with:
           apiKey: ${{ secrets.HAWK_API_KEY }}
         env:
