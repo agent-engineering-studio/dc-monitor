@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import carbon, osm, s5p, verify
-from .config import SOURCES, Assumptions
+from .config import COMBUSTION_SOURCES, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +28,14 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     a, rules = Assumptions(), rules or verify.Rules()
     raw = json.loads(overpass_json.read_text(encoding="utf-8")) if overpass_json else osm.fetch(country)
     sites, meta = osm.parse(raw)
+    generators = osm.parse_generators(raw)
+    meta["onsite_generators"] = {
+        "osm_objects": len(generators),
+        "attached": osm.attach_generation(sites, generators, ONSITE_MAX_DISTANCE_M, COMBUSTION_SOURCES, RENEWABLE_SOURCES),
+        "sites_with_combustion": sum(1 for s in sites if s.onsite and s.onsite["combustion"]),
+        "sites_next_to_grid_plant": sum(1 for s in sites if s.onsite and s.onsite.get("nearby_grid_plants")),
+        "max_distance_m": ONSITE_MAX_DISTANCE_M,
+    }
     if not sites:
         print(f"ATTENZIONE: nessun data center trovato in OSM per {country}: la mappa sarà vuota.")
     ci, ci_year = carbon.carbon_intensity(country, out_dir / "cache")
@@ -47,7 +55,9 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         for f in features:
             b = buildings[f["properties"]["id"]]
             n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito"})
-            f["properties"]["verification"] = {"status": verify.status(b, n), "building": b, "no2": n}
+            st = verify.status(b, n)
+            f["properties"]["verification"] = {"status": st, "building": b, "no2": n,
+                                               "note": verify.onsite_note(st, f["properties"]["onsite_generation"])}
         counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
         verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict()}
     else:

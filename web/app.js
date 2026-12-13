@@ -50,6 +50,13 @@
   const scheme = () => SCHEMES[$("colorby").value] || SCHEMES.confidence;
   const colorOf = (p) => (scheme().items.find((i) => i[0] === scheme().key(p)) || [0, NEUTRAL])[1];
 
+  const CLASS = { combustione: "a combustione", rinnovabile: "rinnovabili", altro: "altre fonti", "non indicata": "fonte non indicata" };
+  const onsiteText = (g) => {
+    const parts = Object.entries(g.by_class).map(([c, n]) => n + " " + (CLASS[c] || c));
+    if (g.nearby_grid_plants) parts.push(g.nearby_grid_plants.length + " centrale di rete accanto");
+    return parts.join(", ");
+  };
+
   function popup(p) {
     const box = el("div", undefined, "popup");
     box.append(el("h3", p.name || "Data center senza nome"));
@@ -62,6 +69,8 @@
       ["Mappato come", KIND[p.kind] + (p.footprint_m2 ? ", " + n0.format(p.footprint_m2) + " m²" : "")],
       ["Affidabilità della stima", p.confidence],
     ];
+    const g = p.onsite_generation;
+    rows.push(["Generazione in loco (OSM)", g ? onsiteText(g) : "nessun generatore mappato"]);
     const v = p.verification;
     if (v) {
       rows.push(["Stato di verifica", v.status]);
@@ -71,6 +80,16 @@
     const table = el("table");
     rows.forEach(([k, val]) => { const tr = el("tr"); tr.append(el("td", k), el("td", val)); table.append(tr); });
     box.append(table);
+    if (g && g.combustion) {
+      box.append(el("p", "Generatori a combustione mappati in OSM: la stima da rete non contiene le loro emissioni dirette. " +
+        "OSM di solito non distingue i gruppi di emergenza, che funzionano poche ore l'anno, dalla generazione continua.", "note"));
+    }
+    if (g && g.nearby_grid_plants) {
+      box.append(el("p", "Accanto al sito c'è una centrale che alimenta la rete (" + g.nearby_grid_plants.map((c) => c.output || c.source).join(", ") +
+        "): non è contata come generazione del data center.", "note"));
+    }
+    if (!g) box.append(el("p", "L'assenza di generatori in OSM non prova l'assenza di generazione in loco.", "note"));
+    if (v && v.note) box.append(el("p", "Attenzione: " + v.note + ".", "note"));
     if (v) {
       box.append(el("p", "Edificio: " + v.building.reason + ". NO₂: " + v.no2.reason + ".", "note"));
       box.append(el("p", "Il satellite controlla gli ingredienti della stima, non misura le emissioni del sito.", "note"));

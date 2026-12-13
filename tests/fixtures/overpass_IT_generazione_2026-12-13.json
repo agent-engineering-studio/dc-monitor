@@ -1,0 +1,2041 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-13T19:01:36Z",
+    "timestamp_areas_base": "2026-12-13T16:46:33Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 5516773584,
+  "lat": 41.0738326,
+  "lon": 14.3514309,
+  "tags": {
+    "name": "Archivio di Stato di Caserta",
+    "operator": "Ministero dei Beni e delle Attività Culturali",
+    "telecom": "data_center",
+    "wikidata": "Q45031328"
+  }
+},
+{
+  "type": "node",
+  "id": 6697593261,
+  "lat": 41.8326891,
+  "lon": 12.4696421,
+  "tags": {
+    "addr:city": "Roma",
+    "addr:housenumber": "570",
+    "addr:postcode": "00144",
+    "addr:street": "Cristoforo Colombo",
+    "government": "it",
+    "name": "Data center Roma Capitale",
+    "office": "government",
+    "operator": "Roma Capitale",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 6835335762,
+  "lat": 45.1466700,
+  "lon": 10.7986550,
+  "tags": {
+    "addr:city": "Mantova",
+    "addr:housenumber": "5a",
+    "addr:postcode": "46100",
+    "addr:street": "Via Leopoldo Camillo Volta",
+    "check_date:currency:XBT": "2023-07-18",
+    "currency:XBT": "yes",
+    "description": "Soluzioni blockchain e mining.",
+    "name": "Bitviking",
+    "telecom": "data_center",
+    "website": "https://www.bitviking.it"
+  }
+},
+{
+  "type": "node",
+  "id": 7500843901,
+  "lat": 45.5533101,
+  "lon": 10.7851513,
+  "tags": {
+    "addr:city": "Affi",
+    "addr:housenumber": "4",
+    "addr:postcode": "37010",
+    "addr:street": "Via Giovanni Pascoli",
+    "name": "4ServiceSolutions",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 10177608934,
+  "lat": 45.4803058,
+  "lon": 9.0669035,
+  "tags": {
+    "addr:city": "Settimo Milanese",
+    "addr:street": "Via Enrico Fermi",
+    "name": "Avalon 2",
+    "operator": "Irideos",
+    "telecom": "data_center",
+    "website": "https://irideos.it/avalon2/"
+  }
+},
+{
+  "type": "node",
+  "id": 10206899831,
+  "lat": 44.5200976,
+  "lon": 11.3602024,
+  "tags": {
+    "name": "ECMWF - Centro Meteo Europeo",
+    "operator": "ECMWF",
+    "source": "https://fesr.regione.emilia-romagna.it/notizie/2021/settembre/data-valley-inaugurato-a-bologna-il-data-centre-del-centro-meteo-europeo",
+    "start_date": "2021-09-14",
+    "telecom": "data_center",
+    "website": "https://www.ecmwf.int/"
+  }
+},
+{
+  "type": "node",
+  "id": 10206899878,
+  "lat": 44.5204376,
+  "lon": 11.3594255,
+  "tags": {
+    "name": "Supercalcolatore Leonardo - Rete EuroHPC",
+    "operator": "Cineca",
+    "start_date": "2022-11-24",
+    "telecom": "data_center",
+    "website": "https://www.cineca.it/temi-caldi/Leonardo",
+    "wikidata": "Q65128414",
+    "wikipedia": "it:Leonardo (supercomputer)"
+  }
+},
+{
+  "type": "node",
+  "id": 10316973933,
+  "lat": 44.9932897,
+  "lon": 9.0056723,
+  "tags": {
+    "office": "telecommunication",
+    "operator": "TIM",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 10648561696,
+  "lat": 44.4863295,
+  "lon": 11.2597819,
+  "tags": {
+    "name": "Leonardo (supercomputer)",
+    "operator": "CINECA",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 10852549720,
+  "lat": 43.1968639,
+  "lon": 13.7879854,
+  "tags": {
+    "addr:city": "Porto San Giorgio",
+    "addr:housenumber": "25",
+    "addr:postcode": "63822",
+    "addr:street": "via Abruzzo",
+    "check_date": "2024-10-08",
+    "check_date:currency:XBT": "2024-10-08",
+    "currency:XBT": "yes",
+    "email": "betasrls01@gmail.com",
+    "name": "Studio BETA SRLS",
+    "opening_hours": "Mo-Fr 09:00-17:00",
+    "payment:onchain": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 11005419206,
+  "lat": 41.1219805,
+  "lon": 14.7715649,
+  "tags": {
+    "name": "Arpac",
+    "operator": "Arpac",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 11822939313,
+  "lat": 43.3227460,
+  "lon": 11.3285849,
+  "tags": {
+    "addr:city": "Siena",
+    "addr:housenumber": "87",
+    "addr:postcode": "53100",
+    "addr:street": "Via dei Montanini",
+    "name": "E. D. Accounting Siena",
+    "phone": "+39 0577 223522",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 11936920287,
+  "lat": 40.0199368,
+  "lon": 15.3886045,
+  "tags": {
+    "name": "InfreschiLab",
+    "operator": "Andrea",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 11977700812,
+  "lat": 43.5548424,
+  "lon": 12.1124729,
+  "tags": {
+    "addr:city": "Sansepolcro",
+    "addr:housenumber": "11",
+    "addr:street": "Via Alcide De Gasperi",
+    "name": "WinEuropa",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 11985791319,
+  "lat": 43.3206577,
+  "lon": 11.3276282,
+  "tags": {
+    "addr:city": "Siena",
+    "addr:housenumber": "41",
+    "addr:postcode": "53100",
+    "addr:street": "Via del Paradiso",
+    "name": "Centro Elab. Dati Catocci Bianciardi",
+    "operator": "Bari Bianciardi Vanni",
+    "phone": "+39 0577 40209",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 12075162382,
+  "lat": 45.4291278,
+  "lon": 9.3865357,
+  "tags": {
+    "name": "Microsoft",
+    "operator": "Microsoft",
+    "operator:wikidata": "Q2283",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 12164505455,
+  "lat": 44.7105051,
+  "lon": 10.6413004,
+  "tags": {
+    "name": "iZOOM.it",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 12314969438,
+  "lat": 44.6937255,
+  "lon": 10.6468198,
+  "tags": {
+    "name": "Studio Delta Srl",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 12334997012,
+  "lat": 44.7093243,
+  "lon": 10.6377014,
+  "tags": {
+    "name": "Tecnodati (S.R.L.)",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 12886503841,
+  "lat": 44.4997626,
+  "lon": 11.4064771,
+  "tags": {
+    "name": "Noovle",
+    "operator": "TIM",
+    "operator:wikidata": "Q144617",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 13398669438,
+  "lat": 44.4268680,
+  "lon": 8.9502082,
+  "tags": {
+    "addr:city": "Genova",
+    "addr:housenumber": "14/A",
+    "addr:postcode": "16141",
+    "addr:street": "Lungobisagno Istria",
+    "name": "Equinix Genoa GN1",
+    "operator": "Equinix",
+    "operator:wikidata": "Q851641",
+    "ref": "Equinix Genoa GN1",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 13604079390,
+  "lat": 44.2080201,
+  "lon": 9.9690688,
+  "tags": {
+    "addr:city": "Aulla",
+    "addr:housenumber": "25",
+    "addr:postcode": "54011",
+    "addr:street": "Via Apua",
+    "contact:phone": "+39 0187 185 5877",
+    "name": "Wi-Fi Communication Aulla",
+    "office": "it",
+    "shop": "computer",
+    "telecom": "data_center",
+    "website": "https://www.wifi-communication.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13977247791,
+  "lat": 46.2994970,
+  "lon": 11.0860885,
+  "tags": {
+    "contact:email": "info@trentinodatamine.it",
+    "description": "Il primo datacenter al mondo realizzato in una miniera in attività. Realizzato da un consorzio tra Università di Trento e aziende e finanziato da fondi PNRR.",
+    "name": "Intacture",
+    "operator": "TRENTINO DATAMINE S.r.l.",
+    "source": "https://www.nextme.it/trentino-inaugurato-il-data-center-sotterraneo-piu-innovativo-deuropa/",
+    "telecom": "data_center",
+    "website": "https://www.intacture.it/"
+  }
+},
+{
+  "type": "node",
+  "id": 14001114873,
+  "lat": 45.6269363,
+  "lon": 8.7028275,
+  "tags": {
+    "name": "Factory Software | AVEVA Select Italia",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "node",
+  "id": 14197434950,
+  "lat": 45.7097851,
+  "lon": 12.3071484,
+  "tags": {
+    "addr:city": "Vacil",
+    "addr:housenumber": "7",
+    "addr:postcode": "31030",
+    "addr:street": "Via delle Industrie",
+    "name": "Enex Technologies S.r.l.",
+    "phone": "+39 0422 605311",
+    "telecom": "data_center",
+    "website": "http://www.enextechnologies.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 14316041443,
+  "lat": 45.7331787,
+  "lon": 11.5209929,
+  "tags": {
+    "name": "Sava di Valerio Francesca & C. SAS",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 45840658,
+  "bounds": {
+    "minlat": 43.4766667,
+    "minlon": 11.8499081,
+    "maxlat": 43.4769935,
+    "maxlon": 11.8504140
+  },
+  "geometry": [
+    { "lat": 43.4769935, "lon": 11.8499668 },
+    { "lat": 43.4767207, "lon": 11.8499081 },
+    { "lat": 43.4766930, "lon": 11.8501530 },
+    { "lat": 43.4766667, "lon": 11.8503847 },
+    { "lat": 43.4768029, "lon": 11.8504140 },
+    { "lat": 43.4769935, "lon": 11.8499668 }
+  ],
+  "tags": {
+    "addr:city": "Arezzo",
+    "addr:country": "IT",
+    "addr:housenumber": "8",
+    "addr:postcode": "52100",
+    "addr:street": "Via Sergio Ramelli",
+    "building": "yes",
+    "name": "Data Center Aruba IT2",
+    "operator": "Aruba s.p.a.",
+    "source": "https://www.datacenter.it/data-center-aruba/italia-arezzo-dc-it2.aspx",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 53189075,
+  "bounds": {
+    "minlat": 46.0844885,
+    "minlon": 11.1149292,
+    "maxlat": 46.0848116,
+    "maxlon": 11.1152318
+  },
+  "geometry": [
+    { "lat": 46.0847617, "lon": 11.1149553 },
+    { "lat": 46.0844959, "lon": 11.1149292 },
+    { "lat": 46.0844885, "lon": 11.1150859 },
+    { "lat": 46.0845576, "lon": 11.1150927 },
+    { "lat": 46.0845522, "lon": 11.1152069 },
+    { "lat": 46.0848049, "lon": 11.1152318 },
+    { "lat": 46.0848116, "lon": 11.1150895 },
+    { "lat": 46.0847556, "lon": 11.1150839 },
+    { "lat": 46.0847617, "lon": 11.1149553 }
+  ],
+  "tags": {
+    "building": "data_center",
+    "name": "Centrale TIM Trento Nord",
+    "operator": "TIM",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 59973122,
+  "bounds": {
+    "minlat": 45.3538661,
+    "minlon": 9.1469872,
+    "maxlat": 45.3542477,
+    "maxlon": 9.1476773
+  },
+  "geometry": [
+    { "lat": 45.3541258, "lon": 9.1469872 },
+    { "lat": 45.3542477, "lon": 9.1472889 },
+    { "lat": 45.3541500, "lon": 9.1473689 },
+    { "lat": 45.3542039, "lon": 9.1475012 },
+    { "lat": 45.3539906, "lon": 9.1476773 },
+    { "lat": 45.3538661, "lon": 9.1473718 },
+    { "lat": 45.3539513, "lon": 9.1473015 },
+    { "lat": 45.3538992, "lon": 9.1471726 },
+    { "lat": 45.3541258, "lon": 9.1469872 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Equinix Milan ML3",
+    "operator": "Equinix",
+    "operator:wikidata": "Q851641",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 79191279,
+  "bounds": {
+    "minlat": 44.4010423,
+    "minlon": 8.9823867,
+    "maxlat": 44.4014822,
+    "maxlon": 8.9830055
+  },
+  "geometry": [
+    { "lat": 44.4014822, "lon": 8.9825251 },
+    { "lat": 44.4013853, "lon": 8.9830055 },
+    { "lat": 44.4010423, "lon": 8.9828724 },
+    { "lat": 44.4011380, "lon": 8.9823867 },
+    { "lat": 44.4014822, "lon": 8.9825251 }
+  ],
+  "tags": {
+    "building": "data_center",
+    "building:levels": "5",
+    "name": "Quadrivium QGEN01",
+    "operator": "Quadrivium Digital",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 86005985,
+  "bounds": {
+    "minlat": 45.4477096,
+    "minlon": 9.1201192,
+    "maxlat": 45.4485639,
+    "maxlon": 9.1211210
+  },
+  "geometry": [
+    { "lat": 45.4483776, "lon": 9.1201192 },
+    { "lat": 45.4482507, "lon": 9.1202106 },
+    { "lat": 45.4480662, "lon": 9.1203397 },
+    { "lat": 45.4478722, "lon": 9.1204784 },
+    { "lat": 45.4477096, "lon": 9.1205933 },
+    { "lat": 45.4478940, "lon": 9.1211210 },
+    { "lat": 45.4485639, "lon": 9.1206429 },
+    { "lat": 45.4483776, "lon": 9.1201192 }
+  ],
+  "tags": {
+    "building": "data_center",
+    "name": "Avalon 3",
+    "operator": "Retelit",
+    "start_date": "2022-11-11",
+    "telecom": "data_center",
+    "website": "https://www.avaloncampus.it/avalon3/"
+  }
+},
+{
+  "type": "way",
+  "id": 149066780,
+  "bounds": {
+    "minlat": 44.5195321,
+    "minlon": 11.3588295,
+    "maxlat": 44.5211529,
+    "maxlon": 11.3609000
+  },
+  "geometry": [
+    { "lat": 44.5199629, "lon": 11.3588295 },
+    { "lat": 44.5206751, "lon": 11.3592985 },
+    { "lat": 44.5209094, "lon": 11.3594527 },
+    { "lat": 44.5211529, "lon": 11.3596130 },
+    { "lat": 44.5207222, "lon": 11.3609000 },
+    { "lat": 44.5204786, "lon": 11.3607396 },
+    { "lat": 44.5202444, "lon": 11.3605854 },
+    { "lat": 44.5195321, "lon": 11.3601165 },
+    { "lat": 44.5199014, "lon": 11.3590131 },
+    { "lat": 44.5199629, "lon": 11.3588295 }
+  ],
+  "tags": {
+    "building": "yes",
+    "source": "Regione Emilia Romagna",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 182828550,
+  "bounds": {
+    "minlat": 43.4592782,
+    "minlon": 11.8378102,
+    "maxlat": 43.4599350,
+    "maxlon": 11.8383466
+  },
+  "geometry": [
+    { "lat": 43.4598775, "lon": 11.8378102 },
+    { "lat": 43.4599076, "lon": 11.8379927 },
+    { "lat": 43.4599350, "lon": 11.8381585 },
+    { "lat": 43.4593358, "lon": 11.8383466 },
+    { "lat": 43.4592782, "lon": 11.8379982 },
+    { "lat": 43.4598775, "lon": 11.8378102 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data Center Aruba IT1",
+    "operator": "Aruba s.p.a.",
+    "source": "PCN aerial 2006;https://www.datacenter.it/data-center-aruba/italia-arezzo-dc-it1.aspx",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 448297409,
+  "bounds": {
+    "minlat": 43.6576964,
+    "minlon": 10.3531377,
+    "maxlat": 43.6581281,
+    "maxlon": 10.3535570
+  },
+  "geometry": [
+    { "lat": 43.6581043, "lon": 10.3531377 },
+    { "lat": 43.6576964, "lon": 10.3531859 },
+    { "lat": 43.6577036, "lon": 10.3533029 },
+    { "lat": 43.6580119, "lon": 10.3532663 },
+    { "lat": 43.6580205, "lon": 10.3534040 },
+    { "lat": 43.6578283, "lon": 10.3534268 },
+    { "lat": 43.6578364, "lon": 10.3535570 },
+    { "lat": 43.6581281, "lon": 10.3535225 },
+    { "lat": 43.6581043, "lon": 10.3531377 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Green Data Center Università di Pisa - Edificio Server",
+    "operator": "Università di Pisa",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 466483564,
+  "bounds": {
+    "minlat": 45.6422479,
+    "minlon": 11.5747872,
+    "maxlat": 45.6424695,
+    "maxlon": 11.5750899
+  },
+  "geometry": [
+    { "lat": 45.6424695, "lon": 11.5748177 },
+    { "lat": 45.6424430, "lon": 11.5749951 },
+    { "lat": 45.6423804, "lon": 11.5749752 },
+    { "lat": 45.6423752, "lon": 11.5750071 },
+    { "lat": 45.6423484, "lon": 11.5749985 },
+    { "lat": 45.6423328, "lon": 11.5750899 },
+    { "lat": 45.6422479, "lon": 11.5750624 },
+    { "lat": 45.6422790, "lon": 11.5748824 },
+    { "lat": 45.6423594, "lon": 11.5749079 },
+    { "lat": 45.6423756, "lon": 11.5747872 },
+    { "lat": 45.6424695, "lon": 11.5748177 }
+  ],
+  "tags": {
+    "addr:city": "Dueville",
+    "addr:housenumber": "279",
+    "addr:street": "Via Marosticana",
+    "building": "office",
+    "name": "Set",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 524879451,
+  "bounds": {
+    "minlat": 45.3308541,
+    "minlon": 9.2049794,
+    "maxlat": 45.3315587,
+    "maxlon": 9.2071410
+  },
+  "geometry": [
+    { "lat": 45.3315477, "lon": 9.2071410 },
+    { "lat": 45.3315587, "lon": 9.2049867 },
+    { "lat": 45.3308653, "lon": 9.2049794 },
+    { "lat": 45.3308541, "lon": 9.2071338 },
+    { "lat": 45.3315477, "lon": 9.2071410 }
+  ],
+  "tags": {
+    "building": "data_center",
+    "name": "Stack Infrastructure",
+    "operator": "Stack Infrastructure",
+    "operator:wikidata": "Q115477173",
+    "ref": "MILL1A",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 571018421,
+  "bounds": {
+    "minlat": 45.4709968,
+    "minlon": 9.0357751,
+    "maxlat": 45.4715211,
+    "maxlon": 9.0365620
+  },
+  "geometry": [
+    { "lat": 45.4711824, "lon": 9.0365620 },
+    { "lat": 45.4715211, "lon": 9.0363328 },
+    { "lat": 45.4713355, "lon": 9.0357751 },
+    { "lat": 45.4709968, "lon": 9.0360043 },
+    { "lat": 45.4711824, "lon": 9.0365620 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DC01",
+    "operator": "Data4 Italia",
+    "ref": "DC01",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 571018422,
+  "bounds": {
+    "minlat": 45.4713183,
+    "minlon": 9.0367094,
+    "maxlat": 45.4717647,
+    "maxlon": 9.0374126
+  },
+  "geometry": [
+    { "lat": 45.4713959, "lon": 9.0374126 },
+    { "lat": 45.4717647, "lon": 9.0373168 },
+    { "lat": 45.4716871, "lon": 9.0367094 },
+    { "lat": 45.4713183, "lon": 9.0368052 },
+    { "lat": 45.4713959, "lon": 9.0374126 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DC02",
+    "operator": "Data4 Italia",
+    "ref": "DC02",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 571018423,
+  "bounds": {
+    "minlat": 45.4703746,
+    "minlon": 9.0361904,
+    "maxlat": 45.4708989,
+    "maxlon": 9.0369773
+  },
+  "geometry": [
+    { "lat": 45.4705603, "lon": 9.0369773 },
+    { "lat": 45.4708989, "lon": 9.0367481 },
+    { "lat": 45.4707133, "lon": 9.0361904 },
+    { "lat": 45.4703746, "lon": 9.0364196 },
+    { "lat": 45.4705603, "lon": 9.0369773 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DC03",
+    "operator": "Data4 Italia",
+    "ref": "DC04",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 847959022,
+  "bounds": {
+    "minlat": 45.0606116,
+    "minlon": 7.6387810,
+    "maxlat": 45.0612564,
+    "maxlon": 7.6394097
+  },
+  "geometry": [
+    { "lat": 45.0612564, "lon": 7.6389109 },
+    { "lat": 45.0612017, "lon": 7.6394097 },
+    { "lat": 45.0606116, "lon": 7.6392799 },
+    { "lat": 45.0606300, "lon": 7.6391128 },
+    { "lat": 45.0606457, "lon": 7.6389699 },
+    { "lat": 45.0606664, "lon": 7.6387810 },
+    { "lat": 45.0612564, "lon": 7.6389109 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 914162241,
+  "bounds": {
+    "minlat": 45.4222653,
+    "minlon": 9.2567127,
+    "maxlat": 45.4223845,
+    "maxlon": 9.2569162
+  },
+  "geometry": [
+    { "lat": 45.4223765, "lon": 9.2567127 },
+    { "lat": 45.4222653, "lon": 9.2567221 },
+    { "lat": 45.4222734, "lon": 9.2569162 },
+    { "lat": 45.4223845, "lon": 9.2569069 },
+    { "lat": 45.4223765, "lon": 9.2567127 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 919169883,
+  "bounds": {
+    "minlat": 44.6575793,
+    "minlon": 10.9328899,
+    "maxlat": 44.6581130,
+    "maxlon": 10.9335121
+  },
+  "geometry": [
+    { "lat": 44.6576472, "lon": 10.9331553 },
+    { "lat": 44.6580151, "lon": 10.9335121 },
+    { "lat": 44.6581130, "lon": 10.9333126 },
+    { "lat": 44.6578393, "lon": 10.9330472 },
+    { "lat": 44.6578240, "lon": 10.9330784 },
+    { "lat": 44.6577738, "lon": 10.9330297 },
+    { "lat": 44.6577891, "lon": 10.9329985 },
+    { "lat": 44.6576772, "lon": 10.9328899 },
+    { "lat": 44.6575793, "lon": 10.9330894 },
+    { "lat": 44.6576227, "lon": 10.9331315 },
+    { "lat": 44.6576653, "lon": 10.9330446 },
+    { "lat": 44.6576899, "lon": 10.9330684 },
+    { "lat": 44.6576472, "lon": 10.9331553 }
+  ],
+  "tags": {
+    "building": "university",
+    "name": "Data Center",
+    "operator": "Lepida",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 945724439,
+  "bounds": {
+    "minlat": 45.3348168,
+    "minlon": 9.0832912,
+    "maxlat": 45.3388041,
+    "maxlon": 9.0919416
+  },
+  "geometry": [
+    { "lat": 45.3357931, "lon": 9.0832912 },
+    { "lat": 45.3358451, "lon": 9.0834524 },
+    { "lat": 45.3360096, "lon": 9.0833316 },
+    { "lat": 45.3362574, "lon": 9.0839833 },
+    { "lat": 45.3363188, "lon": 9.0841448 },
+    { "lat": 45.3388041, "lon": 9.0906812 },
+    { "lat": 45.3385994, "lon": 9.0908496 },
+    { "lat": 45.3387887, "lon": 9.0913604 },
+    { "lat": 45.3387225, "lon": 9.0914096 },
+    { "lat": 45.3386029, "lon": 9.0914985 },
+    { "lat": 45.3385617, "lon": 9.0915291 },
+    { "lat": 45.3383484, "lon": 9.0912938 },
+    { "lat": 45.3382859, "lon": 9.0911105 },
+    { "lat": 45.3371920, "lon": 9.0919416 },
+    { "lat": 45.3364913, "lon": 9.0908890 },
+    { "lat": 45.3354566, "lon": 9.0881460 },
+    { "lat": 45.3349423, "lon": 9.0857706 },
+    { "lat": 45.3348475, "lon": 9.0853653 },
+    { "lat": 45.3348168, "lon": 9.0844927 },
+    { "lat": 45.3348753, "lon": 9.0839971 },
+    { "lat": 45.3357931, "lon": 9.0832912 }
+  ],
+  "tags": {
+    "industrial": "data_centre",
+    "landuse": "industrial",
+    "name": "Noviglio Datacenter Mxp"
+  }
+},
+{
+  "type": "way",
+  "id": 1024899085,
+  "bounds": {
+    "minlat": 45.3308616,
+    "minlon": 9.2027491,
+    "maxlat": 45.3315786,
+    "maxlon": 9.2048720
+  },
+  "geometry": [
+    { "lat": 45.3315597, "lon": 9.2048718 },
+    { "lat": 45.3315786, "lon": 9.2027674 },
+    { "lat": 45.3308872, "lon": 9.2027491 },
+    { "lat": 45.3308616, "lon": 9.2048720 },
+    { "lat": 45.3315597, "lon": 9.2048718 }
+  ],
+  "tags": {
+    "building": "data_center",
+    "name": "Stack Infrastructure",
+    "operator": "Stack Infrastructure",
+    "operator:wikidata": "Q115477173",
+    "ref": "MILL1B",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1115952168,
+  "bounds": {
+    "minlat": 44.5188119,
+    "minlon": 11.3599902,
+    "maxlat": 44.5192569,
+    "maxlon": 11.3606893
+  },
+  "geometry": [
+    { "lat": 44.5192569, "lon": 11.3601382 },
+    { "lat": 44.5190303, "lon": 11.3599902 },
+    { "lat": 44.5189764, "lon": 11.3601524 },
+    { "lat": 44.5189949, "lon": 11.3601645 },
+    { "lat": 44.5189796, "lon": 11.3602107 },
+    { "lat": 44.5189259, "lon": 11.3601756 },
+    { "lat": 44.5188119, "lon": 11.3605188 },
+    { "lat": 44.5190729, "lon": 11.3606893 },
+    { "lat": 44.5191868, "lon": 11.3603465 },
+    { "lat": 44.5191722, "lon": 11.3603370 },
+    { "lat": 44.5191870, "lon": 11.3602925 },
+    { "lat": 44.5192023, "lon": 11.3603025 },
+    { "lat": 44.5192569, "lon": 11.3601382 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1125063250,
+  "bounds": {
+    "minlat": 45.0817461,
+    "minlon": 7.6601189,
+    "maxlat": 45.0817894,
+    "maxlon": 7.6601834
+  },
+  "geometry": [
+    { "lat": 45.0817894, "lon": 7.6601369 },
+    { "lat": 45.0817638, "lon": 7.6601189 },
+    { "lat": 45.0817549, "lon": 7.6601426 },
+    { "lat": 45.0817461, "lon": 7.6601664 },
+    { "lat": 45.0817582, "lon": 7.6601749 },
+    { "lat": 45.0817642, "lon": 7.6601792 },
+    { "lat": 45.0817703, "lon": 7.6601834 },
+    { "lat": 45.0817894, "lon": 7.6601369 }
+  ],
+  "tags": {
+    "indoor": "room",
+    "level": "-1",
+    "ref": "Ced 2",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1125063251,
+  "bounds": {
+    "minlat": 45.0817703,
+    "minlon": 7.6601369,
+    "maxlat": 45.0818150,
+    "maxlon": 7.6602005
+  },
+  "geometry": [
+    { "lat": 45.0818150, "lon": 7.6601548 },
+    { "lat": 45.0817894, "lon": 7.6601369 },
+    { "lat": 45.0817703, "lon": 7.6601834 },
+    { "lat": 45.0817763, "lon": 7.6601877 },
+    { "lat": 45.0817824, "lon": 7.6601920 },
+    { "lat": 45.0817945, "lon": 7.6602005 },
+    { "lat": 45.0818150, "lon": 7.6601548 }
+  ],
+  "tags": {
+    "indoor": "room",
+    "level": "-1",
+    "ref": "Ced 1",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1125369577,
+  "bounds": {
+    "minlat": 45.0817268,
+    "minlon": 7.6600991,
+    "maxlat": 45.0817638,
+    "maxlon": 7.6601664
+  },
+  "geometry": [
+    { "lat": 45.0817638, "lon": 7.6601189 },
+    { "lat": 45.0817356, "lon": 7.6600991 },
+    { "lat": 45.0817268, "lon": 7.6601229 },
+    { "lat": 45.0817281, "lon": 7.6601313 },
+    { "lat": 45.0817294, "lon": 7.6601397 },
+    { "lat": 45.0817320, "lon": 7.6601565 },
+    { "lat": 45.0817461, "lon": 7.6601664 },
+    { "lat": 45.0817638, "lon": 7.6601189 }
+  ],
+  "tags": {
+    "indoor": "room",
+    "level": "-1",
+    "ref": "Ced 3",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1125369579,
+  "bounds": {
+    "minlat": 45.0816734,
+    "minlon": 7.6600616,
+    "maxlat": 45.0817356,
+    "maxlon": 7.6601229
+  },
+  "geometry": [
+    { "lat": 45.0817356, "lon": 7.6600991 },
+    { "lat": 45.0816821, "lon": 7.6600616 },
+    { "lat": 45.0816734, "lon": 7.6600853 },
+    { "lat": 45.0817201, "lon": 7.6601182 },
+    { "lat": 45.0817268, "lon": 7.6601229 },
+    { "lat": 45.0817356, "lon": 7.6600991 }
+  ],
+  "tags": {
+    "indoor": "room",
+    "level": "-1",
+    "ref": "Ced 4",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1127602555,
+  "bounds": {
+    "minlat": 45.3310116,
+    "minlon": 9.2011636,
+    "maxlat": 45.3311954,
+    "maxlon": 9.2012964
+  },
+  "geometry": [
+    { "lat": 45.3311954, "lon": 9.2011676 },
+    { "lat": 45.3311945, "lon": 9.2012964 },
+    { "lat": 45.3310125, "lon": 9.2012856 },
+    { "lat": 45.3310116, "lon": 9.2011636 },
+    { "lat": 45.3311954, "lon": 9.2011676 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1147199695,
+  "bounds": {
+    "minlat": 45.3281917,
+    "minlon": 9.2023157,
+    "maxlat": 45.3290629,
+    "maxlon": 9.2035388
+  },
+  "geometry": [
+    { "lat": 45.3290629, "lon": 9.2023506 },
+    { "lat": 45.3290290, "lon": 9.2035361 },
+    { "lat": 45.3281917, "lon": 9.2035388 },
+    { "lat": 45.3282219, "lon": 9.2024203 },
+    { "lat": 45.3283539, "lon": 9.2023157 },
+    { "lat": 45.3290629, "lon": 9.2023506 }
+  ],
+  "tags": {
+    "building": "industrial",
+    "name": "Stack Infrastructure",
+    "operator": "Stack Infrastructure",
+    "operator:wikidata": "Q115477173",
+    "ref": "MILL2",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1210747121,
+  "bounds": {
+    "minlat": 45.4287098,
+    "minlon": 9.3854566,
+    "maxlat": 45.4294744,
+    "maxlon": 9.3868875
+  },
+  "geometry": [
+    { "lat": 45.4292297, "lon": 9.3854566 },
+    { "lat": 45.4287098, "lon": 9.3856747 },
+    { "lat": 45.4289604, "lon": 9.3868875 },
+    { "lat": 45.4290915, "lon": 9.3868325 },
+    { "lat": 45.4290945, "lon": 9.3868470 },
+    { "lat": 45.4292565, "lon": 9.3867791 },
+    { "lat": 45.4292476, "lon": 9.3867359 },
+    { "lat": 45.4294744, "lon": 9.3866407 },
+    { "lat": 45.4292297, "lon": 9.3854566 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1210747122,
+  "bounds": {
+    "minlat": 45.4291928,
+    "minlon": 9.3870806,
+    "maxlat": 45.4294177,
+    "maxlon": 9.3874146
+  },
+  "geometry": [
+    { "lat": 45.4293633, "lon": 9.3870806 },
+    { "lat": 45.4291928, "lon": 9.3871525 },
+    { "lat": 45.4292472, "lon": 9.3874146 },
+    { "lat": 45.4294177, "lon": 9.3873427 },
+    { "lat": 45.4293633, "lon": 9.3870806 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1210747123,
+  "bounds": {
+    "minlat": 45.4289995,
+    "minlon": 9.3871634,
+    "maxlat": 45.4292244,
+    "maxlon": 9.3874975
+  },
+  "geometry": [
+    { "lat": 45.4291699, "lon": 9.3871634 },
+    { "lat": 45.4289995, "lon": 9.3872353 },
+    { "lat": 45.4290539, "lon": 9.3874975 },
+    { "lat": 45.4292244, "lon": 9.3874256 },
+    { "lat": 45.4291699, "lon": 9.3871634 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1210747124,
+  "bounds": {
+    "minlat": 45.4288063,
+    "minlon": 9.3872427,
+    "maxlat": 45.4290313,
+    "maxlon": 9.3875767
+  },
+  "geometry": [
+    { "lat": 45.4289768, "lon": 9.3872427 },
+    { "lat": 45.4288063, "lon": 9.3873146 },
+    { "lat": 45.4288608, "lon": 9.3875767 },
+    { "lat": 45.4290313, "lon": 9.3875048 },
+    { "lat": 45.4289768, "lon": 9.3872427 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1210747125,
+  "bounds": {
+    "minlat": 45.4286108,
+    "minlon": 9.3873265,
+    "maxlat": 45.4288358,
+    "maxlon": 9.3876605
+  },
+  "geometry": [
+    { "lat": 45.4287813, "lon": 9.3873265 },
+    { "lat": 45.4286108, "lon": 9.3873984 },
+    { "lat": 45.4286653, "lon": 9.3876605 },
+    { "lat": 45.4288358, "lon": 9.3875886 },
+    { "lat": 45.4287813, "lon": 9.3873265 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1269297685,
+  "bounds": {
+    "minlat": 41.9303133,
+    "minlon": 12.6306507,
+    "maxlat": 41.9310540,
+    "maxlon": 12.6317595
+  },
+  "geometry": [
+    { "lat": 41.9310455, "lon": 12.6311042 },
+    { "lat": 41.9310331, "lon": 12.6310929 },
+    { "lat": 41.9310540, "lon": 12.6310520 },
+    { "lat": 41.9306179, "lon": 12.6306507 },
+    { "lat": 41.9305490, "lon": 12.6307864 },
+    { "lat": 41.9305984, "lon": 12.6308318 },
+    { "lat": 41.9303133, "lon": 12.6313929 },
+    { "lat": 41.9307127, "lon": 12.6317595 },
+    { "lat": 41.9310455, "lon": 12.6311042 }
+  ],
+  "tags": {
+    "building": "yes",
+    "operator": "Aruba s.p.a.",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1269297686,
+  "bounds": {
+    "minlat": 41.9308785,
+    "minlon": 12.6311544,
+    "maxlat": 41.9316196,
+    "maxlon": 12.6322696
+  },
+  "geometry": [
+    { "lat": 41.9316110, "lon": 12.6316082 },
+    { "lat": 41.9315968, "lon": 12.6315953 },
+    { "lat": 41.9316196, "lon": 12.6315498 },
+    { "lat": 41.9311830, "lon": 12.6311544 },
+    { "lat": 41.9311183, "lon": 12.6312834 },
+    { "lat": 41.9311683, "lon": 12.6313286 },
+    { "lat": 41.9308785, "lon": 12.6319065 },
+    { "lat": 41.9312793, "lon": 12.6322696 },
+    { "lat": 41.9316110, "lon": 12.6316082 }
+  ],
+  "tags": {
+    "building": "yes",
+    "operator": "Aruba s.p.a.",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1274052719,
+  "bounds": {
+    "minlat": 41.0662485,
+    "minlon": 14.3213135,
+    "maxlat": 41.0667802,
+    "maxlon": 14.3216060
+  },
+  "geometry": [
+    { "lat": 41.0667802, "lon": 14.3213449 },
+    { "lat": 41.0667702, "lon": 14.3216060 },
+    { "lat": 41.0662485, "lon": 14.3215694 },
+    { "lat": 41.0662579, "lon": 14.3213135 },
+    { "lat": 41.0667802, "lon": 14.3213449 }
+  ],
+  "tags": {
+    "addr:city": "Caserta",
+    "addr:postcode": "81100",
+    "addr:street": "Viale Enrico Mattei",
+    "building": "industrial",
+    "building:levels": "2",
+    "description": "Data Felix DF1, Data Center TIER III+",
+    "height": "8.5",
+    "name": "Data Felix DF01",
+    "telecom": "data_center",
+    "website": "https://www.datafelix.it"
+  }
+},
+{
+  "type": "way",
+  "id": 1349180249,
+  "bounds": {
+    "minlat": 44.5092347,
+    "minlon": 11.3904972,
+    "maxlat": 44.5098113,
+    "maxlon": 11.3911227
+  },
+  "geometry": [
+    { "lat": 44.5095070, "lon": 11.3906560 },
+    { "lat": 44.5096488, "lon": 11.3905340 },
+    { "lat": 44.5096649, "lon": 11.3905708 },
+    { "lat": 44.5097440, "lon": 11.3904972 },
+    { "lat": 44.5098113, "lon": 11.3906380 },
+    { "lat": 44.5097231, "lon": 11.3907222 },
+    { "lat": 44.5097445, "lon": 11.3907660 },
+    { "lat": 44.5095800, "lon": 11.3909113 },
+    { "lat": 44.5095666, "lon": 11.3910063 },
+    { "lat": 44.5094844, "lon": 11.3909827 },
+    { "lat": 44.5093415, "lon": 11.3911227 },
+    { "lat": 44.5092347, "lon": 11.3909095 },
+    { "lat": 44.5093365, "lon": 11.3908146 },
+    { "lat": 44.5093690, "lon": 11.3906188 },
+    { "lat": 44.5095070, "lon": 11.3906560 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data center Unipol Pilastro",
+    "operator": "Unipol",
+    "operator:wikidata": "Q1503818",
+    "source": "Regione Emilia Romagna",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1361440709,
+  "bounds": {
+    "minlat": 45.0982396,
+    "minlon": 8.8599746,
+    "maxlat": 45.1002601,
+    "maxlon": 8.8617762
+  },
+  "geometry": [
+    { "lat": 45.0991879, "lon": 8.8609914 },
+    { "lat": 45.0991881, "lon": 8.8609965 },
+    { "lat": 45.0991698, "lon": 8.8609974 },
+    { "lat": 45.0992101, "lon": 8.8616233 },
+    { "lat": 45.0990976, "lon": 8.8616385 },
+    { "lat": 45.0991018, "lon": 8.8617383 },
+    { "lat": 45.0988681, "lon": 8.8617732 },
+    { "lat": 45.0988117, "lon": 8.8617762 },
+    { "lat": 45.0988051, "lon": 8.8616575 },
+    { "lat": 45.0987597, "lon": 8.8616625 },
+    { "lat": 45.0987540, "lon": 8.8615784 },
+    { "lat": 45.0987997, "lon": 8.8615707 },
+    { "lat": 45.0987925, "lon": 8.8614355 },
+    { "lat": 45.0986780, "lon": 8.8614476 },
+    { "lat": 45.0986810, "lon": 8.8614931 },
+    { "lat": 45.0985658, "lon": 8.8615070 },
+    { "lat": 45.0985624, "lon": 8.8614620 },
+    { "lat": 45.0984366, "lon": 8.8614777 },
+    { "lat": 45.0984218, "lon": 8.8612537 },
+    { "lat": 45.0983519, "lon": 8.8612619 },
+    { "lat": 45.0983465, "lon": 8.8611785 },
+    { "lat": 45.0983803, "lon": 8.8611768 },
+    { "lat": 45.0983738, "lon": 8.8610844 },
+    { "lat": 45.0982524, "lon": 8.8610984 },
+    { "lat": 45.0982396, "lon": 8.8608876 },
+    { "lat": 45.0982605, "lon": 8.8608841 },
+    { "lat": 45.0983630, "lon": 8.8608753 },
+    { "lat": 45.0983572, "lon": 8.8607788 },
+    { "lat": 45.0983236, "lon": 8.8607797 },
+    { "lat": 45.0983189, "lon": 8.8607031 },
+    { "lat": 45.0983882, "lon": 8.8606958 },
+    { "lat": 45.0983735, "lon": 8.8604644 },
+    { "lat": 45.0984995, "lon": 8.8604511 },
+    { "lat": 45.0984963, "lon": 8.8604096 },
+    { "lat": 45.0986091, "lon": 8.8603969 },
+    { "lat": 45.0986107, "lon": 8.8604381 },
+    { "lat": 45.0987114, "lon": 8.8604281 },
+    { "lat": 45.0987038, "lon": 8.8602952 },
+    { "lat": 45.0986689, "lon": 8.8602964 },
+    { "lat": 45.0986636, "lon": 8.8601960 },
+    { "lat": 45.0987190, "lon": 8.8601851 },
+    { "lat": 45.0987140, "lon": 8.8600882 },
+    { "lat": 45.0989983, "lon": 8.8600464 },
+    { "lat": 45.0990045, "lon": 8.8601578 },
+    { "lat": 45.0991132, "lon": 8.8601448 },
+    { "lat": 45.0991436, "lon": 8.8606462 },
+    { "lat": 45.0991444, "lon": 8.8606596 },
+    { "lat": 45.0991470, "lon": 8.8607644 },
+    { "lat": 45.0991770, "lon": 8.8607614 },
+    { "lat": 45.0991799, "lon": 8.8608285 },
+    { "lat": 45.0991842, "lon": 8.8609161 },
+    { "lat": 45.0993081, "lon": 8.8609031 },
+    { "lat": 45.0993078, "lon": 8.8608968 },
+    { "lat": 45.0992955, "lon": 8.8606508 },
+    { "lat": 45.0993226, "lon": 8.8606473 },
+    { "lat": 45.0993212, "lon": 8.8606248 },
+    { "lat": 45.0992897, "lon": 8.8601273 },
+    { "lat": 45.0993935, "lon": 8.8601139 },
+    { "lat": 45.0994074, "lon": 8.8601121 },
+    { "lat": 45.0994004, "lon": 8.8600008 },
+    { "lat": 45.0996856, "lon": 8.8599746 },
+    { "lat": 45.0996922, "lon": 8.8600713 },
+    { "lat": 45.0997481, "lon": 8.8600690 },
+    { "lat": 45.0997547, "lon": 8.8601693 },
+    { "lat": 45.0997201, "lon": 8.8601763 },
+    { "lat": 45.0997284, "lon": 8.8603092 },
+    { "lat": 45.0998288, "lon": 8.8602952 },
+    { "lat": 45.0998255, "lon": 8.8602541 },
+    { "lat": 45.0999382, "lon": 8.8602399 },
+    { "lat": 45.0999400, "lon": 8.8602816 },
+    { "lat": 45.1000657, "lon": 8.8602649 },
+    { "lat": 45.1000786, "lon": 8.8604965 },
+    { "lat": 45.1001477, "lon": 8.8604873 },
+    { "lat": 45.1001522, "lon": 8.8605639 },
+    { "lat": 45.1001189, "lon": 8.8605710 },
+    { "lat": 45.1001247, "lon": 8.8606675 },
+    { "lat": 45.1002267, "lon": 8.8606518 },
+    { "lat": 45.1002477, "lon": 8.8606504 },
+    { "lat": 45.1002601, "lon": 8.8608613 },
+    { "lat": 45.1001387, "lon": 8.8608762 },
+    { "lat": 45.1001432, "lon": 8.8609689 },
+    { "lat": 45.1001767, "lon": 8.8609625 },
+    { "lat": 45.1001812, "lon": 8.8610460 },
+    { "lat": 45.1001113, "lon": 8.8610545 },
+    { "lat": 45.1001232, "lon": 8.8612789 },
+    { "lat": 45.0999973, "lon": 8.8612931 },
+    { "lat": 45.0999993, "lon": 8.8613384 },
+    { "lat": 45.0998841, "lon": 8.8613519 },
+    { "lat": 45.0998817, "lon": 8.8613064 },
+    { "lat": 45.0997673, "lon": 8.8613216 },
+    { "lat": 45.0997762, "lon": 8.8614566 },
+    { "lat": 45.0998222, "lon": 8.8614533 },
+    { "lat": 45.0998265, "lon": 8.8615377 },
+    { "lat": 45.0997812, "lon": 8.8615435 },
+    { "lat": 45.0997887, "lon": 8.8616620 },
+    { "lat": 45.0997327, "lon": 8.8616725 },
+    { "lat": 45.0994981, "lon": 8.8616935 },
+    { "lat": 45.0994905, "lon": 8.8615940 },
+    { "lat": 45.0993778, "lon": 8.8616057 },
+    { "lat": 45.0993333, "lon": 8.8609889 },
+    { "lat": 45.0993119, "lon": 8.8609913 },
+    { "lat": 45.0993112, "lon": 8.8609753 },
+    { "lat": 45.0991879, "lon": 8.8609914 }
+  ],
+  "tags": {
+    "building": "yes",
+    "layer": "-1",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1368730489,
+  "bounds": {
+    "minlat": 45.4718126,
+    "minlon": 9.0383336,
+    "maxlat": 45.4727058,
+    "maxlon": 9.0396424
+  },
+  "geometry": [
+    { "lat": 45.4723729, "lon": 9.0383336 },
+    { "lat": 45.4727058, "lon": 9.0393689 },
+    { "lat": 45.4722875, "lon": 9.0396424 },
+    { "lat": 45.4722032, "lon": 9.0393802 },
+    { "lat": 45.4721439, "lon": 9.0394189 },
+    { "lat": 45.4719845, "lon": 9.0389231 },
+    { "lat": 45.4719017, "lon": 9.0389772 },
+    { "lat": 45.4718126, "lon": 9.0387000 },
+    { "lat": 45.4723729, "lon": 9.0383336 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DCL09",
+    "operator": "Data4 Italia",
+    "ref": "DCL09",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1368730490,
+  "bounds": {
+    "minlat": 45.4715180,
+    "minlon": 9.0395460,
+    "maxlat": 45.4723127,
+    "maxlon": 9.0406015
+  },
+  "geometry": [
+    { "lat": 45.4720945, "lon": 9.0395460 },
+    { "lat": 45.4723127, "lon": 9.0402245 },
+    { "lat": 45.4717362, "lon": 9.0406015 },
+    { "lat": 45.4715180, "lon": 9.0399229 },
+    { "lat": 45.4720945, "lon": 9.0395460 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DCL07",
+    "operator": "Data4 Italia",
+    "ref": "DCL07",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1368730491,
+  "bounds": {
+    "minlat": 45.4712741,
+    "minlon": 9.0387359,
+    "maxlat": 45.4718557,
+    "maxlon": 9.0395428
+  },
+  "geometry": [
+    { "lat": 45.4716845, "lon": 9.0387359 },
+    { "lat": 45.4718557, "lon": 9.0392804 },
+    { "lat": 45.4714453, "lon": 9.0395428 },
+    { "lat": 45.4712741, "lon": 9.0389983 },
+    { "lat": 45.4716845, "lon": 9.0387359 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DC06",
+    "operator": "Data4 Italia",
+    "ref": "DC06",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1368730492,
+  "bounds": {
+    "minlat": 45.4715664,
+    "minlon": 9.0375370,
+    "maxlat": 45.4721416,
+    "maxlon": 9.0383416
+  },
+  "geometry": [
+    { "lat": 45.4719666, "lon": 9.0375370 },
+    { "lat": 45.4721416, "lon": 9.0380788 },
+    { "lat": 45.4717413, "lon": 9.0383416 },
+    { "lat": 45.4715664, "lon": 9.0377997 },
+    { "lat": 45.4719666, "lon": 9.0375370 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DC10",
+    "operator": "Data4 Italia",
+    "ref": "DC10",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1368730493,
+  "bounds": {
+    "minlat": 45.4709752,
+    "minlon": 9.0378427,
+    "maxlat": 45.4715641,
+    "maxlon": 9.0386594
+  },
+  "geometry": [
+    { "lat": 45.4713873, "lon": 9.0378427 },
+    { "lat": 45.4715641, "lon": 9.0383872 },
+    { "lat": 45.4711520, "lon": 9.0386594 },
+    { "lat": 45.4709752, "lon": 9.0381149 },
+    { "lat": 45.4713873, "lon": 9.0378427 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Data4 Italia - Campus MIL01 - DC05",
+    "operator": "Data4 Italia",
+    "ref": "DC05",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1368730494,
+  "bounds": {
+    "minlat": 45.4706764,
+    "minlon": 9.0369308,
+    "maxlat": 45.4712726,
+    "maxlon": 9.0377664
+  },
+  "geometry": [
+    { "lat": 45.4710920, "lon": 9.0369308 },
+    { "lat": 45.4712726, "lon": 9.0374967 },
+    { "lat": 45.4708570, "lon": 9.0377664 },
+    { "lat": 45.4706764, "lon": 9.0372004 },
+    { "lat": 45.4710920, "lon": 9.0369308 }
+  ],
+  "tags": {
+    "building": "yes",
+    "operator": "Data4 Italia",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1387957696,
+  "bounds": {
+    "minlat": 45.3531737,
+    "minlon": 9.3090675,
+    "maxlat": 45.3541480,
+    "maxlon": 9.3107713
+  },
+  "geometry": [
+    { "lat": 45.3541480, "lon": 9.3099918 },
+    { "lat": 45.3537561, "lon": 9.3090675 },
+    { "lat": 45.3536522, "lon": 9.3091630 },
+    { "lat": 45.3536349, "lon": 9.3091199 },
+    { "lat": 45.3532885, "lon": 9.3094218 },
+    { "lat": 45.3533123, "lon": 9.3094680 },
+    { "lat": 45.3531737, "lon": 9.3095759 },
+    { "lat": 45.3535050, "lon": 9.3103985 },
+    { "lat": 45.3536652, "lon": 9.3107713 },
+    { "lat": 45.3537648, "lon": 9.3106789 },
+    { "lat": 45.3536479, "lon": 9.3104108 },
+    { "lat": 45.3541480, "lon": 9.3099918 }
+  ],
+  "tags": {
+    "building": "yes",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1419931331,
+  "bounds": {
+    "minlat": 45.0621415,
+    "minlon": 7.5503935,
+    "maxlat": 45.0629640,
+    "maxlon": 7.5516416
+  },
+  "geometry": [
+    { "lat": 45.0621415, "lon": 7.5514136 },
+    { "lat": 45.0628129, "lon": 7.5516416 },
+    { "lat": 45.0629491, "lon": 7.5508467 },
+    { "lat": 45.0628049, "lon": 7.5507974 },
+    { "lat": 45.0628127, "lon": 7.5507551 },
+    { "lat": 45.0629081, "lon": 7.5507926 },
+    { "lat": 45.0629640, "lon": 7.5504672 },
+    { "lat": 45.0627367, "lon": 7.5503935 },
+    { "lat": 45.0626814, "lon": 7.5507197 },
+    { "lat": 45.0627263, "lon": 7.5507385 },
+    { "lat": 45.0627199, "lon": 7.5507828 },
+    { "lat": 45.0622935, "lon": 7.5506293 },
+    { "lat": 45.0622904, "lon": 7.5506385 },
+    { "lat": 45.0622285, "lon": 7.5506178 },
+    { "lat": 45.0622048, "lon": 7.5507738 },
+    { "lat": 45.0622518, "lon": 7.5507902 },
+    { "lat": 45.0621415, "lon": 7.5514136 }
+  ],
+  "tags": {
+    "addr:city": "Rivoli",
+    "addr:housenumber": "10",
+    "addr:postcode": "10098",
+    "addr:street": "Via Carlo Ferrero",
+    "building": "yes",
+    "name": "Noovle DC Rivoli",
+    "operator": "Noovle S.p.A",
+    "start_date": "2023",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1433345058,
+  "bounds": {
+    "minlat": 45.1458579,
+    "minlon": 7.7416896,
+    "maxlat": 45.1467862,
+    "maxlon": 7.7429455
+  },
+  "geometry": [
+    { "lat": 45.1458579, "lon": 7.7423628 },
+    { "lat": 45.1460638, "lon": 7.7425241 },
+    { "lat": 45.1460495, "lon": 7.7425610 },
+    { "lat": 45.1460263, "lon": 7.7425428 },
+    { "lat": 45.1460063, "lon": 7.7425940 },
+    { "lat": 45.1461898, "lon": 7.7427377 },
+    { "lat": 45.1462098, "lon": 7.7426863 },
+    { "lat": 45.1461867, "lon": 7.7426682 },
+    { "lat": 45.1461994, "lon": 7.7426356 },
+    { "lat": 45.1464021, "lon": 7.7427944 },
+    { "lat": 45.1463916, "lon": 7.7428213 },
+    { "lat": 45.1465501, "lon": 7.7429455 },
+    { "lat": 45.1467862, "lon": 7.7423400 },
+    { "lat": 45.1466427, "lon": 7.7422276 },
+    { "lat": 45.1466338, "lon": 7.7422502 },
+    { "lat": 45.1464190, "lon": 7.7420819 },
+    { "lat": 45.1464339, "lon": 7.7420436 },
+    { "lat": 45.1463053, "lon": 7.7419428 },
+    { "lat": 45.1462941, "lon": 7.7419716 },
+    { "lat": 45.1459338, "lon": 7.7416896 },
+    { "lat": 45.1458837, "lon": 7.7418185 },
+    { "lat": 45.1460263, "lon": 7.7419302 },
+    { "lat": 45.1458579, "lon": 7.7423628 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "DC Noovle Cebrosa",
+    "operator": "Noovle S.p.A.",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1463774167,
+  "bounds": {
+    "minlat": 45.3241664,
+    "minlon": 9.2132006,
+    "maxlat": 45.3248049,
+    "maxlon": 9.2149144
+  },
+  "geometry": [
+    { "lat": 45.3241664, "lon": 9.2147890 },
+    { "lat": 45.3244522, "lon": 9.2149144 },
+    { "lat": 45.3248049, "lon": 9.2133299 },
+    { "lat": 45.3245174, "lon": 9.2132006 },
+    { "lat": 45.3244602, "lon": 9.2135031 },
+    { "lat": 45.3241664, "lon": 9.2147890 }
+  ],
+  "tags": {
+    "building": "construction",
+    "name": "Stack Infrastructure",
+    "operator": "Stack Infrastructure",
+    "operator:wikidata": "Q115477173",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1470359930,
+  "bounds": {
+    "minlat": 45.3240187,
+    "minlon": 9.2134343,
+    "maxlat": 45.3244568,
+    "maxlon": 9.2147890
+  },
+  "geometry": [
+    { "lat": 45.3241662, "lon": 9.2147890 },
+    { "lat": 45.3240187, "lon": 9.2147216 },
+    { "lat": 45.3243094, "lon": 9.2134343 },
+    { "lat": 45.3244568, "lon": 9.2135016 },
+    { "lat": 45.3241662, "lon": 9.2147890 }
+  ],
+  "tags": {
+    "building": "construction",
+    "name": "Stack Infrastructure",
+    "operator": "Stack Infrastructure",
+    "operator:wikidata": "Q115477173",
+    "telecom": "data_center"
+  }
+},
+{
+  "type": "way",
+  "id": 1482049978,
+  "bounds": {
+    "minlat": 45.4749745,
+    "minlon": 9.0379579,
+    "maxlat": 45.4758199,
+    "maxlon": 9.0389318
+  },
+  "geometry": [
+    { "lat": 45.4756595, "lon": 9.0379579 },
+    { "lat": 45.4749745, "lon": 9.0383282 },
+    { "lat": 45.4751350, "lon": 9.0389318 },
+    { "lat": 45.4758199, "lon": 9.0385613 },
+    { "lat": 45.4756595, "lon": 9.0379579 }
+  ],
+  "tags": {
+    "addr:city": "Settimo Milanese",
+    "addr:housenumber": "5",
+    "addr:postcode": "20019",
+    "addr:street": "Via Marisa Bellisario",
+    "building": "yes",
+    "name": "Equinix ML5",
+    "operator": "Equinix",
+    "operator:wikidata": "Q851641",
+    "ref": "ML5",
+    "telecom": "data_center",
+    "website": "https://www.equinix.com/data-centers/europe-colocation/italy-colocation/milan-data-centers/ml5"
+  }
+},
+{
+  "type": "way",
+  "id": 1482049979,
+  "bounds": {
+    "minlat": 45.4762784,
+    "minlon": 9.0371971,
+    "maxlat": 45.4773962,
+    "maxlon": 9.0381702
+  },
+  "geometry": [
+    { "lat": 45.4773962, "lon": 9.0376319 },
+    { "lat": 45.4772709, "lon": 9.0371971 },
+    { "lat": 45.4762784, "lon": 9.0377786 },
+    { "lat": 45.4763200, "lon": 9.0379228 },
+    { "lat": 45.4763940, "lon": 9.0378794 },
+    { "lat": 45.4764778, "lon": 9.0381702 },
+    { "lat": 45.4773962, "lon": 9.0376319 }
+  ],
+  "tags": {
+    "addr:city": "Settimo Milanese",
+    "addr:housenumber": "7",
+    "addr:postcode": "20019",
+    "addr:street": "Via Marisa Bellisario",
+    "building": "yes",
+    "name": "Equinix ML7x",
+    "operator": "Equinix",
+    "operator:wikidata": "Q851641",
+    "ref": "ML7",
+    "telecom": "data_center",
+    "website": "https://www.equinix.com/data-centers/europe-colocation/italy-colocation/milan-data-centers/ml7x"
+  }
+},
+{
+  "type": "relation",
+  "id": 7129758,
+  "bounds": {
+    "minlat": 41.7631566,
+    "minlon": 12.3425624,
+    "maxlat": 41.7659244,
+    "maxlon": 12.3463458
+  },
+  "tags": {
+    "addr:city": "Roma",
+    "addr:country": "IT",
+    "addr:housenumber": "223",
+    "addr:postcode": "00125",
+    "addr:street": "Via di Macchia Palocco",
+    "building": "yes",
+    "name": "TIER IV",
+    "operator": "TIM",
+    "telecom": "data_center",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 14662947,
+  "bounds": {
+    "minlat": 44.9754961,
+    "minlon": 7.7237976,
+    "maxlat": 44.9762049,
+    "maxlon": 7.7257322
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Datacenter TIM-Google",
+    "operator": "TIM - Google",
+    "start_date": "2022",
+    "telecom": "data_center",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 19065757,
+  "bounds": {
+    "minlat": 45.1890223,
+    "minlon": 9.3918935,
+    "maxlat": 45.1914564,
+    "maxlon": 9.3962255
+  },
+  "tags": {
+    "industrial": "data_centre",
+    "landuse": "industrial",
+    "name": "Data centre OVH Cloud MIL1",
+    "source": "https://www.datacentermap.com/italy/milan/ovhcloud-mil1/",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "node",
+  "id": 10980500630,
+  "lat": 41.9301806,
+  "lon": 12.6283560,
+  "tags": {
+    "generator:method": "photovoltaic",
+    "generator:output:electricity": "yes",
+    "generator:source": "solar",
+    "generator:type": "solar_photovoltaic_panel",
+    "power": "generator"
+  }
+},
+{
+  "type": "way",
+  "id": 280306286,
+  "bounds": {
+    "minlat": 43.4583046,
+    "minlon": 11.8415792,
+    "maxlat": 43.4596739,
+    "maxlon": 11.8447711
+  },
+  "geometry": [
+    { "lat": 43.4583046, "lon": 11.8441356 },
+    { "lat": 43.4586027, "lon": 11.8430797 },
+    { "lat": 43.4587525, "lon": 11.8422016 },
+    { "lat": 43.4589717, "lon": 11.8415792 },
+    { "lat": 43.4594704, "lon": 11.8420937 },
+    { "lat": 43.4596739, "lon": 11.8431320 },
+    { "lat": 43.4593564, "lon": 11.8440471 },
+    { "lat": 43.4591139, "lon": 11.8447711 },
+    { "lat": 43.4583046, "lon": 11.8441356 }
+  ],
+  "tags": {
+    "generator:method": "photovoltaic",
+    "generator:output:electricity": "yes",
+    "generator:source": "solar",
+    "generator:type": "solar_photovoltaic_panel",
+    "power": "generator"
+  }
+},
+{
+  "type": "way",
+  "id": 775135897,
+  "bounds": {
+    "minlat": 45.0968135,
+    "minlon": 8.8594365,
+    "maxlat": 45.0981770,
+    "maxlon": 8.8619692
+  },
+  "geometry": [
+    { "lat": 45.0981770, "lon": 8.8594394 },
+    { "lat": 45.0975944, "lon": 8.8615957 },
+    { "lat": 45.0974641, "lon": 8.8616974 },
+    { "lat": 45.0974622, "lon": 8.8617886 },
+    { "lat": 45.0974058, "lon": 8.8619692 },
+    { "lat": 45.0968135, "lon": 8.8616691 },
+    { "lat": 45.0973226, "lon": 8.8594365 },
+    { "lat": 45.0981770, "lon": 8.8594394 }
+  ],
+  "tags": {
+    "generator:method": "photovoltaic",
+    "generator:output:electricity": "yes",
+    "generator:source": "solar",
+    "generator:type": "solar_photovoltaic_panel",
+    "location": "roof",
+    "plant:source": "solar",
+    "power": "generator"
+  }
+},
+{
+  "type": "way",
+  "id": 1024899105,
+  "bounds": {
+    "minlat": 45.3309613,
+    "minlon": 9.2073398,
+    "maxlat": 45.3316642,
+    "maxlon": 9.2074226
+  },
+  "geometry": [
+    { "lat": 45.3316642, "lon": 9.2073531 },
+    { "lat": 45.3316630, "lon": 9.2074226 },
+    { "lat": 45.3309613, "lon": 9.2074093 },
+    { "lat": 45.3309638, "lon": 9.2073398 },
+    { "lat": 45.3316642, "lon": 9.2073531 }
+  ],
+  "tags": {
+    "generator:method": "photovoltaic",
+    "generator:output:electricity": "yes",
+    "generator:source": "solar",
+    "generator:type": "solar_photovoltaic_panel",
+    "location": "roof",
+    "power": "generator"
+  }
+},
+{
+  "type": "way",
+  "id": 1191893018,
+  "bounds": {
+    "minlat": 45.4471223,
+    "minlon": 9.1233227,
+    "maxlat": 45.4478387,
+    "maxlon": 9.1242789
+  },
+  "geometry": [
+    { "lat": 45.4478387, "lon": 9.1233227 },
+    { "lat": 45.4478096, "lon": 9.1233428 },
+    { "lat": 45.4477634, "lon": 9.1233420 },
+    { "lat": 45.4477628, "lon": 9.1233260 },
+    { "lat": 45.4477280, "lon": 9.1233276 },
+    { "lat": 45.4476543, "lon": 9.1238597 },
+    { "lat": 45.4473651, "lon": 9.1240712 },
+    { "lat": 45.4471966, "lon": 9.1239536 },
+    { "lat": 45.4471923, "lon": 9.1239722 },
+    { "lat": 45.4471413, "lon": 9.1239427 },
+    { "lat": 45.4471223, "lon": 9.1240100 },
+    { "lat": 45.4472453, "lon": 9.1241165 },
+    { "lat": 45.4475132, "lon": 9.1242334 },
+    { "lat": 45.4476295, "lon": 9.1242789 },
+    { "lat": 45.4475909, "lon": 9.1241889 },
+    { "lat": 45.4477188, "lon": 9.1240928 },
+    { "lat": 45.4477710, "lon": 9.1239103 },
+    { "lat": 45.4478077, "lon": 9.1237204 },
+    { "lat": 45.4478331, "lon": 9.1235055 },
+    { "lat": 45.4478387, "lon": 9.1233227 }
+  ],
+  "tags": {
+    "generator:place": "roof",
+    "generator:source": "solar",
+    "power": "generator"
+  }
+},
+{
+  "type": "way",
+  "id": 1335028302,
+  "bounds": {
+    "minlat": 45.5519726,
+    "minlon": 10.7872128,
+    "maxlat": 45.5526722,
+    "maxlon": 10.7890528
+  },
+  "geometry": [
+    { "lat": 45.5520735, "lon": 10.7890528 },
+    { "lat": 45.5519726, "lon": 10.7889836 },
+    { "lat": 45.5525757, "lon": 10.7872128 },
+    { "lat": 45.5526722, "lon": 10.7872854 },
+    { "lat": 45.5526519, "lon": 10.7873438 },
+    { "lat": 45.5524014, "lon": 10.7880929 },
+    { "lat": 45.5522670, "lon": 10.7884916 },
+    { "lat": 45.5520735, "lon": 10.7890528 }
+  ],
+  "tags": {
+    "building": "carport",
+    "generator:method": "photovoltaic",
+    "generator:output:electricity": "yes",
+    "generator:source": "solar",
+    "generator:type": "solar_photovoltaic_panel",
+    "layer": "1",
+    "power": "generator"
+  }
+},
+{
+  "type": "way",
+  "id": 1346922948,
+  "bounds": {
+    "minlat": 44.2089695,
+    "minlon": 9.9679310,
+    "maxlat": 44.2093546,
+    "maxlon": 9.9682944
+  },
+  "geometry": [
+    { "lat": 44.2093546, "lon": 9.9680212 },
+    { "lat": 44.2092199, "lon": 9.9680209 },
+    { "lat": 44.2091197, "lon": 9.9680210 },
+    { "lat": 44.2090587, "lon": 9.9680178 },
+    { "lat": 44.2090222, "lon": 9.9680136 },
+    { "lat": 44.2090192, "lon": 9.9679310 },
+    { "lat": 44.2089695, "lon": 9.9679327 },
+    { "lat": 44.2089793, "lon": 9.9681626 },
+    { "lat": 44.2089848, "lon": 9.9682931 },
+    { "lat": 44.2090498, "lon": 9.9682944 },
+    { "lat": 44.2090491, "lon": 9.9680998 },
+    { "lat": 44.2093530, "lon": 9.9680865 },
+    { "lat": 44.2093546, "lon": 9.9680212 }
+  ],
+  "tags": {
+    "generator:method": "photovoltaic",
+    "generator:output:electricity": "yes",
+    "generator:source": "solar",
+    "generator:type": "solar_photovoltaic_panel",
+    "location": "roof",
+    "power": "generator"
+  }
+},
+{
+  "type": "way",
+  "id": 1346922949,
+  "bounds": {
+    "minlat": 44.2090491,
+    "minlon": 9.9680865,
+    "maxlat": 44.2094886,
+    "maxlon": 9.9683520
+  },
+  "geometry": [
+    { "lat": 44.2094819, "lon": 9.9680912 },
+    { "lat": 44.2093530, "lon": 9.9680865 },
+    { "lat": 44.2090491, "lon": 9.9680998 },
+    { "lat": 44.2090498, "lon": 9.9682944 },
+    { "lat": 44.2090506, "lon": 9.9683520 },
+    { "lat": 44.2091530, "lon": 9.9683501 },
+    { "lat": 44.2091508, "lon": 9.9681939 },
+    { "lat": 44.2092241, "lon": 9.9681961 },
+    { "lat": 44.2094116, "lon": 9.9681935 },
+    { "lat": 44.2094886, "lon": 9.9681914 },
+    { "lat": 44.2094819, "lon": 9.9680912 }
+  ],
+  "tags": {
+    "generator:method": "photovoltaic",
+    "generator:output:electricity": "yes",
+    "generator:source": "solar",
+    "generator:type": "solar_photovoltaic_panel",
+    "location": "roof",
+    "power": "generator"
+  }
+},
+{
+  "type": "relation",
+  "id": 18908452,
+  "bounds": {
+    "minlat": 45.0975454,
+    "minlon": 8.8632567,
+    "maxlat": 45.1022076,
+    "maxlon": 8.8712368
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Stabilimento di Ferrera Erbognone",
+    "name:en": "Ferrera Erbognone Power Plant",
+    "operator": "Enipower",
+    "plant:method": "combustion",
+    "plant:output:electricity": "1030 MW",
+    "plant:source": "gas",
+    "plant:type": "gas_turbine",
+    "power": "plant",
+    "ref:EU:ENTSOE_EIC": "26WIMPI-S03FERRD",
+    "type": "multipolygon",
+    "wikidata": "Q11968742"
+  }
+}
+
+  ]
+}

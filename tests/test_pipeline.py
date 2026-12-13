@@ -333,3 +333,91 @@ def test_run_with_verification(tmp_path, monkeypatch, overpass):
     assert feats["w2"]["verification"]["status"] == "sottostimato"               # NO2 in aumento dopo il 2021-04
     assert feats["w2"]["verification"]["building"]["built_since"] == "2021-04"
     assert summary["verification"]["by_status"] == {"coerente": 0, "sottostimato": 3, "smentito": 1, "non verificabile": 1}
+
+
+# ---------- generazione in loco (issue #6) ----------
+
+def _gen(i, x, y, source, kind="generator", **extra):
+    tags = {"power": kind, f"{kind}:source": source, **extra}
+    return node(i, x, y, tags)
+
+
+def test_onsite_generation_gas_in_campus_solar_elsewhere_far_ignored(overpass):
+    from pipeline.config import COMBUSTION_SOURCES, RENEWABLE_SOURCES
+
+    overpass["elements"] += [
+        _gen(100, 2100, 100, "gas", **{"generator:output:electricity": "10 MW"}),   # dentro il Campus B (w6)
+        _gen(101, 5100, 250, "solar"),                                             # 50 m fuori dal perimetro di C (r7)
+        _gen(102, 9000, 9000, "diesel"),                                           # lontano da tutto
+        _gen(103, 3000, 3000 + 1000, "diesel"),                                    # 1 km dal punto n5: fuori raggio
+    ]
+    sites, meta = osm.parse(overpass)
+    assert meta["osm_elements"] == 9                                               # i generatori non contano come siti
+    gens = osm.parse_generators(overpass)
+    assert len(gens) == 4
+    assert osm.attach_generation(sites, gens, 300, COMBUSTION_SOURCES, RENEWABLE_SOURCES) == 2
+    by_id = {s.osm_id: s for s in sites}
+    assert by_id["w6"].onsite == {"count": 1, "by_class": {"combustione": 1}, "sources": ["gas"],
+                                  "declared_output": ["10 MW"], "combustion": True}
+    assert by_id["r7"].onsite["by_class"] == {"rinnovabile": 1} and by_id["r7"].onsite["combustion"] is False
+    assert by_id["n5"].onsite is None and by_id["w2"].onsite is None
+
+
+def test_distance_to_site_perimeter():
+    site = osm.parse({"elements": [way(1, square(0, 0, 100), {"building": "data_center"})]})[0][0]
+    assert osm.distance_to_site_m(site, LAT0 + 50 * M_LAT, LON0 + 50 * M_LON) == 0              # dentro
+    assert osm.distance_to_site_m(site, LAT0 + 50 * M_LAT, LON0 + 250 * M_LON) == pytest.approx(150, rel=0.01)
+
+
+def test_onsite_note_only_for_combustion_not_already_flagged():
+    gas, solar = {"combustion": True}, {"combustion": False}
+    assert verify.onsite_note("coerente", gas)
+    assert verify.onsite_note("non verificabile", gas)
+    assert verify.onsite_note("sottostimato", gas) is None                          # già segnalato dal satellite
+    assert verify.onsite_note("smentito", gas) is None
+    assert verify.onsite_note("coerente", solar) is None
+    assert verify.onsite_note("coerente", None) is None
+
+
+def test_query_reads_generators_only_around_data_centers():
+    q = osm.build_query("IT", onsite_radius_m=300)
+    assert '->.dc;' in q and '.dc out tags geom;' in q
+    assert 'nwr["power"="generator"](around.dc:300);' in q and 'nwr["power"="plant"](around.dc:300);' in q
+    assert '"power"="generator"](area.a)' not in q
+
+
+def test_output_mw_parsing():
+    assert osm.output_mw("1030 MW") == 1030
+    assert osm.output_mw("500 kW") == pytest.approx(0.5)
+    assert osm.output_mw("2,5 MW") == pytest.approx(2.5)
+    assert osm.output_mw("yes") is None and osm.output_mw("") is None
+
+
+def test_real_generators_around_italian_data_centers():
+    """Risposta reale del 13/12/2026 (© OpenStreetMap contributors, ODbL): 8 fotovoltaici e la centrale
+    a gas Enipower di Ferrera Erbognone, una relazione restituita senza membri, con il solo riquadro."""
+    from pathlib import Path
+
+    from pipeline.config import COMBUSTION_SOURCES, RENEWABLE_SOURCES
+
+    raw = json.loads((Path(__file__).parent / "fixtures" / "overpass_IT_generazione_2026-12-13.json").read_text(encoding="utf-8"))
+    sites, meta = osm.parse(raw)
+    assert meta["osm_elements"] == 77 and len(sites) == 71                     # stessi siti di prima
+    gens = osm.parse_generators(raw)
+    assert len(gens) == 9                                                      # la relazione senza membri non va persa
+    plant = next(g for g in gens if g["power"] == "plant")
+    assert plant["source"] == "gas" and plant["output_mw"] == 1030
+    assert all(g["output"] == "" for g in gens if g["power"] == "generator")   # "yes" non è una potenza
+    osm.attach_generation(sites, gens, 300, COMBUSTION_SOURCES, RENEWABLE_SOURCES)
+    assert not any(s.onsite and s.onsite["combustion"] for s in sites)         # la centrale di rete non è combustione del sito
+    near = [s for s in sites if s.onsite and s.onsite.get("nearby_grid_plants")]
+    assert [s.osm_id for s in near] == ["w1361440709"]
+
+
+def test_small_gas_plant_counts_as_onsite_combustion():
+    from pipeline.config import COMBUSTION_SOURCES, RENEWABLE_SOURCES
+
+    site = osm.parse({"elements": [way(1, square(0, 0, 200), {"building": "data_center"})]})[0][0]
+    gens = osm.parse_generators({"elements": [_gen(2, 100, 100, "gas", kind="plant", **{"plant:output:electricity": "20 MW"})]})
+    osm.attach_generation([site], gens, 300, COMBUSTION_SOURCES, RENEWABLE_SOURCES)
+    assert site.onsite["combustion"] is True and "nearby_grid_plants" not in site.onsite

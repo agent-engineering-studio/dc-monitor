@@ -44,6 +44,7 @@ def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions) -> dict:
             "footprint_m2": round(s.footprint_m2), "levels": s.levels,
             "it_mw": p.round(3), "mwh_y": mwh.round(0), "tco2_y": emissions_tco2(mwh, ci_g_kwh).round(0),
             "confidence": CONFIDENCE[s.kind], "osm_url": s.osm_url,
+            "onsite_generation": s.onsite,
         },
     }
 

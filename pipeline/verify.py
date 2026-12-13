@@ -101,6 +101,19 @@ def status(building: dict, no2: dict) -> str:
     return "non verificabile"
 
 
+def onsite_note(state: str, onsite: dict | None) -> str | None:
+    """Avviso quando OSM mappa combustione in loco e il satellite non ha visto un aumento di NO2.
+
+    Scelta (issue #6): gli stati restano quattro. La combustione mappata non è una misura e non
+    dice quante ore funziona; diventa una nota sul sito, che impedisce di leggere "coerente"
+    come "nessuna emissione diretta".
+    """
+    if not onsite or not onsite.get("combustion") or state in ("smentito", "sottostimato"):
+        return None
+    return ("generazione a combustione mappata in OSM nel perimetro: la stima da rete non contiene "
+            "le sue emissioni dirette, e il controllo NO2 non le ha rilevate")
+
+
 # ---------- raccolta delle osservazioni ----------
 
 def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str, rules: Rules, fetch=None) -> dict[str, dict]:

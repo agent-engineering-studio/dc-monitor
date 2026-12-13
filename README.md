@@ -39,6 +39,20 @@ I doppi conteggi vengono rimossi prima della stima: un punto dentro un poligono 
 
 Se è noto il totale nazionale, le stime vengono riscalate perché la loro somma coincida con quel totale. In quel caso OSM decide solo come la potenza si ripartisce tra i siti, e il fattore di correzione `k` nel riepilogo dice quanto le densità ipotizzate erano lontane dal dato reale.
 
+## Generazione in loco mappata in OSM
+
+La stessa interrogazione legge anche i generatori (`power=generator`) e gli impianti (`power=plant`) entro 300 m dai data center, con fonte e potenza dichiarata. Ogni oggetto viene associato al sito che lo contiene oppure al sito il cui perimetro è più vicino entro quella distanza. Le fonti a combustione (gas, gasolio, olio, biogas, biomassa, carbone, rifiuti) sono un indizio di emissioni dirette che la stima da rete non contiene; le rinnovabili no.
+
+Un impianto con potenza dichiarata sopra i 100 MW è una centrale che alimenta la rete, non generazione al servizio del data center, e viene annotato come «centrale di rete accanto». Il caso che ha portato a questa regola è la centrale a gas Enipower di Ferrera Erbognone, 1030 MW, che confina con un data center.
+
+Gli stati di verifica restano quattro. Se un sito ha combustione mappata e il controllo NO2 non ha visto un aumento, il sito riceve una nota: uno stato «coerente» non va letto come «nessuna emissione diretta». La combustione mappata non è una misura e non dice quante ore funziona: OSM di solito non distingue i gruppi elettrogeni di emergenza, che girano poche ore l'anno, dalla generazione continua.
+
+**L'assenza di generatori in OSM non prova l'assenza di generazione in loco.** È un dato di copertura incompleta.
+
+Il 13 dicembre 2026, attorno ai 71 siti italiani, OSM mappava 8 generatori fotovoltaici (7 associati a 6 siti) e la centrale di Ferrera Erbognone, nessun gruppo a combustione al servizio di un data center. Sei fotovoltaici su otto riportano `generator:output:electricity=yes` invece di una potenza: il valore viene ignorato. Overpass ha restituito la centrale, una relazione grande, con il solo riquadro e senza membri: in quel caso la distanza si misura dal riquadro.
+
+Le soglie (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) e gli elenchi delle fonti stanno in `pipeline/config.py`.
+
 ## Lo stato di verifica satellitare
 
 Si attiva con `--verify` e produce uno fra quattro esiti per sito.
@@ -68,6 +82,8 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - PUE: 1,2 / 1,5 / 1,8.
 - Potenza di un sito mappato come punto: 0,1 / 0,5 / 2 MW.
 - Copertura edificata di un campus: 30%.
+- Distanza massima per associare un generatore a un sito: 300 m dal perimetro.
+- Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
 
 ## Primo risultato: il totale italiano
 
