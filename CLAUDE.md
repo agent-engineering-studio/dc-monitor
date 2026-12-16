@@ -6,6 +6,8 @@ Sito che mappa i data center su OpenStreetMap, ne stima le emissioni e usa Coper
 
 Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore. Nessun testo dell'interfaccia, del README o dell'API deve dire o lasciar intendere che Copernicus "conferma" o "misura" le emissioni di un sito. Ogni numero mostrato porta la sua forbice e la sua etichetta di affidabilità.
 
+Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py`, issue #19) può leggere fonti e proporre valori o testi, ma nessun valore che produce entra nella stima senza una fonte citata alla lettera e l'approvazione di una persona. Il motore in `pipeline/estimate.py` resta deterministico, e al fornitore si inviano solo dati pubblici.
+
 ## Come è fatto
 
 - `pipeline/config.py`: tutte le ipotesi della stima (densità, carico, PUE). Sono scelte dichiarate.
@@ -15,6 +17,7 @@ Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stim
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space.
 - `pipeline/verify.py`: regole dello stato di verifica (funzioni pure) e raccolta delle osservazioni.
 - `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
+- `pipeline/ai.py`: base per i passi assistiti da un modello: richiesta, validazione contro uno schema, citazioni controllate, provenienza, tetto di richieste.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
 - `api/main.py`: API FastAPI di sola lettura e file statici.
 - `web/`: mappa Leaflet senza build, Leaflet è in `web/vendor/`.
@@ -26,7 +29,7 @@ Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stim
     python -m pipeline.run --country IT --national-mw 609
     uvicorn api.main:app --reload
 
-La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente. Non scrivere mai credenziali in file tracciati.
+La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente. I passi assistiti da un modello richiedono `ANTHROPIC_API_KEY`; senza, si saltano. Non scrivere mai credenziali in file tracciati.
 
 ## Regole di lavoro
 

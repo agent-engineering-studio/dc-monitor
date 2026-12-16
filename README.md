@@ -133,6 +133,23 @@ Ogni esecuzione scrive nel riepilogo e nel file dei siti le fonti usate, con lic
 
 Chi trova un errore lo segnala con il modulo `.github/ISSUE_TEMPLATE/segnalazione-dato.yml`, raggiungibile dalla pagina di metodologia. Finché il repository resta privato, il modulo è aperto solo ai collaboratori: per raccogliere segnalazioni dal pubblico serve rendere pubblico il repository oppure indicare un altro canale.
 
+## Dove entra l'AI e dove no
+
+La regola è che il modello propone e una persona approva. Un modello linguistico può produrre un numero plausibile e sbagliato, quindi non decide nulla: il motore di stima in `pipeline/estimate.py` resta deterministico e nessun valore prodotto da un modello vi entra senza una fonte citata e l'approvazione di una persona.
+
+La base comune sta in `pipeline/ai.py` e serve alle issue che leggono fonti e scrivono testi (#20, #21, #23). Oggi nessun passo della pipeline la usa ancora.
+
+- Fornitore e modello sono in `AI` in `pipeline/config.py`: Claude tramite l'API di Anthropic, modello `claude-opus-5-5`, con un tetto di 50 richieste per esecuzione. Se il modello principale rifiuta una richiesta, il servizio la riprova su un modello di riserva nella stessa chiamata (parametro `fallbacks`); il modello che ha risposto davvero finisce nella provenienza.
+- La chiave si legge da `ANTHROPIC_API_KEY` nell'ambiente e non va mai scritta in file tracciati. Senza chiave i passi assistiti vengono saltati con un messaggio e la pipeline produce gli stessi file: un test confronta il file dei siti con e senza chiave.
+- Ogni risposta deve rispettare uno schema JSON e deve citare alla lettera il documento letto. Una risposta fuori schema, o con una citazione che non compare nel documento, viene scartata.
+- Ogni risultato accettato porta la sua provenienza: modello, versione del prompt, data, fonte letta con la sua data di lettura, citazione testuale. Resta una proposta da approvare.
+- Il riepilogo riporta nel campo `ai` se i passi assistiti erano attivi, le richieste fatte, i token in ingresso e in uscita, le risposte scartate e i passi saltati per il tetto.
+- Le chiamate partono solo dalla pipeline: la pagina e la Content-Security-Policy non cambiano.
+
+Che cosa viene inviato al fornitore: solo dati pubblici, cioè i tag OpenStreetMap di un sito e i documenti pubblici da leggere (comunicati, autorizzazioni, bilanci di sostenibilità). Nessun dato personale e nessuna credenziale.
+
+I test non usano la rete: un client finto restituisce risposte in `tests/fixtures/ai_*.json`. Quelle risposte sono costruite sul formato documentato dell'API, non registrate, perché il progetto non ha ancora eseguito passi assistiti; alla prima esecuzione reale vanno sostituite con risposte osservate.
+
 ## Come si esegue
 
 Il modo più semplice è con i contenitori. Serve Docker.
