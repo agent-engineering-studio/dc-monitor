@@ -40,8 +40,8 @@ class Site:
 
     @property
     def osm_url(self) -> str:
-        t = {"n": "node", "w": "way", "r": "relation"}[self.osm_id[0]]
-        return f"https://www.openstreetmap.org/{t}/{self.osm_id[1:]}"
+        t = {"n": "node", "w": "way", "r": "relation"}.get(self.osm_id[:1])
+        return f"https://www.openstreetmap.org/{t}/{self.osm_id[1:]}" if t else ""  # senza id OSM niente link
 
 
 DC_KEYS = ("telecom", "building", "industrial")
@@ -94,8 +94,7 @@ def fetch(iso2: str, servers: list[str] | None = None, retries: int = 3, backoff
 
     Le istanze pubbliche sono pensate per uso leggero e possono rifiutare o bloccare
     un client: per una copertura mondiale ricorrente va usata un'istanza propria
-    oppure un estratto (Geofabrik, planet) filtrato con osmium. Quest'ultima strada richiede
-    un lettore di ingresso in più, perché osmium esporta GeoJSON e non il formato Overpass.
+    oppure un estratto (Geofabrik, planet) filtrato con osmium e letto con parse_geojson.
     """
     query = build_query(iso2, onsite_radius_m=ONSITE_MAX_DISTANCE_M)
     pool = list(servers or OVERPASS_SERVERS)
@@ -179,40 +178,50 @@ def _levels(tags: dict) -> float | None:
         return None
 
 
-def _element_to_site(e: dict) -> Site | None:
-    tags = e.get("tags") or {}
-    if not any(DC_RE.match(str(tags.get(k, ""))) for k in ("telecom", "building", "industrial")):
-        return None
-    rings: list[list[dict]] = []
+def _is_dc(tags: dict) -> bool:
+    return any(DC_RE.match(str(tags.get(k, ""))) for k in DC_KEYS)
+
+
+def _make_site(osm_id: str, tags: dict, point: tuple[float, float] | None = None,
+               outer: list | None = None, inner: list | None = None) -> Site | None:
+    """Costruisce un sito da un punto oppure da anelli esterni e fori già chiusi.
+
+    È la parte comune ai due lettori di ingresso (Overpass e GeoJSON di osmium).
+    """
+    rings = [r for r in (outer or []) if _closed(r)]
     area = 0.0
-    if e["type"] == "node":
-        lat, lon = e["lat"], e["lon"]
+    if point is not None:
+        lat, lon = point
+        kind = "point"
     else:
-        if e["type"] == "way":
-            geom = e.get("geometry") or []
-            rings = [geom] if _closed(geom) else []
-            area = ring_area_m2(geom)
-        else:
-            members = [m for m in e.get("members", []) if m.get("type") == "way" and m.get("geometry")]
-            rings = _stitch([m["geometry"] for m in members if m.get("role") != "inner"])
-            inner = _stitch([m["geometry"] for m in members if m.get("role") == "inner"])
-            area = max(0.0, sum(map(ring_area_m2, rings)) - sum(map(ring_area_m2, inner)))
         if not rings:
             return None  # way aperta o relazione non ricomponibile: geometria inutilizzabile
+        holes = [r for r in (inner or []) if _closed(r)]
+        area = max(0.0, sum(map(ring_area_m2, rings)) - sum(map(ring_area_m2, holes)))
         main = max(rings, key=ring_area_m2)[:-1]
         lat = sum(p["lat"] for p in main) / len(main)
         lon = sum(p["lon"] for p in main) / len(main)
-    if e["type"] == "node":
-        kind = "point"
-    elif "building" in tags and tags["building"] != "no":
-        kind = "building"
-    else:
-        kind = "campus"
+        kind = "building" if "building" in tags and tags["building"] != "no" else "campus"
     return Site(
-        osm_id=f'{e["type"][0]}{e["id"]}', lat=lat, lon=lon, kind=kind, footprint_m2=area,
+        osm_id=osm_id, lat=lat, lon=lon, kind=kind, footprint_m2=area,
         levels=_levels(tags), name=str(tags.get("name", ""))[:120],
         operator=str(tags.get("operator") or tags.get("owner") or "")[:120], rings=rings,
     )
+
+
+def _element_to_site(e: dict) -> Site | None:
+    tags = e.get("tags") or {}
+    if not _is_dc(tags):
+        return None
+    osm_id = f'{e["type"][0]}{e["id"]}'
+    if e["type"] == "node":
+        return _make_site(osm_id, tags, point=(e["lat"], e["lon"]))
+    if e["type"] == "way":
+        return _make_site(osm_id, tags, outer=[e.get("geometry") or []])
+    members = [m for m in e.get("members", []) if m.get("type") == "way" and m.get("geometry")]
+    return _make_site(osm_id, tags,
+                      outer=_stitch([m["geometry"] for m in members if m.get("role") != "inner"]),
+                      inner=_stitch([m["geometry"] for m in members if m.get("role") == "inner"]))
 
 
 def _is_power(e: dict) -> bool:
@@ -224,14 +233,13 @@ def sites_elements(overpass_json: dict) -> list[dict]:
     return [e for e in overpass_json.get("elements", []) if not _is_power(e) or _element_to_site(e)]
 
 
-def parse(overpass_json: dict) -> tuple[list[Site], dict]:
-    """Converte la risposta Overpass in siti, eliminando i doppi conteggi:
+def dedupe(sites: list[Site]) -> tuple[list[Site], dict]:
+    """Elimina i doppi conteggi, uguale per tutti i lettori di ingresso:
 
     - un punto dentro un poligono data center è lo stesso sito mappato due volte: si tiene il poligono;
     - un campus che contiene edifici data center mappati: si tengono gli edifici;
     - un edificio dentro un altro edificio data center: si tiene il più grande.
     """
-    sites = [s for s in map(_element_to_site, sites_elements(overpass_json)) if s]
     polys = [s for s in sites if s.rings]
 
     def containers(s: Site) -> list[Site]:
@@ -252,13 +260,119 @@ def parse(overpass_json: dict) -> tuple[list[Site], dict]:
             dropped["nested_building"] += 1
         else:
             kept.append(s)
+    return kept, dropped
+
+
+def parse(overpass_json: dict) -> tuple[list[Site], dict]:
+    """Converte la risposta Overpass in siti, senza doppi conteggi (vedi dedupe)."""
+    elements = sites_elements(overpass_json)
+    kept, dropped = dedupe([s for s in map(_element_to_site, elements) if s])
     meta = {
-        "osm_elements": len(sites_elements(overpass_json)),
+        "osm_input": "overpass",
+        "osm_elements": len(elements),
         "sites": len(kept),
         "dropped_duplicates": dropped,
         "osm_timestamp": (overpass_json.get("osm3s") or {}).get("timestamp_osm_base"),
     }
     return kept, meta
+
+
+# ---------- ingresso alternativo: GeoJSON esportato da osmium (issue #2) ----------
+
+OSM_REF_RE = re.compile(r"^[nwr]\d+$")
+AREA_REF_RE = re.compile(r"^a(\d+)$")
+
+
+def _feature_osm_id(f: dict, index: int) -> str:
+    """Identificativo OSM di una feature osmium, nella forma "w123".
+
+    Osservato con osmium 1.19.1: con `-a type,id` le proprietà portano "@type" e "@id" originali;
+    con `--add-unique-id=type_id` le aree hanno id "a<n>", dove n è il doppio dell'id della way,
+    più uno per le relazioni. Senza nessuno dei due si usa "x<indice>" e il link verso OSM si omette.
+    """
+    props = f.get("properties") or {}
+    t, i = props.get("@type"), props.get("@id")
+    if t in ("node", "way", "relation") and str(i).isdigit():
+        return f"{t[0]}{i}"
+    fid = str(f.get("id", ""))
+    if OSM_REF_RE.match(fid):
+        return fid
+    m = AREA_REF_RE.match(fid)
+    if m:
+        n = int(m.group(1))
+        return f"w{n // 2}" if n % 2 == 0 else f"r{(n - 1) // 2}"
+    return f"x{index}"
+
+
+def _ring(coords: list) -> list[dict]:
+    return [{"lat": float(c[1]), "lon": float(c[0])} for c in coords]
+
+
+def _polygons(geometry: dict) -> list[list]:
+    """Poligoni della geometria come liste [esterno, foro, foro...]; vuota per altri tipi."""
+    t, c = geometry.get("type"), geometry.get("coordinates") or []
+    if t == "Polygon":
+        return [c]
+    if t == "MultiPolygon":
+        return list(c)
+    return []
+
+
+def _feature_to_site(f: dict, index: int) -> Site | None:
+    props = f.get("properties") or {}
+    tags = {k: v for k, v in props.items() if not str(k).startswith("@")}
+    g = f.get("geometry") or {}
+    if not _is_dc(tags):
+        return None
+    osm_id = _feature_osm_id(f, index)
+    if g.get("type") == "Point":
+        lon, lat = g["coordinates"][:2]
+        return _make_site(osm_id, tags, point=(float(lat), float(lon)))
+    polys = _polygons(g)
+    return _make_site(osm_id, tags,
+                      outer=[_ring(p[0]) for p in polys if p],
+                      inner=[_ring(h) for p in polys for h in p[1:]])
+
+
+def parse_geojson(feature_collection: dict) -> tuple[list[Site], dict]:
+    """Come parse, ma da un FeatureCollection esportato da osmium (vedi README).
+
+    Le linee si ignorano: con `--geometry-types=point,polygon` osmium non le scrive, senza
+    quell'opzione scrive ogni way chiusa due volte, come linea e come area.
+    """
+    features = [f for f in feature_collection.get("features") or [] if isinstance(f, dict)]
+    dc = [(i, f) for i, f in enumerate(features)
+          if _is_dc({k: v for k, v in (f.get("properties") or {}).items() if not str(k).startswith("@")})]
+    candidates = [_feature_to_site(f, i) for i, f in dc]
+    kept, dropped = dedupe([s for s in candidates if s])
+    meta = {
+        "osm_input": "osmium",
+        "osm_elements": len(dc),
+        "sites": len(kept),
+        "dropped_duplicates": dropped,
+        "unusable_geometry": sum(1 for s in candidates if s is None),
+        "osm_timestamp": None,  # osmium non lo esporta: si passa con --osm-date
+    }
+    return kept, meta
+
+
+def parse_generators_geojson(feature_collection: dict) -> list[dict]:
+    """Generatori e impianti presenti nel GeoJSON, nello stesso formato di parse_generators."""
+    out = []
+    for i, f in enumerate(feature_collection.get("features") or []):
+        tags = {k: v for k, v in (f.get("properties") or {}).items() if not str(k).startswith("@")}
+        if tags.get("power") not in ("generator", "plant") or _is_dc(tags):
+            continue
+        g = f.get("geometry") or {}
+        if g.get("type") == "Point":
+            pts = _ring([g["coordinates"]])
+        else:
+            pts = [p for poly in _polygons(g) if poly for p in _ring(poly[0])]
+        if not pts:
+            continue
+        out.append(_generator(_feature_osm_id(f, i), tags,
+                              sum(p["lat"] for p in pts) / len(pts), sum(p["lon"] for p in pts) / len(pts), None))
+    return out
 
 
 # ---------- generazione in loco (issue #6) ----------
@@ -323,18 +437,22 @@ def parse_generators(overpass_json: dict) -> list[dict]:
                 bbox = b
             else:
                 continue
-        prefix = "generator" if t["power"] == "generator" else "plant"
-        output = str(t.get(f"{prefix}:output:electricity", "")).strip()[:40]
-        out.append({
-            "id": f'{e["type"][0]}{e["id"]}', "lat": lat, "lon": lon, "power": t["power"],
-            "source": str(t.get(f"{prefix}:source", "")).split(";")[0].strip().lower(),
-            "method": str(t.get(f"{prefix}:method", "")).strip().lower(),
-            # Spesso il valore è "yes": conta solo se contiene un numero.
-            "output": output if re.search(r"\d", output) else "",
-            "output_mw": output_mw(output),
-            "bbox": bbox,
-        })
+        out.append(_generator(f'{e["type"][0]}{e["id"]}', t, lat, lon, bbox))
     return out
+
+
+def _generator(gid: str, t: dict, lat: float, lon: float, bbox: dict | None) -> dict:
+    prefix = "generator" if t["power"] == "generator" else "plant"
+    output = str(t.get(f"{prefix}:output:electricity", "")).strip()[:40]
+    return {
+        "id": gid, "lat": lat, "lon": lon, "power": t["power"],
+        "source": str(t.get(f"{prefix}:source", "")).split(";")[0].strip().lower(),
+        "method": str(t.get(f"{prefix}:method", "")).strip().lower(),
+        # Spesso il valore è "yes": conta solo se contiene un numero.
+        "output": output if re.search(r"\d", output) else "",
+        "output_mw": output_mw(output),
+        "bbox": bbox,
+    }
 
 
 def output_mw(value: str) -> float | None:

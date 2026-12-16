@@ -486,3 +486,89 @@ def test_download_package(tmp_path, monkeypatch, overpass):
     assert "ODbL 1.0" in lic and "OpenStreetMap" in lic and "stimate, non misurate" in lic
     assert "conferm" not in lic.replace("non confermarne", "")
     assert TestClient(api_main.app).get("/api/countries/FR/download").status_code == 404
+
+
+# ---------- ingresso da estratto OSM filtrato con osmium (issue #2) ----------
+# I file in tests/fixtures/osmium_sintetico*.geojson sono uscite reali di osmium 1.19.1 sugli
+# stessi casi del fixture overpass, generati da tests/fixtures/osmium_sintetico_genera.py.
+
+FIXTURES = __import__("pathlib").Path(__file__).parent / "fixtures"
+
+
+def osmium_fixture(name="osmium_sintetico.geojson") -> dict:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def test_osmium_geojson_gives_same_sites_as_overpass(overpass):
+    a, meta_a = osm.parse(overpass)
+    b, meta_b = osm.parse_geojson(osmium_fixture())
+    by_a, by_b = {s.name: s for s in a}, {s.name: s for s in b}
+    assert set(by_a) == set(by_b) == {"A1", "A2", "Sala server", "Campus B", "C"}
+    for name, s in by_a.items():
+        t = by_b[name]
+        assert (t.kind, t.levels, t.operator) == (s.kind, s.levels, s.operator)
+        assert t.footprint_m2 == pytest.approx(s.footprint_m2, rel=0.01, abs=1e-6)
+        assert (t.lat, t.lon) == pytest.approx((s.lat, s.lon), abs=1e-5)
+    assert meta_b["dropped_duplicates"] == meta_a["dropped_duplicates"]
+    assert {s.osm_id for s in b} == {"w2", "w3", "n114", "w6", "r7"}               # id originali da -a type,id
+    assert meta_b["osm_input"] == "osmium" and meta_b["osm_timestamp"] is None
+
+
+def test_osmium_ids_from_type_id_and_missing():
+    """Con --add-unique-id=type_id osmium chiama le aree "a<2·id>" (way) e "a<2·id+1>" (relazioni)."""
+    b, _ = osm.parse_geojson(osmium_fixture("osmium_sintetico_type_id.geojson"))
+    assert {s.osm_id for s in b} == {"w2", "w3", "n114", "w6", "r7"}
+    bare = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [LON0, LAT0]}, "properties": {"telecom": "data_center"}}]}
+    (s,), _ = osm.parse_geojson(bare)
+    assert s.osm_id == "x0" and s.osm_url == ""                                     # senza id: niente link, niente errore
+
+
+def test_osmium_lines_and_unrelated_features_are_ignored():
+    """Senza --geometry-types osmium scrive ogni way chiusa anche come linea: non deve contare due volte."""
+    fc = osmium_fixture()
+    lines = [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": f["geometry"]["coordinates"][0][0]},
+              "properties": dict(f["properties"])} for f in fc["features"] if f["geometry"]["type"] == "MultiPolygon"]
+    other = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [LON0, LAT0]}, "properties": {"amenity": "cafe"}}
+    sites, meta = osm.parse_geojson({"type": "FeatureCollection", "features": fc["features"] + lines + [other]})
+    assert len(sites) == 5 and meta["unusable_geometry"] == len(lines)
+
+
+def test_osmium_polygon_with_hole_and_multipolygon_area():
+    ring = lambda x, y, s: [[p["lon"], p["lat"]] for p in square(x, y, s)]  # noqa: E731
+    fc = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"building": "data_center", "@type": "relation", "@id": 1},
+         "geometry": {"type": "Polygon", "coordinates": [ring(0, 0, 200), ring(50, 50, 100)]}},
+        {"type": "Feature", "properties": {"industrial": "data_centre", "@type": "relation", "@id": 2},
+         "geometry": {"type": "MultiPolygon", "coordinates": [[ring(1000, 0, 100)], [ring(2000, 0, 200), ring(2050, 50, 100)]]}},
+    ]}
+    by = {s.osm_id: s for s in osm.parse_geojson(fc)[0]}
+    assert by["r1"].footprint_m2 == pytest.approx(30_000, rel=0.01)
+    assert by["r2"].footprint_m2 == pytest.approx(10_000 + 30_000, rel=0.01)       # esterni sommati, foro sottratto
+    assert by["r2"].kind == "campus"
+
+
+def test_osmium_generators_are_read_when_present():
+    fc = osmium_fixture()
+    gas = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [LON0 + 2100 * M_LON, LAT0 + 100 * M_LAT]},
+           "properties": {"@type": "node", "@id": 900, "power": "generator", "generator:source": "gas",
+                          "generator:output:electricity": "2 MW"}}
+    gens = osm.parse_generators_geojson({"type": "FeatureCollection", "features": fc["features"] + [gas]})
+    assert [(g["id"], g["source"], g["output_mw"]) for g in gens] == [("n900", "gas", 2.0)]
+
+
+def test_run_with_osm_geojson(tmp_path, monkeypatch):
+    from pipeline import carbon
+    from pipeline import run as run_mod
+
+    src = tmp_path / "dc.geojson"
+    src.write_text((FIXTURES / "osmium_sintetico.geojson").read_text(encoding="utf-8"))
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
+    summary = run_mod.run("IT", 609, tmp_path, osm_geojson=src, osm_date="2026-12-15")
+    assert summary["sites"] == 5 and summary["osm_input"] == "osmium"
+    osm_src = summary["sources"][0]
+    assert "osmium" in osm_src["name"] and osm_src["read_at"] == "2026-12-15" and osm_src["license"] == "ODbL 1.0"
+    assert (tmp_path / "sites_IT.geojson").is_file() and (tmp_path / "summary_IT.json").is_file()
+    with pytest.raises(SystemExit):
+        run_mod.run("IT", 609, tmp_path, overpass_json=src, osm_geojson=src)

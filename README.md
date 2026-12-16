@@ -21,7 +21,7 @@ Il numero principale è una **stima**, non una misura. Un data center inquina so
 
 ## Da dove vengono i dati
 
-L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `telecom=data_center`, `building=data_center` e `industrial=data_centre` in entrambe le grafie. Licenza ODbL 1.0, attribuzione «© OpenStreetMap contributors». Data di lettura: quella della base dati OSM riportata da Overpass, 13 dicembre 2026 per l'Italia.
+L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `telecom=data_center`, `building=data_center` e `industrial=data_centre` in entrambe le grafie. Licenza ODbL 1.0, attribuzione «© OpenStreetMap contributors». Data di lettura: quella della base dati OSM riportata da Overpass, 13 dicembre 2026 per l'Italia. In alternativa a Overpass la pipeline legge un estratto OSM per paese filtrato con osmium (vedi «Ingresso da estratto OSM con osmium»): stessa licenza e stessa attribuzione, e la data di lettura è quella dell'estratto, indicata con `--osm-date`.
 
 L'intensità carbonica della rete è il dato annuo per paese di Ember (CC BY 4.0), letto dal dataset energia di Our World in Data su GitHub. Per l'Italia il valore 2025 è 284,78 g CO2/kWh. Data di lettura: quella del download del file, registrata a ogni esecuzione.
 
@@ -133,6 +133,40 @@ Senza contenitori:
 
 L'esecuzione scrive `data/sites_IT.geojson` e `data/summary_IT.json`. L'API espone `/api/countries`, `/api/countries/{paese}/sites` e `/api/countries/{paese}/summary`.
 
+### Ingresso da estratto OSM con osmium
+
+Quando Overpass rifiuta le richieste, o per lavorare su molti paesi, si parte dall'estratto per paese di Geofabrik e lo si riduce con osmium-tool ai soli data center. L'estratto dell'Italia pesa alcuni GB: non va messo nel repository e i test non lo scaricano. I passi:
+
+1. Scaricare l'estratto, per esempio `https://download.geofabrik.de/europe/italy-latest.osm.pbf`.
+2. Leggere la data dell'estratto con `osmium fileinfo -g header.option.osmosis_replication_timestamp italy-latest.osm.pbf`. Se l'intestazione non la riporta, `osmium fileinfo italy-latest.osm.pbf` mostra le opzioni presenti.
+3. Tenere solo gli oggetti con i tag dei data center. Il filtro porta con sé i nodi e le way che servono a ricostruire le geometrie:
+
+        osmium tags-filter italy-latest.osm.pbf \
+            nwr/telecom=data_center,data_centre \
+            nwr/building=data_center,data_centre \
+            nwr/industrial=data_center,data_centre \
+            -o dc_IT.osm.pbf
+
+4. Esportare in GeoJSON punti e aree, con tipo e id OSM originali:
+
+        osmium export dc_IT.osm.pbf --geometry-types=point,polygon -a type,id -o dc_IT.geojson
+
+5. Eseguire la pipeline sul file:
+
+        python -m pipeline.run --country IT --national-mw 609 --osm-geojson dc_IT.geojson --osm-date 2026-12-15
+
+Le opzioni del punto 4 contano. Collaudo del 16 dicembre 2026 con osmium 1.19.1 su un estratto sintetico con gli stessi casi dei test:
+
+- senza `--geometry-types=point,polygon` osmium scrive ogni way chiusa due volte, come linea e come area; la pipeline ignora le linee, ma il file raddoppia;
+- tutte le aree escono come `MultiPolygon`, sia da una way sia da una relazione, e i fori dei multipoligoni sono conservati;
+- con `-a type,id` ogni elemento porta `@type` e `@id` originali, che servono al link verso openstreetmap.org;
+- con `--add-unique-id=type_id` invece le aree hanno id `a<n>`, dove n è il doppio dell'id della way, più uno per le relazioni: la pipeline lo riconverte;
+- senza nessuna delle due opzioni gli elementi non hanno id OSM, e il sito appare senza link.
+
+Il lettore applica le stesse regole del lettore Overpass, con lo stesso codice: area con i fori sottratti, tipo del sito (edificio, campus, punto), centroide, piani, nome, operatore e rimozione dei doppi conteggi. Il filtro del punto 3 non contiene generatori e impianti: per tenerli andrebbe aggiunto `nwr/power=generator,plant`, che su un paese intero porta centinaia di migliaia di pannelli solari, perché osmium non sa limitare il filtro ai dintorni dei data center come fa la query Overpass. Senza quel filtro il riepilogo riporta zero generatori letti. Se il file li contiene, la pipeline li usa come con Overpass.
+
+Non ancora provato su un estratto reale di Geofabrik: i comandi sono verificati sul file sintetico registrato in `tests/fixtures/` e sull'aiuto in linea di `osmium export`.
+
 ## Stato delle verifiche
 
 Verificato con test automatici su geometrie e serie di valore noto: calcolo delle aree, ricomposizione dei multipoligoni, rimozione dei doppi conteggi, aritmetica delle emissioni, calibrazione, regole dello stato di verifica, azzeramento dei siti smentiti, API e intestazioni di sicurezza. La pagina è stata controllata in un browser su dati sintetici, su desktop e su mobile, compreso il fatto che i nomi presi da OSM non possano iniettare HTML.
@@ -155,7 +189,7 @@ Limiti noti emersi dal controllo dei dieci siti più grandi, annotati e non corr
 
 **Non verificato contro i servizi reali:** le chiamate alla Statistical API di Copernicus per Sentinel-2 e Sentinel-5P. La verifica su un periodo di otto anni fa una richiesta per poligono e due per ciascun sito osservato con Sentinel-5P: il consumo della quota gratuita del Copernicus Data Space non è stato misurato. L'ambiente in cui il prototipo è stato scritto non raggiunge quei servizi. Il formato della richiesta e della risposta Copernicus segue la documentazione ufficiale, ma la prima esecuzione vera è da considerare un collaudo. Nessuna scansione di sicurezza dinamica è stata eseguita.
 
-Un primo tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, era fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium, per cui va aggiunto alla pipeline un lettore GeoJSON (oggi `--overpass-json` accetta solo il formato Overpass).
+Un primo tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, era fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium e letto con `--osm-geojson` (vedi «Ingresso da estratto OSM con osmium»).
 
 ## Sfondo della mappa
 
@@ -192,7 +226,7 @@ La densità di potenza varia di un ordine di grandezza tra una sala di colocatio
 
 Il fattore di rete è una media annua nazionale. Non distingue le zone di mercato, le ore del giorno, né chi compra energia rinnovabile.
 
-Le istanze Overpass pubbliche sono pensate per uso leggero. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto planet elaborato con osmium.
+Le istanze Overpass pubbliche sono pensate per uso leggero. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto elaborato con osmium e letto con `--osm-geojson`.
 
 I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la mappa usa in produzione tile vettoriali serviti in proprio (vedi «Sfondo della mappa»).
 
