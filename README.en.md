@@ -185,6 +185,31 @@ On the Overpass data of 13 December 2026, calibrated on 609 MW:
 - without calibration density is the assumption that weighs most: the total ranges from 0.17 to 0.74 Mt;
 - the checks flag a 14.5-hectare footprint, the already known Noviglio campus, and two groups of buildings 3-23 m from each other, to be verified in OSM.
 
+## More countries and world view
+
+The pipeline runs over several countries in series (issue #9):
+
+    python -m pipeline.run_all --countries IT,FR,DE,ES,NL
+    python -m pipeline.run_all --countries IT,FR,DE --osm-dir extracts/     # reads extracts/dc_XX.geojson and dc_XX.date
+    python -m pipeline.run_all --countries IT,FR --restart                   # starts again from scratch
+
+- At world scale public Overpass cannot be used: the way is a per-country extract filtered with osmium (see "Input from an OSM extract with osmium"). With live Overpass there is a 60-second pause between countries.
+- The state is in `data/run_all_state.json`: a new run skips the countries already done and retries the failed ones. A country that fails is reported in the summary and does not stop the others.
+- Countries with several grid zones (United States, Canada, Australia, Brazil, China, India, Russia) are skipped with a message, because a national average would be an invented value, until issue #14 brings intensity per zone. A country without carbon intensity in the Ember dataset is skipped too. The list and the pause are in `RUN_ALL` in `pipeline/config.py`.
+- National totals for calibration are in `data_reference/national_it_mw.csv`, with the kind of value (installed, contracted, estimated from consumption), the year and the source. A value without an https source does not calibrate. Today only Italy is there (609 MW, Politecnico di Milano); the other countries use the estimate from OSM geometry alone, which usually underestimates because many sites are not mapped.
+
+At the end the pipeline writes `data/summary_WORLD.json` and `data/sites_WORLD.geojson`, served at `/api/world/summary` and `/api/world/sites`. The world summary reports:
+
+- the total of the processed countries, with the range as the sum of the countries' ranges;
+- how many countries are calibrated and how many are not;
+- the share of the world reference consumption covered, with its range;
+- the ranking of the countries;
+- the failed and skipped countries with the reason, and the notice that countries not listed have not been processed.
+
+The world reference is the IEA estimate, Energy and AI (April 2025, CC BY 4.0), read on 16 December 2026: "Data centres accounted for around 1.5% of the world's electricity consumption in 2024, or 415 terawatt-hours (TWh)". The issue cites 485 TWh for 2025, but that value does not appear in the pages read: the 2024 figure is used and the summary states the difference in year.
+
+If the world summary exists, the map starts from the "World (processed countries)" view. At low zoom MapLibre groups nearby circles; a click on a group zooms in, a click on a site opens its country and its card. The panel shows the total, the share of the reference and the ranking of the countries, and a row opens the country. Checked on 16 December 2026 in Chromium with 20,001 synthetic sites over six countries: world view ready in 2.8 seconds, 60 frames per second while panning and zooming. The sites of all countries come in a single file with reduced fields, about 7 MB for 20,000 sites; with many more sites, loading by visible area will be needed.
+
 ## Country report
 
 The report is a per-country document to read, print and cite (issue #23):

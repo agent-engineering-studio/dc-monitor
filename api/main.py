@@ -19,10 +19,9 @@ from fastapi import Path as PathParam
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from pipeline import export
+from pipeline import export, national
 from pipeline import report as pipeline_report
 from pipeline import run as pipeline_run
-from pipeline.config import NATIONAL_IT_MW
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("DC_MONITOR_DATA", ROOT / "data"))
@@ -61,7 +60,7 @@ def autoload(country: str, data_dir: Path, runner=pipeline_run.run) -> None:
     """Esegue la pipeline per un paese e registra l'esito. Non solleva eccezioni."""
     load_status.update(state="in corso", country=country, message="")
     try:
-        runner(country, NATIONAL_IT_MW.get(country), data_dir)
+        runner(country, national.reference_mw(country), data_dir)
         load_status.update(state="pronto")
     except (Exception, SystemExit) as e:  # la pipeline esce con SystemExit sugli argomenti non validi
         load_status.update(state="errore", message=str(e)[:500])
@@ -119,6 +118,17 @@ def config() -> dict:
 @app.get("/api/status")
 def status() -> dict:
     return dict(load_status)
+
+
+@app.get("/api/world/summary")
+def world_summary() -> JSONResponse:
+    """Riepilogo dei paesi elaborati con run_all (issue #9): non è un totale mondiale completo."""
+    return JSONResponse(_load("summary_WORLD.json"))
+
+
+@app.get("/api/world/sites")
+def world_sites() -> JSONResponse:
+    return JSONResponse(_load("sites_WORLD.geojson"))
 
 
 @app.get("/api/countries/{country}/sites")

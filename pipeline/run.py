@@ -13,7 +13,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, carbon, coverage, declared, osm, s5p, verify
+from . import ai, analysis, carbon, coverage, declared, national, osm, s5p, verify
 from .config import COMBUSTION_SOURCES, COVERAGE, DATA_LICENSE, DECLARED, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
@@ -129,7 +129,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
                                         for i, d in sorted(per_site.items()) if d["status"] == "excluded"]},
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
-                                national_mw is not None, verification, meta.get("osm_input", "overpass"),
+                                national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
                                 regions=regions is not None, declared_used=summary["declared_power"]["sites_used"] > 0,
                                 known=coverage.sources_of(known)),
         "license": DATA_LICENSE,
@@ -157,7 +157,18 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     return summary
 
 
-def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrated: bool, verification: dict,
+def national_source(country: str, national_mw: float | None) -> dict | None:
+    """Fonte del totale nazionale: la riga di data_reference/national_it_mw.csv se il valore coincide,
+    altrimenti un valore fornito a mano sulla riga di comando."""
+    if national_mw is None:
+        return None
+    row = national.load().get(country)
+    if row and row["it_mw"] == national_mw:
+        return national.source(row)
+    return {**SOURCES["national_it_mw"], "name": f"{SOURCES['national_it_mw']['name']}: {national_mw:g} MW"}
+
+
+def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national: dict | None, verification: dict,
                  osm_input: str = "overpass", regions: bool = False, declared_used: bool = False,
                  known: list[dict] | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
@@ -167,8 +178,8 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrat
         osm_src["name_en"] = "OpenStreetMap, extract filtered with osmium"
     out = [osm_src,
            {**SOURCES["carbon_intensity"], "read_at": carbon_read_at}]
-    if calibrated:
-        out.append(dict(SOURCES["national_it_mw"]))
+    if national:
+        out.append(dict(national))
     if verification.get("performed"):
         out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
                     "attribution": f'{SOURCES["copernicus"]["attribution"]} ({verification["from"][:4]}-{verification["to"][:4]})',

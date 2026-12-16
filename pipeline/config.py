@@ -66,10 +66,28 @@ GRID_PLANT_MIN_MW = 100.0
 # Fonti che non emettono in loco.
 RENEWABLE_SOURCES = frozenset({"solar", "wind", "hydro"})
 
-# Potenza IT installata per paese (MW), usata per la calibrazione quando l'API carica
-# i dati da sola all'avvio. È un dato esterno fornito a mano, non una stima del modello.
-# IT: Osservatorio Data Center del Politecnico di Milano, 609 MW IT installati nel 2025.
-NATIONAL_IT_MW = {"IT": 609.0}
+# La potenza IT installata per paese, usata per la calibrazione, sta in data_reference/national_it_mw.csv
+# con fonte e tipo di valore (issue #9): vedi pipeline/national.py.
+
+# Esecuzione su più paesi (issue #9).
+RUN_ALL = {
+    # Pausa fra un paese e l'altro quando si legge Overpass dal vivo: le istanze pubbliche sono pensate per
+    # uso leggero. Con gli estratti osmium non serve.
+    "pause_s": 60.0,
+    # Paesi con reti non interconnesse o con intensità molto diverse fra zone: una media nazionale sarebbe un
+    # valore inventato. Si saltano con un messaggio finché la issue #14 non porta l'intensità per zona.
+    "multi_zone": ("US", "CA", "AU", "BR", "CN", "IN", "RU"),
+}
+
+# Riferimento mondiale per il controllo dall'alto (issue #9): IEA, Energy and AI (aprile 2025), stima del
+# consumo elettrico dei data center nel 2024. Licenza CC BY 4.0. Il valore del 2025 (485 TWh) citato nella
+# issue non compare nelle pagine lette il 16/12/2026: si usa il 2024 e si dichiara la differenza di anno.
+WORLD_REFERENCE = {
+    "twh": 415.0, "year": 2024, "kind": "stima",
+    "source": "IEA (2025), Energy and AI, Executive summary", "license": "CC BY 4.0",
+    "url": "https://www.iea.org/reports/energy-and-ai/executive-summary", "read_at": "2026-12-16",
+    "quote": "Data centres accounted for around 1.5% of the world's electricity consumption in 2024, or 415 terawatt-hours (TWh).",
+}
 
 # Analisi dei risultati (issue #22). Le soglie dei controlli segnalano valori da guardare a mano:
 # non cambiano la stima e non tolgono siti.
@@ -149,12 +167,10 @@ SOURCES = {
         "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "attribution": "Ember (2025); Our World in Data", "url": "https://github.com/owid/energy-data",
     },
-    "national_it_mw": {
-        "name": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT)",
-        "name_en": "Politecnico di Milano Data Center Observatory (national IT power total)",
-        "license": "dato citato, fornito a mano", "license_en": "cited figure, entered by hand", "license_url": "",
-        "attribution": "Politecnico di Milano, Osservatorio Data Center", "url": "https://www.osservatori.net/",
-        "read_at": "2026-12-12",
+    "national_it_mw": {   # valore passato con --national-mw che non corrisponde a data_reference/national_it_mw.csv
+        "name": "Totale nazionale di potenza IT fornito a mano", "name_en": "National IT power total entered by hand",
+        "license": "dato fornito a mano", "license_en": "figure entered by hand", "license_url": "",
+        "attribution": "", "url": "",
     },
     "declared_power": {
         "name": "Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv)",

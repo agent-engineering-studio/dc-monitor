@@ -17,6 +17,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/propose_power.py`: proposte di potenza lette da un modello in `data_reference/proposed_power.csv`, mai lette dalla stima.
 - `pipeline/coverage.py` e `data_reference/known_sites.csv`: copertura di OSM rispetto ai data center noti da fonti con licenza compatibile; i candidati non entrano nella stima.
 - `pipeline/report.py` e `web/report.html`: report per paese con numeri dal calcolo, commento assistito controllato, bozza fino all'approvazione di una persona.
+- `pipeline/run_all.py` e `pipeline/national.py`: esecuzione su più paesi con ripresa, riepilogo mondiale, totali nazionali con fonte in `data_reference/national_it_mw.csv`.
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione.
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space.
 - `pipeline/verify.py`: regole dello stato di verifica (funzioni pure) e raccolta delle osservazioni.
@@ -31,6 +32,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
     python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
     python -m pytest -q
     python -m pipeline.run --country IT --national-mw 609
+    python -m pipeline.run_all --countries IT,FR,DE --osm-dir estratti/
     uvicorn api.main:app --reload
 
 La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente. I passi assistiti da un modello richiedono `ANTHROPIC_API_KEY`; senza, si saltano. Non scrivere mai credenziali in file tracciati.

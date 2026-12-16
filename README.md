@@ -183,6 +183,31 @@ Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
 - senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,17 a 0,74 Mt;
 - i controlli segnalano un'impronta di 14,5 ettari, il campus di Noviglio già noto, e due gruppi di edifici a 3-23 m l'uno dall'altro, da verificare in OSM.
 
+## Più paesi e vista mondiale
+
+La pipeline gira su più paesi in serie (issue #9):
+
+    python -m pipeline.run_all --countries IT,FR,DE,ES,NL
+    python -m pipeline.run_all --countries IT,FR,DE --osm-dir estratti/     # legge estratti/dc_XX.geojson e dc_XX.date
+    python -m pipeline.run_all --countries IT,FR --restart                   # ricomincia da capo
+
+- Su scala mondiale Overpass pubblico non è utilizzabile: la strada è un estratto per paese filtrato con osmium (vedi «Ingresso da estratto OSM con osmium»). Con Overpass dal vivo fra un paese e l'altro c'è una pausa di 60 secondi.
+- Lo stato sta in `data/run_all_state.json`: una nuova esecuzione salta i paesi già fatti e riprova quelli falliti. Un paese che fallisce è riportato nel riepilogo e non ferma gli altri.
+- I paesi con più zone di rete (Stati Uniti, Canada, Australia, Brasile, Cina, India, Russia) si saltano con un messaggio, perché una media nazionale sarebbe un valore inventato, finché la issue #14 non porta l'intensità per zona. Si salta anche un paese senza intensità carbonica nel dataset di Ember. Elenco e pausa stanno in `RUN_ALL` in `pipeline/config.py`.
+- I totali nazionali per la calibrazione stanno in `data_reference/national_it_mw.csv`, con il tipo di valore (installata, contrattualizzata, stimata dal consumo), l'anno e la fonte. Un valore senza fonte https non calibra. Oggi c'è solo l'Italia (609 MW, Politecnico di Milano); gli altri paesi usano la stima dalla sola geometria OSM, che di solito sottostima perché molti siti non sono mappati.
+
+Alla fine la pipeline scrive `data/summary_WORLD.json` e `data/sites_WORLD.geojson`, serviti da `/api/world/summary` e `/api/world/sites`. Il riepilogo mondiale riporta:
+
+- il totale dei paesi elaborati, con la forbice come somma delle forbici dei paesi;
+- quanti paesi sono calibrati e quanti no;
+- la quota del consumo mondiale di riferimento coperta, con la sua forbice;
+- la classifica dei paesi;
+- i paesi falliti e saltati con il motivo, e l'avviso che i paesi non elencati non sono stati elaborati.
+
+Il riferimento mondiale è la stima dell'IEA, Energy and AI (aprile 2025, CC BY 4.0), letta il 16 dicembre 2026: «Data centres accounted for around 1.5% of the world's electricity consumption in 2024, or 415 terawatt-hours (TWh)». La issue cita 485 TWh per il 2025, ma quel valore non compare nelle pagine lette: si usa il dato del 2024 e il riepilogo dichiara la differenza di anno.
+
+Se esiste il riepilogo mondiale, la mappa parte dalla vista «Mondo (paesi elaborati)». A bassa scala MapLibre raggruppa i cerchi vicini; un clic su un gruppo avvicina la mappa, un clic su un sito apre il suo paese e la sua scheda. Il pannello mostra il totale, la quota del riferimento e la classifica dei paesi, e una riga apre il paese. Controllato il 16 dicembre 2026 in Chromium con 20.001 siti sintetici su sei paesi: vista mondiale pronta in 2,8 secondi, 60 fotogrammi al secondo durante trascinamento e zoom. I siti di tutti i paesi arrivano in un solo file con campi ridotti, circa 7 MB per 20.000 siti; con molti più siti servirà il caricamento per riquadro visibile.
+
 ## Report per paese
 
 Il report è un documento per paese da leggere, stampare e citare (issue #23):
