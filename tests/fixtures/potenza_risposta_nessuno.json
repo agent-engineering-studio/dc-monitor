@@ -1,0 +1,15 @@
+{
+  "_nota": "Risposta costruita sul formato documentato della Messages API, non registrata da una chiamata reale (issue #20): sostituire con una risposta osservata alla prima esecuzione.",
+  "model": "claude-opus-5-5",
+  "stop_reason": "end_turn",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"figures\": []}"
+    }
+  ],
+  "usage": {
+    "input_tokens": 900,
+    "output_tokens": 160
+  }
+}

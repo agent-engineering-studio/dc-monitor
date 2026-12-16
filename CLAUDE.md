@@ -14,6 +14,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/osm.py`: lettura Overpass, geometria, rimozione dei doppi conteggi.
 - `pipeline/carbon.py`: intensità carbonica per paese (Ember via Our World in Data).
 - `pipeline/declared.py` e `data_reference/declared_power.csv`: potenze dichiarate dagli operatori e regole di idoneità.
+- `pipeline/propose_power.py`: proposte di potenza lette da un modello in `data_reference/proposed_power.csv`, mai lette dalla stima.
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione.
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space.
 - `pipeline/verify.py`: regole dello stato di verifica (funzioni pure) e raccolta delle osservazioni.

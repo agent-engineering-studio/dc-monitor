@@ -130,10 +130,11 @@ def _norm(text: str) -> str:
 
 
 def quotes(value) -> list[str]:
-    """Tutte le citazioni di una risposta: i campi che si chiamano "quote"."""
+    """Tutte le citazioni di una risposta: i campi che si chiamano "quote" o finiscono in "_quote"."""
     if isinstance(value, dict):
-        out = [value["quote"]] if isinstance(value.get("quote"), str) else []
-        return out + [q for k, v in value.items() if k != "quote" for q in quotes(v)]
+        is_q = lambda k: k == "quote" or k.endswith("_quote")  # noqa: E731
+        out = [v for k, v in value.items() if is_q(k) and isinstance(v, str)]
+        return out + [q for k, v in value.items() if not is_q(k) for q in quotes(v)]
     if isinstance(value, list):
         return [q for v in value for q in quotes(v)]
     return []

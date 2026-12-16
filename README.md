@@ -58,7 +58,19 @@ Un sito con dato idoneo ha affidabilità **alta**: usa il valore dichiarato come
 
 Un dato non idoneo non sostituisce nulla: il sito resta una stima esplorativa, mai uno zero, e la scheda mostra la fonte con il motivo dell'esclusione. Il riepilogo elenca i dati esclusi con il motivo e le righe che non trovano un sito.
 
-Il file contiene oggi un solo dato, ed è escluso. Per il campus di Noviglio (way 945724439), che la stima vale circa 116 MW IT, il comunicato di Compass dell'8 agosto 2022, letto il 16 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023»: è un obiettivo di progetto per l'intero campus, non la potenza installata a fine 2025. Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; la issue #20 cercherà le fonti con l'aiuto di un modello, e ogni riga entrerà solo dopo il controllo di una persona.
+Il file contiene oggi un solo dato, ed è escluso. Per il campus di Noviglio (way 945724439), che la stima vale circa 116 MW IT, il comunicato di Compass dell'8 agosto 2022, letto il 16 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023»: è un obiettivo di progetto per l'intero campus, non la potenza installata a fine 2025. Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
+
+### Proposte lette da un modello
+
+Trovare e leggere le fonti è il lavoro lento della tabella delle potenze dichiarate. Un modello può leggere un documento e proporre la riga (issue #20), con le regole di «Dove entra l'AI e dove no»:
+
+    python -m pipeline.propose_power --site way/945724439 --source https://indirizzo/della/fonte
+    python -m pipeline.propose_power --site way/945724439 --source documento.txt --source-url https://indirizzo/della/fonte
+
+- La fonte la sceglie una persona: il comando legge un solo documento, con una sola richiesta, pagine HTML o testo. Un PDF va prima salvato come testo. I documenti si scaricano nel rispetto dei termini del sito che li pubblica.
+- Per ogni potenza il modello riporta numero e unità, se è potenza IT, elettrica, totale del campus o non indicata, il tipo di valore, il perimetro, la data e l'eventuale PUE, con la frase copiata alla lettera.
+- Una funzione pura scarta la proposta se la citazione non compare nel documento o se il numero non compare nella citazione. Se la potenza non è detta IT, o è in MVA, la proposta è «ambigua»: si scrive senza valore in MW e non si converte. Una data scritta solo come anno resta vuota.
+- Le proposte vanno in `data_reference/proposed_power.csv` con URL, data di lettura, citazione, modello e versione del prompt. La stima non legge quel file: una persona apre la fonte e copia le righe corrette in `declared_power.csv`, in una pull request, dove le regole di idoneità valgono come per ogni altro dato.
 
 ## Generazione in loco mappata in OSM
 
@@ -155,7 +167,7 @@ Chi trova un errore lo segnala con il modulo `.github/ISSUE_TEMPLATE/segnalazion
 
 La regola è che il modello propone e una persona approva. Un modello linguistico può produrre un numero plausibile e sbagliato, quindi non decide nulla: il motore di stima in `pipeline/estimate.py` resta deterministico e nessun valore prodotto da un modello vi entra senza una fonte citata e l'approvazione di una persona.
 
-La base comune sta in `pipeline/ai.py` e serve alle issue che leggono fonti e scrivono testi (#20, #21, #23). Oggi nessun passo della pipeline la usa ancora.
+La base comune sta in `pipeline/ai.py` e serve alle issue che leggono fonti e scrivono testi (#20, #21, #23). La usa il comando delle proposte di potenza (vedi «Proposte lette da un modello»); la pipeline di stima non la usa.
 
 - Fornitore e modello sono in `AI` in `pipeline/config.py`: Claude tramite l'API di Anthropic, modello `claude-opus-5-5`, con un tetto di 50 richieste per esecuzione. Se il modello principale rifiuta una richiesta, il servizio la riprova su un modello di riserva nella stessa chiamata (parametro `fallbacks`); il modello che ha risposto davvero finisce nella provenienza.
 - La chiave si legge da `ANTHROPIC_API_KEY` nell'ambiente e non va mai scritta in file tracciati. Senza chiave i passi assistiti vengono saltati con un messaggio e la pipeline produce gli stessi file: un test confronta il file dei siti con e senza chiave.

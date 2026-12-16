@@ -1,0 +1,5 @@
+Documento sintetico per i test di dc-monitor, non è una fonte reale.
+Comunicato di Esempio S.p.A., 3 febbraio 2026.
+Al 31 dicembre 2025 il campus di Comune Immaginario ha una potenza IT installata di 24 MW, distribuita su tre edifici.
+Nel 2025 il campus ha registrato un PUE medio di 1,25.
+Il piano prevede di arrivare a 60 MW IT a regime entro il 2029.

@@ -1,0 +1,3 @@
+Documento sintetico per i test di dc-monitor, non è una fonte reale.
+La sottostazione elettrica del sito avrà una capacità di 80 MW.
+Il gestore di rete ha approvato un allacciamento da 100 MVA.
