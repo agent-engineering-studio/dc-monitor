@@ -107,6 +107,19 @@ AI = {
     "fallback_beta": "server-side-fallback-2026-07-01",
 }
 
+# Copertura di OSM (issue #21): confronto fra i data center noti da fonti pubbliche e i siti OSM.
+COVERAGE = {
+    # Un data center OSM entro questa distanza dal punto noto è lo stesso sito, qualunque sia il nome:
+    # le coordinate di un elenco pubblico indicano di solito l'ingresso o il centro del lotto.
+    "match_near_m": 150.0,
+    # Fino a questa distanza è lo stesso sito solo se i nomi hanno parole in comune; oltre non si abbina.
+    "match_far_m": 600.0,
+    # Quota minima di parole in comune fra nome e operatore dei due record per abbinarli fra 150 e 600 m.
+    "name_min_similarity": 0.5,
+    # Un edificio o un'area OSM senza tag da data center entro questa distanza rende il sito «generico».
+    "generic_m": 80.0,
+}
+
 # Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.
 # I campi *_en sono la versione inglese mostrata dalla pagina quando la lingua è l'inglese (issue #38).
 # Le formule di attribuzione sono quelle indicate dai titolari; non sono un parere legale (issue #8).
@@ -135,6 +148,14 @@ SOURCES = {
         "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
         "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
         "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
+    },
+    "known_sites": {   # elenchi di riferimento della copertura di OSM (issue #21), per nome della fonte
+        "Wikidata": {
+            "name": "Wikidata, data center con coordinate (elenco di riferimento per la copertura di OSM)",
+            "name_en": "Wikidata, data centers with coordinates (reference list for OSM coverage)",
+            "license_url": "https://creativecommons.org/publicdomain/zero/1.0/", "license_en": "CC0 1.0",
+            "attribution": "Wikidata", "url": "https://www.wikidata.org/",
+        },
     },
     "boundaries": {
         "name": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (confini usati per gli aggregati per regione)",

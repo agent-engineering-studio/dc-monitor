@@ -1,0 +1,6 @@
+# Data center noti da fonti pubbliche, per misurare la copertura di OSM (issue #21). Non entrano nella stima.
+# Solo fonti la cui licenza permette di pubblicare il confronto: oggi Wikidata (CC0). Le righe Wikidata si
+# rigenerano con python -m pipeline.coverage --refresh-wikidata IT; le altre si aggiungono a mano, con fonte.
+ref_id,country,name,operator,lat,lon,address,source_name,source_url,license,read_at
+wikidata:Q115707655,IT,Tecnopolo di Bologna - Data Valley Hub,,44.520469,11.35995,,Wikidata,https://www.wikidata.org/wiki/Q115707655,CC0 1.0,2026-12-16
+wikidata:Q142068358,IT,Sicily Hub,Telecom Italia Sparkle,38.161167,13.31538,,Wikidata,https://www.wikidata.org/wiki/Q142068358,CC0 1.0,2026-12-16

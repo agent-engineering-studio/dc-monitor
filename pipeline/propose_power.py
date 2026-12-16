@@ -132,7 +132,7 @@ def append_csv(path: Path, rows: list[dict]) -> int:
     new = not path.is_file()
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=PROPOSED_COLUMNS)
+        w = csv.DictWriter(f, fieldnames=PROPOSED_COLUMNS, lineterminator="\n")
         if new:
             f.write("# Proposte di potenza lette da un modello (issue #20). NON usate dalla stima: una persona apre la\n"
                     "# fonte e copia le righe corrette in declared_power.csv, in una pull request.\n")

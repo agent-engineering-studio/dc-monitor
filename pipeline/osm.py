@@ -96,7 +96,12 @@ def fetch(iso2: str, servers: list[str] | None = None, retries: int = 3, backoff
     un client: per una copertura mondiale ricorrente va usata un'istanza propria
     oppure un estratto (Geofabrik, planet) filtrato con osmium e letto con parse_geojson.
     """
-    query = build_query(iso2, onsite_radius_m=ONSITE_MAX_DISTANCE_M)
+    return fetch_query(build_query(iso2, onsite_radius_m=ONSITE_MAX_DISTANCE_M), servers, retries, backoff_s, post)
+
+
+def fetch_query(query: str, servers: list[str] | None = None, retries: int = 3, backoff_s: float = 5,
+                post=requests.post) -> dict:
+    """Invia una query Overpass già costruita, con gli stessi server di riserva e controlli di fetch."""
     pool = list(servers or OVERPASS_SERVERS)
     errors: dict[str, str] = {}
     for attempt in range(retries):

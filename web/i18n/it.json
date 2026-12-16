@@ -185,5 +185,8 @@
   "declaredReason.fonte_non_valida": "La fonte non ha un indirizzo https valido: resta la stima.",
   "declaredReason.valore_non_valido": "Il valore non è leggibile: resta la stima.",
   "declaredReason.pue_non_valido": "Il PUE dichiarato è fuori dai valori possibili: resta la stima.",
-  "declaredReason.tipo_non_indicato": "La fonte non dice di che tipo di potenza si tratta: resta la stima."
+  "declaredReason.tipo_non_indicato": "La fonte non dice di che tipo di potenza si tratta: resta la stima.",
+  "facts.coverage": "Siti noti mappati in OSM",
+  "facts.coverageValue": "{mapped} su {known}",
+  "facts.coverageNote": "{generic} senza tag da data center, {absent} assenti. Elenco di riferimento parziale ({sources}): la stima non vede i siti non mappati e ne attribuisce la potenza agli altri."
 }
