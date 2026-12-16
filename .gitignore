@@ -5,3 +5,5 @@ __pycache__/
 data/*
 !data/.gitkeep
 .env
+# copie di sicurezza della base di dati
+backup/

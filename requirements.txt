@@ -7,6 +7,3 @@ uvicorn==0.56.0
 anthropic==2.21.0
 # archivio PostGIS e storico (issue #10): usato solo con DC_MONITOR_DATABASE_URL
 asyncpg==0.32.0
-# solo per i test
-pytest==9.2.0
-httpx==0.29.0

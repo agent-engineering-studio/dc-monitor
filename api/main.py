@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -60,7 +61,8 @@ def autoload(country: str, data_dir: Path, runner=pipeline_run.run) -> None:
     """Esegue la pipeline per un paese e registra l'esito. Non solleva eccezioni."""
     load_status.update(state="in corso", country=country, message="")
     try:
-        runner(country, national.reference_mw(country), data_dir)
+        # anche con il database si scrivono i file: lo scarico, l'analisi e il report li leggono
+        runner(country, national.reference_mw(country), data_dir, export_files=True)
         load_status.update(state="pronto")
     except (Exception, SystemExit) as e:  # la pipeline esce con SystemExit sugli argomenti non validi
         load_status.update(state="errore", message=str(e)[:500])
@@ -89,7 +91,45 @@ async def lifespan(app: FastAPI):
 POOL = None      # connessioni a PostGIS, solo se DC_MONITOR_DATABASE_URL è impostata
 NO_DB = "Storico disponibile solo con il database PostGIS (DC_MONITOR_DATABASE_URL)"
 
-app = FastAPI(title="dc-monitor", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
+# Documentazione interattiva dell'API: spenta di default, in produzione resta spenta (issue #13).
+API_DOCS = os.environ.get("DC_MONITOR_API_DOCS", "").strip() == "1"
+app = FastAPI(title="dc-monitor", docs_url="/api/docs" if API_DOCS else None,
+              openapi_url="/api/openapi.json" if API_DOCS else None, redoc_url=None, lifespan=lifespan)
+
+# Limite di richieste per indirizzo sulle API (issue #13): finestra di un minuto, in memoria. Con più processi
+# dell'API il limite vale per processo. L'indirizzo è quello passato dal proxy (--proxy-headers in uvicorn).
+RATE_LIMIT = int(os.environ.get("DC_MONITOR_RATE_LIMIT", "300") or 0)
+_hits: dict[str, list[float]] = {}
+
+
+def rate_limited(ip: str, now: float, limit: int = None, window: float = 60.0) -> float:
+    """Secondi da attendere se l'indirizzo ha superato il limite nella finestra, altrimenti 0. Registra la richiesta."""
+    limit = RATE_LIMIT if limit is None else limit
+    if limit <= 0:
+        return 0.0
+    hits = [t for t in _hits.get(ip, []) if now - t < window]
+    if len(hits) >= limit:
+        _hits[ip] = hits
+        return window - (now - hits[0])
+    hits.append(now)
+    _hits[ip] = hits
+    if len(_hits) > 50_000:                      # memoria limitata: si scordano gli indirizzi più vecchi
+        for k in list(_hits)[:25_000]:
+            del _hits[k]
+    return 0.0
+
+
+def cache_control(path: str) -> str:
+    """Intestazioni di cache: librerie e tile a lungo, dati per pochi minuti, pagine sempre riconvalidate."""
+    if path.startswith("/vendor/"):
+        return "public, max-age=604800"
+    if path.startswith("/tiles/"):
+        return "public, max-age=86400"
+    if path.startswith("/api/health") or path.startswith("/api/status"):
+        return "no-store"
+    if path.startswith("/api/"):
+        return "public, max-age=300"
+    return "no-cache"
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -100,7 +140,14 @@ SECURITY_HEADERS = {
 
 @app.middleware("http")
 async def security_headers(request, call_next):
+    path = request.url.path
+    if path.startswith("/api/") and not path.startswith("/api/health"):
+        wait = rate_limited(request.client.host if request.client else "?", time.monotonic())
+        if wait:
+            return JSONResponse({"detail": "Troppe richieste: riprova fra poco"}, status_code=429,
+                                headers={"Retry-After": str(int(wait) + 1), **SECURITY_HEADERS})
     response = await call_next(request)
+    response.headers.setdefault("Cache-Control", cache_control(path))
     if not request.url.path.startswith("/api/docs"):
         for k, v in SECURITY_HEADERS.items():
             response.headers.setdefault(k, v)
@@ -125,6 +172,24 @@ async def countries() -> list[str]:
         async with POOL.acquire() as conn:
             return await store.countries(conn)
     return sorted(p.stem.removeprefix("summary_") for p in DATA.glob("summary_??.json"))
+
+
+@app.get("/api/health")
+async def health() -> JSONResponse:
+    """Salute del servizio (issue #13): data dell'ultima esecuzione e numero di paesi disponibili."""
+    try:
+        if POOL is not None:
+            async with POOL.acquire() as conn:
+                row = await conn.fetchrow("SELECT count(DISTINCT country) AS n, max(generated_at) AS last FROM run")
+            n, last = row["n"], row["last"].isoformat() if row["last"] else None
+        else:
+            files = list(DATA.glob("summary_??.json"))
+            n = len(files)
+            last = max((json.loads(f.read_text(encoding="utf-8")).get("generated_at") for f in files), default=None)
+    except Exception as e:                       # database irraggiungibile: il servizio non è sano
+        return JSONResponse({"status": "errore", "detail": type(e).__name__}, status_code=503)
+    return JSONResponse({"status": "ok", "database": POOL is not None, "countries": n, "last_run": last,
+                         "loading": load_status.get("state")})
 
 
 @app.get("/api/config")

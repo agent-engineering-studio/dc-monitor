@@ -25,12 +25,13 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
 - `pipeline/ai.py`: base per i passi assistiti da un modello: richiesta, validazione contro uno schema, citazioni controllate, provenienza, tetto di richieste.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
-- `api/main.py`: API FastAPI di sola lettura e file statici.
+- `api/main.py`: API FastAPI di sola lettura e file statici, con salute, cache e limite di richieste.
+- `compose.yaml`, `Dockerfile`, `proxy/`, `.env.example`: messa in esercizio (issue #13); nessun segreto nei file tracciati.
 - `web/`: mappa Leaflet senza build, Leaflet è in `web/vendor/`.
 
 ## Comandi
 
-    python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+    python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt
     python -m pytest -q
     python -m pipeline.run --country IT --national-mw 609
     python -m pipeline.run_all --countries IT,FR,DE --osm-dir estratti/

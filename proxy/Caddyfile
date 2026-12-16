@@ -1,0 +1,20 @@
+# Proxy davanti all'API e alla mappa (issue #13).
+# DC_MONITOR_DOMAIN: con un nome pubblico Caddy ottiene da solo il certificato (Let's Encrypt); con
+# "localhost" usa un certificato locale, per provare in casa.
+{
+	http_port 8080
+	https_port 8443
+	admin off
+}
+
+{$DC_MONITOR_DOMAIN:localhost} {
+	# compressione delle risposte; i tile PMTiles sono già compressi e si leggono a pezzi
+	@compressible not path /tiles/*
+	encode @compressible zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:8000
+	log {
+		output stdout
+		format console
+	}
+}

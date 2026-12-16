@@ -194,3 +194,55 @@ def test_site_list_reads_only_expected_values_from_address():
     assert 'el("span", p.name || t("site.noName"), "sr-name")' in js       # nome del sito come testo
     assert 'el("span", p.operator || t("site.noOperator"), "sr-op")' in js
 
+
+
+# ---------- messa in esercizio (issue #13) ----------
+
+def test_health_reports_last_run_and_countries(client, tmp_path):
+    r = client.get("/api/health")
+    assert r.status_code == 200 and r.json()["countries"] == 0 and r.json()["last_run"] is None
+    (tmp_path / "summary_IT.json").write_text('{"generated_at": "2026-12-16T03:00:00+00:00"}')
+    j = client.get("/api/health").json()
+    assert (j["status"], j["countries"], j["last_run"], j["database"]) == ("ok", 1, "2026-12-16T03:00:00+00:00", False)
+    assert client.get("/api/health").headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize("path, expected", [
+    ("/vendor/maplibre/maplibre-gl.css", "public, max-age=604800"), ("/tiles/basemap.pmtiles", "public, max-age=86400"),
+    ("/api/countries", "public, max-age=300"), ("/api/status", "no-store"), ("/", "no-cache"), ("/app.js", "no-cache"),
+])
+def test_cache_headers(path, expected):
+    assert api_main.cache_control(path) == expected
+
+
+def test_interactive_docs_are_off_by_default(client):
+    assert client.get("/api/docs").status_code == 404 and client.get("/api/openapi.json").status_code == 404
+
+
+def test_rate_limit_per_address(client, monkeypatch):
+    monkeypatch.setattr(api_main, "_hits", {})
+    assert api_main.rate_limited("1.2.3.4", 0.0, limit=2) == 0 and api_main.rate_limited("1.2.3.4", 1.0, limit=2) == 0
+    assert api_main.rate_limited("1.2.3.4", 2.0, limit=2) == pytest.approx(58.0)
+    assert api_main.rate_limited("5.6.7.8", 2.0, limit=2) == 0                 # un altro indirizzo non è toccato
+    assert api_main.rate_limited("1.2.3.4", 61.0, limit=2) == 0                # finestra scaduta
+    assert api_main.rate_limited("1.2.3.4", 0.0, limit=0) == 0                 # 0 = nessun limite
+    monkeypatch.setattr(api_main, "RATE_LIMIT", 3)
+    codes = [client.get("/api/countries").status_code for _ in range(5)]
+    assert codes == [200, 200, 200, 429, 429]
+    r = client.get("/api/countries")
+    assert int(r.headers["retry-after"]) > 0 and r.headers["x-content-type-options"] == "nosniff"
+    assert client.get("/api/health").status_code == 200                        # la salute non è limitata
+
+
+def test_deployment_files_hold_no_secrets():
+    root = WEB.parent
+    env = (root / ".env.example").read_text(encoding="utf-8")
+    values = [ln.split("=", 1)[1] for ln in env.splitlines() if "=" in ln and not ln.startswith("#")]
+    secret_names = ("DC_MONITOR_DB_PASSWORD", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET", "ANTHROPIC_API_KEY")
+    assert all(f"{n}=\n" in env + "\n" for n in secret_names)                  # nomi senza valori
+    assert all(len(v) < 20 for v in values)
+    compose = (root / "compose.yaml").read_text(encoding="utf-8")
+    assert "${DC_MONITOR_DB_PASSWORD:?" in compose and "5432:5432" not in compose   # base di dati non pubblicata
+    assert ".env" in (root / ".dockerignore").read_text(encoding="utf-8")
+    docker = (root / "Dockerfile").read_text(encoding="utf-8")
+    assert "USER app" in docker and "HEALTHCHECK" in docker and "requirements-dev" not in docker.split("AS test")[0]
