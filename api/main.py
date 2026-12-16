@@ -19,7 +19,7 @@ from fastapi import Path as PathParam
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from pipeline import export, national
+from pipeline import export, national, store
 from pipeline import report as pipeline_report
 from pipeline import run as pipeline_run
 
@@ -68,10 +68,26 @@ def autoload(country: str, data_dir: Path, runner=pipeline_run.run) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if AUTOLOAD and not (DATA / f"summary_{AUTOLOAD}.json").is_file():
+    global POOL
+    url = store.dsn_from_env()                 # la stringa di connessione arriva solo dall'ambiente (issue #10)
+    if url:
+        import asyncpg
+        POOL = await asyncpg.create_pool(url, min_size=1, max_size=4)
+        async with POOL.acquire() as conn:
+            await store.migrate(conn)
+            have = await store.latest_run(conn, AUTOLOAD) if AUTOLOAD else True
+    else:
+        have = (DATA / f"summary_{AUTOLOAD}.json").is_file()
+    if AUTOLOAD and not have:
         threading.Thread(target=autoload, args=(AUTOLOAD, DATA), daemon=True).start()
     yield
+    if POOL is not None:
+        await POOL.close()
+        POOL = None
 
+
+POOL = None      # connessioni a PostGIS, solo se DC_MONITOR_DATABASE_URL è impostata
+NO_DB = "Storico disponibile solo con il database PostGIS (DC_MONITOR_DATABASE_URL)"
 
 app = FastAPI(title="dc-monitor", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
 
@@ -104,7 +120,10 @@ Country = PathParam(pattern=r"^[A-Za-z]{2}$", description="ISO 3166-1 alpha-2")
 
 
 @app.get("/api/countries")
-def countries() -> list[str]:
+async def countries() -> list[str]:
+    if POOL is not None:
+        async with POOL.acquire() as conn:
+            return await store.countries(conn)
     return sorted(p.stem.removeprefix("summary_") for p in DATA.glob("summary_??.json"))
 
 
@@ -131,14 +150,77 @@ def world_sites() -> JSONResponse:
     return JSONResponse(_load("sites_WORLD.geojson"))
 
 
+async def _latest(country: str):
+    async with POOL.acquire() as conn:
+        r = await store.latest_run(conn, country.upper())
+        if r is None:
+            raise HTTPException(404, "Dati non ancora generati per questo paese: esegui la pipeline")
+        return r, await store.run_sites(conn, r["id"])
+
+
 @app.get("/api/countries/{country}/sites")
-def sites(country: str = Country) -> JSONResponse:
+async def sites(country: str = Country) -> JSONResponse:
+    if POOL is not None:
+        r, fc = await _latest(country)
+        return JSONResponse({**fc, "sources": json.loads(r["summary"])["sources"]})
     return JSONResponse(_load(f"sites_{country.upper()}.geojson"))
 
 
 @app.get("/api/countries/{country}/summary")
-def summary(country: str = Country) -> JSONResponse:
+async def summary(country: str = Country) -> JSONResponse:
+    if POOL is not None:
+        r, _ = await _latest(country)
+        return JSONResponse({**json.loads(r["summary"]), "run_id": r["id"]})
     return JSONResponse(_load(f"summary_{country.upper()}.json"))
+
+
+@app.get("/api/countries/{country}/history")
+async def country_history(country: str = Country) -> list[dict]:
+    """Storico del totale del paese, un elemento per esecuzione (issue #10)."""
+    if POOL is None:
+        raise HTTPException(404, NO_DB)
+    async with POOL.acquire() as conn:
+        return await store.country_history(conn, country.upper())
+
+
+@app.get("/api/sites/{osm_id}/history")
+async def site_history(osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$")) -> list[dict]:
+    """Storico di un sito: stima con forbice, affidabilità e stato di verifica a ogni esecuzione."""
+    if POOL is None:
+        raise HTTPException(404, NO_DB)
+    async with POOL.acquire() as conn:
+        rows = await store.site_history(conn, osm_id)
+    if not rows:
+        raise HTTPException(404, "Sito sconosciuto")
+    return rows
+
+
+def parse_bbox(bbox: str) -> tuple[float, float, float, float]:
+    """«ovest,sud,est,nord» in gradi: quattro numeri dentro i limiti del globo, ovest < est e sud < nord."""
+    try:
+        w, s_, e, n = (float(x) for x in bbox.split(","))
+    except ValueError:
+        raise HTTPException(422, "bbox: quattro numeri separati da virgola, ovest,sud,est,nord") from None
+    if not (-180 <= w < e <= 180 and -90 <= s_ < n <= 90):
+        raise HTTPException(422, "bbox fuori dai limiti o con ovest/est, sud/nord invertiti")
+    return w, s_, e, n
+
+
+@app.get("/api/sites")
+async def sites_in_bbox(bbox: str = Query(..., max_length=100), limit: int = Query(5000, ge=1, le=20000)) -> JSONResponse:
+    """Siti dell'ultima esecuzione di ogni paese dentro un riquadro, per la mappa mondiale (issue #10)."""
+    w, s_, e, n = parse_bbox(bbox)
+    if POOL is not None:
+        async with POOL.acquire() as conn:
+            return JSONResponse(await store.sites_in_bbox(conn, w, s_, e, n, limit))
+    feats = []
+    for f in sorted(DATA.glob("sites_??.geojson")):
+        for x in json.loads(f.read_text(encoding="utf-8"))["features"]:
+            lon, lat = x["geometry"]["coordinates"]
+            if w <= lon <= e and s_ <= lat <= n:
+                feats.append(x)
+    feats.sort(key=lambda x: -x["properties"]["tco2_y"]["central"])
+    return JSONResponse({"type": "FeatureCollection", "features": feats[:limit]})
 
 
 @app.get("/api/countries/{country}/analysis")

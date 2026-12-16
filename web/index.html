@@ -57,6 +57,7 @@
         <div><dt data-i18n="facts.mw">Potenza IT</dt><dd><span id="f-mw" class="value">–</span><span id="f-mw-range" class="sub"></span></dd></div>
         <div><dt data-i18n="facts.twh">Consumo elettrico</dt><dd><span id="f-twh" class="value">–</span><span id="f-twh-range" class="sub"></span></dd></div>
         <div id="f-coverage-row" hidden><dt data-i18n="facts.coverage">Siti noti mappati in OSM</dt><dd><span id="f-coverage" class="value">–</span><span id="f-coverage-note" class="sub"></span></dd></div>
+        <div id="f-changes-row" hidden><dt data-i18n="changes.label">Cambi dall'esecuzione precedente</dt><dd><span id="f-changes" class="value">–</span><span id="f-changes-note" class="sub"></span></dd></div>
         <div id="f-world-row" hidden><dt data-i18n="world.shareLabel">Quota del riferimento mondiale</dt><dd><span id="f-world" class="value">–</span><span id="f-world-note" class="sub"></span></dd></div>
         <div id="f-ci-row"><dt data-i18n="facts.ci">Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
       </dl>
@@ -100,6 +101,10 @@
           <div class="field">
             <label for="f-tipo" data-i18n="list.kind">Mappato come</label>
             <select id="f-tipo"></select>
+          </div>
+          <div id="f-cambio-box" class="field" hidden>
+            <label for="f-cambio" data-i18n="list.change">Cambi</label>
+            <select id="f-cambio"></select>
           </div>
           <div class="field">
             <label for="f-ordine" data-i18n="list.sort">Ordina per</label>

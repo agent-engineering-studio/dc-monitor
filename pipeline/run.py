@@ -13,7 +13,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, carbon, coverage, declared, national, osm, s5p, verify
+from . import ai, analysis, carbon, coverage, declared, national, osm, s5p, store, verify
 from .config import COMBUSTION_SOURCES, COVERAGE, DATA_LICENSE, DECLARED, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
@@ -29,7 +29,22 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         no2_top: int = 25, rules: verify.Rules | None = None,
         osm_geojson: Path | None = None, osm_date: str | None = None,
         declared_file: Path | None = DECLARED_FILE, known_file: Path | None = coverage.KNOWN_FILE,
-        generic_json: Path | None = None) -> dict:
+        generic_json: Path | None = None, db=None, export_files: bool = False) -> dict:
+    """Esegue la pipeline per un paese. Con DC_MONITOR_DATABASE_URL (o `db`) scrive l'esecuzione su PostGIS e
+    i file sites/summary solo con export_files; senza database scrive i file come sempre (issue #10)."""
+    own_db = db is None and store.dsn_from_env() is not None
+    if own_db:
+        db = store.Store(store.dsn_from_env())
+    try:
+        return _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules,
+                    osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files)
+    finally:
+        if own_db:
+            db.close()
+
+
+def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules,
+         osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files) -> dict:
     country = country.upper()
     if not osm.ISO2_RE.match(country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
@@ -67,12 +82,12 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
             raise SystemExit("--verify richiede --verify-from e --verify-to (AAAA-MM-GG)")
         token = s5p.get_token()
         # 1. Sentinel-2 prima della stima: un sito smentito non deve ricevere potenza.
-        buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules)
+        buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=db)
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
         features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
-                               buildings, verify_from, verify_to, rules, top=no2_top)
+                               buildings, verify_from, verify_to, rules, top=no2_top, cache=db)
         for f in features:
             b = buildings[f["properties"]["id"]]
             n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito", "reason_en": "site refuted"})
@@ -143,7 +158,15 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     out_dir.mkdir(parents=True, exist_ok=True)
     # Analisi dei risultati (issue #22), con il confronto con i siti dell'esecuzione precedente se il file c'è.
     previous_file = out_dir / f"sites_{country}.geojson"
-    previous = json.loads(previous_file.read_text(encoding="utf-8")) if previous_file.is_file() else None
+    if db is not None:
+        previous, previous_at = db.previous_sites(country)
+    else:
+        previous = json.loads(previous_file.read_text(encoding="utf-8")) if previous_file.is_file() else None
+        previous_at = None
+        if previous and (out_dir / f"summary_{country}.json").is_file():
+            previous_at = json.loads((out_dir / f"summary_{country}.json").read_text(encoding="utf-8")).get("generated_at")
+    # Cambi rispetto all'esecuzione precedente, mostrati sulla mappa (issue #10).
+    summary["changes"] = analysis.changes(previous, features, previous_at)
     report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),
                               declared=per_site, regions=regions, previous=previous)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
@@ -151,9 +174,12 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     if candidates is not None:
         candidates = {**candidates, "generated_at": summary["generated_at"]}
         (out_dir / f"candidates_{country}.json").write_text(json.dumps(candidates, ensure_ascii=False, indent=2), encoding="utf-8")
-    collection = {"type": "FeatureCollection", "license": DATA_LICENSE, "sources": summary["sources"], "features": features}
-    (out_dir / f"sites_{country}.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
-    (out_dir / f"summary_{country}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    if db is not None:
+        summary["run_id"] = db.save_run(summary, features, {s.osm_id: s.rings for s in sites})
+    if db is None or export_files:
+        collection = {"type": "FeatureCollection", "license": DATA_LICENSE, "sources": summary["sources"], "features": features}
+        (out_dir / f"sites_{country}.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
+        (out_dir / f"summary_{country}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     return summary
 
 
@@ -206,6 +232,8 @@ def main() -> None:
     p.add_argument("--verify", action="store_true", help="Verifica satellitare Sentinel-2 e Sentinel-5P (richiede credenziali CDSE)")
     p.add_argument("--verify-from", help="Inizio del periodo osservato, es. 2018-07-01")
     p.add_argument("--verify-to", help="Fine del periodo osservato")
+    p.add_argument("--export-files", action="store_true",
+                   help="con il database (DC_MONITOR_DATABASE_URL) scrive anche sites_XX.geojson e summary_XX.json")
     p.add_argument("--coverage-generic-json", type=Path, help="Risposta Overpass degli oggetti vicini ai siti noti, senza rete")
     p.add_argument("--no2-top", type=int, default=25, help="Numero massimo di siti osservati con Sentinel-5P")
     args = p.parse_args()
@@ -213,7 +241,7 @@ def main() -> None:
         raise SystemExit("--osm-date va scritta AAAA-MM-GG")
     s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to,
             args.no2_top, osm_geojson=args.osm_geojson, osm_date=args.osm_date,
-            generic_json=args.coverage_generic_json)
+            generic_json=args.coverage_generic_json, export_files=args.export_files)
     t = s["total_mtco2_y"]
     print(f'{s["country"]}: {s["sites"]} siti, {s["total_it_mw"]["central"]} MW IT, '
           f'{t["central"]} MtCO2/anno (forbice {t["low"]}-{t["high"]}), k={s["calibration_factor_k"]}')

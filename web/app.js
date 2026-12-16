@@ -114,6 +114,14 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
         "circle-stroke-color": ["get", "_color"], "circle-stroke-width": ["get", "_sw"],
       },
     });
+    // Siti nuovi o con lo stato di verifica cambiato dall'esecuzione precedente (issue #10): un anello azzurro attorno al cerchio.
+    map.addLayer({
+      id: "sites-change", type: "circle", source: "sites", filter: ["==", ["get", "_change"], true],
+      paint: {
+        "circle-radius": ["+", ["get", "_r"], 3], "circle-opacity": 0,
+        "circle-stroke-color": css("--link"), "circle-stroke-width": 2, "circle-stroke-opacity": 0.9,
+      },
+    });
     // Sito scelto: doppio anello, chiaro sotto e scuro sopra, leggibile su ogni sfondo e senza colore.
     [["sites-sel-under", "--bg", 6], ["sites-sel", "--ink", 2.5]].forEach(([id, color, w]) => {
       map.addLayer({
@@ -162,7 +170,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   }
   function setLayers() {
     const w = mode === "world";
-    ["sites-halo", "sites", "sites-sel-under", "sites-sel"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "none" : "visible"));
+    ["sites-halo", "sites", "sites-change", "sites-sel-under", "sites-sel"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "none" : "visible"));
     ["world-clusters", "world-points"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "visible" : "none"));
   }
   async function drawWorld(fit) {
@@ -240,7 +248,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     $("f-world-row").hidden = !w;
     $("f-ci-row").hidden = w;
     $("download-wrap").hidden = w;
-    if (w) $("f-coverage-row").hidden = true;
+    if (w) { $("f-coverage-row").hidden = true; $("f-changes-row").hidden = true; }
   }
   async function loadWorld() {
     setState("loading", "state.loadingData", "");
@@ -454,6 +462,10 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 
     const det = el("section", undefined, "card-block");
     const g = p.onsite_generation;
+    if (p.change) {
+      det.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
+        : t("changes.cardStatus", { before: label("status", p.change.status_before) }), "note strong"));
+    }
     det.append(el("h3", t("card.details")), facts([
       [t("site.energy"), n0.format(p.mwh_y.central) + " " + t("unit.mwhYear"), range(p.mwh_y, n0)],
       [t("site.mappedAs"), label("kind", p.kind), p.footprint_m2 ? n0.format(p.footprint_m2) + " m²" : ""],
@@ -610,7 +622,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
         type: "Feature", geometry: f.geometry,
         properties: {
           id: p.id, _t: p.tco2_y.central, _r: 4 + 22 * Math.sqrt(p.tco2_y.central / max),
-          _color: colorOf(cssVar), _fo: m.fo, _sw: m.sw, _halo: m.halo,
+          _color: colorOf(cssVar), _fo: m.fo, _sw: m.sw, _halo: m.halo, _change: !!p.change,
         },
       };
     });
@@ -622,11 +634,12 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 
   // ---------- elenco dei siti (issue #18) ----------
   // Ricerca, filtri e ordinamento valgono per l'elenco, per la mappa e per la legenda, e stanno nell'indirizzo.
-  const VIEW0 = { q: "", stato: "", aff: "", tipo: "", ordine: "emissioni" };
+  const VIEW0 = { q: "", stato: "", aff: "", tipo: "", cambio: "", ordine: "emissioni" };
   const VIEW_VALUES = {
     stato: SCHEMES.verification.items.map((i) => i[0]),
     aff: SCHEMES.confidence.items.map((i) => i[0]),
     tipo: ["building", "campus", "point"],
+    cambio: ["nuovo", "stato_cambiato"],
     ordine: ["emissioni", "potenza", "nome"],
   };
   const PAGE = 50;
@@ -636,7 +649,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   function cleanView(h) {
     const v = { ...VIEW0 };
     v.q = (h.get("q") || "").slice(0, 80);
-    for (const k of ["stato", "aff", "tipo", "ordine"]) if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k);
+    for (const k of ["stato", "aff", "tipo", "cambio", "ordine"]) if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k);
     return v;
   }
   const fold = (x) => (x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -649,7 +662,8 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       (!q || fold(p.name).includes(q) || fold(p.operator).includes(q)) &&
       (!view.stato || statusOf(p) === view.stato) &&
       (!view.aff || p.confidence === view.aff) &&
-      (!view.tipo || p.kind === view.tipo));
+      (!view.tipo || p.kind === view.tipo) &&
+      (!view.cambio || (p.change && p.change.kind === view.cambio)));
     return shownCache;
   }
 
@@ -689,11 +703,15 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     opts("f-aff", [["", t("list.all")], ...SCHEMES.confidence.items.map((i) => [i[0], label("confidence", i[0])])]);
     opts("f-tipo", [["", t("list.all")], ...VIEW_VALUES.tipo.map((k) => [k, label("kind", k)])]);
     opts("f-ordine", VIEW_VALUES.ordine.map((k) => [k, t("sort." + k)]));
+    opts("f-cambio", [["", t("list.all")], ...VIEW_VALUES.cambio.map((k) => [k, t("changes.kind." + k)])]);
     syncControls();
   }
   function syncControls() {
     if (!typing) $("q").value = view.q;          // durante la digitazione il campo resta di chi scrive
     $("f-stato").value = view.stato; $("f-aff").value = view.aff; $("f-tipo").value = view.tipo; $("f-ordine").value = view.ordine;
+    $("f-cambio").value = view.cambio;
+    const ch = current && current.summary.changes;
+    $("f-cambio-box").hidden = !(ch && (ch.new || ch.status_changed)) && !view.cambio;
     const v = current && current.summary.verification;
     $("f-stato-box").hidden = !(v && v.performed) && !view.stato;
     $("list-reset").hidden = JSON.stringify({ ...view, ordine: "" }) === JSON.stringify({ ...VIEW0, ordine: "" });
@@ -758,7 +776,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       clearTimeout(typing);
       typing = setTimeout(() => { typing = null; setView({ ...view, q: $("q").value.slice(0, 80) }); }, 150);
     });
-    [["f-stato", "stato"], ["f-aff", "aff"], ["f-tipo", "tipo"], ["f-ordine", "ordine"]].forEach(([id, k]) => {
+    [["f-stato", "stato"], ["f-aff", "aff"], ["f-tipo", "tipo"], ["f-cambio", "cambio"], ["f-ordine", "ordine"]].forEach(([id, k]) => {
       $(id).addEventListener("change", () => setView({ ...view, [k]: $(id).value }));
     });
     $("list-reset").addEventListener("click", () => { setView({ ...VIEW0, ordine: view.ordine }); $("q").focus(); });
@@ -787,6 +805,13 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     $("f-mw-range").textContent = spread(s.total_it_mw, n0, "MW") || (s.national_it_mw_reference ? t("facts.mwReference") : "");
     $("f-twh").textContent = n2.format(s.total_twh_y.central) + " " + t("unit.twhYear");
     $("f-twh-range").textContent = spread(s.total_twh_y, n2, "TWh");
+    // Cambi rispetto all'esecuzione precedente (issue #10).
+    const ch = s.changes;
+    $("f-changes-row").hidden = !ch;
+    if (ch) {
+      $("f-changes").textContent = t("changes.value", { new: n0.format(ch.new), changed: n0.format(ch.status_changed), gone: n0.format(ch.gone.length) });
+      $("f-changes-note").textContent = ch.previous_generated_at ? t("changes.since", { date: day(ch.previous_generated_at) }) : "";
+    }
     // Copertura di OSM (issue #21): limite dichiarato, non una correzione della stima.
     const cov = s.coverage;
     $("f-coverage-row").hidden = !cov || !cov.known;

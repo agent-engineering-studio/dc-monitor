@@ -213,5 +213,13 @@
   "world.skipped": "skipped",
   "world.missingNote": "Countries not listed have not been processed.",
   "world.notIncluded": "Not included: {list}.",
-  "world.clusterHint": "At low zoom the red circles group nearby sites: their size grows with the number of sites. A click zooms in, a click on a site opens its country."
+  "world.clusterHint": "At low zoom the red circles group nearby sites: their size grows with the number of sites. A click zooms in, a click on a site opens its country.",
+  "changes.label": "Changes since the previous run",
+  "changes.value": "new {new} · status changes {changed} · gone {gone}",
+  "changes.since": "compared with the run of {date}; changed sites have a blue ring",
+  "changes.kind.nuovo": "New",
+  "changes.kind.stato_cambiato": "Check status changed",
+  "list.change": "Changes",
+  "changes.cardNew": "New site since the previous run.",
+  "changes.cardStatus": "The check status has changed: it was \"{before}\"."
 }

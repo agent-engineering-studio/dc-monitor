@@ -236,6 +236,33 @@ def compare(previous: dict | None, features: list[dict], min_change: float) -> d
             "changed": changed, "min_change": min_change}
 
 
+def changes(previous: dict | None, features: list[dict], previous_generated_at: str | None = None) -> dict | None:
+    """Cambi da mostrare sulla mappa (issue #10): siti nuovi, scomparsi da OSM, cambi di stato di verifica.
+
+    Annota le feature con `change` e restituisce il riepilogo. Senza esecuzione precedente non dice nulla:
+    al primo giro nessun sito è «nuovo».
+    """
+    if not previous:
+        return None
+    status = lambda p: (p.get("verification") or {}).get("status")  # noqa: E731
+    before = {f["properties"]["id"]: f["properties"] for f in previous.get("features", [])}
+    now_ids = set()
+    new = changed = 0
+    for f in features:
+        p = f["properties"]
+        now_ids.add(p["id"])
+        b = before.get(p["id"])
+        if b is None:
+            p["change"] = {"kind": "nuovo"}
+            new += 1
+        elif status(b) and status(p) and status(b) != status(p):
+            p["change"] = {"kind": "stato_cambiato", "status_before": status(b)}
+            changed += 1
+    gone = [{"id": i, "name": b.get("name") or "", "operator": b.get("operator") or ""}
+            for i, b in sorted(before.items()) if i not in now_ids]
+    return {"previous_generated_at": previous_generated_at, "new": new, "gone": gone, "status_changed": changed}
+
+
 # ---------- tutto insieme ----------
 
 def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptions, ci: float,

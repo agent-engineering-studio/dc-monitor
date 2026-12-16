@@ -127,7 +127,18 @@ def onsite_note(state: str, onsite: dict | None, lang: str = "it") -> str | None
 
 # ---------- raccolta delle osservazioni ----------
 
-def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str, rules: Rules, fetch=None) -> dict[str, dict]:
+def cached_series(cache, osm_id: str, sensor: str, date_from: str, date_to: str, get):
+    """Serie dal registro se è già stata letta per lo stesso periodo (issue #10), altrimenti la scarica e la registra."""
+    series = cache.get_series(osm_id, sensor, date_from, date_to) if cache else None
+    if series is None:
+        series = get()
+        if cache:
+            cache.put_series(osm_id, sensor, date_from, date_to, series)
+    return series
+
+
+def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str, rules: Rules, fetch=None,
+                    cache=None) -> dict[str, dict]:
     fetch = fetch or sentinel2.site_ndvi_series
     out = {}
     for s in sites:
@@ -139,7 +150,9 @@ def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str,
                              "reason_en": f"footprint below {rules.min_footprint_m2:g} m²"}
         else:
             try:
-                out[s.osm_id] = building_check(fetch(token, max(s.rings, key=ring_area_m2), date_from, date_to), rules)
+                series = cached_series(cache, s.osm_id, "ndvi", date_from, date_to,
+                                       lambda s=s: fetch(token, max(s.rings, key=ring_area_m2), date_from, date_to))
+                out[s.osm_id] = building_check(series, rules)
             except Exception as e:  # un sito che fallisce non deve fermare gli altri
                 out[s.osm_id] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(e)[:120],
                                  "reason_en": "Copernicus service unavailable: " + str(e)[:120]}
@@ -147,7 +160,7 @@ def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str,
 
 
 def check_no2(token: str, features: list[dict], buildings: dict[str, dict], date_from: str, date_to: str,
-              rules: Rules, top: int = 25, fetch=None) -> dict[str, dict]:
+              rules: Rules, top: int = 25, fetch=None, cache=None) -> dict[str, dict]:
     """Interroga Sentinel-5P solo dove il confronto è possibile, partendo dai siti più grandi."""
     fetch = fetch or s5p.site_series
     out, asked = {}, 0
@@ -163,7 +176,9 @@ def check_no2(token: str, features: list[dict], buildings: dict[str, dict], date
             asked += 1
             lon, lat = f["geometry"]["coordinates"]
             try:
-                out[p["id"]] = no2_check(fetch(token, lat, lon, date_from, date_to)["series"], opened, mw, rules)
+                series = cached_series(cache, p["id"], "no2", date_from, date_to,
+                                       lambda lat=lat, lon=lon: fetch(token, lat, lon, date_from, date_to)["series"])
+                out[p["id"]] = no2_check(series, opened, mw, rules)
             except Exception as e:
                 out[p["id"]] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(e)[:120],
                                 "reason_en": "Copernicus service unavailable: " + str(e)[:120]}

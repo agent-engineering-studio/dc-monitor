@@ -8,6 +8,8 @@ services:
     environment:
       # auto: tile vettoriali propri se data/tiles/basemap.pmtiles esiste, altrimenti tile OSM pubblici
       - DC_MONITOR_BASEMAP=${DC_MONITOR_BASEMAP:-auto}
+      # con l'archivio PostGIS (issue #10) l'API legge dal database; senza, dai file in data/
+      - DC_MONITOR_DATABASE_URL
     volumes:
       - ./data:/app/data
 
@@ -31,3 +33,35 @@ services:
     volumes:
       - ./data:/app/data
     entrypoint: ["python", "-m", "pipeline.run"]
+
+  # Archivio PostGIS e storico (issue #10): si avvia solo con il profilo db.
+  #   DC_MONITOR_DB_PASSWORD=... docker compose --profile db up -d db scheduler
+  # La password arriva dall'ambiente o da .env, mai da file tracciati. Senza, PostgreSQL non parte.
+  db:
+    image: postgis/postgis:17-3.5
+    profiles: [db]
+    environment:
+      - POSTGRES_DB=dcmonitor
+      - POSTGRES_PASSWORD=${DC_MONITOR_DB_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  # Esecuzione mensile con registro dell'esito (tabella run_log e data/run_log.jsonl).
+  scheduler:
+    image: dc-monitor
+    build: .
+    profiles: [db]
+    depends_on: [db]
+    environment:
+      - DC_MONITOR_DATABASE_URL=postgresql://postgres:${DC_MONITOR_DB_PASSWORD:-}@db:5432/dcmonitor
+      - CDSE_CLIENT_ID
+      - CDSE_CLIENT_SECRET
+    volumes:
+      - ./data:/app/data
+    entrypoint: ["python", "-m", "pipeline.scheduler"]
+    command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
+
+volumes:
+  dbdata:
