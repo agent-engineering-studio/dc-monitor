@@ -132,7 +132,8 @@ def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, re
                 sleep(pause)                                     # Overpass pubblico: uso leggero
             live_calls += 0 if kwargs else 1
             try:
-                s = runner(c, national.reference_mw(c, table), out_dir, **kwargs)
+                # anche con il database servono i file per paese: il riepilogo mondiale li legge
+                s = runner(c, national.reference_mw(c, table), out_dir, export_files=True, **kwargs)
                 state["countries"][c] = {"status": "done", "message": "", "finished_at": now(),
                                          "calibrated": bool(s.get("national_it_mw_reference"))}
                 log(f"{c}: {s['sites']} siti, {s['total_mtco2_y']['central']} Mt CO2")

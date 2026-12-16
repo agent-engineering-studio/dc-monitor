@@ -210,6 +210,38 @@ The world reference is the IEA estimate, Energy and AI (April 2025, CC BY 4.0), 
 
 If the world summary exists, the map starts from the "World (processed countries)" view. At low zoom MapLibre groups nearby circles; a click on a group zooms in, a click on a site opens its country and its card. The panel shows the total, the share of the reference and the ranking of the countries, and a row opens the country. Checked on 16 December 2026 in Chromium with 20,001 synthetic sites over six countries: world view ready in 2.8 seconds, 60 frames per second while panning and zooming. The sites of all countries come in a single file with reduced fields, about 7 MB for 20,000 sites; with many more sites, loading by visible area will be needed.
 
+## PostGIS archive and history
+
+With a PostGIS database the pipeline keeps every run instead of overwriting the files (issue #10). The connection string comes only from the environment, in the `DC_MONITOR_DATABASE_URL` variable; without it, everything works on files as before.
+
+    DC_MONITOR_DB_PASSWORD=... docker compose --profile db up -d db
+    export DC_MONITOR_DATABASE_URL=postgresql://postgres:...@127.0.0.1:5432/dcmonitor
+    python -m pipeline.run --country IT --national-mw 609                  # writes to the database
+    python -m pipeline.run --country IT --national-mw 609 --export-files   # and also sites_IT.geojson and summary_IT.json
+
+The schema is in `db/migrations/`, SQL files applied in order and recorded in `schema_migrations`: a migration already applied is not run again. The tables:
+
+- `run`: one run per country, with assumptions, check rules, sources with their dates and the full summary. Every stored estimate can be reproduced;
+- `site`: the OSM site with footprint, centroid, kind, name, operator, first and last run in which it appears. Spatial indexes on footprint and centroid;
+- `estimate`: power, energy and emissions with range and reliability, per site and run;
+- `verification`: status and outcome of the two satellite checks, per site and run;
+- `observation` and `observation_period`: the monthly NDVI and NO2 series read from Copernicus. A rerun over the same period reads the series from the archive instead of downloading it again;
+- `run_log`: the log of scheduled runs.
+
+The access layer is `pipeline/store.py`, with `asyncpg`, no ORM and always parameterised queries. With the database the API reads sites and summaries from the latest run and adds:
+
+- `/api/countries/{country}/history`: the country total at every run;
+- `/api/sites/{id}/history`: a site's estimate with range, reliability and check status at every run;
+- `/api/sites?bbox=west,south,east,north`: the sites of each country's latest run inside a box, for the world map. It works without a database too, reading the files.
+
+The scheduled run is `python -m pipeline.scheduler --countries IT,FR`: one round a month, on the first day at 3 UTC (`SCHEDULE` in `pipeline/config.py`), with the outcome in the `run_log` table and in `data/run_log.jsonl`. With `--once` it does a single round, for example from cron. In Docker Compose it is the `scheduler` service of the `db` profile.
+
+The map shows the change since the previous run, taken from the database or from the previous sites file: a panel row counts new sites, check status changes and sites gone from OSM; changed sites have a blue ring; a list filter isolates them and the card says what changed. On the first run no site is "new".
+
+The archive tests run against a PostGIS started in a container, never against a remote service: they start only with `DC_MONITOR_TEST_DATABASE_URL`, create a database with a random name and drop it at the end. In continuous integration PostGIS is a service of the test job. Locally, on a Mac with an ARM processor, the official `postgis/postgis` image must be started with `--platform linux/amd64`.
+
+The issue asked to wait for the model to stabilise on real data, including the Copernicus acceptance test of issue #3, which is not done yet: the schema may need to change with a new migration.
+
 ## Country report
 
 The report is a per-country document to read, print and cite (issue #23):

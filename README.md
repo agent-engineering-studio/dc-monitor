@@ -208,6 +208,38 @@ Il riferimento mondiale è la stima dell'IEA, Energy and AI (aprile 2025, CC BY 
 
 Se esiste il riepilogo mondiale, la mappa parte dalla vista «Mondo (paesi elaborati)». A bassa scala MapLibre raggruppa i cerchi vicini; un clic su un gruppo avvicina la mappa, un clic su un sito apre il suo paese e la sua scheda. Il pannello mostra il totale, la quota del riferimento e la classifica dei paesi, e una riga apre il paese. Controllato il 16 dicembre 2026 in Chromium con 20.001 siti sintetici su sei paesi: vista mondiale pronta in 2,8 secondi, 60 fotogrammi al secondo durante trascinamento e zoom. I siti di tutti i paesi arrivano in un solo file con campi ridotti, circa 7 MB per 20.000 siti; con molti più siti servirà il caricamento per riquadro visibile.
 
+## Archivio PostGIS e storico
+
+Con un database PostGIS la pipeline conserva ogni esecuzione invece di sovrascrivere i file (issue #10). La stringa di connessione arriva solo dall'ambiente, nella variabile `DC_MONITOR_DATABASE_URL`; senza, tutto funziona sui file come prima.
+
+    DC_MONITOR_DB_PASSWORD=... docker compose --profile db up -d db
+    export DC_MONITOR_DATABASE_URL=postgresql://postgres:...@127.0.0.1:5432/dcmonitor
+    python -m pipeline.run --country IT --national-mw 609                  # scrive sul database
+    python -m pipeline.run --country IT --national-mw 609 --export-files   # e anche sites_IT.geojson e summary_IT.json
+
+Lo schema sta in `db/migrations/`, file SQL applicati in ordine e registrati in `schema_migrations`: una migrazione già applicata non si riesegue. Le tabelle:
+
+- `run`: un'esecuzione per paese, con ipotesi, regole della verifica, fonti con le loro date e riepilogo completo. Ogni stima conservata si può riprodurre;
+- `site`: il sito OSM con impronta, centroide, tipo, nome, operatore, prima e ultima esecuzione in cui compare. Indici spaziali su impronta e centroide;
+- `estimate`: potenza, energia ed emissioni con forbice e affidabilità, per sito ed esecuzione;
+- `verification`: stato ed esito dei due controlli satellitari, per sito ed esecuzione;
+- `observation` e `observation_period`: le serie mensili NDVI e NO2 lette da Copernicus. Una riesecuzione sullo stesso periodo legge la serie dall'archivio invece di riscaricarla;
+- `run_log`: il registro delle esecuzioni pianificate.
+
+Il livello di accesso è `pipeline/store.py`, con `asyncpg`, senza ORM e con interrogazioni sempre parametrizzate. Con il database l'API legge siti e riepiloghi dall'ultima esecuzione e aggiunge:
+
+- `/api/countries/{paese}/history`: il totale del paese a ogni esecuzione;
+- `/api/sites/{id}/history`: la stima con forbice, l'affidabilità e lo stato di verifica di un sito a ogni esecuzione;
+- `/api/sites?bbox=ovest,sud,est,nord`: i siti dell'ultima esecuzione di ogni paese dentro un riquadro, per la mappa mondiale. Funziona anche senza database, leggendo i file.
+
+L'esecuzione pianificata è `python -m pipeline.scheduler --countries IT,FR`: un giro al mese, il primo giorno alle 3 UTC (`SCHEDULE` in `pipeline/config.py`), con l'esito nella tabella `run_log` e in `data/run_log.jsonl`. Con `--once` fa un solo giro, per esempio da cron. In Docker Compose è il servizio `scheduler` del profilo `db`.
+
+La mappa mostra la variazione rispetto all'esecuzione precedente, presa dal database o dal file dei siti precedente: una riga del pannello conta i siti nuovi, i cambi di stato di verifica e i siti scomparsi da OSM; i siti cambiati hanno un anello azzurro; un filtro dell'elenco li isola e la scheda dice che cosa è cambiato. Al primo giro nessun sito è «nuovo».
+
+I test dell'archivio girano contro un PostGIS avviato in contenitore, mai contro un servizio remoto: partono solo con `DC_MONITOR_TEST_DATABASE_URL`, creano un database con nome casuale e lo eliminano alla fine. In integrazione continua il PostGIS è un servizio del job di test. In locale, su un Mac con processore ARM, l'immagine ufficiale `postgis/postgis` va avviata con `--platform linux/amd64`.
+
+La issue chiedeva di attendere la stabilità del modello sui dati reali, compreso il collaudo Copernicus della issue #3 che non è ancora fatto: lo schema potrebbe dover cambiare con una nuova migrazione.
+
 ## Report per paese
 
 Il report è un documento per paese da leggere, stampare e citare (issue #23):

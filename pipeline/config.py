@@ -79,6 +79,9 @@ RUN_ALL = {
     "multi_zone": ("US", "CA", "AU", "BR", "CN", "IN", "RU"),
 }
 
+# Esecuzione pianificata (issue #10): una volta al mese, perché i dati di base cambiano lentamente.
+SCHEDULE = {"day": 1, "hour_utc": 3}
+
 # Riferimento mondiale per il controllo dall'alto (issue #9): IEA, Energy and AI (aprile 2025), stima del
 # consumo elettrico dei data center nel 2024. Licenza CC BY 4.0. Il valore del 2025 (485 TWh) citato nella
 # issue non compare nelle pagine lette il 16/12/2026: si usa il 2024 e si dichiara la differenza di anno.

@@ -213,5 +213,13 @@
   "world.skipped": "saltato",
   "world.missingNote": "I paesi non elencati non sono stati elaborati.",
   "world.notIncluded": "Non inclusi: {list}.",
-  "world.clusterHint": "A bassa scala i cerchi rossi raggruppano i siti vicini: la grandezza cresce con il loro numero. Un clic avvicina la mappa, un clic su un sito apre il suo paese."
+  "world.clusterHint": "A bassa scala i cerchi rossi raggruppano i siti vicini: la grandezza cresce con il loro numero. Un clic avvicina la mappa, un clic su un sito apre il suo paese.",
+  "changes.label": "Cambi dall'esecuzione precedente",
+  "changes.value": "nuovi {new} · cambi di stato {changed} · scomparsi {gone}",
+  "changes.since": "rispetto all'esecuzione del {date}; i siti cambiati hanno un anello azzurro",
+  "changes.kind.nuovo": "Nuovi",
+  "changes.kind.stato_cambiato": "Stato di verifica cambiato",
+  "list.change": "Cambi",
+  "changes.cardNew": "Sito nuovo rispetto all'esecuzione precedente.",
+  "changes.cardStatus": "Lo stato di verifica è cambiato: prima era «{before}»."
 }
