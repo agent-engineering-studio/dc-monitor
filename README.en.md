@@ -32,6 +32,8 @@ The national IT power total is used for calibration and must be supplied by hand
 
 Satellite observations come from the Sentinel Hub Statistical API on the Copernicus Data Space Ecosystem: NDVI from Sentinel-2 (`sentinel-2-l2a`, 10 m pixels) and tropospheric NO2 from Sentinel-5P (`sentinel-5p-l2`, pixels of about 3.5 × 5.5 km). Free OAuth credentials are required.
 
+Region boundaries, used only for the aggregates of the analysis, come from Natural Earth, Admin 1 – States, Provinces at 1:10 million scale, version 5.1.2, public domain, read on 16 December 2026. For Italy the units are Natural Earth's 110 provinces, each with the ISO code of its region; the region name comes from `pycountry`. The extracted file is `pipeline/boundaries/regions_IT.geojson` and is regenerated with `python -m pipeline.boundaries.genera <Natural Earth file> IT`. At 1:10 million scale coast and borders are approximated by a few hundred metres: a site on the coast or right at a border can fall outside every region or in the neighbouring one.
+
 ## How the power of a site is estimated
 
 The power of individual data centers is not public and almost never appears in OSM. The model derives it from geometry, with three cases of decreasing reliability.
@@ -97,6 +99,34 @@ With 609 MW of IT capacity, the central assumptions and the 2025 intensity of th
 
 This number does not depend on OSM. The breakdown by site requires running the pipeline.
 
+## Analysis of the results
+
+Every run also writes `data/analysis_XX.json`, served at `/api/countries/{country}/analysis`. The functions are in `pipeline/analysis.py` and are all calculation: no model. Every sum uses the rule of the national total, so the sum of the aggregates equals the total, range included, and a site without an operator or outside every region ends up under "non attribuito" (unattributed) instead of disappearing. The file contains:
+
+- aggregates by operator, by mapping type, by reliability class and by region, each with number of sites, IT power, emissions with range and share of the total. Operator names are compared ignoring case, accents, punctuation and legal form, so "Aruba S.p.A." and "aruba spa" are the same operator; the name shown is the most frequent spelling;
+- concentration: the share of estimated emissions due to the top ten sites;
+- sensitivity: for density, load factor, PUE, campus coverage and point power, the total and the breakdown with that assumption at its low and high value and all the others at the central one, with and without calibration;
+- checks on the values, to be looked at by hand: they do not change the estimate and do not remove sites;
+- comparison with the previous run, if the folder already holds a sites file: new sites, sites gone, and sites whose emissions changed beyond the threshold.
+
+The thresholds are in `ANALYSIS` in `pipeline/config.py`:
+
+- `top_n` = 10: sites counted in the concentration share;
+- `raw_mw_max` = 60 MW: IT power from geometry alone, before calibration, above which the value should be checked;
+- `footprint_m2_max` = 50,000 m²: footprint above which it is worth checking that the polygon is the building and not a larger area;
+- `near_sites_m` = 25 m: two sites closer than this may be the same data center mapped twice. In the real data, distinct buildings of the same campus are 45-100 m apart between centroids;
+- `change_min` = 25%: change in a site's central emissions above which the comparison reports it;
+- `campus_coverage_bounds` = 15% and 50%: range of campus coverage used only in the sensitivity, because the estimate uses a single value, 30%.
+
+On the Overpass data of 13 December 2026, calibrated on 609 MW:
+
+- Lombardy holds 32 of the 71 sites and 70% of the estimated emissions, followed by Emilia-Romagna (10%) and Piedmont (6%); no site falls outside the regions;
+- the top ten sites make up 62% of the total;
+- the 31 sites without an operator in OSM carry 48% of the power: the aggregate by operator says little until that information is there;
+- with calibration, density, campus coverage and point power do not change the total but the breakdown: the share of the top ten ranges from 56% to 64% with density and from 52% to 65% with point power. Load factor and PUE move the total from 0.91 to 1.82 Mt and from 1.09 to 1.64 Mt;
+- without calibration density is the assumption that weighs most: the total ranges from 0.17 to 0.74 Mt;
+- the checks flag a 14.5-hectare footprint, the already known Noviglio campus, and two groups of buildings 3-23 m from each other, to be verified in OSM.
+
 ## Licences, methodology and corrections
 
 The code is released under the MIT licence (`LICENSE`). The data produced derive from OpenStreetMap and are released under ODbL 1.0: the details, with the attributions required by each source, are in `LICENZA_DATI.md` ([English](LICENZA_DATI.en.md)). Those assessments are not legal advice.
@@ -134,7 +164,7 @@ Without containers:
     # tests
     python -m pytest -q
 
-The run writes `data/sites_IT.geojson` and `data/summary_IT.json`. The API exposes `/api/countries`, `/api/countries/{country}/sites` and `/api/countries/{country}/summary`.
+The run writes `data/sites_IT.geojson`, `data/summary_IT.json` and `data/analysis_IT.json`. The API exposes `/api/countries`, `/api/countries/{country}/sites`, `/api/countries/{country}/summary` and `/api/countries/{country}/analysis`.
 
 ### Input from an OSM extract with osmium
 
