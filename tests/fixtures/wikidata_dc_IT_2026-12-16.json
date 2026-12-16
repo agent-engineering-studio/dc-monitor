@@ -1,0 +1,58 @@
+{
+  "head" : {
+    "vars" : [ "item", "itemLabel", "coord", "operatorLabel", "ownerLabel", "inception" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q115707655"
+      },
+      "coord" : {
+        "datatype" : "http://www.opengis.net/ont/geosparql#wktLiteral",
+        "type" : "literal",
+        "value" : "Point(11.359949659 44.520469333)"
+      },
+      "itemLabel" : {
+        "xml:lang" : "it",
+        "type" : "literal",
+        "value" : "Tecnopolo di Bologna - Data Valley Hub"
+      },
+      "ownerLabel" : {
+        "xml:lang" : "it",
+        "type" : "literal",
+        "value" : "Emilia-Romagna"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q119982151"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "ICSC Centro Nazionale di Ricerca in High Performance Computing, Big Data e Quantum Computing"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q142068358"
+      },
+      "coord" : {
+        "datatype" : "http://www.opengis.net/ont/geosparql#wktLiteral",
+        "type" : "literal",
+        "value" : "Point(13.31538 38.161167)"
+      },
+      "itemLabel" : {
+        "xml:lang" : "it",
+        "type" : "literal",
+        "value" : "Sicily Hub"
+      },
+      "operatorLabel" : {
+        "xml:lang" : "it",
+        "type" : "literal",
+        "value" : "Telecom Italia Sparkle"
+      }
+    } ]
+  }
+}

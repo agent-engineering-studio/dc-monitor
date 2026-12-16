@@ -127,6 +127,34 @@ Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
 
 Questo numero non dipende da OSM. La ripartizione per sito richiede di eseguire la pipeline.
 
+## Copertura di OpenStreetMap
+
+La copertura di OSM è disomogenea: molti data center non sono mappati, o lo sono come edifici generici. Con la calibrazione il totale nazionale resta giusto, ma la potenza dei siti mancanti finisce su quelli presenti. Per sapere quanti ne mancano, la pipeline confronta OSM con un elenco di data center noti da fonti pubbliche (issue #21). Funzioni in `pipeline/coverage.py`.
+
+L'elenco di riferimento è `data_reference/known_sites.csv`, con fonte, licenza e data di lettura per ogni riga. Entrano solo fonti la cui licenza permette di pubblicare il confronto:
+
+- Wikidata (CC0 1.0): data center con coordinate, letti il 16 dicembre 2026 con `python -m pipeline.coverage --refresh-wikidata IT`. Per l'Italia sono solo due, il Tecnopolo di Bologna e il Sicily Hub di Palermo.
+- PeeringDB, che elenca molte più strutture con coordinate, **non** è usato: i suoi termini d'uso, letti il 16 dicembre 2026, vietano di riprodurre o passare a terzi i dati senza un permesso scritto. Prima di usarlo serve quel permesso.
+- Altre righe si possono aggiungere a mano, ciascuna con la sua fonte. Le posizioni non vanno geocodificate in massa sui servizi pubblici.
+
+Il confronto è deterministico e divide i siti noti in tre gruppi:
+
+- presente: un data center OSM entro 150 m, oppure entro 600 m con almeno metà delle parole del nome o dell'operatore in comune;
+- generico: nessun data center OSM, ma un edificio o un'area senza tag da data center entro 80 m. Questi oggetti si leggono da Overpass con una query attorno ai siti noti, solo quando la pipeline legge OSM dal vivo; senza rete si passa una risposta salvata con `--coverage-generic-json`;
+- assente: nient'altro. Se c'è un data center OSM entro 600 m con un nome diverso, il sito è segnato «da verificare».
+
+Le soglie stanno in `COVERAGE` in `pipeline/config.py`. Il modello entra solo per i siti «da verificare»: dice se due nomi diversi indicano lo stesso sito, citando i record. La risposta è una proposta con provenienza e non cambia i gruppi. La lettura dell'indirizzo dalla pagina di un operatore, prevista dalla issue, non è fatta: richiederebbe di scaricare le pagine degli operatori, e la ricerca delle fonti resta manuale.
+
+La pipeline scrive `data/candidates_XX.json` con i gruppi, gli oggetti OSM vicini il cui nome dice «data center» senza averne i tag, e le proposte del modello. Il riepilogo riporta la copertura nel campo `coverage` con fonti e date, e la pagina la mostra fra i fatti come limite dichiarato della stima. I candidati non entrano nella stima. La correzione si fa in OpenStreetMap, a mano, da una persona che ha verificato il sito.
+
+Risultato del 16 dicembre 2026, con la risposta reale di Overpass salvata in `tests/fixtures/overpass_generici_IT_2026-12-16.json`:
+
+- il Tecnopolo di Bologna è presente, a 12 m da un edificio con `telecom=data_center`;
+- il Sicily Hub ha nel punto indicato solo edifici con `building=yes`: è un sito presente con un tag generico;
+- accanto al Tecnopolo c'è un edificio chiamato «Data Centre CINECA» senza tag da data center: un candidato mal etichettato da controllare in OSM.
+
+Due siti noti non dicono nulla sulla copertura reale: il numero diventa significativo solo con un elenco di riferimento più ampio.
+
 ## Analisi dei risultati
 
 Ogni esecuzione scrive anche `data/analysis_XX.json`, esposto su `/api/countries/{paese}/analysis`. Le funzioni stanno in `pipeline/analysis.py` e sono tutte calcolo: nessun modello. Ogni somma usa la regola del totale nazionale, quindi la somma degli aggregati coincide con il totale anche nella forbice, e un sito senza operatore o fuori da ogni regione finisce nella voce «non attribuito» invece di sparire. Il file contiene:

@@ -631,6 +631,14 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     $("f-mw-range").textContent = spread(s.total_it_mw, n0, "MW") || (s.national_it_mw_reference ? t("facts.mwReference") : "");
     $("f-twh").textContent = n2.format(s.total_twh_y.central) + " " + t("unit.twhYear");
     $("f-twh-range").textContent = spread(s.total_twh_y, n2, "TWh");
+    // Copertura di OSM (issue #21): limite dichiarato, non una correzione della stima.
+    const cov = s.coverage;
+    $("f-coverage-row").hidden = !cov || !cov.known;
+    if (cov && cov.known) {
+      $("f-coverage").textContent = t("facts.coverageValue", { mapped: n0.format(cov.presente), known: n0.format(cov.known) });
+      const src = (cov.sources || []).map((x) => x.name + " " + day(x.read_at)).join(", ");
+      $("f-coverage-note").textContent = t("facts.coverageNote", { generic: n0.format(cov.generico), absent: n0.format(cov.assente), sources: src });
+    }
     $("f-ci").textContent = n0.format(s.carbon_intensity_g_kwh) + " g CO₂/kWh";
     $("f-ci-note").textContent = t("facts.ciNote", { year: s.carbon_intensity_year });
     $("method").textContent = pick(s, "method_note");

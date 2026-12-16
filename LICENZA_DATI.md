@@ -17,6 +17,7 @@ Le mappe e le immagini prodotte dal sito sono opere prodotte ai sensi della ODbL
 - OpenStreetMap, ODbL 1.0: «© OpenStreetMap contributors», con link a https://www.openstreetmap.org/copyright.
 - Ember, Yearly Electricity Data, letto dal dataset energia di Our World in Data, CC BY 4.0: citazione di Ember e di Our World in Data.
 - Osservatorio Data Center del Politecnico di Milano: un solo valore, il totale nazionale di potenza IT, citato con la fonte.
+- Elenco di riferimento per la copertura di OSM: Wikidata, CC0 1.0. PeeringDB non è usato: i suoi termini vietano di ripubblicarne i dati senza permesso.
 - Confini delle regioni per gli aggregati dell'analisi: Natural Earth, Admin 1 1:10m, versione 5.1.2, pubblico dominio; attribuzione facoltativa «Made with Natural Earth».
 - Copernicus Sentinel-2 e Sentinel-5P, solo quando è eseguita la verifica satellitare: «Contiene dati Copernicus Sentinel modificati [anni]».
 - Sfondo della mappa: tile vettoriali Protomaps derivati da OpenStreetMap (ODbL 1.0), estratti dalla build del 12 dicembre 2026; attribuzione «Protomaps © OpenStreetMap contributors».

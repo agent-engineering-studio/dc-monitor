@@ -1,0 +1,405 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-16T15:15:38Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 13603479272,
+   "lat": 44.5204422,
+   "lon": 11.3608813,
+   "tags": {
+    "access": "members",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "building": "roof",
+    "capacity": "8",
+    "capacity:cargo_bike": "8",
+    "cargo_bike": "yes",
+    "covered": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13603506711,
+   "lat": 44.5199345,
+   "lon": 11.3606197,
+   "tags": {
+    "access": "members",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "building": "roof",
+    "capacity": "10",
+    "capacity:cargo_bike": "10",
+    "cargo_bike": "yes",
+    "covered": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 149066780,
+   "center": {
+    "lat": 44.5203425,
+    "lon": 11.3598647
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Regione Emilia Romagna",
+    "telecom": "data_center"
+   }
+  },
+  {
+   "type": "way",
+   "id": 149066801,
+   "center": {
+    "lat": 44.5210733,
+    "lon": 11.3603459
+   },
+   "tags": {
+    "building": "yes",
+    "name": "Data Centre CINECA",
+    "source": "Regione Emilia Romagna"
+   }
+  },
+  {
+   "type": "way",
+   "id": 149067298,
+   "center": {
+    "lat": 44.5205773,
+    "lon": 11.3590113
+   },
+   "tags": {
+    "building": "yes",
+    "name": "Hub Ricerca e Imprenditorialità",
+    "source": "Regione Emilia Romagna"
+   }
+  },
+  {
+   "type": "way",
+   "id": 153195570,
+   "center": {
+    "lat": 44.5206841,
+    "lon": 11.3600028
+   },
+   "tags": {
+    "check_date": "2022-11-28",
+    "landuse": "construction",
+    "name": "Tecnopolo di Bologna",
+    "note": "Anche se il supercomputer Leonardo è stato inaugurato, l'area è ancora un cantiere aperto.",
+    "operator": "Cineca",
+    "source": "https://www.ilsole24ore.com/art/bologna-accende-supercomputer-e-presto-sara-sede-dell-universita-dell-onu-AEg8EVEC"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280091266,
+   "center": {
+    "lat": 38.1607375,
+    "lon": 13.3158003
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280091662,
+   "center": {
+    "lat": 38.1615282,
+    "lon": 13.3159206
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280095161,
+   "center": {
+    "lat": 38.160714,
+    "lon": 13.3157648
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280095291,
+   "center": {
+    "lat": 38.1607426,
+    "lon": 13.3164447
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280095325,
+   "center": {
+    "lat": 38.1612975,
+    "lon": 13.3159445
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280097762,
+   "center": {
+    "lat": 38.1607846,
+    "lon": 13.314967
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280097939,
+   "center": {
+    "lat": 38.1611355,
+    "lon": 13.3145615
+   },
+   "tags": {
+    "addr:housenumber": "72",
+    "addr:street": "Via Ugo La Malfa",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Polizia Municipale",
+    "operator": "Polizia Municipale",
+    "operator:wikidata": "Q1431981",
+    "source": "Comune di Palermo",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280098382,
+   "center": {
+    "lat": 38.1604396,
+    "lon": 13.3151477
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280101933,
+   "center": {
+    "lat": 38.1611662,
+    "lon": 13.3155024
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280102247,
+   "center": {
+    "lat": 38.1614771,
+    "lon": 13.3152108
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280102585,
+   "center": {
+    "lat": 38.1613342,
+    "lon": 13.3144347
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280103066,
+   "center": {
+    "lat": 38.1611311,
+    "lon": 13.3155071
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280104313,
+   "center": {
+    "lat": 38.1619018,
+    "lon": 13.3156972
+   },
+   "tags": {
+    "brand": "BricoCenter",
+    "building": "commercial",
+    "building:levels": "0",
+    "name": "BricoCenter",
+    "opening_hours": "Mo-Fr 08:30-20:00; Sa 09:00-20:30; Su 09:00-20:00",
+    "roof:shape": "flat",
+    "shop": "doityourself",
+    "source": "Comune di Palermo",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280105229,
+   "center": {
+    "lat": 38.1611449,
+    "lon": 13.3154609
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280106000,
+   "center": {
+    "lat": 38.1609408,
+    "lon": 13.3146981
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280107822,
+   "center": {
+    "lat": 38.1605807,
+    "lon": 13.3150928
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280108445,
+   "center": {
+    "lat": 38.1603846,
+    "lon": 13.3152344
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 280108486,
+   "center": {
+    "lat": 38.1609945,
+    "lon": 13.3158255
+   },
+   "tags": {
+    "building": "yes",
+    "source": "Comune di Palermo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1250377488,
+   "center": {
+    "lat": 38.1608125,
+    "lon": 13.314769
+   },
+   "tags": {
+    "building": "industrial"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1482695170,
+   "center": {
+    "lat": 44.5199904,
+    "lon": 11.3604969
+   },
+   "tags": {
+    "landuse": "grass"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1486156635,
+   "center": {
+    "lat": 44.5206806,
+    "lon": 11.3609539
+   },
+   "tags": {
+    "landuse": "grass"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1486156636,
+   "center": {
+    "lat": 44.5204748,
+    "lon": 11.3608152
+   },
+   "tags": {
+    "landuse": "grass"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1486156637,
+   "center": {
+    "lat": 44.5204838,
+    "lon": 11.3610165
+   },
+   "tags": {
+    "landuse": "grass"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1486156640,
+   "center": {
+    "lat": 44.5201947,
+    "lon": 11.360827
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 18654686,
+   "center": {
+    "lat": 38.1610314,
+    "lon": 13.3143173
+   },
+   "tags": {
+    "building": "yes",
+    "type": "multipolygon"
+   }
+  }
+ ]
+}

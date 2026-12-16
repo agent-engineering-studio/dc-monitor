@@ -13,8 +13,8 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, carbon, declared, osm, s5p, verify
-from .config import COMBUSTION_SOURCES, DATA_LICENSE, DECLARED, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
+from . import ai, analysis, carbon, coverage, declared, osm, s5p, verify
+from .config import COMBUSTION_SOURCES, COVERAGE, DATA_LICENSE, DECLARED, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +28,8 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         with_verify: bool = False, verify_from: str | None = None, verify_to: str | None = None,
         no2_top: int = 25, rules: verify.Rules | None = None,
         osm_geojson: Path | None = None, osm_date: str | None = None,
-        declared_file: Path | None = DECLARED_FILE) -> dict:
+        declared_file: Path | None = DECLARED_FILE, known_file: Path | None = coverage.KNOWN_FILE,
+        generic_json: Path | None = None) -> dict:
     country = country.upper()
     if not osm.ISO2_RE.match(country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
@@ -94,6 +95,28 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         ai_budget.notes.append("ANTHROPIC_API_KEY non impostata: passi assistiti saltati")
         print("Passi assistiti saltati: ANTHROPIC_API_KEY non impostata. La stima non cambia.")
 
+    # Copertura di OSM (issue #21): confronto con i data center noti da fonti pubbliche. Non tocca la stima.
+    known = coverage.parse_known(known_file.read_text(encoding="utf-8"), country) if known_file and known_file.is_file() else []
+    candidates, coverage_summary = None, None
+    if known:
+        generic = None
+        if generic_json:
+            generic = coverage.parse_generic(json.loads(generic_json.read_text(encoding="utf-8")))
+        elif not (overpass_json or osm_geojson):      # solo quando si legge OSM dal vivo
+            try:
+                generic = coverage.parse_generic(osm.fetch_query(coverage.generic_query(known, COVERAGE["generic_m"])))
+            except osm.OverpassError as e:
+                print(f"Copertura: oggetti OSM generici non letti ({str(e)[:120]})")
+        rows = coverage.assess(known, features, generic)
+        proposals = coverage.propose_matches(known, rows, [
+            {"id": f["properties"]["id"], "name": f["properties"].get("name", ""), "operator": f["properties"].get("operator", "")}
+            for f in features], ai_budget) if ai_on else []
+        coverage_summary = {**coverage.summarize(rows), "sources": coverage.sources_of(known), "limits": dict(COVERAGE)}
+        candidates = {"country": country, "coverage": coverage_summary, "sites": rows,
+                      "mislabeled_nearby": coverage.mislabeled(generic), "name_match_proposals": proposals,
+                      "note": "Candidati da verificare a mano in OpenStreetMap: non entrano nella stima e non si "
+                              "copiano in OSM da fonti con licenza incompatibile."}
+
     summary = {
         "country": country,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -107,8 +130,10 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_mw is not None, verification, meta.get("osm_input", "overpass"),
-                                regions=regions is not None, declared_used=summary["declared_power"]["sites_used"] > 0),
+                                regions=regions is not None, declared_used=summary["declared_power"]["sites_used"] > 0,
+                                known=coverage.sources_of(known)),
         "license": DATA_LICENSE,
+        "coverage": coverage_summary,
         "ai": ai_budget.to_dict(ai_on),
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
@@ -123,6 +148,9 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
                               declared=per_site, regions=regions, previous=previous)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
     (out_dir / f"analysis_{country}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    if candidates is not None:
+        candidates = {**candidates, "generated_at": summary["generated_at"]}
+        (out_dir / f"candidates_{country}.json").write_text(json.dumps(candidates, ensure_ascii=False, indent=2), encoding="utf-8")
     collection = {"type": "FeatureCollection", "license": DATA_LICENSE, "sources": summary["sources"], "features": features}
     (out_dir / f"sites_{country}.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
     (out_dir / f"summary_{country}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -130,7 +158,8 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
 
 
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrated: bool, verification: dict,
-                 osm_input: str = "overpass", regions: bool = False, declared_used: bool = False) -> list[dict]:
+                 osm_input: str = "overpass", regions: bool = False, declared_used: bool = False,
+                 known: list[dict] | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
     if osm_input == "osmium":
@@ -148,6 +177,9 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrat
         out.append(dict(SOURCES["boundaries"]))
     if declared_used:
         out.append(dict(SOURCES["declared_power"]))
+    for k in known or []:      # elenchi di riferimento della copertura (issue #21)
+        src = SOURCES["known_sites"].get(k["name"], {})
+        out.append({**src, "license": k["license"], "read_at": k["read_at"]})
     return out
 
 
@@ -163,12 +195,14 @@ def main() -> None:
     p.add_argument("--verify", action="store_true", help="Verifica satellitare Sentinel-2 e Sentinel-5P (richiede credenziali CDSE)")
     p.add_argument("--verify-from", help="Inizio del periodo osservato, es. 2018-07-01")
     p.add_argument("--verify-to", help="Fine del periodo osservato")
+    p.add_argument("--coverage-generic-json", type=Path, help="Risposta Overpass degli oggetti vicini ai siti noti, senza rete")
     p.add_argument("--no2-top", type=int, default=25, help="Numero massimo di siti osservati con Sentinel-5P")
     args = p.parse_args()
     if args.osm_date and not DATE_RE.match(args.osm_date):
         raise SystemExit("--osm-date va scritta AAAA-MM-GG")
     s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to,
-            args.no2_top, osm_geojson=args.osm_geojson, osm_date=args.osm_date)
+            args.no2_top, osm_geojson=args.osm_geojson, osm_date=args.osm_date,
+            generic_json=args.coverage_generic_json)
     t = s["total_mtco2_y"]
     print(f'{s["country"]}: {s["sites"]} siti, {s["total_it_mw"]["central"]} MW IT, '
           f'{t["central"]} MtCO2/anno (forbice {t["low"]}-{t["high"]}), k={s["calibration_factor_k"]}')

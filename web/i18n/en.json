@@ -185,5 +185,8 @@
   "declaredReason.fonte_non_valida": "The source has no valid https address: the estimate stays.",
   "declaredReason.valore_non_valido": "The value cannot be read: the estimate stays.",
   "declaredReason.pue_non_valido": "The declared PUE is outside possible values: the estimate stays.",
-  "declaredReason.tipo_non_indicato": "The source does not say what kind of power it is: the estimate stays."
+  "declaredReason.tipo_non_indicato": "The source does not say what kind of power it is: the estimate stays.",
+  "facts.coverage": "Known sites mapped in OSM",
+  "facts.coverageValue": "{mapped} of {known}",
+  "facts.coverageNote": "{generic} without data center tags, {absent} missing. Partial reference list ({sources}): the estimate does not see unmapped sites and attributes their power to the others."
 }
