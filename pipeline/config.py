@@ -59,6 +59,26 @@ RENEWABLE_SOURCES = frozenset({"solar", "wind", "hydro"})
 # IT: Osservatorio Data Center del Politecnico di Milano, 609 MW IT installati nel 2025.
 NATIONAL_IT_MW = {"IT": 609.0}
 
+# Analisi dei risultati (issue #22). Le soglie dei controlli segnalano valori da guardare a mano:
+# non cambiano la stima e non tolgono siti.
+ANALYSIS = {
+    # Quanti siti contano per la quota di concentrazione (quota delle emissioni dovuta ai primi n).
+    "top_n": 10,
+    # Potenza IT da sola geometria, prima della calibrazione, oltre cui il valore va controllato:
+    # è l'ordine di un grande campus hyperscale, raro in un solo oggetto OSM.
+    "raw_mw_max": 60.0,
+    # Impronta OSM oltre cui conviene controllare che il poligono sia l'edificio e non un'area più grande: 5 ettari.
+    "footprint_m2_max": 50_000,
+    # Due siti più vicini di così potrebbero essere lo stesso data center mappato due volte. Sui dati reali
+    # del 13/12/2026 gli edifici distinti di uno stesso campus distano 45-100 m fra centroidi; sotto 25 m
+    # restano le coppie a pochi metri, che sono quelle da controllare.
+    "near_sites_m": 25.0,
+    # Variazione relativa delle emissioni centrali di un sito oltre cui il confronto con l'esecuzione precedente la segnala.
+    "change_min": 0.25,
+    # Forbice della copertura del campus usata solo nell'analisi di sensibilità: la stima usa campus_coverage.
+    "campus_coverage_bounds": (0.15, 0.50),
+}
+
 # Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.
 # I campi *_en sono la versione inglese mostrata dalla pagina quando la lingua è l'inglese (issue #38).
 # Le formule di attribuzione sono quelle indicate dai titolari; non sono un parere legale (issue #8).
@@ -80,6 +100,14 @@ SOURCES = {
         "license": "dato citato, fornito a mano", "license_en": "cited figure, entered by hand", "license_url": "",
         "attribution": "Politecnico di Milano, Osservatorio Data Center", "url": "https://www.osservatori.net/",
         "read_at": "2026-12-12",
+    },
+    "boundaries": {
+        "name": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (confini usati per gli aggregati per regione)",
+        "name_en": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (boundaries used for the aggregates by region)",
+        "license": "Pubblico dominio", "license_en": "Public domain",
+        "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "attribution": "Made with Natural Earth", "url": "https://www.naturalearthdata.com/",
+        "read_at": "2026-12-16",
     },
     "copernicus": {
         "name": "Copernicus Sentinel-2 L2A e Sentinel-5P L2, Copernicus Data Space Ecosystem",

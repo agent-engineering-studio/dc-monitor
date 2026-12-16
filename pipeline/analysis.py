@@ -1,0 +1,257 @@
+"""Analisi dei risultati di un'esecuzione (issue #22): aggregati, sensibilità alle ipotesi, controlli
+sui valori e confronto con l'esecuzione precedente.
+
+Tutte funzioni pure: ricevono siti, stime e ipotesi e restituiscono dizionari. Nessun modello entra
+qui: l'analisi è calcolo. Ogni somma usa la regola del totale nazionale di estimate.py, così la somma
+degli aggregati coincide con il totale, anche nella forbice.
+"""
+from __future__ import annotations
+
+import math
+import re
+import unicodedata
+from collections import defaultdict
+from dataclasses import replace
+
+from .config import ANALYSIS, Assumptions, Range
+from .estimate import emissions_tco2, energy_mwh, estimate
+from .osm import Site
+
+UNATTRIBUTED = "non attribuito"
+KINDS = ("building", "campus", "point")
+CONFIDENCES = ("media", "bassa", "molto bassa")
+
+# Forme societarie tolte dal nome dell'operatore prima del confronto: "Aruba S.p.A." e "Aruba" sono lo stesso.
+LEGAL_FORMS = re.compile(
+    r"\b(s\.?\s?p\.?\s?a|s\.?\s?r\.?\s?l|s\.?\s?a\.?\s?s|s\.?\s?n\.?\s?c|soc\.?\s?coop|ltd|limited|inc|corp|corporation"
+    r"|gmbh|ag|sa|sas|bv|nv|plc|llc|co)\.?$")
+
+
+# ---------- somme con forbice ----------
+
+def subtotal(features: list[dict], a: Assumptions, ci_g_kwh: float, calibrated: bool) -> dict:
+    """Somma delle emissioni (t CO2/anno) di un gruppo di siti, con la regola del totale nazionale.
+
+    Con la calibrazione la potenza della somma è un dato e la forbice viene solo da carico e PUE;
+    senza, si sommano anche i valori bassi e alti della potenza. È la stessa regola della pagina.
+    """
+    central = sum(f["properties"]["it_mw"]["central"] for f in features)
+    p = Range(central, central, central) if calibrated else Range(
+        sum(f["properties"]["it_mw"]["low"] for f in features), central,
+        sum(f["properties"]["it_mw"]["high"] for f in features))
+    t = emissions_tco2(energy_mwh(p, a), ci_g_kwh)
+    return {"it_mw": p.round(1), "tco2_y": t.round(0)}
+
+
+def group(features: list[dict], key, label=None, a: Assumptions | None = None, ci_g_kwh: float = 0.0,
+          calibrated: bool = False) -> list[dict]:
+    """Aggrega i siti per chiave. Chiave vuota → «non attribuito»: nessun sito sparisce."""
+    a = a or Assumptions()
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for f in features:
+        groups[key(f["properties"]) or UNATTRIBUTED].append(f)
+    total = sum(f["properties"]["it_mw"]["central"] for f in features) or 1.0
+    out = []
+    for k, fs in groups.items():
+        s = subtotal(fs, a, ci_g_kwh, calibrated)
+        out.append({"key": k, "label": label(k, fs) if label else k, "sites": len(fs), **s,
+                     "share": round(sum(f["properties"]["it_mw"]["central"] for f in fs) / total, 4)})
+    out.sort(key=lambda g: (g["key"] == UNATTRIBUTED, -g["tco2_y"]["central"], g["key"]))
+    return out
+
+
+# ---------- operatori ----------
+
+def normalize_operator(name: str | None) -> str:
+    """Chiave di confronto: minuscole, senza accenti, punteggiatura e forma societaria. Vuota se manca."""
+    if not name:
+        return ""
+    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[,;:()\"'’`]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip(" .-&")
+    for _ in range(2):                                   # "Foo S.p.A. Ltd" → due forme di seguito
+        s = LEGAL_FORMS.sub("", s).strip(" .-&")
+    return re.sub(r"[.\-]", " ", s).replace("  ", " ").strip()
+
+
+def _operator_label(key: str, features: list[dict]) -> str:
+    """Nome mostrato: la grafia più frequente fra quelle che danno la stessa chiave (a pari merito la più corta)."""
+    if key == UNATTRIBUTED:
+        return UNATTRIBUTED
+    counts: dict[str, int] = defaultdict(int)
+    for f in features:
+        counts[f["properties"]["operator"]] += 1
+    return min(counts, key=lambda n: (-counts[n], len(n), n))
+
+
+# ---------- regioni ----------
+
+def _in_ring(x: float, y: float, ring: list) -> bool:
+    inside = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1], strict=True):
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
+def _in_polygon(x: float, y: float, rings: list) -> bool:
+    return _in_ring(x, y, rings[0]) and not any(_in_ring(x, y, h) for h in rings[1:])
+
+
+def region_of(lon: float, lat: float, regions: dict | None) -> str:
+    """Regione che contiene il punto, o stringa vuota se nessuna (costa approssimata, confine, mare)."""
+    for f in (regions or {}).get("features", []):
+        g = f["geometry"]
+        polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+        if any(_in_polygon(lon, lat, p) for p in polys):
+            return f["properties"]["region"]
+    return ""
+
+
+# ---------- concentrazione ----------
+
+def concentration(features: list[dict], n: int) -> dict:
+    """Quota delle emissioni centrali stimate dovuta ai primi n siti."""
+    vals = sorted((f["properties"]["tco2_y"]["central"] for f in features), reverse=True)
+    total = sum(vals)
+    return {"top": n, "sites": len(vals), "share": round(sum(vals[:n]) / total, 4) if total else 0.0}
+
+
+# ---------- sensibilità ----------
+
+SENSITIVITY_PARAMS = ("density_kw_m2", "load_factor", "pue", "campus_coverage", "point_mw")
+
+
+def _pinned(a: Assumptions, param: str, value: float) -> Assumptions:
+    """Ipotesi con tutte le forbici chiuse sul valore centrale e un solo parametro sul valore dato."""
+    fixed = {k: Range(v.central, v.central, v.central) for k, v in vars(a).items() if isinstance(v, Range)}
+    b = replace(a, **fixed)
+    return replace(b, **{param: Range(value, value, value) if isinstance(getattr(a, param), Range) else value})
+
+
+def _central(a: Assumptions, param: str) -> float:
+    v = getattr(a, param)
+    return v.central if isinstance(v, Range) else v
+
+
+def _bounds(a: Assumptions, param: str) -> tuple[float, float]:
+    v = getattr(a, param)
+    return (v.low, v.high) if isinstance(v, Range) else ANALYSIS["campus_coverage_bounds"]
+
+
+def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None, excluded) -> dict:
+    features, summary = estimate(sites, ci, a, national_mw, excluded)
+    total = sum(f["properties"]["tco2_y"]["central"] for f in features)
+    by_kind = {k: sum(f["properties"]["tco2_y"]["central"] for f in features if f["properties"]["kind"] == k) for k in KINDS}
+    return {"tco2_y": round(total), "share_by_kind": {k: round(v / total, 4) if total else 0.0 for k, v in by_kind.items()},
+            "top_share": concentration(features, ANALYSIS["top_n"])["share"]}
+
+
+def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None,
+                excluded: frozenset[str] = frozenset()) -> list[dict]:
+    """Un'ipotesi alla volta dal valore basso a quello alto, le altre al centrale, con e senza calibrazione.
+
+    Con la calibrazione densità, copertura del campus e potenza dei punti spostano solo la ripartizione:
+    il totale resta quello nazionale. Carico e PUE spostano il totale in entrambi i casi.
+    """
+    out = []
+    for param in SENSITIVITY_PARAMS:
+        lo, hi = _bounds(a, param)
+        row = {"param": param, "low": lo, "high": hi}
+        for mode, ref in (("uncalibrated", None), ("calibrated", national_mw)):
+            if mode == "calibrated" and not national_mw:
+                continue
+            values = (("low", lo), ("central", _central(a, param)), ("high", hi))
+            row[mode] = {side: _reading(sites, ci, _pinned(a, param, v), ref, excluded) for side, v in values}
+        out.append(row)
+    return out
+
+
+# ---------- controlli sui valori ----------
+
+def _distance_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
+    r = 6371008.8
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(h))
+
+
+def checks(features: list[dict], k: float, limits: dict | None = None) -> list[dict]:
+    """Valori da guardare a mano. Ogni voce: sito, controllo, valore, soglia. Non cambia la stima."""
+    lim = limits or ANALYSIS
+    out = []
+    for f in features:
+        p = f["properties"]
+        raw_mw = p["it_mw"]["central"] / k if k else p["it_mw"]["central"]
+        if raw_mw > lim["raw_mw_max"]:
+            out.append({"id": p["id"], "check": "raw_mw_high", "value": round(raw_mw, 1), "limit": lim["raw_mw_max"]})
+        if p["footprint_m2"] > lim["footprint_m2_max"]:
+            out.append({"id": p["id"], "check": "footprint_large", "value": p["footprint_m2"], "limit": lim["footprint_m2_max"]})
+        if not p.get("operator"):
+            out.append({"id": p["id"], "check": "operator_missing", "value": None, "limit": None})
+    # Siti molto vicini: forse lo stesso data center mappato due volte. Celle di ~1 km per non confrontare tutti con tutti.
+    cells: dict[tuple[int, int], list[dict]] = defaultdict(list)
+    for f in features:
+        lon, lat = f["geometry"]["coordinates"]
+        cells[(math.floor(lon * 100), math.floor(lat * 100))].append(f)
+    seen = set()
+    for (cx, cy), fs in cells.items():
+        near = [g for dx in (-1, 0, 1) for dy in (-1, 0, 1) for g in cells.get((cx + dx, cy + dy), [])]
+        for f in fs:
+            for g in near:
+                a, b = f["properties"]["id"], g["properties"]["id"]
+                if a >= b or (a, b) in seen:
+                    continue
+                d = _distance_m(*f["geometry"]["coordinates"], *g["geometry"]["coordinates"])
+                if d < lim["near_sites_m"]:
+                    seen.add((a, b))
+                    out.append({"id": a, "other": b, "check": "sites_close", "value": round(d), "limit": lim["near_sites_m"]})
+    out.sort(key=lambda c: (c["check"], c["id"], c.get("other", "")))
+    return out
+
+
+# ---------- confronto con l'esecuzione precedente ----------
+
+def compare(previous: dict | None, features: list[dict], min_change: float) -> dict | None:
+    """Siti nuovi, spariti e con emissioni centrali cambiate oltre la soglia relativa."""
+    if not previous:
+        return None
+    before = {f["properties"]["id"]: f["properties"] for f in previous.get("features", [])}
+    now = {f["properties"]["id"]: f["properties"] for f in features}
+    changed = []
+    for i in sorted(before.keys() & now.keys()):
+        b, n = before[i]["tco2_y"]["central"], now[i]["tco2_y"]["central"]
+        rel = (n - b) / b if b else (math.inf if n else 0.0)
+        if abs(rel) > min_change:
+            changed.append({"id": i, "before": b, "now": n, "change": None if math.isinf(rel) else round(rel, 3)})
+    return {"new": sorted(now.keys() - before.keys()), "gone": sorted(before.keys() - now.keys()),
+            "changed": changed, "min_change": min_change}
+
+
+# ---------- tutto insieme ----------
+
+def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptions, ci: float,
+            national_mw: float | None, excluded: frozenset[str] = frozenset(),
+            regions: dict | None = None, previous: dict | None = None) -> dict:
+    calibrated = bool(national_mw)
+    kw = {"a": a, "ci_g_kwh": ci, "calibrated": calibrated}
+    region_rows = None
+    if regions:
+        where = {f["properties"]["id"]: region_of(*f["geometry"]["coordinates"], regions) for f in features}
+        region_rows = group(features, lambda p: where[p["id"]], **kw)
+    return {
+        "country": summary["country"],
+        "generated_at": summary["generated_at"],
+        "calibrated": calibrated,
+        "total": subtotal(features, a, ci, calibrated),
+        "by_operator": group(features, lambda p: normalize_operator(p.get("operator")), _operator_label, **kw),
+        "by_kind": group(features, lambda p: p["kind"], **kw),
+        "by_confidence": group(features, lambda p: p["confidence"], **kw),
+        "by_region": region_rows,
+        "concentration": concentration(features, ANALYSIS["top_n"]),
+        "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded)),
+        "checks": checks(features, summary.get("calibration_factor_k") or 1.0),
+        "compared_with_previous": compare(previous, features, ANALYSIS["change_min"]),
+        "limits": dict(ANALYSIS),
+    }

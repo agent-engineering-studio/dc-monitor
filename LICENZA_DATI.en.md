@@ -19,6 +19,7 @@ The maps and images produced by the site are Produced Works under the ODbL: they
 - OpenStreetMap, ODbL 1.0: "© OpenStreetMap contributors", with a link to https://www.openstreetmap.org/copyright.
 - Ember, Yearly Electricity Data, read from the Our World in Data energy dataset, CC BY 4.0: credit to Ember and to Our World in Data.
 - Data Center Observatory of the Politecnico di Milano: a single value, the national IT power total, cited with its source.
+- Region boundaries for the aggregates of the analysis: Natural Earth, Admin 1 1:10m, version 5.1.2, public domain; optional attribution "Made with Natural Earth".
 - Copernicus Sentinel-2 and Sentinel-5P, only when the satellite check is run: "Contains modified Copernicus Sentinel data [years]".
 - Map background: Protomaps vector tiles derived from OpenStreetMap (ODbL 1.0), extracted from the build of 12 December 2026; attribution "Protomaps © OpenStreetMap contributors".
 - MapLibre GL JS, pmtiles and @protomaps/basemaps: three-clause BSD. Noto Sans fonts: SIL Open Font License. Background icons: derived from tangrams/icons, MIT. Licences and versions in `web/vendor/*/LICENSE*` and `web/vendor/*/VERSIONE`.

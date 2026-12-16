@@ -14,7 +14,8 @@ Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stim
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione.
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space.
 - `pipeline/verify.py`: regole dello stato di verifica (funzioni pure) e raccolta delle osservazioni.
-- `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson` e `data/summary_XX.json`.
+- `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
+- `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
 - `api/main.py`: API FastAPI di sola lettura e file statici.
 - `web/`: mappa Leaflet senza build, Leaflet è in `web/vendor/`.
 

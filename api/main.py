@@ -130,6 +130,12 @@ def summary(country: str = Country) -> JSONResponse:
     return JSONResponse(_load(f"summary_{country.upper()}.json"))
 
 
+@app.get("/api/countries/{country}/analysis")
+def analysis(country: str = Country) -> JSONResponse:
+    """Aggregati, sensibilità alle ipotesi, controlli sui valori e confronto con l'esecuzione precedente."""
+    return JSONResponse(_load(f"analysis_{country.upper()}.json"))
+
+
 @app.get("/api/countries/{country}/download")
 def download(country: str = Country) -> Response:
     """Pacchetto ZIP con CSV, GeoJSON, riepilogo e licenza dei dati."""
