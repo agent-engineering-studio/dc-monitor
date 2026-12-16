@@ -13,7 +13,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import analysis, carbon, osm, s5p, verify
+from . import ai, analysis, carbon, osm, s5p, verify
 from .config import COMBUSTION_SOURCES, DATA_LICENSE, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
@@ -81,6 +81,12 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     regions_file = BOUNDARIES / f"regions_{country}.geojson"
     regions = json.loads(regions_file.read_text(encoding="utf-8")) if regions_file.is_file() else None
 
+    # Passi assistiti da un modello (issue #19): saltati senza chiave. Le proposte non toccano la stima.
+    ai_on, ai_budget = ai.available(), ai.Budget()
+    if not ai_on:
+        ai_budget.notes.append("ANTHROPIC_API_KEY non impostata: passi assistiti saltati")
+        print("Passi assistiti saltati: ANTHROPIC_API_KEY non impostata. La stima non cambia.")
+
     summary = {
         "country": country,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -92,6 +98,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
                                 national_mw is not None, verification, meta.get("osm_input", "overpass"),
                                 regions=regions is not None),
         "license": DATA_LICENSE,
+        "ai": ai_budget.to_dict(ai_on),
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
         "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). "

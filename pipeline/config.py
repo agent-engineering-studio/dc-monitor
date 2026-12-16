@@ -79,6 +79,22 @@ ANALYSIS = {
     "campus_coverage_bounds": (0.15, 0.50),
 }
 
+# Modello linguistico per i passi assistiti (issue #19). Il modello propone, una persona approva:
+# nessun valore che produce entra nella stima senza fonte citata e approvazione. La chiave si legge
+# da ANTHROPIC_API_KEY nell'ambiente, mai da file tracciati.
+AI = {
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    # Richieste massime per esecuzione: oltre, i passi assistiti restanti si saltano.
+    "max_requests": 50,
+    # Token massimi di una risposta.
+    "max_tokens": 16000,
+    # Profondità del ragionamento: leggere una fonte e citarla alla lettera richiede attenzione.
+    "effort": "high",
+    # Se il modello principale rifiuta, il servizio riprova su un modello di riserva nella stessa chiamata.
+    "fallback_beta": "server-side-fallback-2026-07-01",
+}
+
 # Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.
 # I campi *_en sono la versione inglese mostrata dalla pagina quando la lingua è l'inglese (issue #38).
 # Le formule di attribuzione sono quelle indicate dai titolari; non sono un parere legale (issue #8).

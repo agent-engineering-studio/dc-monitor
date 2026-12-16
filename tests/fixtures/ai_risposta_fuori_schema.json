@@ -1,0 +1,15 @@
+{
+  "_nota": "Risposta costruita sul formato documentato della Messages API, non registrata da una chiamata reale: il progetto non ha ancora eseguito passi assistiti. Sostituire con una risposta osservata alla prima esecuzione.",
+  "model": "claude-opus-5-5",
+  "stop_reason": "end_turn",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"declared_mw\": \"dodici\", \"quote\": \"La prima fase prevede una potenza IT di 12 MW\", \"confidence\": \"alta\"}"
+    }
+  ],
+  "usage": {
+    "input_tokens": 412,
+    "output_tokens": 58
+  }
+}

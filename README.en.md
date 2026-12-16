@@ -135,6 +135,23 @@ Every run writes the sources used, with licence and read date, into the summary 
 
 Anyone who finds an error reports it with the form `.github/ISSUE_TEMPLATE/segnalazione-dato.yml`, reachable from the methodology page. As long as the repository stays private, the form is open to collaborators only: to collect reports from the public the repository must be made public or another channel must be given.
 
+## Where AI comes in, and where it does not
+
+The rule is that the model proposes and a person approves. A language model can produce a plausible and wrong number, so it decides nothing: the estimation engine in `pipeline/estimate.py` stays deterministic and no value produced by a model enters it without a cited source and a person's approval.
+
+The common base is in `pipeline/ai.py` and serves the issues that read sources and write texts (#20, #21, #23). Today no pipeline step uses it yet.
+
+- Provider and model are in `AI` in `pipeline/config.py`: Claude through the Anthropic API, model `claude-opus-5-5`, with a cap of 50 requests per run. If the main model declines a request, the service retries it on a fallback model within the same call (the `fallbacks` parameter); the model that actually answered is recorded in the provenance.
+- The key is read from `ANTHROPIC_API_KEY` in the environment and must never be written in tracked files. Without a key the assisted steps are skipped with a message and the pipeline produces the same files: a test compares the sites file with and without a key.
+- Every response must match a JSON schema and must quote the document it read verbatim. A response outside the schema, or with a quote that does not appear in the document, is discarded.
+- Every accepted result carries its provenance: model, prompt version, date, source read with its read date, verbatim quote. It remains a proposal to be approved.
+- The summary reports in the `ai` field whether the assisted steps were active, the requests made, input and output tokens, discarded responses and steps skipped because of the cap.
+- Calls start only from the pipeline: the page and the Content-Security-Policy do not change.
+
+What is sent to the provider: only public data, that is the OpenStreetMap tags of a site and the public documents to read (press releases, permits, sustainability reports). No personal data and no credentials.
+
+Tests use no network: a fake client returns responses in `tests/fixtures/ai_*.json`. Those responses are built on the documented API format, not recorded, because the project has not run any assisted step yet; at the first real run they must be replaced with observed responses.
+
 ## How to run it
 
 The simplest way is with containers. Docker is required.
