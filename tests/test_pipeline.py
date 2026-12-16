@@ -172,11 +172,11 @@ def test_autoload_runs_pipeline_once_and_reports_outcome(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(api_main, "DATA", tmp_path)
     monkeypatch.setattr(api_main, "load_status", {"state": "fermo", "country": None, "message": ""})
-    api_main.autoload("IT", tmp_path, runner=lambda c, mw, out: calls.append((c, mw, out)))
+    api_main.autoload("IT", tmp_path, runner=lambda c, mw, out, **kw: calls.append((c, mw, out)))
     assert calls == [("IT", 609.0, tmp_path)]                  # calibrata sul totale nazionale in config
     assert TestClient(api_main.app).get("/api/status").json() == {"state": "pronto", "country": "IT", "message": ""}
 
-    def refused(c, mw, out):
+    def refused(c, mw, out, **kw):
         raise osm.OverpassError("Nessun server Overpass ha risposto con dati validi.")
 
     api_main.autoload("IT", tmp_path, runner=refused)

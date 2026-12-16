@@ -1,67 +1,104 @@
+# dc-monitor in esercizio (issue #13): applicazione, PostGIS, proxy con HTTPS ed esecuzione pianificata.
+#
+#   cp .env.example .env     # e scegliere almeno DC_MONITOR_DB_PASSWORD
+#   docker compose up -d
+#
+# Nessun contenitore gira come amministratore. La base di dati non ha porte pubblicate: la raggiungono solo
+# i servizi della rete interna. Tutta la configurazione arriva da variabili d'ambiente (vedi .env.example).
+name: dc-monitor
+
+x-app: &app
+  image: dc-monitor
+  build:
+    context: .
+    target: runtime
+  environment: &app-env
+    DC_MONITOR_DATABASE_URL: postgresql://dcmonitor:${DC_MONITOR_DB_PASSWORD:?imposta DC_MONITOR_DB_PASSWORD in .env}@db:5432/dcmonitor
+    DC_MONITOR_BASEMAP: ${DC_MONITOR_BASEMAP:-auto}
+    CDSE_CLIENT_ID: ${CDSE_CLIENT_ID:-}
+    CDSE_CLIENT_SECRET: ${CDSE_CLIENT_SECRET:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  volumes:
+    - ./data:/app/data
+  restart: unless-stopped
+
 services:
-  # API di sola lettura e mappa statica.
+  # API di sola lettura e mappa. Al primo avvio, se mancano i dati, carica il paese DC_MONITOR_AUTOLOAD.
   web:
-    build: .
-    image: dc-monitor
-    ports:
-      - "127.0.0.1:${PORT:-8000}:8000"
+    <<: *app
     environment:
-      # auto: tile vettoriali propri se data/tiles/basemap.pmtiles esiste, altrimenti tile OSM pubblici
-      - DC_MONITOR_BASEMAP=${DC_MONITOR_BASEMAP:-auto}
-      # con l'archivio PostGIS (issue #10) l'API legge dal database; senza, dai file in data/
-      - DC_MONITOR_DATABASE_URL
-    volumes:
-      - ./data:/app/data
+      <<: *app-env
+      DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD:-IT}
+      DC_MONITOR_API_DOCS: ${DC_MONITOR_API_DOCS:-0}
+      DC_MONITOR_RATE_LIMIT: ${DC_MONITOR_RATE_LIMIT:-300}
+      FORWARDED_ALLOW_IPS: "*"           # solo il proxy raggiunge l'API: la porta non è pubblicata sull'host
+    depends_on:
+      db:
+        condition: service_healthy
 
-  # Test: non usano la rete, quindi il contenitore gira senza.
-  test:
-    image: dc-monitor
-    build: .
-    profiles: [tools]
-    network_mode: none
-    command: python -m pytest -q -p no:cacheprovider
-
-  # Pipeline: scrive data/sites_XX.geojson e data/summary_XX.json.
-  # Le credenziali Copernicus arrivano dall'ambiente o da .env, mai dall'immagine.
-  pipeline:
-    image: dc-monitor
-    build: .
-    profiles: [tools]
-    environment:
-      - CDSE_CLIENT_ID
-      - CDSE_CLIENT_SECRET
-    volumes:
-      - ./data:/app/data
-    entrypoint: ["python", "-m", "pipeline.run"]
-
-  # Archivio PostGIS e storico (issue #10): si avvia solo con il profilo db.
-  #   DC_MONITOR_DB_PASSWORD=... docker compose --profile db up -d db scheduler
-  # La password arriva dall'ambiente o da .env, mai da file tracciati. Senza, PostgreSQL non parte.
+  # Base di dati: nessuna porta verso l'esterno.
   db:
     image: postgis/postgis:17-3.5
-    profiles: [db]
+    platform: linux/amd64                # l'immagine ufficiale esiste solo per amd64
+    user: postgres
     environment:
-      - POSTGRES_DB=dcmonitor
-      - POSTGRES_PASSWORD=${DC_MONITOR_DB_PASSWORD:-}
-    ports:
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
+      POSTGRES_DB: dcmonitor
+      POSTGRES_USER: dcmonitor
+      POSTGRES_PASSWORD: ${DC_MONITOR_DB_PASSWORD:?imposta DC_MONITOR_DB_PASSWORD in .env}
     volumes:
       - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dcmonitor -d dcmonitor"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
 
-  # Esecuzione mensile con registro dell'esito (tabella run_log e data/run_log.jsonl).
-  scheduler:
-    image: dc-monitor
-    build: .
-    profiles: [db]
-    depends_on: [db]
+  # Proxy inverso con certificato automatico e compressione: l'unico servizio esposto.
+  proxy:
+    build: ./proxy
+    image: dc-monitor-proxy
     environment:
-      - DC_MONITOR_DATABASE_URL=postgresql://postgres:${DC_MONITOR_DB_PASSWORD:-}@db:5432/dcmonitor
-      - CDSE_CLIENT_ID
-      - CDSE_CLIENT_SECRET
+      DC_MONITOR_DOMAIN: ${DC_MONITOR_DOMAIN:-localhost}
+    ports:
+      - "${HTTP_PORT:-80}:8080"
+      - "${HTTPS_PORT:-443}:8443"
     volumes:
-      - ./data:/app/data
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [web]
+    restart: unless-stopped
+
+  # Esecuzione mensile della pipeline con registro dell'esito (issue #10).
+  scheduler:
+    <<: *app
     entrypoint: ["python", "-m", "pipeline.scheduler"]
     command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Strumenti: test (senza rete) e pipeline a mano. Si avviano con --profile tools.
+  test:
+    image: dc-monitor-test
+    build:
+      context: .
+      target: test
+    profiles: [tools]
+    network_mode: none
+
+  pipeline:
+    <<: *app
+    profiles: [tools]
+    restart: "no"
+    entrypoint: ["python", "-m", "pipeline.run"]
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   dbdata:
+  caddydata:
+  caddyconfig:

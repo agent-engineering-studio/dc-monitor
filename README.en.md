@@ -288,19 +288,20 @@ Tests use no network: a fake client returns responses in `tests/fixtures/ai_*.js
 
 ## How to run it
 
-The simplest way is with containers. Docker is required.
+The simplest way is with containers. Docker is required; the full procedure for a server is in "Deployment".
 
-    make run        # starts API and map on http://127.0.0.1:8000
-    make test       # tests in the container, without network
+    cp .env.example .env    # choose at least DC_MONITOR_DB_PASSWORD
+    make run        # application, PostGIS, HTTPS proxy and scheduling; the site answers on https://localhost
+    make test       # tests in a container without network, without .env or database
     make pipeline COUNTRY=IT NATIONAL_MW=609     # regenerates the data of a country
-    make down       # stops everything
+    make down       # stops everything; data stay in the volumes
 
-On first start the `data/` folder is empty: the API runs the pipeline for Italy by itself, reading OpenStreetMap from Overpass, and the page shows a waiting message until the data are ready. It takes about a minute. The country loaded at start is chosen with the variable `DC_MONITOR_AUTOLOAD` (empty to load nothing); the national total used for calibration is in `NATIONAL_IT_MW` in `pipeline/config.py`. Loading starts only at start-up and only if the data are missing: no request to the page can restart it.
+On first start there are no data: the API runs the pipeline for Italy by itself, reading OpenStreetMap from Overpass, and the page shows a waiting message until the data are ready. It takes about a minute. The country loaded at start is chosen with the variable `DC_MONITOR_AUTOLOAD` (empty to load nothing); the national total used for calibration is in `data_reference/national_it_mw.csv`. Loading starts only at start-up and only if the data are missing: no request to the page can restart it.
 
 Without containers:
 
     python -m venv .venv && source .venv/bin/activate
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt     # requirements.txt for running only
 
     # estimate for Italy, calibrated on the national total
     python -m pipeline.run --country IT --national-mw 609
@@ -350,6 +351,52 @@ The options of step 4 matter. Test of 16 December 2026 with osmium 1.19.1 on a s
 The reader applies the same rules as the Overpass reader, with the same code: area with the holes subtracted, kind of site (building, campus, point), centroid, floors, name, operator and removal of double counting. The filter of step 3 contains no generators or plants: to keep them `nwr/power=generator,plant` would have to be added, which over a whole country brings hundreds of thousands of solar panels, because osmium cannot restrict the filter to the surroundings of data centers as the Overpass query does. Without that filter the summary reports zero generators read. If the file contains them, the pipeline uses them as with Overpass.
 
 Not yet tried on a real Geofabrik extract: the commands are checked on the synthetic file recorded in `tests/fixtures/` and on the online help of `osmium export`.
+
+## Deployment
+
+The package for a server is in `compose.yaml` (issue #13): application, PostGIS, Caddy proxy with automatic certificate and compression, monthly pipeline run. All configuration comes from environment variables; `.env.example` lists the names without real values, and `.env` must never go into the repository or the images.
+
+- The application image starts from `python:3.13-slim`, contains only the runtime dependencies (`requirements.txt`; the test ones are in `requirements-dev.txt` and in the `test` target), runs as user `app` and has a health check on `/api/health`.
+- No container runs as administrator: the application and the scheduler as `app`, PostGIS as `postgres`, Caddy as an unprivileged user on 8080 and 8443, published on the host's 80 and 443.
+- The database has no published ports: only the services of Compose's internal network reach it. The official `postgis/postgis` image exists only for amd64; on ARM processors it runs under emulation.
+- `/api/health` reports the date of the latest run and the number of countries; it answers 503 if the database cannot be reached.
+- Cache headers: libraries in `vendor/` for a week, tiles for a day, API data for five minutes, pages and scripts always revalidated. The proxy compresses responses with zstd or gzip, except tiles, and adds HSTS.
+- The API's interactive documentation (`/api/docs`) is off; it turns on only with `DC_MONITOR_API_DOCS=1`, not to be used in production.
+- Rate limit: 300 requests a minute per address on the APIs (`DC_MONITOR_RATE_LIMIT`, 0 for no limit), answering 429 with `Retry-After`. The limit lives in the memory of the API process: enough for a single process; with several replicas a limit in the proxy would be needed.
+
+First start:
+
+    git clone https://github.com/agent-engineering-studio/dc-monitor.git && cd dc-monitor
+    cp .env.example .env     # a long random DC_MONITOR_DB_PASSWORD, DC_MONITOR_DOMAIN with the public name
+    docker compose up -d     # or make run
+    make smoke               # page and /api/health through the proxy
+
+With a public name pointing at the server, Caddy obtains the certificate from Let's Encrypt on first access; with `localhost` it uses a local certificate.
+
+Update:
+
+    git pull
+    docker compose up -d --build
+
+Schema migrations apply by themselves when the API starts.
+
+Database backup and restore:
+
+    make backup                                        # backup/dcmonitor-YYYYMMDD-HHMM.dump (pg_dump, custom format)
+    make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump
+
+The restore stops the application and the scheduler, replaces the content with `pg_restore --clean` and restarts them. The `backup/` folder is excluded from the repository: copies must be taken off the server. The files in `data/` (analysis, candidates, reports) are saved by copying the folder.
+
+Logs: `make logs` for all services, `docker compose logs -f web` for the API, `docker compose logs -f scheduler` for scheduling. The outcome of each monthly run is also in the `run_log` table and in `data/run_log.jsonl`.
+
+Tried on 16 December 2026 on a clean copy of the repository, with only `.env`:
+
+- `docker compose up` started the four services; on first start the API read OpenStreetMap from Overpass and the Ember dataset live and wrote Italy to the database: 72 sites, 1.37 Mt CO₂, range 0.73–2.19;
+- page and API answered through the proxy over HTTPS, with zstd compression, HSTS and the application's Content-Security-Policy; `/api/docs` answered 404;
+- all processes ran as unprivileged users (1000 and 999) and the database had no published ports;
+- the update with `git pull` and `docker compose up -d --build` worked;
+- after deleting all runs, `make restore` brought back 1 run and 72 sites, served again by the API;
+- the images contain no `.env` and their history does not contain the password.
 
 ## State of the checks
 

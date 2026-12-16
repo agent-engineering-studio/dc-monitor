@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -r requirements.txt ruff==0.17.7
+      - run: pip install -r requirements-dev.txt ruff==0.17.7
       - name: Analisi statica (ruff)
         run: ruff check --output-format=github .
       - name: Test
@@ -52,7 +52,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pip-audit
-      - run: pip-audit -r requirements.txt
+      - run: pip-audit -r requirements-dev.txt
 
   secrets:
     name: Ricerca di segreti nel repository
@@ -73,6 +73,9 @@ jobs:
     if: vars.HAWKSCAN_ENABLED == 'true'
     env:
       DC_MONITOR_AUTOLOAD: ""
+      # HawkScan legge lo schema OpenAPI: nel job di scansione la documentazione si accende (in produzione resta spenta).
+      DC_MONITOR_API_DOCS: "1"
+      DC_MONITOR_RATE_LIMIT: "0"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
