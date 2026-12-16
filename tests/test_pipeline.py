@@ -603,3 +603,25 @@ def test_sources_and_method_note_have_english_version(tmp_path, monkeypatch, ove
     s = run_mod.run("IT", 609, tmp_path, overpass_json=dump)
     assert s["method_note_en"].startswith("Location-based")
     assert all(src["name_en"] for src in s["sources"])
+
+
+# ---------- somma parziale nell'elenco dei siti (issue #18) ----------
+
+def test_summary_carries_what_the_page_needs_for_partial_sums(tmp_path, monkeypatch):
+    """La somma parziale nella pagina usa la regola del totale: servono ipotesi, intensità e riferimento."""
+    from pipeline import carbon
+    from pipeline import run as run_mod
+    fixture = FIXTURES / "overpass_IT_2026-12-13.json"
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
+    s = run_mod.run("IT", 609, tmp_path, overpass_json=fixture)
+    a = s["assumptions"]
+    sites = json.loads((tmp_path / "sites_IT.geojson").read_text())["features"]
+
+    # stessa regola della pagina (subtotal in app.js), applicata a tutti i siti: deve dare il totale nazionale
+    def tco2(p, k):
+        return p * a["load_factor"][k] * a["pue"][k] * 8760 * s["carbon_intensity_g_kwh"] / 1000 / 1e6
+    p = sum(f["properties"]["it_mw"]["central"] for f in sites)
+    assert s["national_it_mw_reference"] == 609
+    for k in ("low", "central", "high"):
+        assert tco2(p, k) == pytest.approx(s["total_mtco2_y"][k], abs=0.01)

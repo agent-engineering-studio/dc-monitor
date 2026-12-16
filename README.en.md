@@ -224,9 +224,22 @@ Clicking a circle opens the site card: next to the panel on wide screens, as a b
 
 The chosen site is written into the address, for example `#paese=IT&sito=way/945724439`: the link can be shared and reopens the card on load, and the browser's Back button closes it. An identifier that does not exist in the data, or a different country, opens nothing and the address is cleaned.
 
-With the keyboard: with focus on the map the arrow keys move it and Enter opens the card of the visible site nearest the centre. On opening, focus goes to the card title; Esc or the close button closes it and focus returns where it was, usually the map. The site list of issue #18 will give full keyboard and screen reader access.
+With the keyboard: with focus on the map the arrow keys move it and Enter opens the card of the visible site nearest the centre. On opening, focus goes to the card title; Esc or the close button closes it and focus returns where it was, usually the map. The list of sites, described below, gives full keyboard and screen reader access.
 
 Checked on 16 December 2026 with headless Chromium (Playwright), on desktop and mobile, in both themes and in greyscale, with a site whose name and operator contain HTML tags and scripts: they stay text and no element is created.
+
+### List of sites
+
+Below the legend the panel has the list of sites, which makes every site reachable even when its circle is covered by a larger one, with the keyboard and with a screen reader. Each row shows name, operator, estimated emissions with their range and the reliability label; name and operator enter only as text. Clicking a row or pressing Enter on it centres the map on the site and opens the card; on closing, focus returns to the row.
+
+- Search by name and operator, ignoring case and accents.
+- Filters by check status (only if the check was run), reliability of the estimate and mapping type. The filters apply to the map and to the legend counts too.
+- Sorting by estimated emissions, estimated IT power or name; sites without a name go last.
+- Above the list: how many sites are shown out of the total and their sum, with the range calculated with the same rule as the national total in `pipeline/estimate.py`. With calibration the power of the sum is a given and the range comes only from load factor and PUE; without calibration the low and high power values are summed too. The page reads the assumptions from the summary, so the rule is not copied with other numbers. Without filters the sum equals the national total.
+- The list shows 50 rows at a time, with a "Show more" button.
+- Search, filters and sorting are kept in the address next to country and site, for example `#paese=IT&stato=coerente&tipo=building&ordine=nome`. Unexpected values are ignored and the search is cut at 80 characters.
+
+Checked on 16 December 2026 with headless Chromium (Playwright) on the 71 Italian sites and on a synthetic file of 3000 sites: with 3000 sites a search, a change of filter or sorting and one more page take about 33 ms, redrawing included.
 
 ### Languages
 

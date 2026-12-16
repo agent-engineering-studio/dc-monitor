@@ -151,6 +151,38 @@ select:disabled { opacity: 0.6; }
 .mark[data-mark="alone"] .m-body { fill-opacity: 0.6; }
 .mark[data-mark="alone"] .m-halo { stroke-width: 2; }
 
+/* elenco dei siti (issue #18) */
+.list-controls { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); }
+.list-controls .field-wide { grid-column: 1 / -1; }
+.list-controls select, .list-controls input { font-size: var(--t-sm); padding: 6px 8px; }
+input[type="search"] {
+  width: 100%; font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--control); border-radius: var(--r-2); padding: var(--s-2) 10px;
+}
+.list-summary { padding: var(--s-2) 0; border-top: 2px solid var(--line-strong); }
+.list-count { margin: 0; font-size: var(--t-sm); font-weight: 600; }
+.list-sum { margin: 2px 0 0; font-size: var(--t-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.link-button { font: inherit; font-size: var(--t-sm); color: var(--link); background: none; border: 0; padding: 0; margin-top: var(--s-1); text-decoration: underline; cursor: pointer; }
+.site-list { list-style: none; margin: 0; padding: 0; }
+.site-row {
+  display: flex; gap: var(--s-3); justify-content: space-between; align-items: flex-start; width: 100%;
+  padding: var(--s-2) var(--s-1); text-align: left; font: inherit; color: inherit; background: none; cursor: pointer;
+  border: 0; border-bottom: 1px solid var(--line);
+}
+.site-row:hover { background: var(--surface-2); }
+.site-row[aria-current="true"] { background: var(--surface); box-shadow: inset 3px 0 0 var(--ink); }
+.sr-main { display: flex; flex-direction: column; min-width: 0; }
+.sr-name { font-weight: 600; overflow-wrap: anywhere; }
+.sr-op { font-size: var(--t-xs); color: var(--muted); overflow-wrap: anywhere; }
+.sr-rel { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--t-xs); color: var(--muted); }
+.sr-rel span::first-letter { text-transform: uppercase; }
+.sr-rel span { display: inline-block; }
+.sr-rel .mark { width: 16px; height: 16px; }
+.sr-num { display: flex; flex-direction: column; align-items: flex-end; flex: none; font-variant-numeric: tabular-nums; }
+.sr-value { font-weight: 600; }
+.sr-range { font-size: var(--t-xs); color: var(--muted); }
+.list-more { width: 100%; margin-top: var(--s-3); }
+
 /* sezioni richiudibili */
 .disclosure > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) 0; }
 .disclosure > summary::-webkit-details-marker { display: none; }

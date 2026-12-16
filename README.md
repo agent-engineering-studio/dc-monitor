@@ -222,9 +222,22 @@ Il clic su un cerchio apre la scheda del sito: accanto al pannello su schermo la
 
 Il sito scelto si scrive nell'indirizzo, per esempio `#paese=IT&sito=way/945724439`: il link si può condividere e riapre la scheda al caricamento, e il tasto Indietro del browser la chiude. Un identificativo che non esiste nei dati, o un paese diverso, non apre nulla e l'indirizzo viene ripulito.
 
-Da tastiera: con il fuoco sulla mappa le frecce la spostano e Invio apre la scheda del sito visibile più vicino al centro. All'apertura il fuoco va sul titolo della scheda; Esc o il pulsante di chiusura la chiudono e il fuoco torna dove era, di solito la mappa. L'elenco dei siti della issue #18 darà un accesso completo da tastiera e da lettore di schermo.
+Da tastiera: con il fuoco sulla mappa le frecce la spostano e Invio apre la scheda del sito visibile più vicino al centro. All'apertura il fuoco va sul titolo della scheda; Esc o il pulsante di chiusura la chiudono e il fuoco torna dove era, di solito la mappa. L'elenco dei siti, descritto sotto, dà l'accesso completo da tastiera e da lettore di schermo.
 
 Controllata il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su desktop e su mobile, nei due temi e in scala di grigi, con un sito il cui nome e operatore contengono marcatori HTML e script: restano testo, nessun elemento viene creato.
+
+### Elenco dei siti
+
+Sotto la legenda il pannello ha l'elenco dei siti, che rende ogni sito raggiungibile anche quando il suo cerchio è coperto da uno più grande, da tastiera e con un lettore di schermo. Ogni riga mostra nome, operatore, emissioni stimate con la forbice ed etichetta di affidabilità; nome e operatore entrano solo come testo. Il clic o Invio su una riga centra la mappa sul sito e apre la scheda; alla chiusura il fuoco torna sulla riga.
+
+- Ricerca per nome e operatore, senza distinzione fra maiuscole e accenti.
+- Filtri per stato di verifica (solo se la verifica è stata eseguita), affidabilità della stima e tipo di mappatura. I filtri valgono anche per la mappa e per i conteggi della legenda.
+- Ordinamento per emissioni stimate, potenza IT stimata o nome; i siti senza nome vanno in fondo.
+- Sopra l'elenco: quanti siti sono mostrati sul totale e la loro somma, con la forbice calcolata con la stessa regola del totale nazionale in `pipeline/estimate.py`. Con la calibrazione la potenza della somma è un dato e la forbice viene solo da fattore di carico e PUE; senza calibrazione si sommano anche i valori bassi e alti della potenza. La pagina legge le ipotesi dal riepilogo, quindi la regola non è ricopiata con altri numeri. Senza filtri la somma coincide con il totale nazionale.
+- L'elenco mostra 50 righe alla volta, con il pulsante «Mostra altri».
+- Ricerca, filtri e ordinamento stanno nell'indirizzo accanto al paese e al sito, per esempio `#paese=IT&stato=coerente&tipo=building&ordine=nome`. Valori non previsti si ignorano e la ricerca si tronca a 80 caratteri.
+
+Controllato il 16 dicembre 2026 con Chromium senza interfaccia (Playwright) sui 71 siti italiani e su un file sintetico di 3000 siti: con 3000 siti una ricerca, un cambio di filtro o di ordinamento e una pagina in più richiedono circa 33 ms, ridisegno compreso.
 
 ### Lingue
 

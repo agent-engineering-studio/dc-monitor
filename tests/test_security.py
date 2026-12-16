@@ -183,3 +183,14 @@ def test_site_card_replaces_popup_and_keeps_link_check():
     assert r"/^(node|way|relation)\/(\d+)$/" in js and r"/^[a-z]\w{0,40}$/" in js
     # nome e operatore del sito entrano come testo
     assert '$("card-title").textContent = p.name' in js and '$("card-operator").textContent = p.operator' in js
+
+
+# ---------- elenco dei siti (issue #18) ----------
+
+def test_site_list_reads_only_expected_values_from_address():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert '(h.get("q") || "").slice(0, 80)' in js                        # ricerca troncata
+    assert 'if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k)' in js  # filtri solo fra i valori previsti
+    assert 'el("span", p.name || t("site.noName"), "sr-name")' in js       # nome del sito come testo
+    assert 'el("span", p.operator || t("site.noOperator"), "sr-op")' in js
+

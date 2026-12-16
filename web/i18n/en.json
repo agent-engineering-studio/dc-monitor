@@ -136,5 +136,20 @@
   "statusHelp.coerente": "The satellite did not contradict the estimate. This does not mean the value is right.",
   "statusHelp.sottostimato": "NO₂ around the site increased after opening: possible on-site generators or turbines, which the grid-based estimate does not include.",
   "statusHelp.smentito": "Where the map shows the data center there is still vegetation: the site's estimate is set to zero.",
-  "statusHelp.non verificabile": "The site is too small, is only a point, or there are no useful observations."
+  "statusHelp.non verificabile": "The site is too small, is only a point, or there are no useful observations.",
+  "list.title": "List of sites",
+  "list.search": "Search by name or operator",
+  "list.status": "Check status",
+  "list.confidence": "Reliability",
+  "list.kind": "Mapped as",
+  "list.sort": "Sort by",
+  "list.all": "All",
+  "list.reset": "Clear search and filters",
+  "list.count": "Sites shown in the list and on the map: {shown} of {total}",
+  "list.sum": "Estimated sum: {value} {unit}, range {range}",
+  "list.empty": "No site matches this search and these filters.",
+  "list.more": "Show {n} more",
+  "sort.emissioni": "Estimated emissions",
+  "sort.potenza": "Estimated IT power",
+  "sort.nome": "Name"
 }
