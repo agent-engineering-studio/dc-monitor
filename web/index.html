@@ -4,22 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Data center e emissioni</title>
+  <title data-i18n="page.title">Data center e emissioni</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="is-loading">
-  <aside id="panel" aria-label="Riepilogo del paese">
+  <aside id="panel" aria-label="Riepilogo del paese" data-i18n-aria="panel.aria">
     <button id="sheet-toggle" class="sheet-toggle" type="button" aria-controls="panel-body" aria-expanded="false">
       <span class="sheet-grip" aria-hidden="true"></span>
-      <span class="sheet-label">Mostra i dettagli</span>
+      <span class="sheet-label" data-i18n="sheet.show">Mostra i dettagli</span>
     </button>
 
     <header class="panel-head">
-      <h1>Data center e emissioni</h1>
+      <div class="title-row">
+        <h1 data-i18n="page.title">Data center e emissioni</h1>
+        <div class="lang-switch" role="group" aria-label="Lingua" data-i18n-aria="lang.label">
+          <button type="button" data-lang="it" lang="it" aria-pressed="true" title="Italiano">IT</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
+        </div>
+      </div>
       <div class="field">
-        <label for="country">Paese</label>
+        <label for="country" data-i18n="country.label">Paese</label>
         <select id="country"></select>
       </div>
     </header>
@@ -29,16 +35,16 @@
       <div>
         <p id="state-title" class="state-title"></p>
         <p id="state-text" class="state-text"></p>
-        <button id="state-retry" class="button" type="button" hidden>Riprova</button>
+        <button id="state-retry" class="button" type="button" data-i18n="state.retry" hidden>Riprova</button>
       </div>
     </div>
 
     <section id="headline" class="headline" aria-live="polite">
-      <p class="kicker">Emissioni stimate da consumo elettrico</p>
+      <p class="kicker" data-i18n="headline.kicker">Emissioni stimate da consumo elettrico</p>
       <div class="headline-row">
-        <p class="big"><span id="mt" class="value">–</span> <small>Mt CO₂ / anno</small></p>
+        <p class="big"><span id="mt" class="value">–</span> <small data-i18n="unit.mtYear">Mt CO₂ / anno</small></p>
         <p class="range-box">
-          <span class="range-label">forbice</span>
+          <span class="range-label" data-i18n="range.label">forbice</span>
           <span id="mt-range" class="value">–</span>
         </p>
       </div>
@@ -47,48 +53,48 @@
 
     <div id="panel-body" class="panel-body">
       <dl id="facts" class="facts">
-        <div><dt>Siti mappati</dt><dd><span id="f-sites" class="value">–</span><span id="f-kinds" class="sub"></span></dd></div>
-        <div><dt>Potenza IT</dt><dd><span id="f-mw" class="value">–</span><span id="f-mw-range" class="sub"></span></dd></div>
-        <div><dt>Consumo elettrico</dt><dd><span id="f-twh" class="value">–</span><span id="f-twh-range" class="sub"></span></dd></div>
-        <div><dt>Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
+        <div><dt data-i18n="facts.sites">Siti mappati</dt><dd><span id="f-sites" class="value">–</span><span id="f-kinds" class="sub"></span></dd></div>
+        <div><dt data-i18n="facts.mw">Potenza IT</dt><dd><span id="f-mw" class="value">–</span><span id="f-mw-range" class="sub"></span></dd></div>
+        <div><dt data-i18n="facts.twh">Consumo elettrico</dt><dd><span id="f-twh" class="value">–</span><span id="f-twh-range" class="sub"></span></dd></div>
+        <div><dt data-i18n="facts.ci">Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
       </dl>
 
       <section class="block">
-        <h2>Come leggere la mappa</h2>
+        <h2 data-i18n="legend.title">Come leggere la mappa</h2>
         <div id="colorby-box" class="field" hidden>
-          <label for="colorby">Colora i siti per</label>
+          <label for="colorby" data-i18n="colorby.label">Colora i siti per</label>
           <select id="colorby">
-            <option value="verification">Stato di verifica satellitare</option>
-            <option value="confidence">Affidabilità della stima</option>
+            <option value="verification" data-i18n="colorby.verification">Stato di verifica satellitare</option>
+            <option value="confidence" data-i18n="colorby.confidence">Affidabilità della stima</option>
           </select>
         </div>
         <ul class="legend" id="legend"></ul>
-        <p class="hint">L'area del cerchio è proporzionale alle emissioni stimate del sito. Forma e riempimento distinguono le classi anche senza colore.</p>
+        <p class="hint" data-i18n="legend.hint">L'area del cerchio è proporzionale alle emissioni stimate del sito. Forma e riempimento distinguono le classi anche senza colore.</p>
         <p id="verification" class="hint"></p>
       </section>
 
       <details class="block disclosure">
-        <summary>Che cosa è stimato e che cosa no</summary>
+        <summary data-i18n="method.title">Che cosa è stimato e che cosa no</summary>
         <p id="method"></p>
       </details>
 
       <details class="block disclosure">
-        <summary>Come è calibrato il totale</summary>
+        <summary data-i18n="calibration.title">Come è calibrato il totale</summary>
         <p id="calibration"></p>
       </details>
 
       <footer class="panel-foot">
-        <p class="links"><a href="metodologia.html">Metodologia, limiti e segnalazioni</a> · <a id="download" href="#" download>Scarica i dati (CSV e GeoJSON)</a></p>
+        <p class="links"><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a> · <a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></p>
         <p id="updated"></p>
         <details class="disclosure small">
-          <summary>Fonti e attribuzioni</summary>
+          <summary data-i18n="sources.title">Fonti e attribuzioni</summary>
           <ul id="sources" class="sources"></ul>
         </details>
-        <p>Dati pubblicati sotto <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL 1.0</a>, codice sotto licenza MIT. Le emissioni sono stimate, non misurate.</p>
+        <p><span data-i18n="footer.dataLicense">Dati pubblicati sotto</span> <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL 1.0</a><span data-i18n="footer.rest">, codice sotto licenza MIT. Le emissioni sono stimate, non misurate.</span></p>
       </footer>
     </div>
   </aside>
-  <main id="map" aria-label="Mappa dei data center"></main>
+  <main id="map" aria-label="Mappa dei data center" data-i18n-aria="map.aria"></main>
 
   <script src="vendor/pmtiles/pmtiles.js"></script>
   <script src="vendor/basemaps/basemaps.js"></script>

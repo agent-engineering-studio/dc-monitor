@@ -66,10 +66,11 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
                                buildings, verify_from, verify_to, rules, top=no2_top)
         for f in features:
             b = buildings[f["properties"]["id"]]
-            n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito"})
+            n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito", "reason_en": "site refuted"})
             st = verify.status(b, n)
-            f["properties"]["verification"] = {"status": st, "building": b, "no2": n,
-                                               "note": verify.onsite_note(st, f["properties"]["onsite_generation"])}
+            og = f["properties"]["onsite_generation"]
+            f["properties"]["verification"] = {"status": st, "building": b, "no2": n, "note": verify.onsite_note(st, og),
+                                               "note_en": verify.onsite_note(st, og, lang="en")}
         counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
         verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict()}
     else:
@@ -87,6 +88,8 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         "license": DATA_LICENSE,
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
+        "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). "
+                          "Does not include on-site generators, renewable PPAs, water or embodied emissions.",
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     collection = {"type": "FeatureCollection", "license": DATA_LICENSE, "sources": summary["sources"], "features": features}
@@ -101,13 +104,15 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrat
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
     if osm_input == "osmium":
         osm_src["name"] = "OpenStreetMap, estratto filtrato con osmium"
+        osm_src["name_en"] = "OpenStreetMap, extract filtered with osmium"
     out = [osm_src,
            {**SOURCES["carbon_intensity"], "read_at": carbon_read_at}]
     if calibrated:
         out.append(dict(SOURCES["national_it_mw"]))
     if verification.get("performed"):
         out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
-                    "attribution": f'{SOURCES["copernicus"]["attribution"]} ({verification["from"][:4]}-{verification["to"][:4]})'})
+                    "attribution": f'{SOURCES["copernicus"]["attribution"]} ({verification["from"][:4]}-{verification["to"][:4]})',
+                    "attribution_en": f'{SOURCES["copernicus"]["attribution_en"]} ({verification["from"][:4]}-{verification["to"][:4]})'})
     return out
 
 

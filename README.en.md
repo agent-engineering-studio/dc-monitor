@@ -1,0 +1,268 @@
+# dc-monitor
+
+[Italiano](README.md) · **English**
+
+Prototype of a site that maps data centers from OpenStreetMap and estimates their emissions, with Copernicus data as a verification layer. Pilot country: Italy. The structure is per country, so it extends to the world by repeating the same run.
+
+The Italian README is the reference version; this translation follows it. If the two disagree, the Italian text prevails until the translation is updated.
+
+## Project goal
+
+Make the estimates of electricity use and of the related emissions of data centers verifiable, starting from Italy. Every number must be traceable to a source, a scope and declared assumptions. The [dc-monitor manifesto](MANIFESTO.en.md) sets out the project's commitments and the first milestone of the pilot.
+
+## What it calculates, and what it does not
+
+The headline number is an **estimate**, not a measurement. A data center pollutes mainly through the electricity it uses, and those emissions come out of the power plants that feed the grid, not out of the building. No satellite sees them above the site. For this reason the model has two layers kept apart.
+
+**Layer 1, estimated.** For each site:
+
+    emissions (t CO2/year) = IT power (MW) × load factor × PUE × 8760 h × grid intensity (g CO2/kWh) / 1000
+
+It is a *location-based* estimate of emissions from electricity use (Scope 2). It does not include on-site generators, renewable energy purchase agreements, water, or the emissions embodied in construction and hardware.
+
+**Layer 2, checked.** Copernicus does not confirm the estimated tonnes: it checks two ingredients of the calculation and can refute them. Each site receives a check status, described below. The satellite can set an estimate to zero or flag it as incomplete, never certify its value.
+
+## Where the data come from
+
+The list of sites comes from OpenStreetMap through Overpass, with the tags `telecom=data_center`, `building=data_center` and `industrial=data_centre` in both spellings. Licence ODbL 1.0, attribution "© OpenStreetMap contributors". Read date: the date of the OSM database reported by Overpass, 13 December 2026 for Italy. As an alternative to Overpass the pipeline reads a per-country OSM extract filtered with osmium (see "Input from an OSM extract with osmium"): same licence and same attribution, and the read date is the date of the extract, given with `--osm-date`.
+
+Grid carbon intensity is Ember's yearly figure per country (CC BY 4.0), read from the Our World in Data energy dataset on GitHub. For Italy the 2025 value is 284.78 g CO2/kWh. Read date: the date the file was downloaded, recorded at every run.
+
+The national IT power total is used for calibration and must be supplied by hand. For Italy the Data Center Observatory of the Politecnico di Milano reports 609 MW of IT capacity installed in 2025, a value read on 12 December 2026.
+
+Satellite observations come from the Sentinel Hub Statistical API on the Copernicus Data Space Ecosystem: NDVI from Sentinel-2 (`sentinel-2-l2a`, 10 m pixels) and tropospheric NO2 from Sentinel-5P (`sentinel-5p-l2`, pixels of about 3.5 × 5.5 km). Free OAuth credentials are required.
+
+## How the power of a site is estimated
+
+The power of individual data centers is not public and almost never appears in OSM. The model derives it from geometry, with three cases of decreasing reliability.
+
+A mapped **building** counts as its footprint, multiplied by the number of floors (`building:levels`, one if missing), times an IT power density. A **campus** of which only the land is mapped counts as 30% of its area at the same density. A site mapped as a plain **point** receives a default power.
+
+Double counting is removed before the estimate: a point inside a polygon is the same site mapped twice, and a campus containing mapped buildings is replaced by its buildings.
+
+If the national total is known, the estimates are rescaled so that their sum matches that total. In that case OSM only decides how power is shared among sites, and the correction factor `k` in the summary says how far the assumed densities were from the real figure.
+
+## On-site generation mapped in OSM
+
+The same query also reads generators (`power=generator`) and plants (`power=plant`) within 300 m of data centers, with their source and declared output. Each object is attached to the site that contains it, or to the site whose perimeter is closest within that distance. Combustion sources (gas, diesel, oil, biogas, biomass, coal, waste) hint at direct emissions that the grid-based estimate does not include; renewables do not.
+
+A plant with a declared output above 100 MW is a power station feeding the grid, not generation serving the data center, and is noted as "grid power plant nearby". The case that led to this rule is the Enipower gas plant at Ferrera Erbognone, 1030 MW, which borders a data center.
+
+There are still four check statuses. If a site has mapped combustion and the NO2 check saw no increase, the site gets a note: a "consistent" status must not be read as "no direct emissions". Mapped combustion is not a measurement and does not say how many hours it runs: OSM usually does not distinguish emergency generator sets, which run a few hours a year, from continuous generation.
+
+**The absence of generators in OSM does not prove the absence of on-site generation.** It reflects incomplete coverage.
+
+On 13 December 2026, around the 71 Italian sites, OSM mapped 8 photovoltaic generators (7 attached to 6 sites) and the Ferrera Erbognone plant, and no combustion set serving a data center. Six of the eight photovoltaic generators carry `generator:output:electricity=yes` instead of a power figure: the value is ignored. Overpass returned the plant, a large relation, with its bounding box only and no members: in that case distance is measured from the box.
+
+The thresholds (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) and the lists of sources are in `pipeline/config.py`.
+
+## The satellite check status
+
+It is switched on with `--verify` and gives one of four outcomes per site.
+
+**Consistent.** The footprint is built and, where the signal is measurable, NO2 has not increased after opening.
+
+**Underestimated.** NO2 around the site increased after opening. It hints at on-site combustion, turbines or generators, which the grid-based estimate does not include.
+
+**Refuted.** The footprint is still vegetated land. The site's estimate is set to zero and its power does not enter the allocation.
+
+**Not checkable.** The site is mapped as a point, has a footprint below 1000 m², or there are no useful observations.
+
+The two checks work as follows.
+
+The **building** check reads the monthly Sentinel-2 NDVI series inside the footprint. A mean NDVI over the last year above 0.40 means vegetation, so the site is refuted. Below 0.25 means a built surface or bare soil, so it is compatible. The last vegetated month of the series dates the removal of vegetation, used as the opening date.
+
+The **NO2** check compares the ratio between the value on the site and the regional background in the 24 months before opening with the same ratio afterwards, skipping the first 6 months. An increase of at least 20% is an anomaly. Comparing the same place removes the effect of a nearby city, which would make the absolute value misleading. It runs only on sites above 20 estimated MW and only if the opening date falls within the observed period.
+
+Three limits must be stated clearly. NDVI does not tell a finished building from a construction site or a yard: the check can refute, not certify that the data center is running. The opening date is really the start of construction. The thresholds in `pipeline/verify.py` are initial choices, not calibrated on real cases: they must be calibrated on the first sites whose history is known.
+
+## The assumptions, all in one file
+
+They are in `pipeline/config.py` and are declared choices, not measured data. They should be replaced with real values where operators publish them.
+
+- IT power density: 0.3 / 0.8 / 1.5 kW per m² of gross floor area (low / central / high).
+- Load factor, that is average load over nameplate power: 0.4 / 0.6 / 0.8.
+- PUE: 1.2 / 1.5 / 1.8.
+- Power of a site mapped as a point: 0.1 / 0.5 / 2 MW.
+- Built coverage of a campus: 30%.
+- Maximum distance to attach a generator to a site: 300 m from the perimeter.
+- Output above which a plant is a grid power station and not on-site generation: 100 MW.
+
+## First result: the Italian total
+
+With 609 MW of IT capacity, the central assumptions and the 2025 intensity of the Italian grid:
+
+    609 MW × 0.6 × 1.5 × 8760 h = 4.80 TWh/year
+    4.80 TWh × 284.78 g/kWh    = 1.37 Mt CO2/year   (range 0.73 – 2.19)
+
+This number does not depend on OSM. The breakdown by site requires running the pipeline.
+
+## Licences, methodology and corrections
+
+The code is released under the MIT licence (`LICENSE`). The data produced derive from OpenStreetMap and are released under ODbL 1.0: the details, with the attributions required by each source, are in `LICENZA_DATI.md` ([English](LICENZA_DATI.en.md)). Those assessments are not legal advice.
+
+Every run writes the sources used, with licence and read date, into the summary and into the sites file, and the page shows them in its footer. The pages `metodologia.html` (Italian) and `methodology.html` (English) explain to a non-technical reader what is estimated, with which assumptions, what the satellite does and what the limits are. The package `/api/countries/{country}/download` contains CSV, GeoJSON, summary and `LICENZA.txt`; in the CSV, cells that would start with `=`, `+`, `-` or `@` are prefixed with an apostrophe, so that a spreadsheet does not run them as formulas.
+
+Anyone who finds an error reports it with the form `.github/ISSUE_TEMPLATE/segnalazione-dato.yml`, reachable from the methodology page. As long as the repository stays private, the form is open to collaborators only: to collect reports from the public the repository must be made public or another channel must be given.
+
+## How to run it
+
+The simplest way is with containers. Docker is required.
+
+    make run        # starts API and map on http://127.0.0.1:8000
+    make test       # tests in the container, without network
+    make pipeline COUNTRY=IT NATIONAL_MW=609     # regenerates the data of a country
+    make down       # stops everything
+
+On first start the `data/` folder is empty: the API runs the pipeline for Italy by itself, reading OpenStreetMap from Overpass, and the page shows a waiting message until the data are ready. It takes about a minute. The country loaded at start is chosen with the variable `DC_MONITOR_AUTOLOAD` (empty to load nothing); the national total used for calibration is in `NATIONAL_IT_MW` in `pipeline/config.py`. Loading starts only at start-up and only if the data are missing: no request to the page can restart it.
+
+Without containers:
+
+    python -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+
+    # estimate for Italy, calibrated on the national total
+    python -m pipeline.run --country IT --national-mw 609
+
+    # map on http://127.0.0.1:8000
+    uvicorn api.main:app
+
+    # with the satellite check (Sentinel-2 on all polygons, Sentinel-5P on the 25 largest sites)
+    export CDSE_CLIENT_ID=...  CDSE_CLIENT_SECRET=...
+    python -m pipeline.run --country IT --national-mw 609 --verify --verify-from 2018-07-01 --verify-to 2026-12-01
+
+    # tests
+    python -m pytest -q
+
+The run writes `data/sites_IT.geojson` and `data/summary_IT.json`. The API exposes `/api/countries`, `/api/countries/{country}/sites` and `/api/countries/{country}/summary`.
+
+### Input from an OSM extract with osmium
+
+When Overpass refuses requests, or to work on many countries, start from the Geofabrik per-country extract and reduce it with osmium-tool to data centers only. The extract of Italy weighs a few GB: it does not go in the repository and the tests do not download it. The steps:
+
+1. Download the extract, for example `https://download.geofabrik.de/europe/italy-latest.osm.pbf`.
+2. Read the date of the extract with `osmium fileinfo -g header.option.osmosis_replication_timestamp italy-latest.osm.pbf`. If the header does not carry it, `osmium fileinfo italy-latest.osm.pbf` shows the options present.
+3. Keep only the objects with the data center tags. The filter brings along the nodes and ways needed to rebuild the geometries:
+
+        osmium tags-filter italy-latest.osm.pbf \
+            nwr/telecom=data_center,data_centre \
+            nwr/building=data_center,data_centre \
+            nwr/industrial=data_center,data_centre \
+            -o dc_IT.osm.pbf
+
+4. Export points and areas to GeoJSON, with the original OSM type and id:
+
+        osmium export dc_IT.osm.pbf --geometry-types=point,polygon -a type,id -o dc_IT.geojson
+
+5. Run the pipeline on the file:
+
+        python -m pipeline.run --country IT --national-mw 609 --osm-geojson dc_IT.geojson --osm-date 2026-12-15
+
+The options of step 4 matter. Test of 16 December 2026 with osmium 1.19.1 on a synthetic extract with the same cases as the tests:
+
+- without `--geometry-types=point,polygon` osmium writes every closed way twice, as a line and as an area; the pipeline ignores the lines, but the file doubles;
+- all areas come out as `MultiPolygon`, from a way as well as from a relation, and the holes of multipolygons are kept;
+- with `-a type,id` every element carries its original `@type` and `@id`, needed for the link to openstreetmap.org;
+- with `--add-unique-id=type_id` instead the areas have ids `a<n>`, where n is twice the id of the way, plus one for relations: the pipeline converts them back;
+- with neither option the elements have no OSM id, and the site appears without a link.
+
+The reader applies the same rules as the Overpass reader, with the same code: area with the holes subtracted, kind of site (building, campus, point), centroid, floors, name, operator and removal of double counting. The filter of step 3 contains no generators or plants: to keep them `nwr/power=generator,plant` would have to be added, which over a whole country brings hundreds of thousands of solar panels, because osmium cannot restrict the filter to the surroundings of data centers as the Overpass query does. Without that filter the summary reports zero generators read. If the file contains them, the pipeline uses them as with Overpass.
+
+Not yet tried on a real Geofabrik extract: the commands are checked on the synthetic file recorded in `tests/fixtures/` and on the online help of `osmium export`.
+
+## State of the checks
+
+Verified with automated tests on geometries and series of known value: area calculation, reassembly of multipolygons, removal of double counting, emissions arithmetic, calibration, check-status rules, zeroing of refuted sites, API and security headers. The page was checked in a browser on synthetic data, on desktop and mobile, including the fact that names taken from OSM cannot inject HTML.
+
+**Verified against Overpass on 13 December 2026.** The query for Italy written with regular expressions on tag values timed out on `overpass-api.de` after 136 seconds, while the other two instances returned non-JSON pages. Rewritten with exact comparisons (`telecom`, `building` and `industrial` equal to `data_center` or `data_centre`), it answered in 42 seconds. The response is recorded in `tests/fixtures/overpass_IT_2026-12-13.json` and a test uses it.
+
+The result on those data:
+
+- 77 OSM elements: 48 ways, 26 nodes, 3 relations.
+- 71 sites kept: 43 buildings, 5 campuses, 23 points. 3 points falling inside an already counted polygon were dropped; no campus with mapped buildings and no nested building.
+- 20 sites without a name and 31 without an operator in OSM.
+- Geometry alone gives 181.9 MW of IT power. The calibration factor `k` is 3.35: to reach the national 609 MW the powers must be more than tripled. The most likely cause is the incomplete coverage of OSM rather than the assumed densities, but the current data do not allow the two to be separated (see #5 and #21).
+- The national total does not change: 1.37 Mt CO2 per year, range 0.73–2.19.
+
+Known limits that emerged from checking the ten largest sites, noted and not corrected in the code because they are not reading errors:
+
+- The largest site is a 14.5-hectare campus at Noviglio, mapped as land only: it is worth 116 estimated MW with the 30% built coverage. The value depends entirely on that assumption until issue #5 brings the declared power.
+- Three of the ten largest buildings have neither name nor operator: they are tagged `building=data_center` but cannot be checked from OSM alone.
+- After calibration a 1582 m² building on 5 floors receives 21 MW: the number of floors counts as much as the footprint.
+
+**Not verified against the real services:** the calls to the Copernicus Statistical API for Sentinel-2 and Sentinel-5P. A check over an eight-year period makes one request per polygon and two for each site observed with Sentinel-5P: the use of the free Copernicus Data Space quota has not been measured. The environment in which the prototype was written cannot reach those services. The Copernicus request and response format follows the official documentation, but the first real run must be treated as an acceptance test. No dynamic security scan has been run.
+
+A first real reading attempt on 12 December 2026, made from a browser, had failed on all three public instances: `overpass-api.de` replied with a message permanently blocking requests, the other two with an internal server error. All three answered HTTP 200, which is why the pipeline now checks the content of the response rather than the status code alone. If the block happens again from your terminal, the reliable route is the Geofabrik extract of Italy filtered with osmium and read with `--osm-geojson` (see "Input from an OSM extract with osmium").
+
+## Interface
+
+Colours, spacing, radii and type scale are CSS properties defined once in `:root`, in `web/style.css`. The page writes no colours in JavaScript: `app.js` also reads the colour of each status from the stylesheet, so there is a single source. Fonts are the system ones, so there is no font file to serve or license.
+
+The dark theme follows the system setting (`prefers-color-scheme`). The dark tokens apply, the map background switches to Protomaps' dark greyscale variant, and MapLibre's controls, attribution and popups follow the theme. If the setting changes with the page open, the map is redrawn. Contrast is calculated with the WCAG formula for both themes: at least 4.5:1 for text and at least 3:1 for status symbols and control borders. Divider lines are decorative and stay lighter.
+
+Each class can be recognised without colour too, from the shape of the circle, on the map and in the legend:
+
+- "consistent" status and medium reliability: filled circle;
+- "underestimated" status: filled circle with an outer ring;
+- "refuted" status and very low reliability: empty circle with a thick stroke;
+- "not checkable" status and low reliability: circle with a faint fill.
+
+The panel starts with the headline number, its range next to it and a line reminding that it is an estimate. Then come the facts, each with its range or label, then the legend. Long texts on method, calibration and sources are in collapsible sections. Loading, no data and error each have a box in the panel; on error there is a "Retry" button. On narrow screens the map takes the full height and the panel becomes a bottom sheet: closed, it shows country, number and range; open, it shows the rest. Map controls and attribution always stay above the sheet.
+
+Checked on 16 December 2026 with headless Chromium (Playwright), on desktop 1280×800 and mobile 390×844, in both themes and in greyscale. The check-status scheme was tried on data with synthetic statuses, because the satellite check has not been run yet.
+
+### Languages
+
+The page is available in Italian and English. The switch is in the panel header, next to the title. The language is chosen in this order: the `?lang=it` or `?lang=en` parameter in the address, the choice saved in the browser, the browser language (Italian if preferred, English otherwise). Changing language does not reload the page: it updates `<html lang>`, the number and date formats, country names and the map labels.
+
+The interface texts are in `web/i18n/it.json` and `web/i18n/en.json`, with the same keys, and enter the page only through `textContent`. The pipeline writes the texts it produces in both languages: next to `method_note`, the summary has `method_note_en`; every source has `name_en` and, where needed, `license_en` and `attribution_en`; every satellite check reason has `reason_en`, and the on-site generation note has `note_en`. Italian stays the main field; with data produced before this change the English page shows the Italian text where the English one is missing. The methodology page exists as `metodologia.html` and `methodology.html`, linked to each other.
+
+Tests check that the two dictionaries have the same keys and the same placeholders, that they contain no HTML, that every key used by the pages exists, and that no text in either language says that the satellite confirms or measures emissions.
+
+## Map background
+
+The map uses MapLibre GL JS with vector tiles in PMTiles format: a single file, `data/tiles/basemap.pmtiles`, served by the same API and read by the page in pieces with HTTP Range requests. The style is Protomaps' grey one, plain, so that the coloured circles stay readable. Fonts and icons are in `web/vendor/basemaps/`. The page contacts no other domain.
+
+The file is downloaded once with:
+
+    make tiles
+
+The command extracts Italy, up to zoom 12, from the public Protomaps build of 12 December 2026 (about 585 MB, not committed to the repository). Beyond zoom 12 MapLibre enlarges the same tiles, with less detail. Area, zoom and build are changed with `BBOX`, `MAXZOOM` and `PROTOMAPS_BUILD`. At zoom 13 the file weighs 1.2 GB, at zoom 14 2.3 GB.
+
+The variable `DC_MONITOR_BASEMAP` chooses the background: `pmtiles` uses the file, `osm` the public tiles of tile.openstreetmap.org, `auto` (default) uses the file if it exists and otherwise the public tiles. Public tiles are for development only: the OpenStreetMap Foundation usage policy offers the service without guarantees, forbids bulk downloading and may block heavy users without notice. The Content-Security-Policy allows the tile.openstreetmap.org origin only in `osm` mode.
+
+Known limit: the copied fonts cover the Latin alphabet only. Names in other alphabets, which appear outside Italy, are drawn with the system font and the browser console shows a warning for every missing range.
+
+## Automated checks
+
+On every push and pull request the workflow `.github/workflows/ci.yml` runs:
+
+- the tests, without network, including those that block security regressions (`tests/test_security.py`): HTTP headers, country parameter restricted to two letters, country code validated in the Overpass query, no HTML written into the page, no script or style from external domains;
+- static analysis with `ruff`, configured in `pyproject.toml`, including bandit's security rules;
+- a search for known vulnerabilities in dependencies with `pip-audit`;
+- a search for secrets across the whole repository history with `gitleaks`, which shows the file in the logs and never the secret.
+
+Dependency versions are pinned in `requirements.txt` and Dependabot proposes updates to Python, GitHub actions and the Docker image every week.
+
+**Not checked automatically:** the dynamic scan of the API. The HawkScan step is prepared in `ci.yml` with its configuration in `stackhawk.yml`, but it is off because the key is missing. To turn it on you need a StackHawk application, the repository secrets `HAWK_API_KEY` and `HAWK_APP_ID` and the repository variable `HAWKSCAN_ENABLED=true`. Real calls to Overpass and Copernicus are not checked automatically either, nor is the look of the page.
+
+## Limits to know before publishing numbers
+
+OSM coverage is uneven: many data centers are not mapped, or are mapped as generic industrial buildings. With calibration the national total stays correct, but the power of the missing sites is attributed to the ones present.
+
+Power density varies by an order of magnitude between a colocation hall and an AI campus. The per-site value therefore has a very wide range and must always be shown with its reliability label.
+
+The grid factor is a national annual average. It does not distinguish market zones, hours of the day, or who buys renewable energy.
+
+Public Overpass instances are meant for light use. Recurring worldwide coverage needs its own instance or an extract processed with osmium and read with `--osm-geojson`.
+
+The tile servers of openstreetmap.org are not suited to a site with traffic: in production the map uses self-hosted vector tiles (see "Map background").
+
+## Next steps
+
+1. Acceptance test on real data for Italy and comparison of the largest sites with the power declared by operators.
+2. Table of declared powers replacing the geometric estimate where it exists, with the source of every value.
+3. NO2 visual layer on the map through a WMS instance of the Copernicus Data Space.
+4. Calibration of the check thresholds on sites with a known history, and search for OSM `power=generator` tags within the perimeter as a second hint of on-site generation.
+5. Hourly intensity per zone with the historical datasets of Electricity Maps (ODbL).
+6. Extension to other countries, PostGIS instead of files, scheduled updates.

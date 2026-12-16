@@ -1,5 +1,5 @@
-name: Segnalazione di un dato errato
-description: Un sito mancante, un sito che non è un data center, una stima che si ritiene sbagliata.
+name: Segnalazione di un dato errato / Report a wrong data point
+description: Un sito mancante, un sito che non è un data center, una stima che si ritiene sbagliata. / A missing site, a site that is not a data center, an estimate believed to be wrong.
 title: "Segnalazione: "
 labels: [segnalazione]
 body:
@@ -8,41 +8,44 @@ body:
       value: |
         Grazie. Ogni segnalazione viene letta. Le emissioni mostrate sono stime con una forbice, non misure:
         per correggerle serve una fonte pubblica che si possa citare. Non inserire dati personali.
+
+        Thank you. Every report is read. The emissions shown are estimates with a range, not measurements:
+        correcting them requires a public source that can be cited. Do not enter personal data.
   - type: input
     id: sito
     attributes:
-      label: Sito
-      description: Nome come appare sulla mappa oppure link "Vedi su OpenStreetMap" del sito.
+      label: Sito / Site
+      description: Nome come appare sulla mappa oppure link "Vedi su OpenStreetMap" del sito. / Name as shown on the map, or the site's "View on OpenStreetMap" link.
     validations:
       required: true
   - type: dropdown
     id: tipo
     attributes:
-      label: Che cosa è sbagliato
+      label: Che cosa è sbagliato / What is wrong
       options:
-        - Non è un data center
-        - Il data center esiste ma manca sulla mappa
-        - La potenza stimata è sbagliata
-        - L'operatore o il nome sono sbagliati
-        - Altro
+        - Non è un data center / Not a data center
+        - Il data center esiste ma manca sulla mappa / The data center exists but is missing from the map
+        - La potenza stimata è sbagliata / The estimated power is wrong
+        - L'operatore o il nome sono sbagliati / The operator or name is wrong
+        - Altro / Other
     validations:
       required: true
   - type: textarea
     id: dettaglio
     attributes:
-      label: Che cosa dovrebbe esserci
+      label: Che cosa dovrebbe esserci / What it should be
     validations:
       required: true
   - type: input
     id: fonte
     attributes:
-      label: Fonte pubblica
-      description: Link a un documento pubblico (comunicato, autorizzazione, bilancio di sostenibilità) che sostiene la correzione.
+      label: Fonte pubblica / Public source
+      description: Link a un documento pubblico (comunicato, autorizzazione, bilancio di sostenibilità) che sostiene la correzione. / Link to a public document (press release, permit, sustainability report) that supports the correction.
   - type: dropdown
     id: ruolo
     attributes:
-      label: Chi segnala
+      label: Chi segnala / Who is reporting
       options:
-        - Operatore del sito
-        - Cittadino o ricercatore
-        - Altro
+        - Operatore del sito / Site operator
+        - Cittadino o ricercatore / Citizen or researcher
+        - Altro / Other

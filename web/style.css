@@ -97,6 +97,18 @@ select:disabled { opacity: 0.6; }
 .button:hover { border-color: var(--ink); }
 
 .panel-head { display: grid; gap: var(--s-4); }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+
+/* selettore di lingua: due pulsanti con aria-pressed */
+.lang-switch { display: inline-flex; flex: none; border: 1px solid var(--control); border-radius: var(--r-2); overflow: hidden; }
+.lang-switch button {
+  font: inherit; font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.04em; padding: 4px 9px;
+  border: 0; background: var(--surface); color: var(--muted); cursor: pointer;
+}
+.lang-switch button + button { border-left: 1px solid var(--control); }
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.lang-switch button:focus-visible { outline-offset: -3px; }
+.doc-langs { display: flex; justify-content: space-between; gap: var(--s-3); }
 
 /* numero principale: valore e forbice affiancati, poi l'etichetta di affidabilità */
 .headline { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 2px solid var(--line-strong); }
