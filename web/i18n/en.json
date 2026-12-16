@@ -188,5 +188,14 @@
   "declaredReason.tipo_non_indicato": "The source does not say what kind of power it is: the estimate stays.",
   "facts.coverage": "Known sites mapped in OSM",
   "facts.coverageValue": "{mapped} of {known}",
-  "facts.coverageNote": "{generic} without data center tags, {absent} missing. Partial reference list ({sources}): the estimate does not see unmapped sites and attributes their power to the others."
+  "facts.coverageNote": "{generic} without data center tags, {absent} missing. Partial reference list ({sources}): the estimate does not see unmapped sites and attributes their power to the others.",
+  "report.pageTitle": "Country report · Data centers and emissions",
+  "report.back": "← Back to the map",
+  "report.loading": "Loading the report…",
+  "report.print": "Print or save as PDF",
+  "report.missing": "Report not available for this country.",
+  "report.draft": "DRAFT: this report has not yet been read by a person and must not be cited.",
+  "report.approved": "Read and approved by {who} on {date}.",
+  "report.meta": "Pipeline data of {date}. Emissions are estimated, not measured: every figure has its range.",
+  "report.aiNote": "Paragraph written by a model ({model}, {date}) and checked automatically; to be reread."
 }

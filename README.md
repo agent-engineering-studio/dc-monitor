@@ -183,6 +183,25 @@ Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
 - senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,17 a 0,74 Mt;
 - i controlli segnalano un'impronta di 14,5 ettari, il campus di Noviglio già noto, e due gruppi di edifici a 3-23 m l'uno dall'altro, da verificare in OSM.
 
+## Report per paese
+
+Il report è un documento per paese da leggere, stampare e citare (issue #23):
+
+    python -m pipeline.report --country IT                      # scrive data/report_IT.json, .md e .en.md
+    python -m pipeline.report --country IT --approve "Nome"      # dopo la lettura di una persona
+
+La struttura è fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica satellitare, limiti, fonti con licenza e data di lettura. Prosa ed elenchi, niente tabelle. Ogni numero entra dai testi fissi, costruiti da `summary_XX.json` e `analysis_XX.json`.
+
+Con `ANTHROPIC_API_KEY` un modello riceve quei testi e scrive un paragrafo di commento per sintesi, ripartizione, sensibilità e limiti. Ogni paragrafo passa tre controlli, funzioni pure in `pipeline/report.py`:
+
+- ogni numero del paragrafo deve comparire nei dati forniti;
+- nessuna frase attribuisce al satellite una conferma o una misura delle emissioni: le espressioni vietate sono in `REPORT` in `pipeline/config.py`;
+- ogni valore di emissione ha la sua forbice nella stessa frase.
+
+Un paragrafo che non passa si scarta e al suo posto va il testo fisso. I paragrafi del modello sono segnalati con il nome del modello e la data. Senza chiave il report esce completo con i soli testi fissi, e i numeri sono gli stessi.
+
+Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve`, che registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La pagina non è ancora collegata dalla mappa. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
+
 ## Licenze, metodologia e segnalazioni
 
 Il codice è rilasciato sotto licenza MIT (`LICENSE`). I dati prodotti derivano da OpenStreetMap e sono rilasciati sotto ODbL 1.0: il dettaglio, con le attribuzioni richieste da ogni fonte, è in `LICENZA_DATI.md` ([English](LICENZA_DATI.en.md)). Quelle valutazioni non sono un parere legale.

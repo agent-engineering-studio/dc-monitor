@@ -42,14 +42,14 @@ def test_overpass_query_rejects_anything_but_two_capitals(country):
         osm.build_query(country)
 
 
-@pytest.mark.parametrize("name", ["app.js", "i18n.js", "metodologia.js"])
+@pytest.mark.parametrize("name", ["app.js", "i18n.js", "metodologia.js", "report.js"])
 def test_page_never_writes_html_from_data(name):
     """I testi di OSM e dei dizionari entrano solo con textContent: nessuna API che interpreta HTML."""
     js = (WEB / name).read_text(encoding="utf-8")
     assert not re.search(r"\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(", js)
 
 
-@pytest.mark.parametrize("name", ["index.html", "metodologia.html", "methodology.html"])
+@pytest.mark.parametrize("name", ["index.html", "metodologia.html", "methodology.html", "report.html"])
 def test_page_loads_no_external_scripts_or_styles(name):
     html = (WEB / name).read_text(encoding="utf-8")
     for src in re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^"]+)"', html):
@@ -147,9 +147,9 @@ def test_dictionaries_have_same_keys_and_plain_text_values():
 def test_every_key_used_by_the_pages_exists():
     keys = set(_dicts()["it"])
     used = set()
-    for name in ("index.html", "metodologia.html", "methodology.html"):
+    for name in ("index.html", "metodologia.html", "methodology.html", "report.html"):
         used |= set(re.findall(r'data-i18n(?:-aria|-href)?="([^"]+)"', (WEB / name).read_text(encoding="utf-8")))
-    for name in ("app.js", "metodologia.js"):
+    for name in ("app.js", "metodologia.js", "report.js"):
         js = (WEB / name).read_text(encoding="utf-8")
         used |= set(re.findall(r'\bt\("([^"]+)"', js))
         for title, text in re.findall(r'setState\("\w+", "([^"]+)", "([^"]*)"', js):

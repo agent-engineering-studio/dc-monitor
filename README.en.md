@@ -185,6 +185,25 @@ On the Overpass data of 13 December 2026, calibrated on 609 MW:
 - without calibration density is the assumption that weighs most: the total ranges from 0.17 to 0.74 Mt;
 - the checks flag a 14.5-hectare footprint, the already known Noviglio campus, and two groups of buildings 3-23 m from each other, to be verified in OSM.
 
+## Country report
+
+The report is a per-country document to read, print and cite (issue #23):
+
+    python -m pipeline.report --country IT                      # writes data/report_IT.json, .md and .en.md
+    python -m pipeline.report --country IT --approve "Name"      # after a person has read it
+
+The structure is fixed: summary, key figures with range, breakdown, sensitivity to the assumptions, satellite check, limits, sources with licence and read date. Prose and lists, no tables. Every number comes from the fixed texts, built from `summary_XX.json` and `analysis_XX.json`.
+
+With `ANTHROPIC_API_KEY` a model receives those texts and writes a commentary paragraph for summary, breakdown, sensitivity and limits. Each paragraph goes through three checks, pure functions in `pipeline/report.py`:
+
+- every number in the paragraph must appear in the data provided;
+- no sentence attributes to the satellite a confirmation or a measurement of emissions: the forbidden expressions are in `REPORT` in `pipeline/config.py`;
+- every emission value has its range in the same sentence.
+
+A paragraph that fails is discarded and the fixed text takes its place. The model's paragraphs are marked with the model name and date. Without a key the report comes out complete with the fixed texts only, and the numbers are the same.
+
+The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve`, which records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The page is not linked from the map yet. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
+
 ## Licences, methodology and corrections
 
 The code is released under the MIT licence (`LICENSE`). The data produced derive from OpenStreetMap and are released under ODbL 1.0: the details, with the attributions required by each source, are in `LICENZA_DATI.md` ([English](LICENZA_DATI.en.md)). Those assessments are not legal advice.

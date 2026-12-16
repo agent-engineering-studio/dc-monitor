@@ -188,5 +188,14 @@
   "declaredReason.tipo_non_indicato": "La fonte non dice di che tipo di potenza si tratta: resta la stima.",
   "facts.coverage": "Siti noti mappati in OSM",
   "facts.coverageValue": "{mapped} su {known}",
-  "facts.coverageNote": "{generic} senza tag da data center, {absent} assenti. Elenco di riferimento parziale ({sources}): la stima non vede i siti non mappati e ne attribuisce la potenza agli altri."
+  "facts.coverageNote": "{generic} senza tag da data center, {absent} assenti. Elenco di riferimento parziale ({sources}): la stima non vede i siti non mappati e ne attribuisce la potenza agli altri.",
+  "report.pageTitle": "Report per paese · Data center e emissioni",
+  "report.back": "← Torna alla mappa",
+  "report.loading": "Caricamento del report…",
+  "report.print": "Stampa o salva in PDF",
+  "report.missing": "Report non disponibile per questo paese.",
+  "report.draft": "BOZZA: questo report non è ancora stato letto da una persona e non va citato.",
+  "report.approved": "Letto e approvato da {who} il {date}.",
+  "report.meta": "Dati della pipeline del {date}. Le emissioni sono stimate, non misurate: ogni numero ha la sua forbice.",
+  "report.aiNote": "Paragrafo scritto da un modello ({model}, {date}) e controllato automaticamente; da rileggere."
 }

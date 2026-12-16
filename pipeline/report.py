@@ -1,0 +1,364 @@
+"""Report per paese (issue #23): numeri dal calcolo, commento assistito e controllato, bozza fino alla lettura.
+
+    python -m pipeline.report --country IT                     # scrive data/report_IT.json, .md e .en.md
+    python -m pipeline.report --country IT --approve "Nome Cognome"   # una persona l'ha letto: diventa pubblicabile
+
+Struttura fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica
+satellitare, limiti, fonti. I numeri entrano solo dai testi fissi, costruiti da summary_XX.json e
+analysis_XX.json. Il modello linguistico riceve quei testi e scrive soltanto un paragrafo di commento per
+alcune sezioni. Ogni paragrafo generato passa tre controlli (funzioni pure):
+- ogni numero del testo esiste nei dati forniti;
+- nessuna espressione attribuisce al satellite una conferma o una misura delle emissioni;
+- ogni valore di emissione ha accanto la sua forbice.
+Un paragrafo che non passa si scarta e al suo posto va il testo fisso. Senza chiave il report esce completo
+con i soli testi fissi, e i numeri sono gli stessi. I paragrafi del modello portano modello e data.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+from . import ai
+from .config import REPORT
+
+ROOT = Path(__file__).resolve().parent.parent
+LANGS = ("it", "en")
+COMMENTED = ("sintesi", "ripartizione", "sensibilita", "limiti")
+PROMPT_VERSION = "report-v1"
+
+
+# ---------- formati ----------
+
+def num(x: float, digits: int, lang: str) -> str:
+    s = f"{x:,.{digits}f}"
+    return s.replace(",", "§").replace(".", ",").replace("§", ".") if lang == "it" else s
+
+
+def pct(x: float, lang: str) -> str:
+    return num(100 * x, 0, lang) + "%"
+
+
+def rng(r: dict, digits: int, lang: str) -> str:
+    return f"{num(r['low'], digits, lang)}–{num(r['high'], digits, lang)}"
+
+
+# ---------- testi fissi ----------
+
+T = {
+    "it": {
+        "title": "Data center e emissioni: {country}",
+        "draft": "BOZZA: questo report non è ancora stato letto da una persona e non va citato.",
+        "approved": "Letto e approvato da {who} il {date}.",
+        "ai_note": "Paragrafo di commento scritto da un modello ({model}, {date}) e controllato automaticamente; da rileggere.",
+        "sections": {"sintesi": "Sintesi", "numeri": "Numeri principali", "ripartizione": "Ripartizione",
+                     "sensibilita": "Sensibilità alle ipotesi", "verifica": "Verifica satellitare", "limiti": "Limiti",
+                     "fonti": "Fonti"},
+    },
+    "en": {
+        "title": "Data centers and emissions: {country}",
+        "draft": "DRAFT: this report has not yet been read by a person and must not be cited.",
+        "approved": "Read and approved by {who} on {date}.",
+        "ai_note": "Commentary paragraph written by a model ({model}, {date}) and checked automatically; to be reread.",
+        "sections": {"sintesi": "Summary", "numeri": "Key figures", "ripartizione": "Breakdown",
+                     "sensibilita": "Sensitivity to the assumptions", "verifica": "Satellite check", "limiti": "Limits",
+                     "fonti": "Sources"},
+    },
+}
+
+
+def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
+    """Paragrafi ed elenchi fissi di ogni sezione. Ogni numero del report nasce qui."""
+    it = lang == "it"
+    t, mw, twh = s["total_mtco2_y"], s["total_it_mw"], s["total_twh_y"]
+    mt = f"{num(t['central'], 2, lang)} Mt CO₂"
+    forb = f"{'forbice' if it else 'range'} {rng(t, 2, lang)} Mt"
+    k = s.get("sites_by_kind", {})
+    out: dict[str, list[str]] = {}
+    out["sintesi"] = [
+        (f"Le emissioni annue stimate legate all'elettricità consumata dai {num(s['sites'], 0, lang)} data center mappati "
+         f"in OpenStreetMap sono {mt} ({forb}). È una stima, non una misura: deriva dalla superficie mappata, da ipotesi "
+         f"dichiarate e dall'intensità media della rete nazionale.")
+        if it else
+        (f"The estimated annual emissions linked to the electricity used by the {num(s['sites'], 0, lang)} data centers mapped "
+         f"in OpenStreetMap are {mt} ({forb}). It is an estimate, not a measurement: it derives from the mapped floor area, "
+         f"declared assumptions and the average intensity of the national grid."),
+    ]
+    numeri = [
+        f"- {'Emissioni stimate' if it else 'Estimated emissions'}: {mt} / {'anno' if it else 'year'} ({forb}).",
+        f"- {'Potenza IT' if it else 'IT power'}: {num(mw['central'], 0, lang)} MW"
+        + (f" ({'valore nazionale di riferimento' if it else 'national reference value'})" if s.get("national_it_mw_reference")
+           else f" ({'forbice' if it else 'range'} {rng(mw, 0, lang)} MW)") + ".",
+        f"- {'Consumo elettrico stimato' if it else 'Estimated electricity use'}: {num(twh['central'], 2, lang)} TWh "
+        f"({'forbice' if it else 'range'} {rng(twh, 2, lang)} TWh).",
+        f"- {'Intensità della rete' if it else 'Grid intensity'}: {num(s['carbon_intensity_g_kwh'], 0, lang)} g CO₂/kWh, "
+        f"{'media annua nazionale' if it else 'national annual average'} {s['carbon_intensity_year']}.",
+        f"- {'Siti' if it else 'Sites'}: {num(k.get('building', 0), 0, lang)} {'edifici' if it else 'buildings'}, "
+        f"{num(k.get('campus', 0), 0, lang)} {'campus' if it else 'campuses'}, "
+        f"{num(k.get('point', 0), 0, lang)} {'punti' if it else 'points'}.",
+    ]
+    if s.get("national_it_mw_reference"):
+        numeri.append(f"- {'Calibrazione' if it else 'Calibration'}: {'la geometria OSM dà' if it else 'OSM geometry gives'} "
+                      f"{num(s['raw_it_mw_from_geometry'], 1, lang)} MW; {'fattore' if it else 'factor'} k = "
+                      f"{num(s['calibration_factor_k'], 2, lang)}.")
+    dp = s.get("declared_power") or {}
+    numeri.append(f"- {'Potenze dichiarate usate' if it else 'Declared power figures used'}: {num(dp.get('sites_used', 0), 0, lang)}.")
+    out["numeri"] = numeri
+    rip: list[str] = []
+    if an:
+        regions = [g for g in (an.get("by_region") or []) if g["key"] != "non attribuito"][:3]
+        if regions:
+            rip.append(f"- {'Regioni con la quota maggiore' if it else 'Regions with the largest share'}: "
+                       + "; ".join(f"{g['key']} {pct(g['share'], lang)} ({num(g['sites'], 0, lang)} "
+                                   f"{'siti' if it else 'sites'})" for g in regions) + ".")
+        ops = [g for g in an["by_operator"] if g["key"] != "non attribuito"][:3]
+        unatt = next((g for g in an["by_operator"] if g["key"] == "non attribuito"), None)
+        rip.append(f"- {'Operatori con la quota maggiore' if it else 'Operators with the largest share'}: "
+                   + "; ".join(f"{g['label']} {pct(g['share'], lang)}" for g in ops) + ".")
+        if unatt:
+            rip.append(f"- {'Siti senza operatore in OSM' if it else 'Sites without an operator in OSM'}: "
+                       f"{num(unatt['sites'], 0, lang)}, {pct(unatt['share'], lang)} {'della potenza' if it else 'of the power'}.")
+        c = an["concentration"]
+        rip.append(f"- {'I primi' if it else 'The top'} {c['top']} {'siti fanno il' if it else 'sites make up'} "
+                   f"{pct(c['share'], lang)} {'del totale stimato' if it else 'of the estimated total'}.")
+    out["ripartizione"] = rip
+    sens: list[str] = []
+    if an:
+        rows = {r["param"]: r for r in an["sensitivity"]}
+        names = {"load_factor": ("Fattore di carico", "Load factor"), "pue": ("PUE", "PUE"),
+                 "density_kw_m2": ("Densità di potenza", "Power density")}
+        for p in ("load_factor", "pue", "density_kw_m2"):
+            for mode, label in (("calibrated", ("con calibrazione", "with calibration")),
+                                ("uncalibrated", ("senza calibrazione", "without calibration"))):
+                r = rows.get(p, {}).get(mode)
+                if not r:
+                    continue
+                lo, hi = r["low"]["tco2_y"] / 1e6, r["high"]["tco2_y"] / 1e6
+                if abs(hi - lo) < 0.01:
+                    continue
+                sens.append(f"- {names[p][0 if it else 1]}, {label[0 if it else 1]}: "
+                            f"{'il totale va da' if it else 'the total ranges from'} {num(lo, 2, lang)} "
+                            f"{'a' if it else 'to'} {num(hi, 2, lang)} Mt CO₂.")
+    out["sensibilita"] = sens
+    v = s.get("verification") or {}
+    if v.get("performed"):
+        bs = v.get("by_status", {})
+        out["verifica"] = [("Esiti della verifica satellitare: " if it else "Outcomes of the satellite check: ")
+                           + ", ".join(f"{st} {num(n, 0, lang)}" for st, n in bs.items()) + ". "
+                           + ("Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore."
+                              if it else "The satellite can refute an estimate or flag it as incomplete, not confirm its value.")]
+    else:
+        out["verifica"] = ["La verifica satellitare non è stata eseguita su questi dati." if it
+                           else "The satellite check was not run on these data."]
+    cov = s.get("coverage")
+    lim = [("- La potenza dei singoli siti si ricava dalla superficie mappata in OSM con densità ipotizzate: "
+            "la ripartizione fra siti è la parte più incerta." if it else
+            "- The power of individual sites is derived from the floor area mapped in OSM with assumed densities: "
+            "the split between sites is the most uncertain part."),
+           ("- L'intensità della rete è una media nazionale annua: non distingue zone, ore e acquisti di energia rinnovabile."
+            if it else "- Grid intensity is a national annual average: it does not distinguish zones, hours or renewable purchases.")]
+    if cov and cov.get("known"):
+        lim.append(f"- {'Siti noti mappati in OSM' if it else 'Known sites mapped in OSM'}: {num(cov['presente'], 0, lang)} "
+                   f"{'su' if it else 'of'} {num(cov['known'], 0, lang)}, "
+                   f"{'su un elenco di riferimento parziale' if it else 'on a partial reference list'}.")
+    out["limiti"] = lim
+    out["fonti"] = [f"- {src.get('name_en' if not it and src.get('name_en') else 'name', '')}. "
+                    f"{'Licenza' if it else 'Licence'}: {src.get('license_en' if not it and src.get('license_en') else 'license', '')}. "
+                    f"{'Letta il' if it else 'Read on'} {src.get('read_at') or ('data non indicata' if it else 'date not given')}."
+                    for src in s.get("sources", [])]
+    return out
+
+
+FALLBACK = {
+    "it": {"sintesi": "Il numero va letto con la sua forbice: la stima dipende da ipotesi dichiarate che si possono cambiare.",
+           "ripartizione": "La ripartizione dipende da come i siti sono mappati in OpenStreetMap: dove mancano operatore o "
+                           "geometria, il peso di un sito è più incerto.",
+           "sensibilita": "Le ipotesi che spostano di più il totale sono quelle elencate sopra; con la calibrazione le altre "
+                          "cambiano solo la ripartizione fra i siti.",
+           "limiti": "Questi limiti vanno citati insieme a ogni numero del report."},
+    "en": {"sintesi": "The figure must be read with its range: the estimate depends on declared assumptions that can be changed.",
+           "ripartizione": "The breakdown depends on how sites are mapped in OpenStreetMap: where operator or geometry are "
+                           "missing, a site's weight is more uncertain.",
+           "sensibilita": "The assumptions that move the total most are those listed above; with calibration the others only "
+                          "change the split between sites.",
+           "limiti": "These limits must be cited together with every figure in the report."},
+}
+
+
+# ---------- controlli sul testo generato (funzioni pure) ----------
+
+NUM_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def readings(tok: str) -> set[float]:
+    """Letture possibili di un numero scritto: virgola o punto come decimale o come separatore delle migliaia."""
+    out = {float(re.sub(r"[.,]", "", tok))}
+    parts = re.split(r"[.,]", tok)
+    if len(parts) == 2:
+        out.add(float(parts[0] + "." + parts[1]))
+    return out
+
+
+def allowed_numbers(texts: list[str]) -> set[float]:
+    return {x for t in texts for tok in NUM_TOKEN.findall(t) for x in readings(tok)}
+
+
+def check_numbers(text: str, allowed: set[float]) -> list[str]:
+    bad = [tok for tok in NUM_TOKEN.findall(text) if not any(abs(x - a) < 1e-6 for x in readings(tok) for a in allowed)]
+    return [f"numero non presente nei dati: {b}" for b in bad]
+
+
+def check_claims(text: str) -> list[str]:
+    """Nessuna frase che faccia confermare o misurare le emissioni al satellite (espressioni in REPORT)."""
+    errs = []
+    for sentence in re.split(r"(?<=[.!?;])\s+", text):
+        low = sentence.lower()
+        if any(re.search(p, low) for p in REPORT["forbidden"]):
+            errs.append(f"espressione vietata: {sentence[:80]!r}")
+        elif re.search(REPORT["satellite_words"], low) and re.search(REPORT["claim_words"], low):
+            errs.append(f"il satellite conferma o misura: {sentence[:80]!r}")
+    return errs
+
+
+EMISSION = re.compile(r"(\d+(?:[.,]\d+)*)\s*(mt|t)\s*(co₂|co2)", re.I)
+RANGE = re.compile(r"\d+(?:[.,]\d+)*\s*[–-]\s*\d+(?:[.,]\d+)*|\b(forbice|range|da \d|from \d)", re.I)
+
+
+def check_ranges(text: str) -> list[str]:
+    """Ogni valore di emissione deve avere la forbice nella stessa frase."""
+    return [f"valore di emissione senza forbice: {s[:80]!r}" for s in re.split(r"(?<=[.!?;])\s+", text)
+            if EMISSION.search(s) and not RANGE.search(EMISSION.sub("", s, count=1))]
+
+
+def check_paragraph(text: str, allowed: set[float]) -> list[str]:
+    return check_numbers(text, allowed) + check_claims(text) + check_ranges(text)
+
+
+# ---------- commento assistito ----------
+
+SCHEMA = {"type": "object", "additionalProperties": False, "required": list(COMMENTED),
+          "properties": {k: {"type": "string", "maxLength": 900} for k in COMMENTED}}
+
+
+def instructions(lang: str) -> str:
+    language = "italiano" if lang == "it" else "inglese"
+    return (f"Scrivi in {language} un paragrafo di commento per ciascuna sezione ({', '.join(COMMENTED)}), al massimo "
+            "tre frasi, per un lettore non tecnico. Usa solo numeri che compaiono nel documento, scritti come lì. Se citi "
+            "un valore di emissione, metti accanto la sua forbice. Le emissioni sono stimate: non scrivere mai che un "
+            "satellite o altro strumento le conferma o le misura. Non aggiungere fatti esterni al documento.")
+
+
+def comments(fixed: dict[str, list[str]], lang: str, budget: ai.Budget, call_fn=ai.call) -> dict[str, dict]:
+    """Paragrafo di commento per sezione: del modello se passa i controlli, altrimenti il testo fisso."""
+    out = {k: {"text": FALLBACK[lang][k], "by": None, "discarded": None} for k in COMMENTED}
+    if not ai.available() and call_fn is ai.call:
+        return out
+    document = "\n\n".join(f"## {k}\n" + "\n".join(v) for k, v in fixed.items())
+    allowed = allowed_numbers([document])
+    res = ai.ask(f"commento al report ({lang})", PROMPT_VERSION, instructions(lang), document, SCHEMA, "", "",
+                 budget, call_fn=call_fn)
+    if res["status"] != "ok":
+        for v in out.values():
+            v["discarded"] = "; ".join(res.get("errors") or [res.get("reason", "")])
+        return out
+    prov = res["provenance"]
+    for k in COMMENTED:
+        errs = check_paragraph(res["data"][k], allowed)
+        if errs:
+            out[k]["discarded"] = "; ".join(errs)
+        else:
+            out[k] = {"text": res["data"][k], "by": {"model": prov["model"], "date": prov["date"],
+                                                     "prompt_version": PROMPT_VERSION}, "discarded": None}
+    return out
+
+
+# ---------- report ----------
+
+def build(summary: dict, analysis: dict | None, lang: str, budget: ai.Budget, call_fn=ai.call) -> dict:
+    fixed = fixed_sections(summary, analysis, lang)
+    com = comments(fixed, lang, budget, call_fn)
+    order = ("sintesi", "numeri", "ripartizione", "sensibilita", "verifica", "limiti", "fonti")
+    sections = [{"id": sid, "title": T[lang]["sections"][sid], "fixed": fixed[sid], "comment": com.get(sid)} for sid in order]
+    body = json.dumps(sections, ensure_ascii=False, sort_keys=True)
+    return {"country": summary["country"], "lang": lang, "title": T[lang]["title"].format(country=summary["country"]),
+            "data_generated_at": summary["generated_at"], "sections": sections,
+            "content_hash": hashlib.sha256(body.encode()).hexdigest(), "status": "bozza", "approval": None}
+
+
+def to_markdown(rep: dict) -> str:
+    lang = rep["lang"]
+    lines = [f"# {rep['title']}", ""]
+    if rep["status"] == "approvato":
+        lines += [f"*{T[lang]['approved'].format(**rep['approval'])}*", ""]
+    else:
+        lines += [f"**{T[lang]['draft']}**", ""]
+    for s in rep["sections"]:
+        lines += [f"## {s['title']}", ""] + [ln for ln in s["fixed"]] + [""]
+        c = s["comment"]
+        if c:
+            lines += [c["text"], ""]
+            if c["by"]:
+                lines += [f"*{T[lang]['ai_note'].format(**c['by'])}*", ""]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def approve(rep: dict, who: str, now: datetime | None = None) -> dict:
+    """Una persona ha letto il report: vale solo per questo contenuto (l'impronta), non per una nuova versione."""
+    if not who.strip():
+        raise ValueError("serve il nome di chi ha letto il report")
+    return {**rep, "status": "approvato", "approval": {"who": who.strip(), "date": (now or datetime.now(UTC)).date().isoformat(),
+                                                       "content_hash": rep["content_hash"]}}
+
+
+def is_public(rep: dict) -> bool:
+    a = rep.get("approval") or {}
+    return rep.get("status") == "approvato" and a.get("content_hash") == rep.get("content_hash")
+
+
+def write(country: str, data_dir: Path, budget: ai.Budget | None = None, call_fn=ai.call) -> list[Path]:
+    summary = json.loads((data_dir / f"summary_{country}.json").read_text(encoding="utf-8"))
+    an_file = data_dir / f"analysis_{country}.json"
+    analysis = json.loads(an_file.read_text(encoding="utf-8")) if an_file.is_file() else None
+    budget = budget or ai.Budget()
+    paths = []
+    for lang in LANGS:
+        rep = build(summary, analysis, lang, budget, call_fn)
+        suffix = "" if lang == "it" else ".en"
+        for name, content in ((f"report_{country}{suffix}.json", json.dumps(rep, ensure_ascii=False, indent=2)),
+                              (f"report_{country}{suffix}.md", to_markdown(rep))):
+            (data_dir / name).write_text(content, encoding="utf-8")
+            paths.append(data_dir / name)
+    return paths
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Report per paese, in bozza fino alla lettura di una persona.")
+    ap.add_argument("--country", required=True)
+    ap.add_argument("--data", type=Path, default=ROOT / "data")
+    ap.add_argument("--approve", metavar="NOME", help="segna come letto e approvato il report già scritto")
+    args = ap.parse_args(argv)
+    country = args.country.upper()
+    if not re.match(r"^[A-Z]{2}$", country):
+        raise SystemExit("--country richiede un codice ISO a due lettere")
+    if args.approve:
+        for suffix in ("", ".en"):
+            f = args.data / f"report_{country}{suffix}.json"
+            rep = approve(json.loads(f.read_text(encoding="utf-8")), args.approve)
+            f.write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
+            f.with_suffix(".md").write_text(to_markdown(rep), encoding="utf-8")
+        print(f"Report {country} approvato da {args.approve}.")
+        return 0
+    if not ai.available():
+        print("ANTHROPIC_API_KEY non impostata: il report esce con i soli testi fissi.")
+    for p in write(country, args.data):
+        print(p)
+    print("Il report è una bozza: va letto da una persona e approvato con --approve.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
