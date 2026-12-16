@@ -1,0 +1,9 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","id":"n113","geometry":{"type":"Point","coordinates":[9.2012831,45.5008993]},"properties":{"telecom":"data_center","name":"A1 dup"}},
+{"type":"Feature","id":"n114","geometry":{"type":"Point","coordinates":[9.2384924,45.5269796]},"properties":{"telecom":"data_center","name":"Sala server"}},
+{"type":"Feature","id":"a2","geometry":{"type":"MultiPolygon","coordinates":[[[[9.2,45.5],[9.2064154,45.5],[9.2064154,45.5044966],[9.2,45.5044966],[9.2,45.5]]]]},"properties":{"landuse":"industrial","industrial":"data_centre","name":"Campus A"}},
+{"type":"Feature","id":"a4","geometry":{"type":"MultiPolygon","coordinates":[[[[9.2006415,45.5004497],[9.2019246,45.5004497],[9.2019246,45.501349],[9.2006415,45.501349],[9.2006415,45.5004497]]]]},"properties":{"building":"data_center","telecom":"data_center","name":"A1","operator":"Op"}},
+{"type":"Feature","id":"a6","geometry":{"type":"MultiPolygon","coordinates":[[[[9.2038492,45.502698],[9.2051323,45.502698],[9.2051323,45.5035973],[9.2038492,45.5035973],[9.2038492,45.502698]]]]},"properties":{"building":"data_center","building:levels":"2","name":"A2"}},
+{"type":"Feature","id":"a12","geometry":{"type":"MultiPolygon","coordinates":[[[[9.2256616,45.5],[9.2295108,45.5],[9.2295108,45.502698],[9.2256616,45.502698],[9.2256616,45.5]]]]},"properties":{"landuse":"industrial","industrial":"data_centre","name":"Campus B"}},
+{"type":"Feature","id":"a15","geometry":{"type":"MultiPolygon","coordinates":[[[[9.2641539,45.5],[9.2667201,45.5],[9.2667201,45.5017986],[9.2641539,45.5017986],[9.2641539,45.5]],[[9.2647955,45.5004497],[9.2647955,45.501349],[9.2660785,45.501349],[9.2660785,45.5004497],[9.2647955,45.5004497]]]]},"properties":{"building":"data_center","name":"C"}}
+]}

@@ -3,11 +3,13 @@
     python -m pipeline.run --country IT --national-mw 609
     python -m pipeline.run --country IT --national-mw 609 --verify --verify-from 2018-07-01 --verify-to 2026-12-01
     python -m pipeline.run --country IT --overpass-json dump.json     # senza rete, da un export Overpass
+    python -m pipeline.run --country IT --osm-geojson dc.geojson --osm-date 2026-12-15   # da un estratto filtrato con osmium
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -16,19 +18,29 @@ from .config import COMBUSTION_SOURCES, DATA_LICENSE, ONSITE_MAX_DISTANCE_M, REN
 from .estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
 
 
 def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: Path | None = None,
         with_verify: bool = False, verify_from: str | None = None, verify_to: str | None = None,
-        no2_top: int = 25, rules: verify.Rules | None = None) -> dict:
+        no2_top: int = 25, rules: verify.Rules | None = None,
+        osm_geojson: Path | None = None, osm_date: str | None = None) -> dict:
     country = country.upper()
     if not osm.ISO2_RE.match(country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
     a, rules = Assumptions(), rules or verify.Rules()
-    raw = json.loads(overpass_json.read_text(encoding="utf-8")) if overpass_json else osm.fetch(country)
-    sites, meta = osm.parse(raw)
-    generators = osm.parse_generators(raw)
+    if overpass_json and osm_geojson:
+        raise SystemExit("--overpass-json e --osm-geojson sono alternativi: indicane uno solo")
+    if osm_geojson:
+        raw = json.loads(osm_geojson.read_text(encoding="utf-8"))
+        sites, meta = osm.parse_geojson(raw)
+        generators = osm.parse_generators_geojson(raw)
+        meta["osm_timestamp"] = osm_date  # data dell'estratto, osmium non la scrive nel GeoJSON
+    else:
+        raw = json.loads(overpass_json.read_text(encoding="utf-8")) if overpass_json else osm.fetch(country)
+        sites, meta = osm.parse(raw)
+        generators = osm.parse_generators(raw)
     meta["onsite_generators"] = {
         "osm_objects": len(generators),
         "attached": osm.attach_generation(sites, generators, ONSITE_MAX_DISTANCE_M, COMBUSTION_SOURCES, RENEWABLE_SOURCES),
@@ -71,7 +83,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         "verification": verification,
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
-                                national_mw is not None, verification),
+                                national_mw is not None, verification, meta.get("osm_input", "overpass")),
         "license": DATA_LICENSE,
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
@@ -83,9 +95,13 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     return summary
 
 
-def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrated: bool, verification: dict) -> list[dict]:
+def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrated: bool, verification: dict,
+                 osm_input: str = "overpass") -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
-    out = [{**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None},
+    osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
+    if osm_input == "osmium":
+        osm_src["name"] = "OpenStreetMap, estratto filtrato con osmium"
+    out = [osm_src,
            {**SOURCES["carbon_intensity"], "read_at": carbon_read_at}]
     if calibrated:
         out.append(dict(SOURCES["national_it_mw"]))
@@ -99,14 +115,20 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Stima le emissioni dei data center di un paese")
     p.add_argument("--country", required=True, help="ISO 3166-1 alpha-2, es. IT")
     p.add_argument("--national-mw", type=float, help="Potenza IT installata nazionale (MW) per la calibrazione")
-    p.add_argument("--overpass-json", type=Path, help="Risposta Overpass già salvata, per lavorare senza rete")
+    src = p.add_mutually_exclusive_group()
+    src.add_argument("--overpass-json", type=Path, help="Risposta Overpass già salvata, per lavorare senza rete")
+    src.add_argument("--osm-geojson", type=Path, help="GeoJSON esportato da osmium da un estratto OSM (vedi README)")
+    p.add_argument("--osm-date", help="Data dell'estratto OSM letto con --osm-geojson, es. 2026-12-15")
     p.add_argument("--out", type=Path, default=ROOT / "data")
     p.add_argument("--verify", action="store_true", help="Verifica satellitare Sentinel-2 e Sentinel-5P (richiede credenziali CDSE)")
     p.add_argument("--verify-from", help="Inizio del periodo osservato, es. 2018-07-01")
     p.add_argument("--verify-to", help="Fine del periodo osservato")
     p.add_argument("--no2-top", type=int, default=25, help="Numero massimo di siti osservati con Sentinel-5P")
     args = p.parse_args()
-    s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to, args.no2_top)
+    if args.osm_date and not DATE_RE.match(args.osm_date):
+        raise SystemExit("--osm-date va scritta AAAA-MM-GG")
+    s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to,
+            args.no2_top, osm_geojson=args.osm_geojson, osm_date=args.osm_date)
     t = s["total_mtco2_y"]
     print(f'{s["country"]}: {s["sites"]} siti, {s["total_it_mw"]["central"]} MW IT, '
           f'{t["central"]} MtCO2/anno (forbice {t["low"]}-{t["high"]}), k={s["calibration_factor_k"]}')
