@@ -198,7 +198,7 @@ A first real reading attempt on 12 December 2026, made from a browser, had faile
 
 Colours, spacing, radii and type scale are CSS properties defined once in `:root`, in `web/style.css`. The page writes no colours in JavaScript: `app.js` also reads the colour of each status from the stylesheet, so there is a single source. Fonts are the system ones, so there is no font file to serve or license.
 
-The dark theme follows the system setting (`prefers-color-scheme`). The dark tokens apply, the map background switches to Protomaps' dark greyscale variant, and MapLibre's controls, attribution and popups follow the theme. If the setting changes with the page open, the map is redrawn. Contrast is calculated with the WCAG formula for both themes: at least 4.5:1 for text and at least 3:1 for status symbols and control borders. Divider lines are decorative and stay lighter.
+The dark theme follows the system setting (`prefers-color-scheme`). The dark tokens apply, the map background switches to Protomaps' dark greyscale variant, and MapLibre's controls and attribution follow the theme. If the setting changes with the page open, the map is redrawn. Contrast is calculated with the WCAG formula for both themes: at least 4.5:1 for text and at least 3:1 for status symbols and control borders. Divider lines are decorative and stay lighter.
 
 Each class can be recognised without colour too, from the shape of the circle, on the map and in the legend:
 
@@ -210,6 +210,23 @@ Each class can be recognised without colour too, from the shape of the circle, o
 The panel starts with the headline number, its range next to it and a line reminding that it is an estimate. Then come the facts, each with its range or label, then the legend. Long texts on method, calibration and sources are in collapsible sections. Loading, no data and error each have a box in the panel; on error there is a "Retry" button. On narrow screens the map takes the full height and the panel becomes a bottom sheet: closed, it shows country, number and range; open, it shows the rest. Map controls and attribution always stay above the sheet.
 
 Checked on 16 December 2026 with headless Chromium (Playwright), on desktop 1280×800 and mobile 390×844, in both themes and in greyscale. The check-status scheme was tried on data with synthetic statuses, because the satellite check has not been run yet.
+
+### Site card
+
+Clicking a circle opens the site card: next to the panel on wide screens, as a bottom sheet on narrow ones. If needed the map moves the site into the part the card does not cover, and marks it with a double light and dark ring, visible on any background. The card shows:
+
+- name, operator, mapping type and floor area; name and operator come from OpenStreetMap and enter the page only as text;
+- estimated emissions and IT power, each with its range drawn: the bar runs from the low to the high value and the tick marks the central one, so it shows on which side the range is wider;
+- reliability of the estimate and check status as labels, with the same symbol as the legend and a line saying what they mean;
+- estimated consumption, on-site generation mapped in OSM and the related warnings;
+- "What the satellite saw": outcome and reason of the two checks, and the fixed sentence that the satellite checks the ingredients of the estimate and does not measure the site's emissions;
+- the link to OpenStreetMap, shown only if it has the form `https://www.openstreetmap.org/node|way|relation/<number>`.
+
+The chosen site is written into the address, for example `#paese=IT&sito=way/945724439`: the link can be shared and reopens the card on load, and the browser's Back button closes it. An identifier that does not exist in the data, or a different country, opens nothing and the address is cleaned.
+
+With the keyboard: with focus on the map the arrow keys move it and Enter opens the card of the visible site nearest the centre. On opening, focus goes to the card title; Esc or the close button closes it and focus returns where it was, usually the map. The site list of issue #18 will give full keyboard and screen reader access.
+
+Checked on 16 December 2026 with headless Chromium (Playwright), on desktop and mobile, in both themes and in greyscale, with a site whose name and operator contain HTML tags and scripts: they stay text and no element is created.
 
 ### Languages
 

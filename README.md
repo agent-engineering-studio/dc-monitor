@@ -4,7 +4,6 @@
 
 Prototipo di un sito che mappa i data center su OpenStreetMap e ne stima le emissioni, con i dati Copernicus come livello di verifica. Paese pilota: Italia. La struttura è per paese, quindi si estende al mondo ripetendo la stessa esecuzione.
 
-
 ## Obiettivo del progetto
 
 Rendere verificabili le stime dei consumi elettrici e delle emissioni associate ai data center, a partire dall’Italia. Ogni numero deve poter essere ricondotto a una fonte, a un perimetro e a ipotesi dichiarate. Il [manifesto di dc-monitor](MANIFESTO.md) ([English](MANIFESTO.en.md)) spiega gli impegni del progetto e il primo traguardo del pilota.
@@ -197,7 +196,7 @@ Un primo tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, e
 
 Colori, spaziature, raggi e scala tipografica sono proprietà CSS definite una sola volta in `:root`, in `web/style.css`. La pagina non scrive colori nel codice JavaScript: `app.js` legge dal foglio di stile anche il colore di ogni stato, così la fonte resta una sola. I caratteri sono quelli di sistema, quindi non c'è nessun file di font da servire o da licenziare.
 
-Il tema scuro segue l'impostazione del sistema (`prefers-color-scheme`). Valgono i token scuri, lo sfondo della mappa passa alla variante scura in scala di grigi di Protomaps, e controlli, attribuzione e popup di MapLibre seguono il tema. Se l'impostazione cambia con la pagina aperta, la mappa si ridisegna. Il contrasto è calcolato con la formula WCAG per entrambi i temi: almeno 4,5:1 per i testi e almeno 3:1 per i simboli degli stati e per i bordi dei controlli. Le linee di separazione sono decorative e restano più chiare.
+Il tema scuro segue l'impostazione del sistema (`prefers-color-scheme`). Valgono i token scuri, lo sfondo della mappa passa alla variante scura in scala di grigi di Protomaps, e controlli e attribuzione di MapLibre seguono il tema. Se l'impostazione cambia con la pagina aperta, la mappa si ridisegna. Il contrasto è calcolato con la formula WCAG per entrambi i temi: almeno 4,5:1 per i testi e almeno 3:1 per i simboli degli stati e per i bordi dei controlli. Le linee di separazione sono decorative e restano più chiare.
 
 Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mappa e nella legenda:
 
@@ -209,6 +208,23 @@ Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mapp
 Il pannello parte dal numero principale con la forbice accanto e una riga che ricorda che è una stima. Seguono i fatti, ciascuno con la sua forbice o con la sua etichetta, poi la legenda. I testi lunghi su metodo, calibrazione e fonti sono in sezioni richiudibili. Caricamento, assenza di dati ed errore hanno ciascuno un riquadro nel pannello; in caso di errore c'è il pulsante «Riprova». Su schermo stretto la mappa occupa tutta l'altezza e il pannello diventa un foglio dal basso: chiuso mostra paese, numero e forbice, aperto mostra il resto. I controlli della mappa e l'attribuzione restano sempre sopra il foglio.
 
 Controllato il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su desktop 1280×800 e su mobile 390×844, nei due temi e in scala di grigi. Lo schema degli stati di verifica è stato provato su dati con stati sintetici, perché la verifica satellitare non è ancora stata eseguita.
+
+### Scheda del sito
+
+Il clic su un cerchio apre la scheda del sito: accanto al pannello su schermo largo, come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte che la scheda non copre, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. Nella scheda:
+
+- nome, operatore, tipo di mappatura e superficie; nome e operatore arrivano da OpenStreetMap ed entrano solo come testo;
+- emissioni stimate e potenza IT, ciascuna con la forbice disegnata: la barra va dal valore basso al valore alto e la tacca segna il centrale, così si vede da che parte la forbice è più larga;
+- affidabilità della stima e stato di verifica come etichette, con lo stesso simbolo della legenda e una riga che dice che cosa significano;
+- consumo stimato, generazione in loco mappata in OSM e le relative avvertenze;
+- «Che cosa ha visto il satellite»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla gli ingredienti della stima, non misura le emissioni del sito;
+- il link a OpenStreetMap, mostrato solo se ha la forma `https://www.openstreetmap.org/node|way|relation/<numero>`.
+
+Il sito scelto si scrive nell'indirizzo, per esempio `#paese=IT&sito=way/945724439`: il link si può condividere e riapre la scheda al caricamento, e il tasto Indietro del browser la chiude. Un identificativo che non esiste nei dati, o un paese diverso, non apre nulla e l'indirizzo viene ripulito.
+
+Da tastiera: con il fuoco sulla mappa le frecce la spostano e Invio apre la scheda del sito visibile più vicino al centro. All'apertura il fuoco va sul titolo della scheda; Esc o il pulsante di chiusura la chiudono e il fuoco torna dove era, di solito la mappa. L'elenco dei siti della issue #18 darà un accesso completo da tastiera e da lettore di schermo.
+
+Controllata il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su desktop e su mobile, nei due temi e in scala di grigi, con un sito il cui nome e operatore contengono marcatori HTML e script: restano testo, nessun elemento viene creato.
 
 ### Lingue
 

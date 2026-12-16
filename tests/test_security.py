@@ -168,3 +168,18 @@ def test_dictionaries_never_claim_that_emissions_are_confirmed_or_measured():
             for m in re.finditer(r"conferm|misur|confirm|measur", v.lower()):
                 before = v.lower()[max(0, m.start() - 40):m.start()]
                 assert any(n in before for n in negations[lang]), (lang, k, v)
+
+
+# ---------- scheda del sito (issue #17) ----------
+
+def test_site_card_replaces_popup_and_keeps_link_check():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "Popup(" not in js and "setHTML" not in js                    # niente popup di MapLibre
+    assert 'id="card"' in html and 'role="dialog"' in html and 'aria-labelledby="card-title"' in html
+    # il link a OpenStreetMap si mostra solo con la forma attesa, come prima
+    assert r"/^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(p.osm_url)" in js
+    # dall'indirizzo si accettano solo id OSM o id brevi alfanumerici: niente testo arbitrario
+    assert r"/^(node|way|relation)\/(\d+)$/" in js and r"/^[a-z]\w{0,40}$/" in js
+    # nome e operatore del sito entrano come testo
+    assert '$("card-title").textContent = p.name' in js and '$("card-operator").textContent = p.operator' in js
