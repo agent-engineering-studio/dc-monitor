@@ -13,12 +13,13 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, carbon, osm, s5p, verify
-from .config import COMBUSTION_SOURCES, DATA_LICENSE, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
+from . import ai, analysis, carbon, declared, osm, s5p, verify
+from .config import COMBUSTION_SOURCES, DATA_LICENSE, DECLARED, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
 BOUNDARIES = Path(__file__).resolve().parent / "boundaries"
+DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
 
@@ -26,7 +27,8 @@ STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
 def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: Path | None = None,
         with_verify: bool = False, verify_from: str | None = None, verify_to: str | None = None,
         no2_top: int = 25, rules: verify.Rules | None = None,
-        osm_geojson: Path | None = None, osm_date: str | None = None) -> dict:
+        osm_geojson: Path | None = None, osm_date: str | None = None,
+        declared_file: Path | None = DECLARED_FILE) -> dict:
     country = country.upper()
     if not osm.ISO2_RE.match(country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
@@ -53,6 +55,11 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         print(f"ATTENZIONE: nessun data center trovato in OSM per {country}: la mappa sarà vuota.")
     ci, ci_year = carbon.carbon_intensity(country, out_dir / "cache")
 
+    # Potenze dichiarate (issue #5): solo i dati idonei sostituiscono la stima, gli altri restano con il motivo.
+    rows = declared.parse(declared_file.read_text(encoding="utf-8")) if declared_file and declared_file.is_file() else []
+    per_site, unmatched = declared.attach({s.osm_id: s.kind for s in sites}, rows, DECLARED["reference_date"],
+                                          DECLARED["max_age_days"])
+
     verification, refuted = {"performed": False}, set()
     if with_verify:
         if not (verify_from and verify_to):
@@ -61,7 +68,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         # 1. Sentinel-2 prima della stima: un sito smentito non deve ricevere potenza.
         buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules)
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
-        features, summary = estimate(sites, ci, a, national_mw, excluded=refuted)
+        features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
                                buildings, verify_from, verify_to, rules, top=no2_top)
@@ -75,7 +82,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
         verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict()}
     else:
-        features, summary = estimate(sites, ci, a, national_mw)
+        features, summary = estimate(sites, ci, a, national_mw, declared=per_site)
 
     # Confini per gli aggregati per regione: solo se c'è il file del paese (vedi pipeline/boundaries).
     regions_file = BOUNDARIES / f"regions_{country}.geojson"
@@ -93,10 +100,14 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         "carbon_intensity_g_kwh": ci, "carbon_intensity_year": ci_year,
         **meta, **summary,
         "verification": verification,
+        "declared_power": {**summary["declared_power"], "reference_date": DECLARED["reference_date"],
+                           "rows": len(rows), "unmatched": unmatched,
+                           "excluded": [{"osm_id": i, "reason": d["reason"], "source_url": d["source_url"]}
+                                        for i, d in sorted(per_site.items()) if d["status"] == "excluded"]},
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_mw is not None, verification, meta.get("osm_input", "overpass"),
-                                regions=regions is not None),
+                                regions=regions is not None, declared_used=summary["declared_power"]["sites_used"] > 0),
         "license": DATA_LICENSE,
         "ai": ai_budget.to_dict(ai_on),
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
@@ -108,7 +119,8 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     # Analisi dei risultati (issue #22), con il confronto con i siti dell'esecuzione precedente se il file c'è.
     previous_file = out_dir / f"sites_{country}.geojson"
     previous = json.loads(previous_file.read_text(encoding="utf-8")) if previous_file.is_file() else None
-    report = analysis.analyse(sites, features, summary, a, ci, national_mw, frozenset(refuted), regions, previous)
+    report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),
+                              declared=per_site, regions=regions, previous=previous)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
     (out_dir / f"analysis_{country}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     collection = {"type": "FeatureCollection", "license": DATA_LICENSE, "sources": summary["sources"], "features": features}
@@ -118,7 +130,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
 
 
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrated: bool, verification: dict,
-                 osm_input: str = "overpass", regions: bool = False) -> list[dict]:
+                 osm_input: str = "overpass", regions: bool = False, declared_used: bool = False) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
     if osm_input == "osmium":
@@ -134,6 +146,8 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, calibrat
                     "attribution_en": f'{SOURCES["copernicus"]["attribution_en"]} ({verification["from"][:4]}-{verification["to"][:4]})'})
     if regions:
         out.append(dict(SOURCES["boundaries"]))
+    if declared_used:
+        out.append(dict(SOURCES["declared_power"]))
     return out
 
 

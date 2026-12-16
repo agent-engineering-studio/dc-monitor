@@ -42,6 +42,18 @@ class Assumptions:
 
 HOURS_PER_YEAR = 8760
 
+# Potenze IT dichiarate dagli operatori (issue #5), in data_reference/declared_power.csv.
+DECLARED = {
+    # Data di riferimento dello scenario: quella del totale nazionale di calibrazione (609 MW installati
+    # a fine 2025). Un dato dichiarato vale solo se descrive la potenza installata a questa data.
+    "reference_date": "2025-12-31",
+    # Un dato riferito a più di un anno prima della data dello scenario non descrive più il sito.
+    "max_age_days": 366,
+    # Forbice attorno a una potenza dichiarata idonea: ±10%, per arrotondamenti e differenze di
+    # definizione fra operatori (per esempio potenza IT nominale o utilizzabile).
+    "range": 0.10,
+}
+
 # Generazione in loco (issue #6). Un generatore o un impianto OSM viene associato al data center
 # che lo contiene oppure, se è fuori, al sito il cui perimetro è più vicino entro questa distanza.
 ONSITE_MAX_DISTANCE_M = 300.0
@@ -116,6 +128,13 @@ SOURCES = {
         "license": "dato citato, fornito a mano", "license_en": "cited figure, entered by hand", "license_url": "",
         "attribution": "Politecnico di Milano, Osservatorio Data Center", "url": "https://www.osservatori.net/",
         "read_at": "2026-12-12",
+    },
+    "declared_power": {
+        "name": "Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv)",
+        "name_en": "IT power declared by operators, one public source per site (data_reference/declared_power.csv)",
+        "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
+        "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
+        "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
     },
     "boundaries": {
         "name": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (confini usati per gli aggregati per regione)",

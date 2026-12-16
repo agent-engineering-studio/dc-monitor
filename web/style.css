@@ -28,6 +28,7 @@
   --st-non-verificabile: #6f767d;
 
   /* affidabilità della stima */
+  --cf-alta: #5b3f8c;
   --cf-media: #1b6a86;
   --cf-bassa: #9a6408;
   --cf-molto-bassa: #6f767d;
@@ -62,6 +63,7 @@
     --st-smentito: #d3d8dd;
     --st-non-verificabile: #8f99a2;
 
+    --cf-alta: #c2a6f5;
     --cf-media: #5fb6d4;
     --cf-bassa: #e3aa3e;
     --cf-molto-bassa: #8f99a2;
@@ -290,6 +292,7 @@ input[type="search"] {
 .card-facts .sub { font-weight: 400; }
 .card .note { margin: var(--s-2) 0 0; font-size: var(--t-xs); color: var(--muted); }
 .card .note.strong { color: var(--ink); font-weight: 600; }
+.card-quote { margin: var(--s-2) 0 0; padding: 6px 10px; border-left: 3px solid var(--line-strong); font-size: var(--t-sm); color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
 .card-link { margin: var(--s-4) 0 0; font-size: var(--t-sm); }
 
 .sheet-toggle { display: none; }

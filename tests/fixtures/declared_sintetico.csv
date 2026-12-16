@@ -1,0 +1,9 @@
+# Fixture SINTETICA per i test della issue #5: nessuna riga è un dato reale di Noviglio o di altri siti.
+osm_id,it_mw,power_kind,value_type,perimeter,pue,reference_date,published_date,source_url,source_title,quote,read_at,note
+w945724439,20,it,installata,fase,,2025-12-31,2026-02-01,https://example.org/fase1,Prova,fase 1,2026-12-16,una sola fase usata per il campus
+w945724439,60,elettrica,installata,campus,,2025-12-31,2026-02-01,https://example.org/elettrica,Prova,elettrica,2026-12-16,potenza elettrica
+w945724439,40,it,autorizzata,campus,,2025-12-31,2026-02-01,https://example.org/autorizzata,Prova,autorizzata,2026-12-16,autorizzata
+w945724439,35,it,installata,campus,,2026-06-30,2026-07-01,https://example.org/dopo,Prova,dopo,2026-12-16,data successiva allo scenario
+w945724439,35,it,installata,campus,,,2026-07-01,https://example.org/senza-data,Prova,senza data,2026-12-16,fonte senza data di riferimento
+w945724439,30,it,installata,campus,1.3,2025-12-31,2026-02-01,https://example.org/installata,Prova,30 MW IT installati,2026-12-16,controllo positivo sintetico
+w1,5,it,installata,edificio,,2025-12-31,2026-02-01,https://example.org/altro,Prova,altro,2026-12-16,sito che non esiste nei dati

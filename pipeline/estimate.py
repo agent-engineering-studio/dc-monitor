@@ -4,7 +4,7 @@ emissioni (tCO2/anno) = potenza IT (MW) × fattore di carico × PUE × 8760 h ×
 """
 from __future__ import annotations
 
-from .config import HOURS_PER_YEAR, Assumptions, Range
+from .config import DECLARED, HOURS_PER_YEAR, Assumptions, Range
 from .osm import Site
 
 CONFIDENCE = {"building": "media", "campus": "bassa", "point": "molto bassa"}
@@ -22,11 +22,13 @@ def raw_power_mw(site: Site, a: Assumptions) -> Range:
     return a.density_kw_m2.scale(floor_m2 / 1000)  # kW -> MW
 
 
-def energy_mwh(power_mw: Range, a: Assumptions) -> Range:
+def energy_mwh(power_mw: Range, a: Assumptions, pue: float | None = None) -> Range:
+    """Energia annua. Con un PUE dichiarato dal sito si usa quello al posto della forbice ipotizzata."""
+    p = Range(pue, pue, pue) if pue else a.pue
     return Range(
-        power_mw.low * a.load_factor.low * a.pue.low * HOURS_PER_YEAR,
-        power_mw.central * a.load_factor.central * a.pue.central * HOURS_PER_YEAR,
-        power_mw.high * a.load_factor.high * a.pue.high * HOURS_PER_YEAR,
+        power_mw.low * a.load_factor.low * p.low * HOURS_PER_YEAR,
+        power_mw.central * a.load_factor.central * p.central * HOURS_PER_YEAR,
+        power_mw.high * a.load_factor.high * p.high * HOURS_PER_YEAR,
     )
 
 
@@ -34,8 +36,15 @@ def emissions_tco2(mwh: Range, ci_g_kwh: float) -> Range:
     return mwh.scale(ci_g_kwh / 1000)
 
 
-def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions) -> dict:
-    mwh = energy_mwh(p, a)
+def declared_range(mw: float) -> Range:
+    """Forbice attorno a una potenza dichiarata idonea: stretta, perché il valore è documentato."""
+    d = DECLARED["range"]
+    return Range(mw * (1 - d), mw, mw * (1 + d))
+
+
+def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict | None = None) -> dict:
+    used = declared is not None and declared["status"] == "used"
+    mwh = energy_mwh(p, a, declared["pue"] if used else None)
     return {
         "type": "Feature",
         "geometry": {"type": "Point", "coordinates": [round(s.lon, 6), round(s.lat, 6)]},
@@ -43,41 +52,69 @@ def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions) -> dict:
             "id": s.osm_id, "name": s.name, "operator": s.operator, "kind": s.kind,
             "footprint_m2": round(s.footprint_m2), "levels": s.levels,
             "it_mw": p.round(3), "mwh_y": mwh.round(0), "tco2_y": emissions_tco2(mwh, ci_g_kwh).round(0),
-            "confidence": CONFIDENCE[s.kind], "osm_url": s.osm_url,
+            "confidence": "alta" if used else CONFIDENCE[s.kind], "osm_url": s.osm_url,
             "onsite_generation": s.onsite,
+            "declared": declared,
         },
     }
 
 
+def total_energy(powers: dict[str, Range], pues: dict[str, float | None], a: Assumptions, calibrated: bool) -> Range:
+    """Energia totale con la regola nazionale, sito per sito per rispettare i PUE dichiarati.
+
+    Con la calibrazione la potenza di ogni sito vale come dato (valore centrale) e la forbice viene solo
+    da carico e PUE; senza, contano anche i valori bassi e alti della potenza.
+    """
+    lo = ce = hi = 0.0
+    for i, p in powers.items():
+        q = Range(p.central, p.central, p.central) if calibrated else p
+        e = energy_mwh(q, a, pues.get(i))
+        lo, ce, hi = lo + e.low, ce + e.central, hi + e.high
+    return Range(lo, ce, hi)
+
+
 def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw: float | None = None,
-             excluded: frozenset[str] | set[str] = frozenset()) -> tuple[list[dict], dict]:
+             excluded: frozenset[str] | set[str] = frozenset(), declared: dict | None = None) -> tuple[list[dict], dict]:
     """Stima per sito e totale nazionale.
 
-    Se è noto il totale nazionale di potenza IT (national_it_mw), le stime centrali
-    dei siti vengono riscalate perché la loro somma coincida con quel totale: OSM
-    decide allora solo come la potenza si RIPARTISCE tra i siti. Il fattore k
-    riportato nel riepilogo misura quanto le densità ipotizzate si discostano.
+    I siti con una potenza dichiarata idonea (issue #5) usano quel valore, con una forbice stretta.
+    Se è noto il totale nazionale di potenza IT (national_it_mw), la quota residua (totale meno i
+    dichiarati) si ripartisce fra gli altri siti in proporzione alla stima geometrica: OSM decide
+    allora solo come il residuo si RIPARTISCE. I dichiarati non si riscalano mai. Se superano il
+    totale nazionale, gli altri restano alla stima geometrica e il riepilogo segnala l'incoerenza.
 
-    I siti in `excluded` (smentiti dal satellite) restano in elenco a zero e non
-    partecipano né alla somma né alla ripartizione.
+    I siti in `excluded` (smentiti dal satellite) restano in elenco a zero e non partecipano né alla
+    somma né alla ripartizione.
     """
+    declared = declared or {}
     active = [s for s in sites if s.osm_id not in excluded]
+    fixed = {s.osm_id: declared_range(declared[s.osm_id]["it_mw"]) for s in active
+             if declared.get(s.osm_id, {}).get("status") == "used"}
     raw = {s.osm_id: raw_power_mw(s, a) for s in active}
     raw_total = sum(p.central for p in raw.values())
-    k = national_it_mw / raw_total if national_it_mw and raw_total > 0 else 1.0
-    features = [feature(s, raw[s.osm_id].scale(k) if s.osm_id in raw else ZERO, ci_g_kwh, a) for s in sites]
+    raw_others = sum(p.central for i, p in raw.items() if i not in fixed)
+    declared_mw = sum(p.central for p in fixed.values())
+    incoherent = bool(national_it_mw) and declared_mw > national_it_mw
+    residual = national_it_mw - declared_mw if national_it_mw else None
+    k = residual / raw_others if national_it_mw and not incoherent and raw_others > 0 else 1.0
+    powers = {s.osm_id: fixed.get(s.osm_id) or raw[s.osm_id].scale(k) for s in active}
+    features = [feature(s, powers.get(s.osm_id, ZERO), ci_g_kwh, a, declared.get(s.osm_id)) for s in sites]
 
-    # Totale nazionale: con calibrazione la potenza è un dato, l'incertezza resta su carico e PUE.
-    if national_it_mw:
-        total_p = Range(national_it_mw, national_it_mw, national_it_mw)
-    else:
-        total_p = Range(sum(p.low for p in raw.values()), raw_total, sum(p.high for p in raw.values()))
-    total_mwh = energy_mwh(total_p, a)
+    # Totale: con calibrazione la potenza è un dato, l'incertezza resta su carico e PUE.
+    calibrated = bool(national_it_mw)
+    central = sum(p.central for p in powers.values())
+    total_p = Range(central, central, central) if calibrated else Range(
+        sum(p.low for p in powers.values()), central, sum(p.high for p in powers.values()))
+    pues = {i: declared[i]["pue"] for i in fixed}
+    total_mwh = total_energy(powers, pues, a, calibrated)
     summary = {
         "sites_by_kind": {kd: sum(1 for s in sites if s.kind == kd) for kd in ("building", "campus", "point")},
         "raw_it_mw_from_geometry": round(raw_total, 1),
         "national_it_mw_reference": national_it_mw,
         "calibration_factor_k": round(k, 3),
+        "declared_power": {"sites_used": len(fixed), "it_mw": round(declared_mw, 1),
+                           "residual_it_mw": None if residual is None else round(residual, 1),
+                           "exceeds_national_total": incoherent},
         "total_it_mw": total_p.round(1),
         "total_twh_y": total_mwh.scale(1e-6).round(2),
         "total_mtco2_y": emissions_tco2(total_mwh, ci_g_kwh).scale(1e-6).round(2),
