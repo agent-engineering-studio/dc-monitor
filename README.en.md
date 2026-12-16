@@ -60,7 +60,19 @@ A site with an eligible figure has **high** reliability: it uses the declared va
 
 An ineligible figure replaces nothing: the site stays an exploratory estimate, never a zero, and the card shows the source with the reason for the exclusion. The summary lists the excluded figures with their reason and the rows that match no site.
 
-Today the file holds a single figure, and it is excluded. For the Noviglio campus (way 945724439), which the estimate puts at about 116 MW IT, Compass's press release of 8 August 2022, read on 16 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023": a project target for the whole campus, not the power installed at the end of 2025. No installed power of the largest Italian sites is documented yet with perimeter and date; issue #20 will look for sources with the help of a model, and each row will go in only after a person has checked it.
+Today the file holds a single figure, and it is excluded. For the Noviglio campus (way 945724439), which the estimate puts at about 116 MW IT, Compass's press release of 8 August 2022, read on 16 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023": a project target for the whole campus, not the power installed at the end of 2025. No installed power of the largest Italian sites is documented yet with perimeter and date; sources can be read with the help of a model (below), and each row goes in only after a person has checked it.
+
+### Proposals read by a model
+
+Finding and reading sources is the slow part of the declared power table. A model can read a document and propose the row (issue #20), under the rules of "Where AI comes in, and where it does not":
+
+    python -m pipeline.propose_power --site way/945724439 --source https://address/of/the/source
+    python -m pipeline.propose_power --site way/945724439 --source document.txt --source-url https://address/of/the/source
+
+- A person chooses the source: the command reads a single document, with a single request, HTML pages or text. A PDF must first be saved as text. Documents are downloaded within the terms of the site that publishes them.
+- For each power the model reports number and unit, whether it is IT, electrical, total campus power or not stated, the type of value, the perimeter, the date and any PUE, with the sentence copied verbatim.
+- A pure function discards the proposal if the quote does not appear in the document or the number does not appear in the quote. If the power is not stated as IT, or is in MVA, the proposal is "ambigua" (ambiguous): it is written without an MW value and not converted. A date written only as a year stays empty.
+- Proposals go to `data_reference/proposed_power.csv` with URL, read date, quote, model and prompt version. The estimate does not read that file: a person opens the source and copies the correct rows into `declared_power.csv`, in a pull request, where the eligibility rules apply as for any other figure.
 
 ## On-site generation mapped in OSM
 
@@ -157,7 +169,7 @@ Anyone who finds an error reports it with the form `.github/ISSUE_TEMPLATE/segna
 
 The rule is that the model proposes and a person approves. A language model can produce a plausible and wrong number, so it decides nothing: the estimation engine in `pipeline/estimate.py` stays deterministic and no value produced by a model enters it without a cited source and a person's approval.
 
-The common base is in `pipeline/ai.py` and serves the issues that read sources and write texts (#20, #21, #23). Today no pipeline step uses it yet.
+The common base is in `pipeline/ai.py` and serves the issues that read sources and write texts (#20, #21, #23). The power proposals command uses it (see "Proposals read by a model"); the estimation pipeline does not.
 
 - Provider and model are in `AI` in `pipeline/config.py`: Claude through the Anthropic API, model `claude-opus-5-5`, with a cap of 50 requests per run. If the main model declines a request, the service retries it on a fallback model within the same call (the `fallbacks` parameter); the model that actually answered is recorded in the provenance.
 - The key is read from `ANTHROPIC_API_KEY` in the environment and must never be written in tracked files. Without a key the assisted steps are skipped with a message and the pipeline produces the same files: a test compares the sites file with and without a key.

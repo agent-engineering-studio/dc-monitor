@@ -1,0 +1,15 @@
+{
+  "_nota": "Risposta costruita sul formato documentato della Messages API, non registrata da una chiamata reale (issue #20): sostituire con una risposta osservata alla prima esecuzione.",
+  "model": "claude-opus-5-5",
+  "stop_reason": "end_turn",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"figures\": [{\"value\": 24, \"unit\": \"MW\", \"power_kind\": \"it\", \"value_type\": \"installata\", \"perimeter\": \"campus\", \"reference_date\": \"2025-12-31\", \"pue\": 1.25, \"pue_quote\": \"Nel 2025 il campus ha registrato un PUE medio di 1,25.\", \"quote\": \"Al 31 dicembre 2025 il campus di Comune Immaginario ha una potenza IT installata di 24 MW, distribuita su tre edifici.\"}, {\"value\": 60, \"unit\": \"MW\", \"power_kind\": \"it\", \"value_type\": \"a_regime\", \"perimeter\": \"campus\", \"reference_date\": \"2029\", \"pue\": null, \"pue_quote\": null, \"quote\": \"Il piano prevede di arrivare a 60 MW IT a regime entro il 2029.\"}]}"
+    }
+  ],
+  "usage": {
+    "input_tokens": 900,
+    "output_tokens": 160
+  }
+}
