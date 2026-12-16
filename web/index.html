@@ -2,63 +2,93 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Data center e emissioni</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <aside id="panel">
-    <header>
+<body class="is-loading">
+  <aside id="panel" aria-label="Riepilogo del paese">
+    <button id="sheet-toggle" class="sheet-toggle" type="button" aria-controls="panel-body" aria-expanded="false">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <span class="sheet-label">Mostra i dettagli</span>
+    </button>
+
+    <header class="panel-head">
       <h1>Data center e emissioni</h1>
-      <label for="country">Paese</label>
-      <select id="country"></select>
+      <div class="field">
+        <label for="country">Paese</label>
+        <select id="country"></select>
+      </div>
     </header>
 
-    <section id="headline" aria-live="polite">
-      <p class="kicker">Emissioni stimate da consumo elettrico</p>
-      <p class="big"><span id="mt">–</span> <small>Mt CO₂ / anno</small></p>
-      <p class="range">forbice <span id="mt-range">–</span></p>
-    </section>
-
-    <dl id="facts">
-      <div><dt>Siti mappati</dt><dd id="f-sites">–</dd></div>
-      <div><dt>Potenza IT</dt><dd id="f-mw">–</dd></div>
-      <div><dt>Consumo elettrico</dt><dd id="f-twh">–</dd></div>
-      <div><dt>Intensità della rete</dt><dd id="f-ci">–</dd></div>
-    </dl>
-
-    <section>
-      <h2>Come leggere la mappa</h2>
-      <div id="colorby-box" hidden>
-        <label for="colorby">Colora i siti per</label>
-        <select id="colorby">
-          <option value="verification">Stato di verifica satellitare</option>
-          <option value="confidence">Affidabilità della stima</option>
-        </select>
+    <div id="state" class="state" role="status" aria-live="polite" hidden>
+      <span class="state-icon" aria-hidden="true"></span>
+      <div>
+        <p id="state-title" class="state-title"></p>
+        <p id="state-text" class="state-text"></p>
+        <button id="state-retry" class="button" type="button" hidden>Riprova</button>
       </div>
-      <ul class="legend" id="legend"></ul>
-      <p>L'area del cerchio è proporzionale alle emissioni stimate del sito.</p>
-      <p id="verification"></p>
+    </div>
+
+    <section id="headline" class="headline" aria-live="polite">
+      <p class="kicker">Emissioni stimate da consumo elettrico</p>
+      <div class="headline-row">
+        <p class="big"><span id="mt" class="value">–</span> <small>Mt CO₂ / anno</small></p>
+        <p class="range-box">
+          <span class="range-label">forbice</span>
+          <span id="mt-range" class="value">–</span>
+        </p>
+      </div>
+      <p id="mt-reliability" class="reliability"></p>
     </section>
 
-    <section>
-      <h2>Che cosa è stimato e che cosa no</h2>
-      <p id="method"></p>
-      <p id="calibration"></p>
-    </section>
+    <div id="panel-body" class="panel-body">
+      <dl id="facts" class="facts">
+        <div><dt>Siti mappati</dt><dd><span id="f-sites" class="value">–</span><span id="f-kinds" class="sub"></span></dd></div>
+        <div><dt>Potenza IT</dt><dd><span id="f-mw" class="value">–</span><span id="f-mw-range" class="sub"></span></dd></div>
+        <div><dt>Consumo elettrico</dt><dd><span id="f-twh" class="value">–</span><span id="f-twh-range" class="sub"></span></dd></div>
+        <div><dt>Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
+      </dl>
 
-    <footer>
-      <p class="links"><a href="metodologia.html">Metodologia, limiti e segnalazioni</a> · <a id="download" href="#" download>Scarica i dati (CSV e GeoJSON)</a></p>
-      <p id="updated"></p>
-      <p>Fonti e attribuzioni:</p>
-      <ul id="sources" class="sources"></ul>
-      <p>Dati pubblicati sotto <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL 1.0</a>, codice sotto licenza MIT. Le emissioni sono stimate, non misurate.</p>
-    </footer>
+      <section class="block">
+        <h2>Come leggere la mappa</h2>
+        <div id="colorby-box" class="field" hidden>
+          <label for="colorby">Colora i siti per</label>
+          <select id="colorby">
+            <option value="verification">Stato di verifica satellitare</option>
+            <option value="confidence">Affidabilità della stima</option>
+          </select>
+        </div>
+        <ul class="legend" id="legend"></ul>
+        <p class="hint">L'area del cerchio è proporzionale alle emissioni stimate del sito. Forma e riempimento distinguono le classi anche senza colore.</p>
+        <p id="verification" class="hint"></p>
+      </section>
+
+      <details class="block disclosure">
+        <summary>Che cosa è stimato e che cosa no</summary>
+        <p id="method"></p>
+      </details>
+
+      <details class="block disclosure">
+        <summary>Come è calibrato il totale</summary>
+        <p id="calibration"></p>
+      </details>
+
+      <footer class="panel-foot">
+        <p class="links"><a href="metodologia.html">Metodologia, limiti e segnalazioni</a> · <a id="download" href="#" download>Scarica i dati (CSV e GeoJSON)</a></p>
+        <p id="updated"></p>
+        <details class="disclosure small">
+          <summary>Fonti e attribuzioni</summary>
+          <ul id="sources" class="sources"></ul>
+        </details>
+        <p>Dati pubblicati sotto <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL 1.0</a>, codice sotto licenza MIT. Le emissioni sono stimate, non misurate.</p>
+      </footer>
+    </div>
   </aside>
   <main id="map" aria-label="Mappa dei data center"></main>
-  <p id="status" role="status"></p>
 
   <script src="vendor/pmtiles/pmtiles.js"></script>
   <script src="vendor/basemaps/basemaps.js"></script>
