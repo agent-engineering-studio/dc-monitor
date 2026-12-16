@@ -1,6 +1,7 @@
 /* Mappa dei data center. I testi che arrivano da OpenStreetMap (nome, operatore)
    sono scritti da chiunque: entrano nella pagina solo come testo, mai come HTML.
-   Sfondo: MapLibre con tile vettoriali PMTiles serviti in proprio, oppure i tile OSM in sviluppo. */
+   Sfondo: MapLibre con tile vettoriali PMTiles serviti in proprio, oppure i tile OSM in sviluppo.
+   I colori non sono scritti qui: si leggono dalle proprietà CSS di style.css. */
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 
 (function () {
@@ -9,41 +10,58 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
   const n1 = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
   const n2 = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const KIND = { building: "Edificio", campus: "Campus", point: "Punto" };
-  const NEUTRAL = "#8a8f96";
+  const SVG = "http://www.w3.org/2000/svg";
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  // Forma del marcatore: ogni classe resta distinguibile anche in scala di grigi.
+  // fo = opacità del riempimento, sw = spessore del tratto, halo = anello esterno.
+  const MARKS = {
+    pieno: { fo: 0.6, sw: 1.5, halo: false },
+    tenue: { fo: 0.3, sw: 1, halo: false },
+    vuoto: { fo: 0, sw: 2.5, halo: false },
+    alone: { fo: 0.6, sw: 1.5, halo: true },
+  };
 
   // Due letture della stessa mappa: quanto è solida la stima, e che cosa ha visto il satellite.
+  // Ogni voce: chiave, proprietà CSS del colore, forma, testo della legenda.
   const SCHEMES = {
     confidence: {
       key: (p) => p.confidence,
       items: [
-        ["media", "#1f6f8b", "Edificio mappato: affidabilità media"],
-        ["bassa", "#c98a1a", "Solo area del campus: affidabilità bassa"],
-        ["molto bassa", NEUTRAL, "Solo un punto: affidabilità molto bassa"],
+        ["media", "--cf-media", "pieno", "Edificio mappato: affidabilità media"],
+        ["bassa", "--cf-bassa", "tenue", "Solo area del campus: affidabilità bassa"],
+        ["molto bassa", "--cf-molto-bassa", "vuoto", "Solo un punto: affidabilità molto bassa"],
       ],
     },
     verification: {
       key: (p) => (p.verification ? p.verification.status : "non verificabile"),
       items: [
-        ["coerente", "#2e7d5b", "Coerente: impronta costruita, nessuna anomalia NO₂ misurabile"],
-        ["sottostimato", "#b4381f", "Sottostimato: NO₂ in aumento dopo l'apertura"],
-        ["smentito", "#3a3f45", "Smentito: l'impronta è ancora terreno vegetato"],
-        ["non verificabile", NEUTRAL, "Non verificabile dal satellite"],
+        ["coerente", "--st-coerente", "pieno", "Coerente: impronta costruita, nessuna anomalia NO₂ misurabile"],
+        ["sottostimato", "--st-sottostimato", "alone", "Sottostimato: NO₂ in aumento dopo l'apertura"],
+        ["smentito", "--st-smentito", "vuoto", "Smentito: l'impronta è ancora terreno vegetato"],
+        ["non verificabile", "--st-non-verificabile", "tenue", "Non verificabile dal satellite"],
       ],
     },
   };
+  const FALLBACK = ["", "--st-non-verificabile", "tenue", ""];
   const BUILDING = { compatibile: "impronta costruita", non_costruito: "terreno vegetato", non_verificabile: "non verificabile" };
   const NO2 = { nessuna_anomalia: "nessuna anomalia", anomalia: "in aumento dopo l'apertura", non_verificabile: "non verificabile" };
   const $ = (id) => document.getElementById(id);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   let current = null;
 
   // Attribuzioni: testo fisso scritto qui, non dati esterni.
   const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
 
+  let protocolAdded = false;
   function basemapStyle(cfg) {
     const origin = window.location.origin;
     if (cfg.basemap === "pmtiles") {
-      const protocol = new window.pmtiles.Protocol();
-      maplibregl.addProtocol("pmtiles", protocol.tile);
+      if (!protocolAdded) {
+        const protocol = new window.pmtiles.Protocol();
+        maplibregl.addProtocol("pmtiles", protocol.tile);
+        protocolAdded = true;
+      }
       return {
         version: 8,
         glyphs: origin + "/vendor/basemaps/fonts/{fontstack}/{range}.pbf",
@@ -54,7 +72,8 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
             attribution: '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> ' + OSM_ATTR,
           },
         },
-        layers: window.basemaps.layers("protomaps", window.basemaps.namedFlavor("grayscale"), { lang: "it" }),
+        // Varianti in scala di grigi di Protomaps: chiara di giorno, scura con il tema scuro.
+        layers: window.basemaps.layers("protomaps", window.basemaps.namedFlavor(dark.matches ? "black" : "grayscale"), { lang: "it" }),
       };
     }
     return {
@@ -64,12 +83,31 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
     };
   }
 
-  let map = null, mapReady = null;
+  let map = null, mapReady = null, cfg = { basemap: "osm" };
   const byId = new Map();
   const EMPTY = { type: "FeatureCollection", features: [] };
 
+  // Sorgente e strati dei siti. Vanno rimessi a ogni cambio di stile (cambio di tema).
+  function addSiteLayers() {
+    map.addSource("sites", { type: "geojson", data: EMPTY });
+    map.addLayer({
+      id: "sites-halo", type: "circle", source: "sites", filter: ["==", ["get", "_halo"], true],
+      paint: {
+        "circle-radius": ["+", ["get", "_r"], 4], "circle-opacity": 0,
+        "circle-stroke-color": ["get", "_color"], "circle-stroke-width": 2,
+      },
+    });
+    map.addLayer({
+      id: "sites", type: "circle", source: "sites",
+      layout: { "circle-sort-key": ["-", 0, ["get", "_t"]] },   // i cerchi grandi sotto, i piccoli sopra
+      paint: {
+        "circle-radius": ["get", "_r"], "circle-color": ["get", "_color"], "circle-opacity": ["get", "_fo"],
+        "circle-stroke-color": ["get", "_color"], "circle-stroke-width": ["get", "_sw"],
+      },
+    });
+  }
+
   async function createMap() {
-    let cfg = { basemap: "osm" };
     try { cfg = await getJson("/api/config"); } catch (e) { /* in assenza di configurazione: tile OSM */ }
     map = new maplibregl.Map({
       container: "map", style: basemapStyle(cfg), center: [12.5, 42.5], zoom: 5, attributionControl: false,
@@ -77,16 +115,8 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
     // Attribuzione sempre aperta, a ogni livello di zoom.
     map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    mapReady = new Promise((resolve) => map.on("load", resolve)).then(() => {
-      map.addSource("sites", { type: "geojson", data: EMPTY });
-      map.addLayer({
-        id: "sites", type: "circle", source: "sites",
-        layout: { "circle-sort-key": ["-", 0, ["get", "_t"]] },   // i cerchi grandi sotto, i piccoli sopra
-        paint: {
-          "circle-radius": ["get", "_r"], "circle-color": ["get", "_color"], "circle-opacity": 0.55,
-          "circle-stroke-color": ["get", "_color"], "circle-stroke-width": 1,
-        },
-      });
+    mapReady = new Promise((resolve) => map.once("load", resolve)).then(() => {
+      addSiteLayers();
       map.on("click", "sites", (e) => {
         const f = e.features && e.features[0];
         const p = f && byId.get(f.properties.id);
@@ -95,6 +125,13 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
       });
       map.on("mouseenter", "sites", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "sites", () => { map.getCanvas().style.cursor = ""; });
+    });
+    // Cambio di tema del sistema: nuovo sfondo, colori dei siti riletti dal CSS.
+    dark.addEventListener("change", async () => {
+      await mapReady;
+      map.once("style.load", () => { addSiteLayers(); if (current) draw(false); });
+      map.setStyle(basemapStyle(cfg), { diff: false });
+      legend();
     });
   }
 
@@ -113,7 +150,23 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
   }
   const range = (r, f) => f.format(r.low) + " – " + f.format(r.high);
   const scheme = () => SCHEMES[$("colorby").value] || SCHEMES.confidence;
-  const colorOf = (p) => (scheme().items.find((i) => i[0] === scheme().key(p)) || [0, NEUTRAL])[1];
+  const itemOf = (p) => scheme().items.find((i) => i[0] === scheme().key(p)) || FALLBACK;
+
+  // Simbolo della legenda: stesso colore e stessa forma del marcatore sulla mappa.
+  function markSvg(cssVar, mark) {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "mark");
+    svg.setAttribute("aria-hidden", "true");
+    svg.dataset.mark = mark;
+    svg.style.color = "var(" + cssVar + ")";
+    [["m-halo", 10.5], ["m-body", 6.5]].forEach(([cls, r]) => {
+      const c = document.createElementNS(SVG, "circle");
+      c.setAttribute("class", cls); c.setAttribute("cx", "12"); c.setAttribute("cy", "12"); c.setAttribute("r", String(r));
+      svg.append(c);
+    });
+    return svg;
+  }
 
   const CLASS = { combustione: "a combustione", rinnovabile: "rinnovabili", altro: "altre fonti", "non indicata": "fonte non indicata" };
   const onsiteText = (g) => {
@@ -171,11 +224,11 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
     const ul = $("legend");
     ul.replaceChildren();
     const feats = current ? current.sites.features : [];
-    scheme().items.forEach(([key, color, label]) => {
-      const li = el("li"), dot = el("span", undefined, "dot"), text = el("span", label + " ");
-      dot.style.background = color;
-      text.append(el("b", "(" + n0.format(feats.filter((f) => scheme().key(f.properties) === key).length) + ")"));
-      li.append(dot, text); ul.append(li);
+    scheme().items.forEach(([key, cssVar, mark, label]) => {
+      const li = el("li"), text = el("span", label + " ");
+      text.append(el("span", "(" + n0.format(feats.filter((f) => scheme().key(f.properties) === key).length) + ")", "count"));
+      li.append(markSvg(cssVar, mark), text);
+      ul.append(li);
     });
   }
 
@@ -184,15 +237,22 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
     const feats = current.sites.features.slice().sort((a, b) => b.properties.tco2_y.central - a.properties.tco2_y.central);
     const max = feats.length && feats[0].properties.tco2_y.central > 0 ? feats[0].properties.tco2_y.central : 1;
     byId.clear();
+    const colors = {};
+    const colorOf = (v) => colors[v] || (colors[v] = css(v));
     const bounds = new maplibregl.LngLatBounds();
     // Le proprietà annidate non sopravvivono al motore della mappa: si passano valori piatti e si tiene l'originale per id.
     const flat = feats.map((f) => {
       const p = f.properties;
+      const [, cssVar, mark] = itemOf(p);
+      const m = MARKS[mark];
       byId.set(p.id, p);
       bounds.extend(f.geometry.coordinates);
       return {
         type: "Feature", geometry: f.geometry,
-        properties: { id: p.id, _t: p.tco2_y.central, _r: 4 + 22 * Math.sqrt(p.tco2_y.central / max), _color: colorOf(p) },
+        properties: {
+          id: p.id, _t: p.tco2_y.central, _r: 4 + 22 * Math.sqrt(p.tco2_y.central / max),
+          _color: colorOf(cssVar), _fo: m.fo, _sw: m.sw, _halo: m.halo,
+        },
       };
     });
     map.getSource("sites").setData({ type: "FeatureCollection", features: flat });
@@ -200,13 +260,27 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
     legend();
   }
 
+  // Forbice accanto a un totale. Se basso e alto coincidono il valore è un riferimento fissato, non una stima.
+  const spread = (r, f, unit) => (r.low === r.high ? "" : "forbice " + range(r, f) + " " + unit);
+
   function describe(s) {
     $("mt").textContent = n2.format(s.total_mtco2_y.central);
     $("mt-range").textContent = range(s.total_mtco2_y, n2) + " Mt";
+    const k = s.sites_by_kind || {};
+    $("mt-reliability").textContent = "Stima, non misura. " + (s.national_it_mw_reference
+      ? "Il totale segue il dato nazionale di potenza; la forbice viene dalle ipotesi sull'utilizzo dei server e sui consumi di raffreddamento (PUE)."
+      : "Senza totale nazionale: il valore dipende dalle densità ipotizzate per la superficie mappata.");
     $("f-sites").textContent = n0.format(s.sites);
+    $("f-kinds").textContent = [
+      [k.building, "edifici (affidabilità media)"], [k.campus, "campus (bassa)"], [k.point, "punti (molto bassa)"],
+    ].filter(([n]) => n).map(([n, t]) => n0.format(n) + " " + t).join(" · ");
     $("f-mw").textContent = n0.format(s.total_it_mw.central) + " MW";
+    $("f-mw-range").textContent = spread(s.total_it_mw, n0, "MW") ||
+      (s.national_it_mw_reference ? "valore nazionale di riferimento" : "");
     $("f-twh").textContent = n2.format(s.total_twh_y.central) + " TWh/anno";
-    $("f-ci").textContent = n0.format(s.carbon_intensity_g_kwh) + " g CO₂/kWh (" + s.carbon_intensity_year + ")";
+    $("f-twh-range").textContent = spread(s.total_twh_y, n2, "TWh");
+    $("f-ci").textContent = n0.format(s.carbon_intensity_g_kwh) + " g CO₂/kWh";
+    $("f-ci-note").textContent = "media annua nazionale " + s.carbon_intensity_year;
     $("method").textContent = s.method_note;
     $("calibration").textContent = s.national_it_mw_reference
       ? "Il totale è calibrato su " + n0.format(s.national_it_mw_reference) + " MW IT installati nel paese: la geometria OSM da sola ne darebbe " +
@@ -233,6 +307,20 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
     $("download").href = "/api/countries/" + encodeURIComponent(s.country) + "/download";
   }
 
+  // Stati della pagina: "loading", "empty", "error", oppure null quando i dati sono mostrati.
+  function setState(kind, title, text, retry) {
+    const box = $("state");
+    document.body.classList.toggle("is-loading", kind === "loading");
+    box.hidden = kind === null;
+    if (kind === null) return;
+    box.dataset.kind = kind;
+    $("state-title").textContent = title;
+    $("state-text").textContent = text || "";
+    const btn = $("state-retry");
+    btn.hidden = !retry;
+    btn.onclick = retry || null;
+  }
+
   async function getJson(url) {
     const r = await fetch(url);
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -240,15 +328,17 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
   }
 
   async function load(country) {
-    $("status").textContent = "Carico " + country + "…";
+    setState("loading", "Carico i dati…", "");
     try {
       const base = "/api/countries/" + encodeURIComponent(country);
       const [summary, sites] = await Promise.all([getJson(base + "/summary"), getJson(base + "/sites")]);
       current = { summary, sites };
       describe(summary); draw(true);
-      $("status").textContent = "";
+      setState(null);
+      if (!summary.sites) setState("empty", "Nessun data center mappato", "OpenStreetMap non contiene siti con i tag dei data center per questo paese.");
     } catch (e) {
-      $("status").textContent = "Dati non disponibili per " + country + ".";
+      current = null;
+      setState("error", "Dati non disponibili", "Non riesco a leggere i dati di questo paese dall'API.", () => load(country));
     }
   }
 
@@ -258,12 +348,28 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
       let st = { state: "fermo" };
       try { st = await getJson("/api/status"); } catch (e) { /* API non raggiungibile: gestito sotto */ }
       if (st.state !== "in corso") return st;
-      $("status").textContent = "Carico i dati da OpenStreetMap: può volerci qualche minuto…";
+      setState("loading", "Carico i dati da OpenStreetMap", "Al primo avvio può volerci qualche minuto.");
       await new Promise((r) => setTimeout(r, 3000));
     }
   }
 
+  // Foglio dal basso su schermo stretto: si apre e si chiude, e i controlli della mappa restano sopra.
+  function setupSheet() {
+    const panel = $("panel"), toggle = $("sheet-toggle");
+    toggle.addEventListener("click", () => {
+      const open = panel.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.querySelector(".sheet-label").textContent = open ? "Nascondi i dettagli" : "Mostra i dettagli";
+      if (!open) panel.scrollTop = 0;
+    });
+    const sync = () => document.documentElement.style.setProperty("--sheet-h", panel.getBoundingClientRect().height + "px");
+    new ResizeObserver(sync).observe(panel);
+    panel.addEventListener("transitionend", sync);
+  }
+
   (async function init() {
+    setupSheet();
+    setState("loading", "Carico la mappa…", "");
     await createMap();
     const select = $("country");
     $("colorby").addEventListener("change", () => { if (current) draw(false); });
@@ -273,10 +379,13 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
       const st = await waitForData();
       try { list = await getJson("/api/countries"); } catch (e) { /* gestito sotto */ }
       if (!list.length) {
-        $("status").textContent = st.state === "errore"
-          ? "Caricamento da OpenStreetMap non riuscito. Riavvia più tardi, oppure esegui la pipeline (vedi README)."
-          : "Nessun dato: esegui prima la pipeline (vedi README).";
         select.disabled = true;
+        if (st.state === "errore") {
+          setState("error", "Caricamento da OpenStreetMap non riuscito", "Riprova più tardi, oppure esegui la pipeline (vedi README).",
+            () => window.location.reload());
+        } else {
+          setState("empty", "Nessun dato da mostrare", "Esegui prima la pipeline per un paese (vedi README).");
+        }
         return;
       }
     }

@@ -191,6 +191,23 @@ Limiti noti emersi dal controllo dei dieci siti più grandi, annotati e non corr
 
 Un primo tentativo di lettura reale del 12 dicembre 2026, fatto da un browser, era fallito su tutte e tre le istanze pubbliche: `overpass-api.de` ha risposto con un messaggio di blocco permanente delle richieste, le altre due con un errore interno del server. Tutte e tre rispondevano HTTP 200, e per questo la pipeline ora controlla il contenuto della risposta invece del solo codice di stato. Se il blocco dovesse ripetersi dal tuo terminale, la strada affidabile è l'estratto Geofabrik dell'Italia filtrato con osmium e letto con `--osm-geojson` (vedi «Ingresso da estratto OSM con osmium»).
 
+## Interfaccia
+
+Colori, spaziature, raggi e scala tipografica sono proprietà CSS definite una sola volta in `:root`, in `web/style.css`. La pagina non scrive colori nel codice JavaScript: `app.js` legge dal foglio di stile anche il colore di ogni stato, così la fonte resta una sola. I caratteri sono quelli di sistema, quindi non c'è nessun file di font da servire o da licenziare.
+
+Il tema scuro segue l'impostazione del sistema (`prefers-color-scheme`). Valgono i token scuri, lo sfondo della mappa passa alla variante scura in scala di grigi di Protomaps, e controlli, attribuzione e popup di MapLibre seguono il tema. Se l'impostazione cambia con la pagina aperta, la mappa si ridisegna. Il contrasto è calcolato con la formula WCAG per entrambi i temi: almeno 4,5:1 per i testi e almeno 3:1 per i simboli degli stati e per i bordi dei controlli. Le linee di separazione sono decorative e restano più chiare.
+
+Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mappa e nella legenda:
+
+- stato «coerente» e affidabilità media: cerchio pieno;
+- stato «sottostimato»: cerchio pieno con un anello esterno;
+- stato «smentito» e affidabilità molto bassa: cerchio vuoto con tratto spesso;
+- stato «non verificabile» e affidabilità bassa: cerchio a riempimento tenue.
+
+Il pannello parte dal numero principale con la forbice accanto e una riga che ricorda che è una stima. Seguono i fatti, ciascuno con la sua forbice o con la sua etichetta, poi la legenda. I testi lunghi su metodo, calibrazione e fonti sono in sezioni richiudibili. Caricamento, assenza di dati ed errore hanno ciascuno un riquadro nel pannello; in caso di errore c'è il pulsante «Riprova». Su schermo stretto la mappa occupa tutta l'altezza e il pannello diventa un foglio dal basso: chiuso mostra paese, numero e forbice, aperto mostra il resto. I controlli della mappa e l'attribuzione restano sempre sopra il foglio.
+
+Controllato il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su desktop 1280×800 e su mobile 390×844, nei due temi e in scala di grigi. Lo schema degli stati di verifica è stato provato su dati con stati sintetici, perché la verifica satellitare non è ancora stata eseguita.
+
 ## Sfondo della mappa
 
 La mappa usa MapLibre GL JS con tile vettoriali in formato PMTiles: un unico file, `data/tiles/basemap.pmtiles`, servito dalla stessa API e letto dalla pagina a pezzi con richieste HTTP Range. Lo stile è quello grigio di Protomaps, sobrio, perché i cerchi colorati restino leggibili. Font e icone sono in `web/vendor/basemaps/`. La pagina non contatta nessun altro dominio.
