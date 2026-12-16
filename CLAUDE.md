@@ -27,7 +27,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
 - `api/main.py`: API FastAPI di sola lettura e file statici, con salute, cache e limite di richieste.
 - `compose.yaml`, `Dockerfile`, `proxy/`, `.env.example`: messa in esercizio (issue #13); nessun segreto nei file tracciati.
-- `web/`: mappa Leaflet senza build, Leaflet è in `web/vendor/`.
+- `web/`: mappa MapLibre GL JS senza build, con sfondo PMTiles servito in proprio; librerie in `web/vendor/`, testi in `web/i18n/`.
 
 ## Comandi
 
@@ -51,6 +51,6 @@ I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS
 - Interfaccia e documentazione sono in italiano e in inglese (issue #38). I testi della pagina stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi: un testo nuovo va aggiunto in entrambi. I testi prodotti dalla pipeline e mostrati nella pagina hanno il campo `_en` accanto a quello italiano. Ogni documento ha la sua versione `.en.md` (la pagina di metodologia: `methodology.html`) e una modifica a un documento va riportata nell'altra lingua nella stessa pull request. I commenti del codice restano in italiano. Nel README e nei testi niente tabelle: prosa ed elenchi.
 - Se un servizio reale risponde in modo diverso da quanto il codice si aspetta, correggi il codice e aggiungi un test con la risposta osservata.
 
-## Stato al primo commit
+## Stato al 16 dicembre 2026
 
-Verificato solo con test su dati sintetici. Non ancora eseguite contro i servizi reali: la lettura Overpass e le chiamate Sentinel-2 e Sentinel-5P. Le soglie di `verify.Rules` non sono tarate. L'ordine di lavoro e le dipendenze fra le issue sono nella issue #15 (Roadmap), fissata in cima all'elenco.
+Verificato su dati reali: la lettura di OpenStreetMap da Overpass (13 e 16 dicembre 2026, 71 e poi 72 siti per l'Italia, risposte registrate in `tests/fixtures/`), il dataset di Ember, Wikidata, il primo avvio completo con Docker Compose e il ripristino della base di dati da una copia. Non ancora eseguite contro i servizi reali: le chiamate Sentinel-2 e Sentinel-5P (mancano le credenziali, issue #3) e i passi assistiti da un modello (manca `ANTHROPIC_API_KEY`; le risposte in `tests/fixtures/ai_*.json` e `potenza_*.json` sono costruite sul formato documentato, non registrate). Le soglie di `verify.Rules` non sono tarate (issue #4). Lo stato di ogni issue, le decisioni aperte e l'ordine di lavoro sono nella issue #15 (Roadmap), fissata in cima all'elenco.
