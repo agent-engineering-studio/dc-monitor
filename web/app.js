@@ -92,7 +92,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   }
 
   let map = null, mapReady = null, cfg = { basemap: "osm" };
-  const byId = new Map();
+  const byId = new Map(), coords = new Map();
   const EMPTY = { type: "FeatureCollection", features: [] };
 
   // Sorgente e strati dei siti. Vanno rimessi a ogni cambio di stile (cambio di tema).
@@ -113,6 +113,22 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
         "circle-stroke-color": ["get", "_color"], "circle-stroke-width": ["get", "_sw"],
       },
     });
+    // Sito scelto: doppio anello, chiaro sotto e scuro sopra, leggibile su ogni sfondo e senza colore.
+    [["sites-sel-under", "--bg", 6], ["sites-sel", "--ink", 2.5]].forEach(([id, color, w]) => {
+      map.addLayer({
+        id, type: "circle", source: "sites", filter: selFilter(),
+        paint: {
+          "circle-radius": ["+", ["get", "_r"], 6], "circle-opacity": 0,
+          "circle-stroke-color": css(color), "circle-stroke-width": w,
+        },
+      });
+    });
+  }
+  const selFilter = () => ["==", ["get", "id"], selected || ""];
+  function markSelected() {
+    if (!map || !map.getLayer("sites-sel")) return;
+    map.setFilter("sites-sel-under", selFilter());
+    map.setFilter("sites-sel", selFilter());
   }
 
   async function createMap() {
@@ -127,9 +143,18 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       addSiteLayers();
       map.on("click", "sites", (e) => {
         const f = e.features && e.features[0];
-        const p = f && byId.get(f.properties.id);
-        if (!p) return;
-        new maplibregl.Popup({ maxWidth: "340px" }).setLngLat(f.geometry.coordinates).setDOMContent(popup(p)).addTo(map);
+        if (f) openSite(f.properties.id);
+      });
+      // Da tastiera: Invio sulla mappa apre il sito visibile più vicino al centro.
+      map.getCanvas().addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.repeat) return;
+        const c = map.project(map.getCenter());
+        let best = null, dist = Infinity;
+        map.queryRenderedFeatures({ layers: ["sites"] }).forEach((f) => {
+          const q = map.project(f.geometry.coordinates), d = (q.x - c.x) ** 2 + (q.y - c.y) ** 2;
+          if (d < dist) { dist = d; best = f; }
+        });
+        if (best) { e.preventDefault(); openSite(best.properties.id); }
       });
       map.on("mouseenter", "sites", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "sites", () => { map.getCanvas().style.cursor = ""; });
@@ -188,45 +213,190 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     return parts.join(", ");
   };
 
-  function popup(p) {
-    const box = el("div", undefined, "popup");
-    box.append(el("h3", p.name || t("site.noName")));
-    box.append(el("p", p.operator || t("site.noOperator"), "op"));
-    const rows = [
-      [t("site.emissions"), n0.format(p.tco2_y.central) + " " + t("unit.tYear")],
-      [t("site.range"), range(p.tco2_y, n0) + " " + t("unit.t")],
-      [t("site.power"), n1.format(p.it_mw.central) + " MW"],
-      [t("site.energy"), n0.format(p.mwh_y.central) + " " + t("unit.mwhYear")],
-      [t("site.mappedAs"), label("kind", p.kind) + (p.footprint_m2 ? ", " + n0.format(p.footprint_m2) + " m²" : "")],
-      [t("site.confidence"), label("confidence", p.confidence)],
-    ];
-    const g = p.onsite_generation;
-    rows.push([t("site.onsite"), g ? onsiteText(g) : t("site.onsiteNone")]);
+  // ---------- scheda del sito (issue #17) ----------
+  let selected = null, returnFocus = null;
+
+  // Forbice disegnata: la barra va dal valore basso al valore alto, la tacca segna il centrale.
+  // La posizione della tacca mostra da che parte la forbice è più larga.
+  function rangeBar(r, f, unit) {
+    const box = el("div", undefined, "rangebar");
+    const top = el("p", undefined, "rb-central");
+    top.append(el("span", f.format(r.central), "value"), el("span", " " + unit, "unit"));
+    const at = r.high > r.low ? (100 * (r.central - r.low)) / (r.high - r.low) : 50;
+    const track = el("div", undefined, "rb-track");
+    track.setAttribute("aria-hidden", "true");
+    const mid = el("span", undefined, "rb-mid");
+    mid.style.left = at + "%";
+    track.append(mid);
+    const dl = el("dl", undefined, "rb-values");
+    [["range.low", r.low], ["range.central", r.central], ["range.high", r.high]].forEach(([k, v], i) => {
+      const d = el("div"); d.append(el("dt", t(k)), el("dd", f.format(v))); dl.append(d);
+      if (i === 1) d.style.left = Math.max(22, Math.min(78, at)) + "%";   // etichetta sotto la tacca, senza urtare le altre
+    });
+    box.append(top, track, dl);
+    return box;
+  }
+
+  // Etichetta con lo stesso simbolo della legenda e una riga che dice che cosa significa.
+  function tag(cssVar, mark, text, help) {
+    const box = el("div", undefined, "tag");
+    const head = el("p", undefined, "tag-label");
+    head.append(markSvg(cssVar, mark), el("span", text));
+    box.append(head, el("p", help, "tag-help"));
+    return box;
+  }
+
+  function facts(rows) {
+    const dl = el("dl", undefined, "card-facts");
+    rows.forEach(([k, v, sub]) => {
+      const d = el("div"), dd = el("dd", v);
+      if (sub) dd.append(el("span", sub, "sub"));
+      d.append(el("dt", k), dd);
+      dl.append(d);
+    });
+    return dl;
+  }
+
+  function renderCard(p) {
+    $("card-kind").textContent = label("kind", p.kind) + (p.footprint_m2 ? " · " + n0.format(p.footprint_m2) + " m²" : "");
+    $("card-title").textContent = p.name || t("site.noName");
+    $("card-operator").textContent = p.operator || t("site.noOperator");
+    const body = $("card-body");
+    body.replaceChildren();
+
+    const em = el("section", undefined, "card-block");
+    em.append(el("h3", t("site.emissions")), rangeBar(p.tco2_y, n0, t("unit.tYear")));
+    const pw = el("section", undefined, "card-block");
+    pw.append(el("h3", t("site.power")), rangeBar(p.it_mw, n1, "MW"));
+    body.append(em, pw);
+
+    const tags = el("section", undefined, "card-block");
+    tags.append(el("h3", t("card.trust")));
+    const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
+    tags.append(tag(cf[1], cf[2], t("card.confidence", { value: label("confidence", p.confidence) }), t("confidenceHelp." + p.confidence)));
     const v = p.verification;
     if (v) {
-      rows.push([t("site.status"), label("status", v.status)]);
-      rows.push([t("site.s2"), label("building", v.building.result)]);
-      rows.push([t("site.s5p"), label("no2", v.no2.result)]);
+      const st = SCHEMES.verification.items.find((i) => i[0] === v.status) || FALLBACK;
+      tags.append(tag(st[1], st[2], t("card.status", { value: label("status", v.status) }), t("statusHelp." + v.status)));
     }
-    const table = el("table");
-    rows.forEach(([k, val]) => { const tr = el("tr"); tr.append(el("td", k), el("td", val)); table.append(tr); });
-    box.append(table);
-    if (g && g.combustion) box.append(el("p", t("note.combustion"), "note"));
+    body.append(tags);
+
+    const det = el("section", undefined, "card-block");
+    const g = p.onsite_generation;
+    det.append(el("h3", t("card.details")), facts([
+      [t("site.energy"), n0.format(p.mwh_y.central) + " " + t("unit.mwhYear"), range(p.mwh_y, n0)],
+      [t("site.mappedAs"), label("kind", p.kind), p.footprint_m2 ? n0.format(p.footprint_m2) + " m²" : ""],
+      [t("site.onsite"), g ? onsiteText(g) : t("site.onsiteNone")],
+    ]));
+    if (g && g.combustion) det.append(el("p", t("note.combustion"), "note"));
     if (g && g.nearby_grid_plants) {
-      box.append(el("p", t("note.gridPlant", { plants: g.nearby_grid_plants.map((c) => c.output || c.source).join(", ") }), "note"));
+      det.append(el("p", t("note.gridPlant", { plants: g.nearby_grid_plants.map((c) => c.output || c.source).join(", ") }), "note"));
     }
-    if (!g) box.append(el("p", t("note.noGenerators"), "note"));
-    if (v && v.note) box.append(el("p", t("note.attention", { note: pick(v, "note") }), "note"));
+    if (!g) det.append(el("p", t("note.noGenerators"), "note"));
+    body.append(det);
+
+    const sat = el("section", undefined, "card-block");
+    sat.append(el("h3", t("card.satellite")));
     if (v) {
-      box.append(el("p", t("note.reasons", { building: pick(v.building, "reason"), no2: pick(v.no2, "reason") }), "note"));
-      box.append(el("p", t("note.satellite"), "note"));
+      sat.append(facts([
+        [t("site.s2"), label("building", v.building.result), pick(v.building, "reason")],
+        [t("site.s5p"), label("no2", v.no2.result), pick(v.no2, "reason")],
+      ]));
+      if (v.note) sat.append(el("p", t("note.attention", { note: pick(v, "note") }), "note"));
+    } else {
+      sat.append(el("p", t("card.satelliteNone"), "note"));
     }
+    sat.append(el("p", t("note.satellite"), "note strong"));
+    body.append(sat);
+
+    // Link a OpenStreetMap solo se ha la forma attesa: l'indirizzo arriva dai dati.
     if (/^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(p.osm_url)) {
       const link = el("a", t("site.osmLink"));
       link.href = p.osm_url; link.target = "_blank"; link.rel = "noopener";
-      const note = el("p", undefined, "note"); note.append(link); box.append(note);
+      const foot = el("p", undefined, "card-link"); foot.append(link); body.append(foot);
     }
-    return box;
+  }
+
+  // Indirizzo condivisibile: #paese=IT&sito=way/123. Gli id senza tipo OSM restano come sono.
+  const OSM_TYPES = { n: "node", w: "way", r: "relation" };
+  const idToRef = (id) => (OSM_TYPES[id[0]] && /^[nwr]\d+$/.test(id) ? OSM_TYPES[id[0]] + "/" + id.slice(1) : id);
+  function refToId(ref) {
+    const m = /^(node|way|relation)\/(\d+)$/.exec(ref || "");
+    if (m) return m[1][0] + m[2];
+    return /^[a-z]\w{0,40}$/.test(ref || "") ? ref : null;
+  }
+  function readHash() {
+    const h = new URLSearchParams(window.location.hash.slice(1));
+    return { country: h.get("paese"), site: refToId(h.get("sito")) };
+  }
+  function writeHash(id, push) {
+    const h = new URLSearchParams();
+    if (current) h.set("paese", current.summary.country);
+    if (id) h.set("sito", idToRef(id));
+    const url = new URL(window.location.href);
+    url.hash = h.toString().replace(/%2F/g, "/");
+    if (url.href === window.location.href) return;
+    window.history[push ? "pushState" : "replaceState"](null, "", url);
+  }
+
+  function openSite(id, { fromHash = false } = {}) {
+    const p = byId.get(id);
+    if (!p) return false;
+    const card = $("card");
+    if (card.hidden) {
+      const a = document.activeElement;
+      returnFocus = a && a !== document.body && !card.contains(a) ? a : null;
+    }
+    selected = id;
+    renderCard(p);
+    card.hidden = false;
+    card.scrollTop = 0;
+    markSelected();
+    if (!fromHash) writeHash(id, true);
+    // Da un link condiviso il sito può essere fuori vista: la mappa ci si avvicina.
+    showBeside(id, fromHash ? Math.max(map.getZoom(), 11) : undefined);
+    $("card-title").focus({ preventScroll: true });
+    return true;
+  }
+
+  // Porta il sito nella parte di mappa che la scheda non copre: a destra su schermo largo, sopra su schermo stretto.
+  function showBeside(id, zoom) {
+    const c = $("card").getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
+    const narrow = c.width >= m.width - 1;
+    const free = narrow ? [m.left, m.top, m.right, c.top] : [c.right, m.top, m.right, m.bottom];   // x0, y0, x1, y1
+    const pt = map.project(coords.get(id)), x = pt.x + m.left, y = pt.y + m.top, pad = 32;
+    if (zoom === undefined && x > free[0] + pad && x < free[2] - pad && y > free[1] + pad && y < free[3] - pad) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || zoom !== undefined;
+    map.easeTo({
+      center: coords.get(id), zoom: zoom === undefined ? map.getZoom() : zoom, duration: still ? 0 : 350,
+      offset: [(free[0] + free[2]) / 2 - (m.left + m.right) / 2, (free[1] + free[3]) / 2 - (m.top + m.bottom) / 2],
+    });
+  }
+
+  function closeCard({ fromHash = false } = {}) {
+    const card = $("card");
+    if (card.hidden) return;
+    const hadFocus = card.contains(document.activeElement);
+    card.hidden = true;
+    selected = null;
+    markSelected();
+    if (!fromHash) writeHash(null, false);
+    if (hadFocus || !fromHash) {
+      const back = returnFocus && returnFocus.isConnected ? returnFocus : map && map.getCanvas();
+      if (back) back.focus({ preventScroll: true });
+    }
+    returnFocus = null;
+  }
+
+  // Apre o chiude la scheda secondo l'indirizzo. Un id che non esiste nei dati si ignora.
+  function syncFromHash() {
+    if (!current) return;
+    const h = readHash();
+    if (h.site && (!h.country || h.country === current.summary.country) && byId.has(h.site)) {
+      if (h.site !== selected) openSite(h.site, { fromHash: true });
+    } else if (selected) {
+      closeCard({ fromHash: true });
+    }
   }
 
   function legend() {
@@ -245,7 +415,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     await mapReady;
     const feats = current.sites.features.slice().sort((a, b) => b.properties.tco2_y.central - a.properties.tco2_y.central);
     const max = feats.length && feats[0].properties.tco2_y.central > 0 ? feats[0].properties.tco2_y.central : 1;
-    byId.clear();
+    byId.clear(); coords.clear();
     const colors = {};
     const colorOf = (v) => colors[v] || (colors[v] = css(v));
     const bounds = new maplibregl.LngLatBounds();
@@ -254,7 +424,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       const p = f.properties;
       const [, cssVar, mark] = itemOf(p);
       const m = MARKS[mark];
-      byId.set(p.id, p);
+      byId.set(p.id, p); coords.set(p.id, f.geometry.coordinates);
       bounds.extend(f.geometry.coordinates);
       return {
         type: "Feature", geometry: f.geometry,
@@ -267,6 +437,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     map.getSource("sites").setData({ type: "FeatureCollection", features: flat });
     if (fit && flat.length) map.fitBounds(bounds, { padding: 40, maxZoom: 12 });
     legend();
+    markSelected();
   }
 
   // Forbice accanto a un totale. Se basso e alto coincidono il valore è un riferimento fissato, non una stima.
@@ -337,11 +508,14 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       const base = "/api/countries/" + encodeURIComponent(country);
       const [summary, sites] = await Promise.all([getJson(base + "/summary"), getJson(base + "/sites")]);
       current = { summary, sites };
-      describe(summary); draw(true);
+      describe(summary); await draw(true);
       setState(null);
+      syncFromHash();
+      if (!selected && window.location.hash) writeHash(null, false);   // id inesistente o altro paese: indirizzo ripulito
       if (!summary.sites) setState("empty", "state.noSites", "state.noSitesText");
     } catch (e) {
       current = null;
+      closeCard({ fromHash: true });
       setState("error", "state.error", "state.errorText", () => load(country));
     }
   }
@@ -390,6 +564,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     fillCountries();
     if (lastState && lastState[0] !== null) setState(...lastState);
     if (current) describe(current.summary);
+    if (selected && byId.has(selected)) renderCard(byId.get(selected));
     legend();
     if (map) restyle();
   }
@@ -400,6 +575,10 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     formats();
     document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => changeLang(b.dataset.lang)));
     setupSheet();
+    $("card-close").addEventListener("click", () => closeCard());
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) { e.preventDefault(); closeCard(); } });
+    window.addEventListener("popstate", syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
     setState("loading", "state.loadingMap", "");
     await createMap();
     const select = $("country");
@@ -421,7 +600,8 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     }
     countries = list;
     fillCountries();
-    select.addEventListener("change", () => { colorbyTouched = false; load(select.value); });
-    load(list.includes("IT") ? (select.value = "IT") : list[0]);
+    select.addEventListener("change", () => { colorbyTouched = false; closeCard(); load(select.value); });
+    const wanted = readHash().country;
+    load((select.value = list.includes(wanted) ? wanted : list.includes("IT") ? "IT" : list[0]));
   })();
 })();
