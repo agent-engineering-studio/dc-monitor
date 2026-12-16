@@ -74,6 +74,39 @@
         <p id="verification" class="hint"></p>
       </section>
 
+      <section class="block sites-block" aria-labelledby="list-title">
+        <h2 id="list-title" data-i18n="list.title">Elenco dei siti</h2>
+        <form id="list-search" class="list-controls" role="search">
+          <div class="field field-wide">
+            <label for="q" data-i18n="list.search">Cerca per nome o operatore</label>
+            <input id="q" type="search" autocomplete="off" spellcheck="false" maxlength="80">
+          </div>
+          <div id="f-stato-box" class="field">
+            <label for="f-stato" data-i18n="list.status">Stato di verifica</label>
+            <select id="f-stato"></select>
+          </div>
+          <div class="field">
+            <label for="f-aff" data-i18n="list.confidence">Affidabilità</label>
+            <select id="f-aff"></select>
+          </div>
+          <div class="field">
+            <label for="f-tipo" data-i18n="list.kind">Mappato come</label>
+            <select id="f-tipo"></select>
+          </div>
+          <div class="field">
+            <label for="f-ordine" data-i18n="list.sort">Ordina per</label>
+            <select id="f-ordine"></select>
+          </div>
+        </form>
+        <div class="list-summary" aria-live="polite">
+          <p id="list-count" class="list-count"></p>
+          <p id="list-sum" class="list-sum"></p>
+          <button id="list-reset" class="link-button" type="button" data-i18n="list.reset" hidden>Azzera ricerca e filtri</button>
+        </div>
+        <ul id="site-list" class="site-list" aria-labelledby="list-title"></ul>
+        <button id="list-more" class="button list-more" type="button" hidden></button>
+      </section>
+
       <details class="block disclosure">
         <summary data-i18n="method.title">Che cosa è stimato e che cosa no</summary>
         <p id="method"></p>

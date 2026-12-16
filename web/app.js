@@ -126,6 +126,9 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   }
   const selFilter = () => ["==", ["get", "id"], selected || ""];
   function markSelected() {
+    document.querySelectorAll(".site-row").forEach((b) => {
+      if (b.dataset.id === selected) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
     if (!map || !map.getLayer("sites-sel")) return;
     map.setFilter("sites-sel-under", selFilter());
     map.setFilter("sites-sel", selFilter());
@@ -327,11 +330,12 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   }
   function readHash() {
     const h = new URLSearchParams(window.location.hash.slice(1));
-    return { country: h.get("paese"), site: refToId(h.get("sito")) };
+    return { country: h.get("paese"), site: refToId(h.get("sito")), view: cleanView(h) };
   }
   function writeHash(id, push) {
     const h = new URLSearchParams();
     if (current) h.set("paese", current.summary.country);
+    for (const k of Object.keys(VIEW0)) if (view[k] && view[k] !== VIEW0[k]) h.set(k, view[k]);
     if (id) h.set("sito", idToRef(id));
     const url = new URL(window.location.href);
     url.hash = h.toString().replace(/%2F/g, "/");
@@ -339,7 +343,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     window.history[push ? "pushState" : "replaceState"](null, "", url);
   }
 
-  function openSite(id, { fromHash = false } = {}) {
+  function openSite(id, { fromHash = false, zoom = false } = {}) {
     const p = byId.get(id);
     if (!p) return false;
     const card = $("card");
@@ -354,7 +358,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     markSelected();
     if (!fromHash) writeHash(id, true);
     // Da un link condiviso il sito può essere fuori vista: la mappa ci si avvicina.
-    showBeside(id, fromHash ? Math.max(map.getZoom(), 11) : undefined);
+    showBeside(id, fromHash || zoom ? Math.max(map.getZoom(), fromHash ? 11 : 12) : undefined);
     $("card-title").focus({ preventScroll: true });
     return true;
   }
@@ -392,6 +396,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   function syncFromHash() {
     if (!current) return;
     const h = readHash();
+    if (!h.country || h.country === current.summary.country) setView(h.view, { fromHash: true });
     if (h.site && (!h.country || h.country === current.summary.country) && byId.has(h.site)) {
       if (h.site !== selected) openSite(h.site, { fromHash: true });
     } else if (selected) {
@@ -402,7 +407,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   function legend() {
     const ul = $("legend");
     ul.replaceChildren();
-    const feats = current ? current.sites.features : [];
+    const feats = current ? shown() : [];
     scheme().items.forEach(([key, cssVar, mark, textKey]) => {
       const li = el("li"), text = el("span", t(textKey) + " ");
       text.append(el("span", "(" + n0.format(feats.filter((f) => scheme().key(f.properties) === key).length) + ")", "count"));
@@ -413,7 +418,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 
   async function draw(fit) {
     await mapReady;
-    const feats = current.sites.features.slice().sort((a, b) => b.properties.tco2_y.central - a.properties.tco2_y.central);
+    const feats = shown().slice().sort((a, b) => b.properties.tco2_y.central - a.properties.tco2_y.central);
     const max = feats.length && feats[0].properties.tco2_y.central > 0 ? feats[0].properties.tco2_y.central : 1;
     byId.clear(); coords.clear();
     const colors = {};
@@ -438,6 +443,156 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     if (fit && flat.length) map.fitBounds(bounds, { padding: 40, maxZoom: 12 });
     legend();
     markSelected();
+  }
+
+  // ---------- elenco dei siti (issue #18) ----------
+  // Ricerca, filtri e ordinamento valgono per l'elenco, per la mappa e per la legenda, e stanno nell'indirizzo.
+  const VIEW0 = { q: "", stato: "", aff: "", tipo: "", ordine: "emissioni" };
+  const VIEW_VALUES = {
+    stato: SCHEMES.verification.items.map((i) => i[0]),
+    aff: SCHEMES.confidence.items.map((i) => i[0]),
+    tipo: ["building", "campus", "point"],
+    ordine: ["emissioni", "potenza", "nome"],
+  };
+  const PAGE = 50;
+  let view = { ...VIEW0 }, listLimit = PAGE, shownCache = null, typing = null;
+
+  // Valori dell'indirizzo accettati solo se previsti; la ricerca è testo libero, usato solo per confronti.
+  function cleanView(h) {
+    const v = { ...VIEW0 };
+    v.q = (h.get("q") || "").slice(0, 80);
+    for (const k of ["stato", "aff", "tipo", "ordine"]) if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k);
+    return v;
+  }
+  const fold = (x) => (x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const statusOf = (p) => (p.verification ? p.verification.status : "non verificabile");
+
+  function shown() {
+    if (shownCache) return shownCache;
+    const q = fold(view.q.trim());
+    shownCache = current.sites.features.filter(({ properties: p }) =>
+      (!q || fold(p.name).includes(q) || fold(p.operator).includes(q)) &&
+      (!view.stato || statusOf(p) === view.stato) &&
+      (!view.aff || p.confidence === view.aff) &&
+      (!view.tipo || p.kind === view.tipo));
+    return shownCache;
+  }
+
+  // Somma dei siti mostrati con la regola del totale nazionale (pipeline/estimate.py): con la calibrazione
+  // la potenza della somma è un dato e la forbice viene solo da carico e PUE; senza, si sommano anche
+  // i valori bassi e alti della potenza.
+  function subtotal(feats, s) {
+    const a = s.assumptions;
+    const sum = (k) => feats.reduce((acc, f) => acc + f.properties.it_mw[k], 0);
+    if (!a || !a.load_factor || !a.pue) {   // dati senza ipotesi: somma semplice delle emissioni dei siti
+      const tsum = (k) => feats.reduce((acc, f) => acc + f.properties.tco2_y[k], 0);
+      return { low: tsum("low"), central: tsum("central"), high: tsum("high") };
+    }
+    const p = { central: sum("central") };
+    p.low = s.national_it_mw_reference ? p.central : sum("low");
+    p.high = s.national_it_mw_reference ? p.central : sum("high");
+    const tco2 = (k) => (p[k] * a.load_factor[k] * a.pue[k] * 8760 * s.carbon_intensity_g_kwh) / 1000;
+    return { low: tco2("low"), central: tco2("central"), high: tco2("high") };
+  }
+  // Tonnellate o milioni di tonnellate, secondo la grandezza.
+  function tonnes(r) {
+    if (r.central >= 1e5) {
+      const m = { low: r.low / 1e6, central: r.central / 1e6, high: r.high / 1e6 };
+      return { value: n2.format(m.central), range: range(m, n2), unit: t("unit.mtYear") };
+    }
+    return { value: n0.format(r.central), range: range(r, n0), unit: t("unit.tYear") };
+  }
+
+  function fillFilters() {
+    const opts = (id, pairs) => {
+      const sel = $(id);
+      sel.replaceChildren(...pairs.map(([v, text]) => { const o = el("option", text); o.value = v; return o; }));
+    };
+    opts("f-stato", [["", t("list.all")], ...SCHEMES.verification.items.map((i) => [i[0], label("status", i[0])])]);
+    opts("f-aff", [["", t("list.all")], ...SCHEMES.confidence.items.map((i) => [i[0], label("confidence", i[0])])]);
+    opts("f-tipo", [["", t("list.all")], ...VIEW_VALUES.tipo.map((k) => [k, label("kind", k)])]);
+    opts("f-ordine", VIEW_VALUES.ordine.map((k) => [k, t("sort." + k)]));
+    syncControls();
+  }
+  function syncControls() {
+    if (!typing) $("q").value = view.q;          // durante la digitazione il campo resta di chi scrive
+    $("f-stato").value = view.stato; $("f-aff").value = view.aff; $("f-tipo").value = view.tipo; $("f-ordine").value = view.ordine;
+    const v = current && current.summary.verification;
+    $("f-stato-box").hidden = !(v && v.performed) && !view.stato;
+    $("list-reset").hidden = JSON.stringify({ ...view, ordine: "" }) === JSON.stringify({ ...VIEW0, ordine: "" });
+  }
+
+  const collator = () => new Intl.Collator(locale(), { sensitivity: "base" });
+  function sorted(feats) {
+    const c = collator(), name = (p) => p.name || "\uffff";      // i siti senza nome in fondo
+    const by = {
+      emissioni: (a, b) => b.properties.tco2_y.central - a.properties.tco2_y.central,
+      potenza: (a, b) => b.properties.it_mw.central - a.properties.it_mw.central,
+      nome: (a, b) => c.compare(name(a.properties), name(b.properties)),
+    }[view.ordine];
+    return feats.slice().sort(by);
+  }
+
+  function row(p) {
+    const li = el("li"), b = el("button", undefined, "site-row");
+    b.type = "button";
+    b.dataset.id = p.id;
+    const main = el("span", undefined, "sr-main");
+    main.append(el("span", p.name || t("site.noName"), "sr-name"), el("span", p.operator || t("site.noOperator"), "sr-op"));
+    const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
+    const rel = el("span", undefined, "sr-rel");
+    rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) })));
+    main.append(rel);
+    const num = el("span", undefined, "sr-num");
+    num.append(el("span", n0.format(p.tco2_y.central) + " t", "sr-value"), el("span", range(p.tco2_y, n0), "sr-range"));
+    b.append(main, num);
+    b.addEventListener("click", () => openSite(p.id, { zoom: true }));
+    li.append(b);
+    return li;
+  }
+
+  function renderList() {
+    if (!current) return;
+    const feats = sorted(shown()), total = current.sites.features.length;
+    const ul = $("site-list");
+    ul.replaceChildren(...feats.slice(0, listLimit).map((f) => row(f.properties)));
+    const more = feats.length - listLimit;
+    $("list-more").hidden = more <= 0;
+    $("list-more").textContent = t("list.more", { n: n0.format(Math.min(PAGE, Math.max(more, 0))) });
+    const sum = tonnes(subtotal(feats, current.summary));
+    $("list-count").textContent = t("list.count", { shown: n0.format(feats.length), total: n0.format(total) });
+    $("list-sum").textContent = feats.length ? t("list.sum", sum) : t("list.empty");
+    markSelected();
+  }
+
+  // Cambio di ricerca o filtri: elenco, mappa, legenda e indirizzo insieme.
+  function setView(next, { fromHash = false } = {}) {
+    const changed = JSON.stringify(next) !== JSON.stringify(view);
+    view = next; shownCache = null; listLimit = PAGE;
+    syncControls();
+    if (!current || !changed) return;
+    renderList();
+    draw(false);
+    if (!fromHash) writeHash(selected, false);
+  }
+
+  function setupList() {
+    $("q").addEventListener("input", () => {
+      clearTimeout(typing);
+      typing = setTimeout(() => { typing = null; setView({ ...view, q: $("q").value.slice(0, 80) }); }, 150);
+    });
+    [["f-stato", "stato"], ["f-aff", "aff"], ["f-tipo", "tipo"], ["f-ordine", "ordine"]].forEach(([id, k]) => {
+      $(id).addEventListener("change", () => setView({ ...view, [k]: $(id).value }));
+    });
+    $("list-reset").addEventListener("click", () => { setView({ ...VIEW0, ordine: view.ordine }); $("q").focus(); });
+    $("list-more").addEventListener("click", () => {
+      const first = listLimit;
+      listLimit += PAGE;
+      renderList();
+      const next = $("site-list").children[first];
+      if (next) next.querySelector("button").focus();
+    });
+    $("list-search").addEventListener("submit", (e) => e.preventDefault());
   }
 
   // Forbice accanto a un totale. Se basso e alto coincidono il valore è un riferimento fissato, non una stima.
@@ -508,7 +663,11 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       const base = "/api/countries/" + encodeURIComponent(country);
       const [summary, sites] = await Promise.all([getJson(base + "/summary"), getJson(base + "/sites")]);
       current = { summary, sites };
-      describe(summary); await draw(true);
+      shownCache = null; listLimit = PAGE;
+      const h = readHash();
+      view = !h.country || h.country === country ? h.view : { ...VIEW0 };
+      syncControls();
+      describe(summary); renderList(); await draw(true);
       setState(null);
       syncFromHash();
       if (!selected && window.location.hash) writeHash(null, false);   // id inesistente o altro paese: indirizzo ripulito
@@ -565,6 +724,8 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     if (lastState && lastState[0] !== null) setState(...lastState);
     if (current) describe(current.summary);
     if (selected && byId.has(selected)) renderCard(byId.get(selected));
+    fillFilters();
+    renderList();
     legend();
     if (map) restyle();
   }
@@ -576,6 +737,8 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => changeLang(b.dataset.lang)));
     setupSheet();
     $("card-close").addEventListener("click", () => closeCard());
+    fillFilters();
+    setupList();
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) { e.preventDefault(); closeCard(); } });
     window.addEventListener("popstate", syncFromHash);
     window.addEventListener("hashchange", syncFromHash);
@@ -600,7 +763,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     }
     countries = list;
     fillCountries();
-    select.addEventListener("change", () => { colorbyTouched = false; closeCard(); load(select.value); });
+    select.addEventListener("change", () => { colorbyTouched = false; closeCard(); view = { ...VIEW0 }; load(select.value); });
     const wanted = readHash().country;
     load((select.value = list.includes(wanted) ? wanted : list.includes("IT") ? "IT" : list[0]));
   })();

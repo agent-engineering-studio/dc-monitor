@@ -136,5 +136,20 @@
   "statusHelp.coerente": "Il satellite non ha contraddetto la stima. Non vuol dire che il valore sia giusto.",
   "statusHelp.sottostimato": "L'NO₂ intorno al sito è aumentato dopo l'apertura: possibili generatori o turbine in loco, che la stima da rete non contiene.",
   "statusHelp.smentito": "Dove la mappa indica il data center c'è ancora vegetazione: la stima del sito è azzerata.",
-  "statusHelp.non verificabile": "Il sito è troppo piccolo, è solo un punto, oppure mancano osservazioni utili."
+  "statusHelp.non verificabile": "Il sito è troppo piccolo, è solo un punto, oppure mancano osservazioni utili.",
+  "list.title": "Elenco dei siti",
+  "list.search": "Cerca per nome o operatore",
+  "list.status": "Stato di verifica",
+  "list.confidence": "Affidabilità",
+  "list.kind": "Mappato come",
+  "list.sort": "Ordina per",
+  "list.all": "Tutti",
+  "list.reset": "Azzera ricerca e filtri",
+  "list.count": "Siti mostrati nell'elenco e sulla mappa: {shown} su {total}",
+  "list.sum": "Somma stimata: {value} {unit}, forbice {range}",
+  "list.empty": "Nessun sito con questa ricerca e questi filtri.",
+  "list.more": "Mostra altri {n}",
+  "sort.emissioni": "Emissioni stimate",
+  "sort.potenza": "Potenza IT stimata",
+  "sort.nome": "Nome"
 }
