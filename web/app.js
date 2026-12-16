@@ -135,6 +135,131 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     map.setFilter("sites-sel", selFilter());
   }
 
+  // ---------- vista mondiale (issue #9) ----------
+  // I siti di tutti i paesi elaborati in una sorgente raggruppata da MapLibre: a bassa scala i cerchi vicini
+  // diventano un solo gruppo, che si apre avvicinandosi. Un clic su un sito apre il suo paese e la sua scheda.
+  let mode = "country", world = null;
+  function addWorldLayers() {
+    map.addSource("world", {
+      type: "geojson", data: EMPTY, cluster: true, clusterRadius: 48, clusterMaxZoom: 8,
+      clusterProperties: { t: ["+", ["get", "_t"]] },
+    });
+    const vis = mode === "world" ? "visible" : "none";
+    map.addLayer({
+      id: "world-clusters", type: "circle", source: "world", filter: ["has", "point_count"], layout: { visibility: vis },
+      paint: {
+        "circle-color": css("--accent"), "circle-opacity": 0.35, "circle-stroke-color": css("--accent"), "circle-stroke-width": 1.5,
+        "circle-radius": ["step", ["get", "point_count"], 10, 10, 14, 100, 20, 1000, 28, 5000, 36],
+      },
+    });
+    map.addLayer({
+      id: "world-points", type: "circle", source: "world", filter: ["!", ["has", "point_count"]], layout: { visibility: vis },
+      paint: {
+        "circle-radius": ["get", "_r"], "circle-color": ["get", "_color"], "circle-opacity": ["get", "_fo"],
+        "circle-stroke-color": ["get", "_color"], "circle-stroke-width": ["get", "_sw"],
+      },
+    });
+  }
+  function setLayers() {
+    const w = mode === "world";
+    ["sites-halo", "sites", "sites-sel-under", "sites-sel"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "none" : "visible"));
+    ["world-clusters", "world-points"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "visible" : "none"));
+  }
+  async function drawWorld(fit) {
+    await mapReady;
+    const feats = world.sites.features;
+    const max = feats.reduce((m, f) => Math.max(m, f.properties.tco2_y.central), 1);
+    const colors = {};
+    const bounds = new maplibregl.LngLatBounds();
+    const flat = feats.map((f) => {
+      const p = f.properties;
+      const [, cssVar, mark] = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
+      const m = MARKS[mark];
+      bounds.extend(f.geometry.coordinates);
+      return { type: "Feature", geometry: f.geometry, properties: {
+        id: p.id, country: p.country, _t: p.tco2_y.central, _r: 3 + 14 * Math.sqrt(p.tco2_y.central / max),
+        _color: colors[cssVar] || (colors[cssVar] = css(cssVar)), _fo: m.fo, _sw: m.sw } };
+    });
+    map.getSource("world").setData({ type: "FeatureCollection", features: flat });
+    setLayers();
+    if (fit && flat.length) map.fitBounds(bounds, { padding: 40, maxZoom: 6 });
+    legend();
+  }
+  function countryName(c) {
+    try { return new Intl.DisplayNames([currentLang()], { type: "region" }).of(c) || c; } catch (e) { return c; }
+  }
+  function describeWorld(w) {
+    $("mt").textContent = n2.format(w.total_mtco2_y.central);
+    $("mt-range").textContent = range(w.total_mtco2_y, n2) + " Mt";
+    $("mt-reliability").textContent = t("world.reliability", { n: n0.format(w.countries_done), cal: n0.format(w.countries_calibrated) });
+    $("f-sites").textContent = n0.format(w.sites);
+    $("f-kinds").textContent = t("world.countries", { n: n0.format(w.countries_done) });
+    $("f-mw").textContent = n0.format(w.total_it_mw.central) + " MW";
+    $("f-mw-range").textContent = spread(w.total_it_mw, n0, "MW");
+    $("f-twh").textContent = n2.format(w.total_twh_y.central) + " " + t("unit.twhYear");
+    $("f-twh-range").textContent = spread(w.total_twh_y, n2, "TWh");
+    const sh = w.reference_share, pf = new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1 });
+    $("f-world").textContent = pf.format(sh.central);
+    $("f-world-note").textContent = t("world.shareNote", { range: pf.format(sh.low) + " – " + pf.format(sh.high),
+      twh: n0.format(w.reference.twh), year: w.reference.year });
+    $("method").textContent = t("world.method");
+    $("calibration").textContent = t("world.calibration", { cal: n0.format(w.countries_calibrated), unc: n0.format(w.countries_uncalibrated) });
+    $("verification").textContent = t("world.clusterHint");
+    $("colorby-box").hidden = true;
+    $("colorby").value = "confidence";
+    $("updated").textContent = t("updated.text", { date: day(w.generated_at) });
+    const ul = $("sources");
+    ul.replaceChildren();
+    const li = el("li", w.reference.source + ". " + t("sources.license") + " " + w.reference.license + ", " + t("sources.readAt", { date: day(w.reference.read_at) }) + ". ");
+    const a = safeLink(w.reference.url, w.reference.url);
+    if (a) li.append(a);
+    ul.append(li, el("li", t("world.sourcesNote")));
+    // classifica dei paesi: un clic apre il paese
+    const ol = $("ranking");
+    ol.replaceChildren(...w.ranking.map((r) => {
+      const item = el("li"), b = el("button", undefined, "site-row");
+      b.type = "button";
+      const main = el("span", undefined, "sr-main");
+      main.append(el("span", countryName(r.country), "sr-name"),
+        el("span", t(r.calibrated ? "world.calibrated" : "world.uncalibrated", { n: n0.format(r.sites) }), "sr-op"));
+      const num = el("span", undefined, "sr-num");
+      num.append(el("span", n2.format(r.total_mtco2_y.central) + " Mt", "sr-value"), el("span", range(r.total_mtco2_y, n2), "sr-range"));
+      b.append(main, num);
+      b.addEventListener("click", () => { $("country").value = r.country; $("country").dispatchEvent(new Event("change")); });
+      item.append(b);
+      return item;
+    }));
+    const missing = [...w.failed.map((f) => countryName(f.country) + " (" + t("world.failed") + ")"),
+      ...w.skipped.map((f) => countryName(f.country) + " (" + t("world.skipped") + ")")];
+    $("ranking-missing").textContent = t("world.missingNote") + (missing.length ? " " + t("world.notIncluded", { list: missing.join(", ") }) : "");
+  }
+  function setPanel() {
+    const w = mode === "world";
+    $("ranking-block").hidden = !w;
+    $("sites-block").hidden = w;
+    $("f-world-row").hidden = !w;
+    $("f-ci-row").hidden = w;
+    $("download-wrap").hidden = w;
+    if (w) $("f-coverage-row").hidden = true;
+  }
+  async function loadWorld() {
+    setState("loading", "state.loadingData", "");
+    try {
+      const [summary, sites] = await Promise.all([getJson("/api/world/summary"), getJson("/api/world/sites")]);
+      closeCard({ fromHash: true });
+      mode = "world"; world = { summary, sites }; current = null;
+      setPanel();
+      describeWorld(summary);
+      await drawWorld(true);
+      setState(null);
+      const url = new URL(window.location.href);
+      url.hash = "paese=WORLD";
+      if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+    } catch (e) {
+      setState("error", "state.error", "state.errorText", () => loadWorld());
+    }
+  }
+
   async function createMap() {
     try { cfg = await getJson("/api/config"); } catch (e) { /* in assenza di configurazione: tile OSM */ }
     map = new maplibregl.Map({
@@ -145,6 +270,27 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     mapReady = new Promise((resolve) => map.once("load", resolve)).then(() => {
       addSiteLayers();
+      addWorldLayers();
+      map.on("click", "world-clusters", async (e) => {
+        const f = e.features && e.features[0];
+        if (!f) return;
+        const z = await map.getSource("world").getClusterExpansionZoom(f.properties.cluster_id);
+        map.easeTo({ center: f.geometry.coordinates, zoom: z });
+      });
+      map.on("click", "world-points", (e) => {
+        const f = e.features && e.features[0];
+        if (!f) return;
+        // il sito appartiene a un paese: si carica quello e la scheda si apre dall'indirizzo
+        const url = new URL(window.location.href);
+        url.hash = "paese=" + f.properties.country + "&sito=" + idToRef(f.properties.id);
+        window.history.pushState(null, "", url);
+        $("country").value = f.properties.country;
+        load(f.properties.country);
+      });
+      ["world-clusters", "world-points"].forEach((id) => {
+        map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
+      });
       map.on("click", "sites", (e) => {
         const f = e.features && e.features[0];
         if (f) openSite(f.properties.id);
@@ -170,7 +316,10 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   // Ricarica lo sfondo (tema o lingua delle etichette cambiati) e rimette i siti sopra.
   async function restyle() {
     await mapReady;
-    map.once("style.load", () => { addSiteLayers(); if (current) draw(false); });
+    map.once("style.load", () => {
+      addSiteLayers(); addWorldLayers();
+      if (mode === "world" && world) drawWorld(false); else if (current) draw(false);
+    });
     map.setStyle(basemapStyle(cfg), { diff: false });
     legend();
   }
@@ -413,8 +562,15 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 
   // Apre o chiude la scheda secondo l'indirizzo. Un id che non esiste nei dati si ignora.
   function syncFromHash() {
-    if (!current) return;
     const h = readHash();
+    // Un indirizzo che indica un altro paese (o il mondo) apre quello; la scheda segue dal nuovo caricamento.
+    const active = mode === "world" ? "WORLD" : current && current.summary.country;
+    if (h.country && h.country !== active && countries.includes(h.country)) {
+      $("country").value = h.country;
+      openCountry(h.country);
+      return;
+    }
+    if (!current) return;
     if (!h.country || h.country === current.summary.country) setView(h.view, { fromHash: true });
     if (h.site && (!h.country || h.country === current.summary.country) && byId.has(h.site)) {
       if (h.site !== selected) openSite(h.site, { fromHash: true });
@@ -426,7 +582,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   function legend() {
     const ul = $("legend");
     ul.replaceChildren();
-    const feats = current ? shown() : [];
+    const feats = mode === "world" && world ? world.sites.features : current ? shown() : [];
     scheme().items.forEach(([key, cssVar, mark, textKey]) => {
       const li = el("li"), text = el("span", t(textKey) + " ");
       text.append(el("span", "(" + n0.format(feats.filter((f) => scheme().key(f.properties) === key).length) + ")", "count"));
@@ -692,6 +848,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       const base = "/api/countries/" + encodeURIComponent(country);
       const [summary, sites] = await Promise.all([getJson(base + "/summary"), getJson(base + "/sites")]);
       current = { summary, sites };
+      mode = "country"; setPanel(); if (map) setLayers();
       shownCache = null; listLimit = PAGE;
       const h = readHash();
       view = !h.country || h.country === country ? h.view : { ...VIEW0 };
@@ -737,10 +894,11 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 
   // Nomi dei paesi nella lingua scelta.
   let countries = [];
+  const openCountry = (c) => (c === "WORLD" ? loadWorld() : load(c));
   function fillCountries() {
     const select = $("country"), value = select.value;
     const names = new Intl.DisplayNames([currentLang()], { type: "region" });
-    select.replaceChildren(...countries.map((c) => { const o = el("option", names.of(c) || c); o.value = c; return o; }));
+    select.replaceChildren(...countries.map((c) => { const o = el("option", c === "WORLD" ? t("world.option") : names.of(c) || c); o.value = c; return o; }));
     if (value) select.value = value;
   }
 
@@ -751,7 +909,8 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     formats();
     fillCountries();
     if (lastState && lastState[0] !== null) setState(...lastState);
-    if (current) describe(current.summary);
+    if (mode === "world" && world) describeWorld(world.summary);
+    else if (current) describe(current.summary);
     if (selected && byId.has(selected)) renderCard(byId.get(selected));
     fillFilters();
     renderList();
@@ -790,10 +949,13 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
         return;
       }
     }
-    countries = list;
+    // Vista mondiale se run_all ha prodotto il riepilogo: è anche la vista iniziale.
+    let hasWorld = false;
+    try { await getJson("/api/world/summary"); hasWorld = true; } catch (e) { /* un solo paese: niente vista mondiale */ }
+    countries = hasWorld ? ["WORLD", ...list] : list;
     fillCountries();
-    select.addEventListener("change", () => { colorbyTouched = false; closeCard(); view = { ...VIEW0 }; load(select.value); });
+    select.addEventListener("change", () => { colorbyTouched = false; closeCard(); view = { ...VIEW0 }; openCountry(select.value); });
     const wanted = readHash().country;
-    load((select.value = list.includes(wanted) ? wanted : list.includes("IT") ? "IT" : list[0]));
+    openCountry((select.value = countries.includes(wanted) ? wanted : hasWorld ? "WORLD" : list.includes("IT") ? "IT" : list[0]));
   })();
 })();

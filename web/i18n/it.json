@@ -197,5 +197,21 @@
   "report.draft": "BOZZA: questo report non è ancora stato letto da una persona e non va citato.",
   "report.approved": "Letto e approvato da {who} il {date}.",
   "report.meta": "Dati della pipeline del {date}. Le emissioni sono stimate, non misurate: ogni numero ha la sua forbice.",
-  "report.aiNote": "Paragrafo scritto da un modello ({model}, {date}) e controllato automaticamente; da rileggere."
+  "report.aiNote": "Paragrafo scritto da un modello ({model}, {date}) e controllato automaticamente; da rileggere.",
+  "world.option": "Mondo (paesi elaborati)",
+  "world.shareLabel": "Quota del riferimento mondiale",
+  "world.reliability": "Somma di {n} paesi elaborati (con calibrazione sul totale nazionale: {cal}). Non è un totale mondiale.",
+  "world.countries": "{n} paesi",
+  "world.shareNote": "forbice {range} di {twh} TWh, stima IEA del consumo dei data center nel {year}",
+  "world.method": "Ogni paese è stimato per conto suo, con la propria intensità di rete. La forbice del totale è la somma delle forbici dei paesi.",
+  "world.calibration": "{cal} paesi sono calibrati su un totale nazionale con fonte; {unc} usano la stima dalla sola geometria OSM, che di solito sottostima.",
+  "world.sourcesNote": "Le fonti di ogni paese sono nel riepilogo del paese.",
+  "world.ranking": "Paesi elaborati",
+  "world.calibrated": "{n} siti, calibrato",
+  "world.uncalibrated": "{n} siti, non calibrato",
+  "world.failed": "errore",
+  "world.skipped": "saltato",
+  "world.missingNote": "I paesi non elencati non sono stati elaborati.",
+  "world.notIncluded": "Non inclusi: {list}.",
+  "world.clusterHint": "A bassa scala i cerchi rossi raggruppano i siti vicini: la grandezza cresce con il loro numero. Un clic avvicina la mappa, un clic su un sito apre il suo paese."
 }

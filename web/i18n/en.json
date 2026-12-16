@@ -197,5 +197,21 @@
   "report.draft": "DRAFT: this report has not yet been read by a person and must not be cited.",
   "report.approved": "Read and approved by {who} on {date}.",
   "report.meta": "Pipeline data of {date}. Emissions are estimated, not measured: every figure has its range.",
-  "report.aiNote": "Paragraph written by a model ({model}, {date}) and checked automatically; to be reread."
+  "report.aiNote": "Paragraph written by a model ({model}, {date}) and checked automatically; to be reread.",
+  "world.option": "World (processed countries)",
+  "world.shareLabel": "Share of the world reference",
+  "world.reliability": "Sum of {n} processed countries (calibrated on the national total: {cal}). Not a world total.",
+  "world.countries": "{n} countries",
+  "world.shareNote": "range {range} of {twh} TWh, IEA estimate of data centre consumption in {year}",
+  "world.method": "Each country is estimated on its own, with its own grid intensity. The range of the total is the sum of the countries' ranges.",
+  "world.calibration": "{cal} countries are calibrated on a sourced national total; {unc} use the estimate from OSM geometry alone, which usually underestimates.",
+  "world.sourcesNote": "Each country's sources are in that country's summary.",
+  "world.ranking": "Processed countries",
+  "world.calibrated": "{n} sites, calibrated",
+  "world.uncalibrated": "{n} sites, not calibrated",
+  "world.failed": "error",
+  "world.skipped": "skipped",
+  "world.missingNote": "Countries not listed have not been processed.",
+  "world.notIncluded": "Not included: {list}.",
+  "world.clusterHint": "At low zoom the red circles group nearby sites: their size grows with the number of sites. A click zooms in, a click on a site opens its country."
 }

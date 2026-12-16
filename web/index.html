@@ -57,7 +57,8 @@
         <div><dt data-i18n="facts.mw">Potenza IT</dt><dd><span id="f-mw" class="value">–</span><span id="f-mw-range" class="sub"></span></dd></div>
         <div><dt data-i18n="facts.twh">Consumo elettrico</dt><dd><span id="f-twh" class="value">–</span><span id="f-twh-range" class="sub"></span></dd></div>
         <div id="f-coverage-row" hidden><dt data-i18n="facts.coverage">Siti noti mappati in OSM</dt><dd><span id="f-coverage" class="value">–</span><span id="f-coverage-note" class="sub"></span></dd></div>
-        <div><dt data-i18n="facts.ci">Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
+        <div id="f-world-row" hidden><dt data-i18n="world.shareLabel">Quota del riferimento mondiale</dt><dd><span id="f-world" class="value">–</span><span id="f-world-note" class="sub"></span></dd></div>
+        <div id="f-ci-row"><dt data-i18n="facts.ci">Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
       </dl>
 
       <section class="block">
@@ -75,7 +76,13 @@
         <p id="verification" class="hint"></p>
       </section>
 
-      <section class="block sites-block" aria-labelledby="list-title">
+      <section id="ranking-block" class="block" aria-labelledby="ranking-title" hidden>
+        <h2 id="ranking-title" data-i18n="world.ranking">Paesi elaborati</h2>
+        <ol id="ranking" class="site-list ranking"></ol>
+        <p id="ranking-missing" class="hint"></p>
+      </section>
+
+      <section id="sites-block" class="block sites-block" aria-labelledby="list-title">
         <h2 id="list-title" data-i18n="list.title">Elenco dei siti</h2>
         <form id="list-search" class="list-controls" role="search">
           <div class="field field-wide">
@@ -119,7 +126,7 @@
       </details>
 
       <footer class="panel-foot">
-        <p class="links"><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a> · <a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></p>
+        <p class="links"><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a> · <span id="download-wrap"><a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></span></p>
         <p id="updated"></p>
         <details class="disclosure small">
           <summary data-i18n="sources.title">Fonti e attribuzioni</summary>
