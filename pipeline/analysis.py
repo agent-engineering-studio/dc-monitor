@@ -14,12 +14,12 @@ from collections import defaultdict
 from dataclasses import replace
 
 from .config import ANALYSIS, Assumptions, Range
-from .estimate import emissions_tco2, energy_mwh, estimate
+from .estimate import emissions_tco2, estimate, total_energy
 from .osm import Site
 
 UNATTRIBUTED = "non attribuito"
 KINDS = ("building", "campus", "point")
-CONFIDENCES = ("media", "bassa", "molto bassa")
+CONFIDENCES = ("alta", "media", "bassa", "molto bassa")
 
 # Forme societarie tolte dal nome dell'operatore prima del confronto: "Aruba S.p.A." e "Aruba" sono lo stesso.
 LEGAL_FORMS = re.compile(
@@ -39,8 +39,14 @@ def subtotal(features: list[dict], a: Assumptions, ci_g_kwh: float, calibrated: 
     p = Range(central, central, central) if calibrated else Range(
         sum(f["properties"]["it_mw"]["low"] for f in features), central,
         sum(f["properties"]["it_mw"]["high"] for f in features))
-    t = emissions_tco2(energy_mwh(p, a), ci_g_kwh)
+    powers = {f["properties"]["id"]: Range(**f["properties"]["it_mw"]) for f in features}
+    t = emissions_tco2(total_energy(powers, {f["properties"]["id"]: _declared_pue(f) for f in features}, a, calibrated), ci_g_kwh)
     return {"it_mw": p.round(1), "tco2_y": t.round(0)}
+
+
+def _declared_pue(f: dict) -> float | None:
+    d = f["properties"].get("declared")
+    return d["pue"] if d and d["status"] == "used" else None
 
 
 def group(features: list[dict], key, label=None, a: Assumptions | None = None, ci_g_kwh: float = 0.0,
@@ -139,8 +145,8 @@ def _bounds(a: Assumptions, param: str) -> tuple[float, float]:
     return (v.low, v.high) if isinstance(v, Range) else ANALYSIS["campus_coverage_bounds"]
 
 
-def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None, excluded) -> dict:
-    features, summary = estimate(sites, ci, a, national_mw, excluded)
+def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None, excluded, declared=None) -> dict:
+    features, summary = estimate(sites, ci, a, national_mw, excluded, declared)
     total = sum(f["properties"]["tco2_y"]["central"] for f in features)
     by_kind = {k: sum(f["properties"]["tco2_y"]["central"] for f in features if f["properties"]["kind"] == k) for k in KINDS}
     return {"tco2_y": round(total), "share_by_kind": {k: round(v / total, 4) if total else 0.0 for k, v in by_kind.items()},
@@ -148,7 +154,7 @@ def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | 
 
 
 def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None,
-                excluded: frozenset[str] = frozenset()) -> list[dict]:
+                excluded: frozenset[str] = frozenset(), declared: dict | None = None) -> list[dict]:
     """Un'ipotesi alla volta dal valore basso a quello alto, le altre al centrale, con e senza calibrazione.
 
     Con la calibrazione densità, copertura del campus e potenza dei punti spostano solo la ripartizione:
@@ -162,7 +168,7 @@ def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float
             if mode == "calibrated" and not national_mw:
                 continue
             values = (("low", lo), ("central", _central(a, param)), ("high", hi))
-            row[mode] = {side: _reading(sites, ci, _pinned(a, param, v), ref, excluded) for side, v in values}
+            row[mode] = {side: _reading(sites, ci, _pinned(a, param, v), ref, excluded, declared) for side, v in values}
         out.append(row)
     return out
 
@@ -184,7 +190,8 @@ def checks(features: list[dict], k: float, limits: dict | None = None) -> list[d
     for f in features:
         p = f["properties"]
         raw_mw = p["it_mw"]["central"] / k if k else p["it_mw"]["central"]
-        if raw_mw > lim["raw_mw_max"]:
+        is_declared = (p.get("declared") or {}).get("status") == "used"      # dato documentato: niente controllo geometrico
+        if raw_mw > lim["raw_mw_max"] and not is_declared:
             out.append({"id": p["id"], "check": "raw_mw_high", "value": round(raw_mw, 1), "limit": lim["raw_mw_max"]})
         if p["footprint_m2"] > lim["footprint_m2_max"]:
             out.append({"id": p["id"], "check": "footprint_large", "value": p["footprint_m2"], "limit": lim["footprint_m2_max"]})
@@ -232,7 +239,7 @@ def compare(previous: dict | None, features: list[dict], min_change: float) -> d
 # ---------- tutto insieme ----------
 
 def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptions, ci: float,
-            national_mw: float | None, excluded: frozenset[str] = frozenset(),
+            national_mw: float | None, excluded: frozenset[str] = frozenset(), declared: dict | None = None,
             regions: dict | None = None, previous: dict | None = None) -> dict:
     calibrated = bool(national_mw)
     kw = {"a": a, "ci_g_kwh": ci, "calibrated": calibrated}
@@ -250,7 +257,7 @@ def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptio
         "by_confidence": group(features, lambda p: p["confidence"], **kw),
         "by_region": region_rows,
         "concentration": concentration(features, ANALYSIS["top_n"]),
-        "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded)),
+        "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded), declared),
         "checks": checks(features, summary.get("calibration_factor_k") or 1.0),
         "compared_with_previous": compare(previous, features, ANALYSIS["change_min"]),
         "limits": dict(ANALYSIS),

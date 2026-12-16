@@ -36,6 +36,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     confidence: {
       key: (p) => p.confidence,
       items: [
+        ["alta", "--cf-alta", "alone", "legend.confidence.alta"],
         ["media", "--cf-media", "pieno", "legend.confidence.media"],
         ["bassa", "--cf-bassa", "tenue", "legend.confidence.bassa"],
         ["molto bassa", "--cf-molto-bassa", "vuoto", "legend.confidence.molto bassa"],
@@ -284,6 +285,24 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     }
     body.append(tags);
 
+    // Potenza dichiarata (issue #5): usata o no, la fonte si mostra sempre, con il motivo se non è usata.
+    const d = p.declared;
+    if (d) {
+      const dec = el("section", undefined, "card-block");
+      dec.append(el("h3", t(d.status === "used" ? "declared.used" : "declared.excluded")));
+      dec.append(facts([
+        [t("declared.value"), n1.format(d.it_mw) + " MW", label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
+        [t("declared.perimeter"), label("declaredPerimeter", d.perimeter),
+          d.reference_date ? t("declared.referenceDate", { date: day(d.reference_date) }) : t("declared.noDate")],
+      ].concat(d.status === "used" && d.pue ? [[t("declared.pue"), n2.format(d.pue), ""]] : [])));
+      if (d.status !== "used") dec.append(el("p", t("declaredReason." + d.reason), "note strong"));
+      if (d.quote) dec.append(el("blockquote", d.quote, "card-quote"));
+      const src = el("p", undefined, "card-link");
+      const a = safeLink(d.source_url, d.source_title || t("declared.source"));
+      if (a) { src.append(a); if (d.published_date) src.append(el("span", " · " + t("declared.published", { date: day(d.published_date) }))); dec.append(src); }
+      body.append(dec);
+    }
+
     const det = el("section", undefined, "card-block");
     const g = p.onsite_generation;
     det.append(el("h3", t("card.details")), facts([
@@ -483,15 +502,17 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   // i valori bassi e alti della potenza.
   function subtotal(feats, s) {
     const a = s.assumptions;
-    const sum = (k) => feats.reduce((acc, f) => acc + f.properties.it_mw[k], 0);
     if (!a || !a.load_factor || !a.pue) {   // dati senza ipotesi: somma semplice delle emissioni dei siti
       const tsum = (k) => feats.reduce((acc, f) => acc + f.properties.tco2_y[k], 0);
       return { low: tsum("low"), central: tsum("central"), high: tsum("high") };
     }
-    const p = { central: sum("central") };
-    p.low = s.national_it_mw_reference ? p.central : sum("low");
-    p.high = s.national_it_mw_reference ? p.central : sum("high");
-    const tco2 = (k) => (p[k] * a.load_factor[k] * a.pue[k] * 8760 * s.carbon_intensity_g_kwh) / 1000;
+    // Sito per sito, perché un sito con PUE dichiarato (issue #5) usa il suo al posto della forbice ipotizzata.
+    const cal = !!s.national_it_mw_reference;
+    const tco2 = (k) => feats.reduce((acc, f) => {
+      const q = f.properties, d = q.declared;
+      const pue = d && d.status === "used" && d.pue ? d.pue : a.pue[k];
+      return acc + (cal ? q.it_mw.central : q.it_mw[k]) * a.load_factor[k] * pue * 8760 * s.carbon_intensity_g_kwh / 1000;
+    }, 0);
     return { low: tco2("low"), central: tco2("central"), high: tco2("high") };
   }
   // Tonnellate o milioni di tonnellate, secondo la grandezza.

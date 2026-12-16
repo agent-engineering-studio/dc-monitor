@@ -1,0 +1,7 @@
+# Potenze IT dichiarate dagli operatori (issue #5). Una riga per dato pubblico, compilata a mano.
+# Sostituisce la stima solo se: power_kind=it, value_type=installata, perimetro uguale al sito OSM,
+# reference_date non oltre la data dello scenario (DECLARED in pipeline/config.py) e non più vecchia di un anno.
+# Le righe non idonee restano qui: la pagina mostra la fonte e il motivo per cui non è usata.
+# Colonne: vedi README, sezione «Potenze dichiarate». quote = frase copiata alla lettera dalla fonte.
+osm_id,it_mw,power_kind,value_type,perimeter,pue,reference_date,published_date,source_url,source_title,quote,read_at,note
+w945724439,48,it,obiettivo,campus,,,2022-08-08,https://www.compassdatacenters.com/it/news/milan/,Compass Datacenters Enters European Data Center Market in Joint Venture with Hines in Milan,The 2.3 million square foot Noviglio-located site aims to support 48MW+ of IT load with construction to begin in 2023.,2026-12-16,"Obiettivo di progetto annunciato nel 2022 (48 MW+ di carico IT per l'intero sito), non la potenza installata al 31/12/2025."

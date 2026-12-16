@@ -44,6 +44,24 @@ Double counting is removed before the estimate: a point inside a polygon is the 
 
 If the national total is known, the estimates are rescaled so that their sum matches that total. In that case OSM only decides how power is shared among sites, and the correction factor `k` in the summary says how far the assumed densities were from the real figure.
 
+### Declared power
+
+Where an operator has publicly declared the IT power of a site, the figure can replace the geometric estimate (issue #5). The data are in `data_reference/declared_power.csv`, one row per figure, filled in by hand from public sources that can be cited (press releases, permits, sustainability reports). Columns: OSM identifier; power in MW; kind of power (`it` or `elettrica`, electrical); type of value (`installata` installed, `a_regime` at full build-out, `autorizzata` permitted, `obiettivo` project target); perimeter (`edificio` building, `fase` phase, `campus`); declared PUE if any; reference date of the figure, distinct from the publication date; URL, title and a verbatim sentence of the source; read date; note.
+
+A figure replaces the estimate only if it is eligible:
+
+- it is IT power, not electrical;
+- it is installed, not a project target, a permitted power or a full build-out power;
+- it covers the same perimeter as the mapped site: a figure for one phase or one building does not hold for the whole campus;
+- its reference date is not after the scenario date, 31 December 2025 like the national total, and not more than a year older;
+- it has an https source.
+
+A site with an eligible figure has **high** reliability: it uses the declared value as central with a ±10% range, and the declared PUE instead of the assumed one. Calibration spreads only the residual, the national total minus the declared figures, across the other sites; declared figures are never rescaled. If the declared figures exceed the national total, the other sites stay at the geometric estimate and the summary flags it (`declared_power.exceeds_national_total`). The thresholds are in `DECLARED` in `pipeline/config.py`.
+
+An ineligible figure replaces nothing: the site stays an exploratory estimate, never a zero, and the card shows the source with the reason for the exclusion. The summary lists the excluded figures with their reason and the rows that match no site.
+
+Today the file holds a single figure, and it is excluded. For the Noviglio campus (way 945724439), which the estimate puts at about 116 MW IT, Compass's press release of 8 August 2022, read on 16 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023": a project target for the whole campus, not the power installed at the end of 2025. No installed power of the largest Italian sites is documented yet with perimeter and date; issue #20 will look for sources with the help of a model, and each row will go in only after a person has checked it.
+
 ## On-site generation mapped in OSM
 
 The same query also reads generators (`power=generator`) and plants (`power=plant`) within 300 m of data centers, with their source and declared output. Each object is attached to the site that contains it, or to the site whose perimeter is closest within that distance. Combustion sources (gas, diesel, oil, biogas, biomass, coal, waste) hint at direct emissions that the grid-based estimate does not include; renewables do not.
@@ -233,7 +251,7 @@ The result on those data:
 
 Known limits that emerged from checking the ten largest sites, noted and not corrected in the code because they are not reading errors:
 
-- The largest site is a 14.5-hectare campus at Noviglio, mapped as land only: it is worth 116 estimated MW with the 30% built coverage. The value depends entirely on that assumption until issue #5 brings the declared power.
+- The largest site is a 14.5-hectare campus at Noviglio, mapped as land only: it is worth 116 estimated MW with the 30% built coverage. The value depends entirely on that assumption: the only public figure found, 48 MW+ of IT load, is a 2022 project target and does not replace the estimate (see "Declared power").
 - Three of the ten largest buildings have neither name nor operator: they are tagged `building=data_center` but cannot be checked from OSM alone.
 - After calibration a 1582 m² building on 5 floors receives 21 MW: the number of floors counts as much as the footprint.
 
@@ -249,6 +267,7 @@ The dark theme follows the system setting (`prefers-color-scheme`). The dark tok
 
 Each class can be recognised without colour too, from the shape of the circle, on the map and in the legend:
 
+- high reliability, declared power: filled circle with an outer ring;
 - "consistent" status and medium reliability: filled circle;
 - "underestimated" status: filled circle with an outer ring;
 - "refuted" status and very low reliability: empty circle with a thick stroke;

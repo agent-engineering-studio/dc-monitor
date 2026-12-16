@@ -42,6 +42,24 @@ I doppi conteggi vengono rimossi prima della stima: un punto dentro un poligono 
 
 Se è noto il totale nazionale, le stime vengono riscalate perché la loro somma coincida con quel totale. In quel caso OSM decide solo come la potenza si ripartisce tra i siti, e il fattore di correzione `k` nel riepilogo dice quanto le densità ipotizzate erano lontane dal dato reale.
 
+### Potenze dichiarate
+
+Dove un operatore ha dichiarato pubblicamente la potenza IT di un sito, il dato può sostituire la stima geometrica (issue #5). I dati stanno in `data_reference/declared_power.csv`, una riga per dato, compilata a mano da fonti pubbliche e citabili (comunicati, documenti autorizzativi, bilanci di sostenibilità). Colonne: identificativo OSM; potenza in MW; tipo di potenza (`it` o `elettrica`); tipo di valore (`installata`, `a_regime`, `autorizzata`, `obiettivo`); perimetro (`edificio`, `fase`, `campus`); PUE dichiarato se c'è; data di riferimento del dato, distinta dalla data di pubblicazione; URL, titolo e frase della fonte copiata alla lettera; data di lettura; nota.
+
+Un dato sostituisce la stima solo se è idoneo:
+
+- è potenza IT, non elettrica;
+- è installata, non un obiettivo di progetto, una potenza autorizzata o a regime;
+- riguarda lo stesso perimetro del sito mappato: un dato di una fase o di un edificio non vale per l'intero campus;
+- ha una data di riferimento non successiva alla data dello scenario, il 31 dicembre 2025 come il totale nazionale, e non più vecchia di un anno;
+- ha una fonte https.
+
+Un sito con dato idoneo ha affidabilità **alta**: usa il valore dichiarato come centrale con una forbice di ±10%, e il PUE dichiarato al posto di quello ipotizzato. La calibrazione ripartisce fra gli altri siti solo il residuo, cioè il totale nazionale meno i dichiarati; i dichiarati non si riscalano mai. Se i dichiarati superano il totale nazionale, gli altri siti restano alla stima geometrica e il riepilogo lo segnala (`declared_power.exceeds_national_total`). Le soglie stanno in `DECLARED` in `pipeline/config.py`.
+
+Un dato non idoneo non sostituisce nulla: il sito resta una stima esplorativa, mai uno zero, e la scheda mostra la fonte con il motivo dell'esclusione. Il riepilogo elenca i dati esclusi con il motivo e le righe che non trovano un sito.
+
+Il file contiene oggi un solo dato, ed è escluso. Per il campus di Noviglio (way 945724439), che la stima vale circa 116 MW IT, il comunicato di Compass dell'8 agosto 2022, letto il 16 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023»: è un obiettivo di progetto per l'intero campus, non la potenza installata a fine 2025. Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; la issue #20 cercherà le fonti con l'aiuto di un modello, e ogni riga entrerà solo dopo il controllo di una persona.
+
 ## Generazione in loco mappata in OSM
 
 La stessa interrogazione legge anche i generatori (`power=generator`) e gli impianti (`power=plant`) entro 300 m dai data center, con fonte e potenza dichiarata. Ogni oggetto viene associato al sito che lo contiene oppure al sito il cui perimetro è più vicino entro quella distanza. Le fonti a combustione (gas, gasolio, olio, biogas, biomassa, carbone, rifiuti) sono un indizio di emissioni dirette che la stima da rete non contiene; le rinnovabili no.
@@ -231,7 +249,7 @@ Il risultato su quei dati:
 
 Limiti noti emersi dal controllo dei dieci siti più grandi, annotati e non corretti nel codice perché non sono errori di lettura:
 
-- Il sito più grande è un campus di 14,5 ettari a Noviglio, mappato solo come terreno: vale 116 MW stimati con la copertura edificata del 30%. Il valore dipende interamente da quell'ipotesi finché la issue #5 non porta la potenza dichiarata.
+- Il sito più grande è un campus di 14,5 ettari a Noviglio, mappato solo come terreno: vale 116 MW stimati con la copertura edificata del 30%. Il valore dipende interamente da quell'ipotesi: l'unico dato pubblico trovato, 48 MW+ di carico IT, è un obiettivo di progetto del 2022 e non sostituisce la stima (vedi «Potenze dichiarate»).
 - Tre dei dieci edifici più grandi non hanno nome né operatore: sono taggati `building=data_center` ma non è possibile verificarli dalla sola OSM.
 - Dopo la calibrazione un edificio di 1582 m² su 5 piani riceve 21 MW: il numero di piani conta quanto l'impronta.
 
@@ -247,6 +265,7 @@ Il tema scuro segue l'impostazione del sistema (`prefers-color-scheme`). Valgono
 
 Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mappa e nella legenda:
 
+- affidabilità alta, potenza dichiarata: cerchio pieno con un anello esterno;
 - stato «coerente» e affidabilità media: cerchio pieno;
 - stato «sottostimato»: cerchio pieno con un anello esterno;
 - stato «smentito» e affidabilità molto bassa: cerchio vuoto con tratto spesso;
