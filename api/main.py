@@ -14,12 +14,13 @@ import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi import Path as PathParam
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from pipeline import export
+from pipeline import report as pipeline_report
 from pipeline import run as pipeline_run
 from pipeline.config import NATIONAL_IT_MW
 
@@ -134,6 +135,15 @@ def summary(country: str = Country) -> JSONResponse:
 def analysis(country: str = Country) -> JSONResponse:
     """Aggregati, sensibilità alle ipotesi, controlli sui valori e confronto con l'esecuzione precedente."""
     return JSONResponse(_load(f"analysis_{country.upper()}.json"))
+
+
+@app.get("/api/countries/{country}/report")
+def report(country: str = Country, lang: str = Query("it", pattern="^(it|en)$")) -> JSONResponse:
+    """Report per paese (issue #23). Una bozza non letta da una persona non va indicizzata."""
+    rep = _load(f"report_{country.upper()}{'' if lang == 'it' else '.en'}.json")
+    public = pipeline_report.is_public(rep)
+    headers = {} if public else {"X-Robots-Tag": "noindex, nofollow"}
+    return JSONResponse({**rep, "public": public}, headers=headers)
 
 
 @app.get("/api/countries/{country}/download")

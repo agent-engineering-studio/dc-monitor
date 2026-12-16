@@ -120,6 +120,20 @@ COVERAGE = {
     "generic_m": 80.0,
 }
 
+# Controlli sui paragrafi del report scritti da un modello (issue #23). Un paragrafo che ne viola uno si
+# scarta e al suo posto va il testo fisso. Le espressioni si cercano frase per frase, in minuscolo.
+REPORT = {
+    # Espressioni vietate ovunque: le emissioni sono stimate, mai misurate o confermate.
+    "forbidden": [
+        r"emission\w* (misurat|rilevat|osservat|confermat)", r"(measured|observed|confirmed) emissions",
+        r"emissions? (were|was|are|is) (measured|observed|confirmed)",
+        r"(conferm|dimostr)\w* (la|le|il|i) (stim|emission)", r"confirms? the (estimate|emissions)",
+    ],
+    # Una frase che nomina il satellite e insieme un verbo di conferma o misura si scarta.
+    "satellite_words": r"satellit|sentinel|copernicus",
+    "claim_words": r"conferm|confirm|misur|measur|quantific|quantif",
+}
+
 # Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.
 # I campi *_en sono la versione inglese mostrata dalla pagina quando la lingua è l'inglese (issue #38).
 # Le formule di attribuzione sono quelle indicate dai titolari; non sono un parere legale (issue #8).

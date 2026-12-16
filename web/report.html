@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title data-i18n="report.pageTitle">Report per paese · Data center e emissioni</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="doc report-page">
+  <main class="article report">
+    <p class="doc-langs no-print">
+      <a href="./" data-i18n="report.back">← Torna alla mappa</a>
+      <span class="lang-switch" role="group" aria-label="Lingua" data-i18n-aria="lang.label">
+        <button type="button" data-lang="it" lang="it" aria-pressed="true">IT</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </span>
+    </p>
+    <p id="report-status" class="report-status" role="status"></p>
+    <h1 id="report-title" data-i18n="report.loading">Caricamento del report…</h1>
+    <p id="report-meta" class="muted"></p>
+    <div id="report-body"></div>
+    <p class="no-print"><button id="report-print" class="button" type="button" data-i18n="report.print">Stampa o salva in PDF</button></p>
+  </main>
+  <script type="module" src="report.js"></script>
+</body>
+</html>

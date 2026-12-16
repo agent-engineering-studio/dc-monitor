@@ -344,3 +344,20 @@ body.doc { display: block; height: auto; }
 .article .lead { font-size: 18px; }
 .article .formula { padding: var(--s-3) 14px; border-left: 3px solid var(--accent); background: var(--surface); }
 .article .muted { color: var(--muted); font-size: var(--t-sm); margin-top: var(--s-6); }
+
+/* Report per paese (issue #23): leggibile a schermo e in stampa */
+.report-status { padding: var(--s-2) var(--s-3); border-left: 4px solid var(--st-sottostimato); background: var(--surface); font-weight: 600; }
+.report-status[data-public="true"] { border-left-color: var(--st-coerente); font-weight: 400; }
+.report-status:empty { display: none; }
+.report-section { break-inside: avoid-page; }
+.report-comment { margin-top: var(--s-3); }
+.report-comment.ai { padding-left: var(--s-3); border-left: 3px solid var(--line-strong); }
+.report-note { font-size: var(--t-sm); color: var(--muted); font-style: italic; }
+@media print {
+  :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #333; }
+  body.doc { background: #fff; color: #000; }
+  .no-print { display: none !important; }
+  .article { max-width: none; padding: 0; }
+  .article p, .article li { font-size: 11pt; }
+  a { color: #000; }
+}
