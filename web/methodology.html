@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methodology · Data centers and emissions</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="it" href="metodologia.html">
+</head>
+<body class="doc">
+  <main class="article">
+    <p class="doc-langs"><a href="./?lang=en">← Back to the map</a> <a href="metodologia.html" hreflang="it" lang="it">Leggi in italiano</a></p>
+    <h1>How the numbers are calculated</h1>
+    <p class="lead">This site <b>estimates</b> how much CO₂ is linked to the electricity used by a country's data centers. It does not measure it: no instrument can see it above a building, because it is released by the power plants that feed the grid. Every number therefore has a range: a low, a central and a high value.</p>
+
+    <h2>The formula</h2>
+    <p>For each site the calculation is a chain of multiplications:</p>
+    <p class="formula">emissions = server power × utilisation × building consumption for cooling and plant × hours in a year × CO₂ per kWh of the grid</p>
+    <p>This is the estimate of emissions from grid electricity, what corporate reports call "Scope 2, location-based". It does not include on-site generators, renewable energy purchase agreements, water, or the emissions from building the facilities and the servers.</p>
+
+    <h2>The assumptions</h2>
+    <p>The power of individual data centers is almost never public. The site derives it from the floor area of the buildings mapped in OpenStreetMap, with chosen and declared values:</p>
+    <ul id="assumptions"><li>Loading…</li></ul>
+    <p id="calibration"></p>
+
+    <h2>How far to trust a single site</h2>
+    <ul>
+      <li><b>Medium reliability:</b> the building is drawn on the map, so its floor area is known.</li>
+      <li><b>Low reliability:</b> only the campus land is drawn; it is assumed to be 30% built.</li>
+      <li><b>Very low reliability:</b> the site is only a point on the map and receives a standard power.</li>
+    </ul>
+    <p>For many sites the range is wide: a hall hosting servers for many customers and a campus for artificial intelligence can use ten times more power per square metre than each other.</p>
+
+    <h2>What the satellite does, and what it does not</h2>
+    <p>Data from the Copernicus satellites are used to <b>check two ingredients</b> of the estimate, not the tonnes. The satellite can refute an estimate or flag it as incomplete, but it cannot confirm its value. There are four outcomes:</p>
+    <ul>
+      <li><b>Consistent:</b> there is a built surface on the mapped area and, where it can be measured, nitrogen dioxide (NO₂) in the air has not increased after opening. This does not mean the estimate is right, only that the satellite did not contradict it.</li>
+      <li><b>Underestimated:</b> NO₂ around the site increased after opening. It hints at on-site generators or turbines, which the grid-based estimate does not include.</li>
+      <li><b>Refuted:</b> where the map shows the data center there is still vegetation. The site's estimate is set to zero.</li>
+      <li><b>Not checkable:</b> the site is too small, is only a point on the map, or there are no useful observations.</li>
+    </ul>
+    <p id="verification"></p>
+
+    <h2>On-site generators</h2>
+    <p>If OpenStreetMap shows gas or diesel generators within 300 metres of a data center, the site displays it: these are direct emissions the estimate does not count. Emergency generators, which run a few hours a year, usually cannot be told apart from the others. A power plant that feeds the grid and borders a data center is not counted as the data center's own generation. The absence of generators on the map does not prove there are none.</p>
+
+    <h2>Limits to keep in mind</h2>
+    <ul>
+      <li>Many data centers are not mapped in OpenStreetMap, or are mapped as generic sheds. When the national total is known, the power of the missing sites is attributed to the ones present.</li>
+      <li>CO₂ per kWh is a one-year national average: it does not distinguish zones, hours of the day, or who buys renewable energy.</li>
+      <li>The thresholds of the satellite check are initial choices, not yet calibrated on real cases.</li>
+    </ul>
+
+    <h2>Sources and licences</h2>
+    <ul id="sources"><li>Loading…</li></ul>
+    <p>The data published by this site derive from OpenStreetMap and are released under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>: they can be used, modified and redistributed as long as the source is credited and the same licence is kept. The site's code is released under the MIT licence. You can <a id="download" href="#" download>download the data</a> as CSV and GeoJSON, with licence and sources included.</p>
+
+    <h2 id="corrections">Reporting an error</h2>
+    <p>Anyone who runs a data center, or anyone who notices a mistake, can report it: a site that is not a data center, one that is missing, a wrong operator, a power figure believed to be far from the truth.</p>
+    <ol>
+      <li>Open a <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">report</a> naming the site and, if possible, a public document that supports the correction.</li>
+      <li>The report is read and receives a public answer.</li>
+      <li>If the error is in the OpenStreetMap map, it must be fixed there: anyone can do it, and the fix reaches this site at the next processing run.</li>
+      <li>If the operator has publicly declared a power figure, that value replaces the estimate, with the source cited next to it.</li>
+      <li>An estimate is not removed just because it is disputed: it is corrected when better data exist, and the range always stays visible.</li>
+    </ol>
+    <p id="updated" class="muted"></p>
+  </main>
+  <script type="module" src="metodologia.js"></script>
+</body>
+</html>

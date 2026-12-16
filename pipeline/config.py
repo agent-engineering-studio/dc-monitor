@@ -60,29 +60,34 @@ RENEWABLE_SOURCES = frozenset({"solar", "wind", "hydro"})
 NATIONAL_IT_MW = {"IT": 609.0}
 
 # Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.
+# I campi *_en sono la versione inglese mostrata dalla pagina quando la lingua è l'inglese (issue #38).
 # Le formule di attribuzione sono quelle indicate dai titolari; non sono un parere legale (issue #8).
 SOURCES = {
     "osm": {
-        "name": "OpenStreetMap, via Overpass API",
+        "name": "OpenStreetMap, via Overpass API", "name_en": "OpenStreetMap, via the Overpass API",
         "license": "ODbL 1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
         "attribution": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright",
     },
     "carbon_intensity": {
         "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
+        "name_en": "Ember, Yearly Electricity Data, via the Our World in Data energy dataset",
         "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "attribution": "Ember (2025); Our World in Data", "url": "https://github.com/owid/energy-data",
     },
     "national_it_mw": {
         "name": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT)",
-        "license": "dato citato, fornito a mano", "license_url": "",
+        "name_en": "Politecnico di Milano Data Center Observatory (national IT power total)",
+        "license": "dato citato, fornito a mano", "license_en": "cited figure, entered by hand", "license_url": "",
         "attribution": "Politecnico di Milano, Osservatorio Data Center", "url": "https://www.osservatori.net/",
         "read_at": "2026-12-12",
     },
     "copernicus": {
         "name": "Copernicus Sentinel-2 L2A e Sentinel-5P L2, Copernicus Data Space Ecosystem",
-        "license": "Dati Copernicus aperti e gratuiti",
+        "name_en": "Copernicus Sentinel-2 L2A and Sentinel-5P L2, Copernicus Data Space Ecosystem",
+        "license": "Dati Copernicus aperti e gratuiti", "license_en": "Free and open Copernicus data",
         "license_url": "https://dataspace.copernicus.eu/terms-and-conditions",
-        "attribution": "Contiene dati Copernicus Sentinel modificati", "url": "https://dataspace.copernicus.eu/",
+        "attribution": "Contiene dati Copernicus Sentinel modificati", "attribution_en": "Contains modified Copernicus Sentinel data",
+        "url": "https://dataspace.copernicus.eu/",
     },
 }
 

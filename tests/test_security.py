@@ -1,4 +1,5 @@
 """Misure di sicurezza da non far regredire (issue #12)."""
+import json
 import re
 from pathlib import Path
 
@@ -41,16 +42,19 @@ def test_overpass_query_rejects_anything_but_two_capitals(country):
         osm.build_query(country)
 
 
-def test_page_never_writes_html_from_data():
-    """I testi di OSM entrano solo con textContent: nessuna API che interpreta HTML nel codice della pagina."""
-    js = (WEB / "app.js").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", ["app.js", "i18n.js", "metodologia.js"])
+def test_page_never_writes_html_from_data(name):
+    """I testi di OSM e dei dizionari entrano solo con textContent: nessuna API che interpreta HTML."""
+    js = (WEB / name).read_text(encoding="utf-8")
     assert not re.search(r"\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(", js)
 
 
-def test_page_loads_no_external_scripts_or_styles():
-    html = (WEB / "index.html").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", ["index.html", "metodologia.html", "methodology.html"])
+def test_page_loads_no_external_scripts_or_styles(name):
+    html = (WEB / name).read_text(encoding="utf-8")
     for src in re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^"]+)"', html):
         assert not re.match(r"^(https?:)?//", src), src
+    assert "<script>" not in html                                     # niente script in linea: la CSP li bloccherebbe
 
 
 def test_methodology_page_never_claims_measurement():
@@ -60,6 +64,14 @@ def test_methodology_page_never_claims_measurement():
                    "misurate dal satellite", "conferma le emissioni", "misura le emissioni"):
         assert phrase not in text, phrase
     assert "non può confermarne" in text and "stima" in text
+
+
+def test_english_methodology_page_never_claims_measurement():
+    text = (WEB / "methodology.html").read_text(encoding="utf-8").lower()
+    for phrase in ("satellite confirms", "satellite measures", "measured emissions", "confirmed by the satellite",
+                   "measured by the satellite", "confirms the emissions", "measures the emissions"):
+        assert phrase not in text, phrase
+    assert "cannot confirm its value" in text and "estimate" in text
 
 
 def test_methodology_page_is_local_and_writes_no_html():
@@ -114,3 +126,45 @@ def test_page_uses_vendored_maplibre_without_leaflet():
     assert (WEB / "vendor" / "maplibre" / "maplibre-gl-worker.mjs").is_file()
     for d in ("maplibre", "pmtiles", "basemaps"):
         assert any((WEB / "vendor" / d).glob("LICENSE*")), d
+
+
+# ---------- testi in due lingue (issue #38) ----------
+
+def _dicts() -> dict[str, dict]:
+    return {lang: json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8")) for lang in ("it", "en")}
+
+
+def test_dictionaries_have_same_keys_and_plain_text_values():
+    d = _dicts()
+    assert set(d["it"]) == set(d["en"])
+    for lang, words in d.items():
+        for k, v in words.items():
+            assert isinstance(v, str) and v.strip(), (lang, k)
+            assert "<" not in v and ">" not in v, (lang, k)          # testo semplice: la pagina non interpreta HTML
+            assert set(re.findall(r"\{(\w+)\}", v)) == set(re.findall(r"\{(\w+)\}", d["it"][k])), (lang, k)
+
+
+def test_every_key_used_by_the_pages_exists():
+    keys = set(_dicts()["it"])
+    used = set()
+    for name in ("index.html", "metodologia.html", "methodology.html"):
+        used |= set(re.findall(r'data-i18n(?:-aria|-href)?="([^"]+)"', (WEB / name).read_text(encoding="utf-8")))
+    for name in ("app.js", "metodologia.js"):
+        js = (WEB / name).read_text(encoding="utf-8")
+        used |= set(re.findall(r'\bt\("([^"]+)"', js))
+        for title, text in re.findall(r'setState\("\w+", "([^"]+)", "([^"]*)"', js):
+            used |= {title, text} - {""}
+        used |= set(re.findall(r'"(legend\.[\w. ]+)"', js))
+    prefixes = {k for k in used if k.endswith(".")}                 # chiavi composte in esecuzione, es. "facts.kind." + tipo
+    assert all(any(key.startswith(p) for key in keys) for p in prefixes), prefixes
+    assert used and used - prefixes <= keys, used - prefixes - keys
+
+
+def test_dictionaries_never_claim_that_emissions_are_confirmed_or_measured():
+    """Ogni «conferma» o «misura» nei testi dell'interfaccia deve essere negata nella stessa frase."""
+    negations = {"it": ("non ", "nessun"), "en": ("not ", "cannot", "no ", "never")}
+    for lang, words in _dicts().items():
+        for k, v in words.items():
+            for m in re.finditer(r"conferm|misur|confirm|measur", v.lower()):
+                before = v.lower()[max(0, m.start() - 40):m.start()]
+                assert any(n in before for n in negations[lang]), (lang, k, v)

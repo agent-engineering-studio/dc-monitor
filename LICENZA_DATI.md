@@ -1,5 +1,7 @@
 # Licenza dei dati
 
+**Italiano** · [English](LICENZA_DATI.en.md)
+
 Il codice di dc-monitor è rilasciato sotto licenza MIT (file `LICENSE`). I dati che il progetto produce hanno una licenza diversa, perché derivano da fonti con licenze proprie.
 
 ## Dati prodotti

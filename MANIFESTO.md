@@ -1,5 +1,7 @@
 # Manifesto di dc-monitor
 
+**Italiano** · [English](MANIFESTO.en.md)
+
 **Rendere leggibile il costo elettrico dei data center: che cosa sappiamo, che cosa stimiamo e che cosa non possiamo ancora dire.**
 
 dc-monitor è un progetto open source. Parte dall’Italia per costruire una mappa dei data center e stimare le emissioni associate all’elettricità che consumano, in base all’intensità della rete locale (*Scope 2 location-based*). La domanda di partenza è semplice: chi legge un numero può risalire alla fonte, capire che cosa rappresenta e rifare il calcolo?

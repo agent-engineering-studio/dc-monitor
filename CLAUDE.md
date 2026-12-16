@@ -36,7 +36,7 @@ La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'am
 - Ogni dato esterno nuovo porta fonte, licenza e data di lettura nel riepilogo e nel README.
 - I testi che arrivano da OpenStreetMap entrano nella pagina solo con `textContent`, mai come HTML.
 - La pagina non usa script o stili da domini esterni. Se serve una nuova origine, aggiorna la Content-Security-Policy in `api/main.py` e spiega perché nella pull request.
-- Interfaccia, commenti e documentazione sono in italiano. Nel README e nei testi niente tabelle: prosa ed elenchi.
+- Interfaccia e documentazione sono in italiano e in inglese (issue #38). I testi della pagina stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi: un testo nuovo va aggiunto in entrambi. I testi prodotti dalla pipeline e mostrati nella pagina hanno il campo `_en` accanto a quello italiano. Ogni documento ha la sua versione `.en.md` (la pagina di metodologia: `methodology.html`) e una modifica a un documento va riportata nell'altra lingua nella stessa pull request. I commenti del codice restano in italiano. Nel README e nei testi niente tabelle: prosa ed elenchi.
 - Se un servizio reale risponde in modo diverso da quanto il codice si aspetta, correggi il codice e aggiungi un test con la risposta osservata.
 
 ## Stato al primo commit

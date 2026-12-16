@@ -1,11 +1,13 @@
 # dc-monitor
 
+**Italiano** · [English](README.en.md)
+
 Prototipo di un sito che mappa i data center su OpenStreetMap e ne stima le emissioni, con i dati Copernicus come livello di verifica. Paese pilota: Italia. La struttura è per paese, quindi si estende al mondo ripetendo la stessa esecuzione.
 
 
 ## Obiettivo del progetto
 
-Rendere verificabili le stime dei consumi elettrici e delle emissioni associate ai data center, a partire dall’Italia. Ogni numero deve poter essere ricondotto a una fonte, a un perimetro e a ipotesi dichiarate. Il [manifesto di dc-monitor](MANIFESTO.md) spiega gli impegni del progetto e il primo traguardo del pilota.
+Rendere verificabili le stime dei consumi elettrici e delle emissioni associate ai data center, a partire dall’Italia. Ogni numero deve poter essere ricondotto a una fonte, a un perimetro e a ipotesi dichiarate. Il [manifesto di dc-monitor](MANIFESTO.md) ([English](MANIFESTO.en.md)) spiega gli impegni del progetto e il primo traguardo del pilota.
 
 ## Che cosa calcola, e che cosa no
 
@@ -96,9 +98,9 @@ Questo numero non dipende da OSM. La ripartizione per sito richiede di eseguire 
 
 ## Licenze, metodologia e segnalazioni
 
-Il codice è rilasciato sotto licenza MIT (`LICENSE`). I dati prodotti derivano da OpenStreetMap e sono rilasciati sotto ODbL 1.0: il dettaglio, con le attribuzioni richieste da ogni fonte, è in `LICENZA_DATI.md`. Quelle valutazioni non sono un parere legale.
+Il codice è rilasciato sotto licenza MIT (`LICENSE`). I dati prodotti derivano da OpenStreetMap e sono rilasciati sotto ODbL 1.0: il dettaglio, con le attribuzioni richieste da ogni fonte, è in `LICENZA_DATI.md` ([English](LICENZA_DATI.en.md)). Quelle valutazioni non sono un parere legale.
 
-Ogni esecuzione scrive nel riepilogo e nel file dei siti le fonti usate, con licenza e data di lettura, e la pagina le mostra nel piè di pagina. La pagina `metodologia.html` spiega a un lettore non tecnico che cosa è stimato, con quali ipotesi, che cosa fa il satellite e quali sono i limiti. Il pacchetto `/api/countries/{paese}/download` contiene CSV, GeoJSON, riepilogo e `LICENZA.txt`; nel CSV le celle che inizierebbero con `=`, `+`, `-` o `@` sono precedute da un apostrofo, perché un foglio di calcolo non le esegua come formule.
+Ogni esecuzione scrive nel riepilogo e nel file dei siti le fonti usate, con licenza e data di lettura, e la pagina le mostra nel piè di pagina. Le pagine `metodologia.html` e `methodology.html`, in italiano e in inglese, spiegano a un lettore non tecnico che cosa è stimato, con quali ipotesi, che cosa fa il satellite e quali sono i limiti. Il pacchetto `/api/countries/{paese}/download` contiene CSV, GeoJSON, riepilogo e `LICENZA.txt`; nel CSV le celle che inizierebbero con `=`, `+`, `-` o `@` sono precedute da un apostrofo, perché un foglio di calcolo non le esegua come formule.
 
 Chi trova un errore lo segnala con il modulo `.github/ISSUE_TEMPLATE/segnalazione-dato.yml`, raggiungibile dalla pagina di metodologia. Finché il repository resta privato, il modulo è aperto solo ai collaboratori: per raccogliere segnalazioni dal pubblico serve rendere pubblico il repository oppure indicare un altro canale.
 
@@ -207,6 +209,14 @@ Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mapp
 Il pannello parte dal numero principale con la forbice accanto e una riga che ricorda che è una stima. Seguono i fatti, ciascuno con la sua forbice o con la sua etichetta, poi la legenda. I testi lunghi su metodo, calibrazione e fonti sono in sezioni richiudibili. Caricamento, assenza di dati ed errore hanno ciascuno un riquadro nel pannello; in caso di errore c'è il pulsante «Riprova». Su schermo stretto la mappa occupa tutta l'altezza e il pannello diventa un foglio dal basso: chiuso mostra paese, numero e forbice, aperto mostra il resto. I controlli della mappa e l'attribuzione restano sempre sopra il foglio.
 
 Controllato il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su desktop 1280×800 e su mobile 390×844, nei due temi e in scala di grigi. Lo schema degli stati di verifica è stato provato su dati con stati sintetici, perché la verifica satellitare non è ancora stata eseguita.
+
+### Lingue
+
+La pagina è in italiano e in inglese. Il selettore sta nell'intestazione del pannello, accanto al titolo. La lingua si sceglie in quest'ordine: il parametro `?lang=it` o `?lang=en` nell'indirizzo, la scelta salvata nel browser, la lingua del browser (italiano se è quella preferita, altrimenti inglese). Il cambio non ricarica la pagina: aggiorna `<html lang>`, il formato dei numeri e delle date, i nomi dei paesi e le etichette della mappa.
+
+I testi dell'interfaccia stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi, ed entrano nella pagina solo con `textContent`. La pipeline scrive in due lingue i testi che produce: accanto a `method_note` il riepilogo ha `method_note_en`; ogni fonte ha `name_en` e, dove serve, `license_en` e `attribution_en`; ogni motivo della verifica satellitare ha `reason_en` e la nota sulla generazione in loco ha `note_en`. L'italiano resta il campo principale. Con dati prodotti prima di questa modifica, la pagina inglese mostra il testo italiano dove manca quello inglese. La pagina di metodologia esiste come `metodologia.html` e `methodology.html`, collegate fra loro. Il README e gli altri documenti hanno la loro versione inglese nei file `.en.md`; fa fede la versione italiana finché la traduzione non è aggiornata.
+
+I test controllano che i due dizionari abbiano le stesse chiavi e gli stessi segnaposto, che non contengano HTML, che ogni chiave usata dalle pagine esista, e che nessun testo, in nessuna delle due lingue, dica che il satellite conferma o misura le emissioni.
 
 ## Sfondo della mappa
 

@@ -568,7 +568,38 @@ def test_run_with_osm_geojson(tmp_path, monkeypatch):
     summary = run_mod.run("IT", 609, tmp_path, osm_geojson=src, osm_date="2026-12-15")
     assert summary["sites"] == 5 and summary["osm_input"] == "osmium"
     osm_src = summary["sources"][0]
-    assert "osmium" in osm_src["name"] and osm_src["read_at"] == "2026-12-15" and osm_src["license"] == "ODbL 1.0"
+    assert "osmium" in osm_src["name"] and "osmium" in osm_src["name_en"]
+    assert osm_src["read_at"] == "2026-12-15" and osm_src["license"] == "ODbL 1.0"
     assert (tmp_path / "sites_IT.geojson").is_file() and (tmp_path / "summary_IT.json").is_file()
     with pytest.raises(SystemExit):
         run_mod.run("IT", 609, tmp_path, overpass_json=src, osm_geojson=src)
+
+# ---------- testi in due lingue (issue #38) ----------
+
+def test_verification_reasons_have_english_version():
+    r = verify.Rules()
+    outcomes = [
+        verify.building_check([], r),
+        verify.building_check(months("2020-01", [0.8] * 40, "ndvi"), r),
+        verify.building_check(months("2020-01", [0.6] * 10 + [0.1] * 30, "ndvi"), r),
+        verify.no2_check([], None, 0, r),
+        verify.no2_check([], None, 1000, r),
+        verify.no2_check([], "2020-01", 1000, r),
+    ]
+    for o in outcomes:
+        assert o["reason"] and o["reason_en"] and o["reason"] != o["reason_en"]
+    note = verify.onsite_note("coerente", {"combustion": True}, lang="en")
+    assert note.startswith("combustion") and verify.onsite_note("coerente", {"combustion": True}).startswith("generazione")
+
+
+def test_sources_and_method_note_have_english_version(tmp_path, monkeypatch, overpass):
+    from pipeline import carbon
+    from pipeline import run as run_mod
+
+    dump = tmp_path / "dump.json"
+    dump.write_text(json.dumps(overpass))
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
+    s = run_mod.run("IT", 609, tmp_path, overpass_json=dump)
+    assert s["method_note_en"].startswith("Location-based")
+    assert all(src["name_en"] for src in s["sources"])
