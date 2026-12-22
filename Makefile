@@ -8,7 +8,7 @@
 #   make backup     copia di sicurezza della base di dati in backup/dcmonitor-AAAAMMGG-HHMM.dump
 #   make restore    ripristina la base di dati da un file, es. make restore FILE=backup/dcmonitor-....dump
 #   make logs       segue i registri di tutti i servizi
-#   make smoke      controlla che il sito risponda tramite il proxy
+#   make smoke      controlla che il sito risponda tramite il proxy e sulla porta diretta
 #   make tiles      scarica lo sfondo della mappa (PMTiles) per l'area BBOX fino a MAXZOOM
 
 COMPOSE     ?= docker compose
@@ -18,6 +18,7 @@ NATIONAL_MW ?=
 ARGS        ?=
 FILE        ?=
 HTTPS_PORT  ?= 443
+WEB_PORT    ?= 8000
 
 # Sfondo della mappa: estratto della build Protomaps, Italia fino allo zoom 12 (circa 585 MB).
 PROTOMAPS_BUILD ?= 20261212
@@ -36,7 +37,7 @@ build:
 
 run: build
 	$(COMPOSE) up -d
-	@echo "dc-monitor avviato: https://$${DC_MONITOR_DOMAIN:-localhost}"
+	@echo "dc-monitor avviato: https://$${DC_MONITOR_DOMAIN:-localhost} (diretto: http://127.0.0.1:$(WEB_PORT))"
 
 down:
 	$(COMPOSE) --profile tools down --remove-orphans
@@ -68,7 +69,8 @@ tiles:
 	docker run --rm -v "$(CURDIR)/data/tiles:/out" $(PMTILES_IMAGE) extract \
 		https://build.protomaps.com/$(PROTOMAPS_BUILD).pmtiles /out/basemap.pmtiles --bbox=$(BBOX) --maxzoom=$(MAXZOOM)
 
-# Controllo rapido che il sito risponda tramite il proxy: pagina e salute dell'API.
+# Controllo rapido che il sito risponda tramite il proxy e sulla porta diretta: pagina e salute dell'API.
 smoke:
 	@curl -fsSk -o /dev/null https://localhost:$(HTTPS_PORT)/ && echo "pagina: ok"
 	@curl -fsSk https://localhost:$(HTTPS_PORT)/api/health && echo "  <- /api/health: ok"
+	@curl -fsS -o /dev/null http://127.0.0.1:$(WEB_PORT)/ && echo "porta diretta $(WEB_PORT): ok"
