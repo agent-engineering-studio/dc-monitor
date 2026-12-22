@@ -1,7 +1,7 @@
 # Versioni fissate per avere esecuzioni riproducibili; gli aggiornamenti arrivano da Dependabot.
 requests==2.34.2
 pycountry==26.2.16
-fastapi==0.168.0
+fastapi==0.168.1
 uvicorn==0.56.0
 # passi assistiti da un modello linguistico (issue #19): usato solo con ANTHROPIC_API_KEY
 anthropic==2.21.0
