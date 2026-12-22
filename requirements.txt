@@ -2,7 +2,7 @@
 requests==2.34.2
 pycountry==26.2.16
 fastapi==0.168.1
-uvicorn==0.56.0
+uvicorn==0.58.0
 # passi assistiti da un modello linguistico (issue #19): usato solo con ANTHROPIC_API_KEY
 anthropic==2.22.0
 # archivio PostGIS e storico (issue #10): usato solo con DC_MONITOR_DATABASE_URL
