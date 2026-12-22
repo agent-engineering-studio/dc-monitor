@@ -4,12 +4,17 @@ NDVI alto significa vegetazione, quindi terreno non costruito. NDVI basso signif
 superficie costruita OPPURE suolo nudo: da solo non distingue un edificio finito da
 un cantiere o da un piazzale. Per questo il controllo può SMENTIRE un sito
 (è ancora un campo), non certificare che il data center sia in funzione.
+
+Comportamento del servizio osservato il 22/12/2026 (issue #3): sampleCount conta i pixel del
+riquadro, noDataCount anche quelli fuori dal poligono; i pixel del poligono stanno in
+geometryPixelCount, alla radice della risposta. Alcuni mesi hanno pochi pixel validi
+(10 su 1797 a Noviglio nel gennaio 2026): ogni mese porta quindi la quota di pixel validi,
+e la regola che decide quanti bastano sta in verify.Rules. Costo misurato: circa 1,6 unità
+di elaborazione per cinque anni su un poligono di 14 ettari, in meno di 3 secondi.
 """
 from __future__ import annotations
 
-import requests
-
-from .s5p import CRS84, STATS_URL
+from .s5p import CRS84, post_statistics
 
 EVALSCRIPT = """//VERSION=3
 function setup() {
@@ -53,19 +58,19 @@ def build_request(ring: list[dict], date_from: str, date_to: str) -> dict:
 
 
 def parse_response(payload: dict) -> list[dict]:
+    """NDVI medio mensile con la quota di pixel del poligono che erano validi (senza nubi, ombre o neve)."""
     out = []
     for item in payload.get("data", []):
         stats = (((item.get("outputs") or {}).get("ndvi") or {}).get("bands") or {}).get("B0", {}).get("stats")
         if not stats or stats.get("sampleCount", 0) == stats.get("noDataCount", 0):
             continue  # mese interamente nuvoloso
         mean = stats.get("mean")
-        if isinstance(mean, (int, float)):
-            out.append({"month": item["interval"]["from"][:7], "ndvi": mean})
+        if isinstance(mean, (int, float)) and mean == mean:
+            valid = stats["sampleCount"] - stats.get("noDataCount", 0)
+            total = payload.get("geometryPixelCount") or stats["sampleCount"]
+            out.append({"month": item["interval"]["from"][:7], "ndvi": mean, "valid_fraction": round(min(1.0, valid / total), 3)})
     return out
 
 
-def site_ndvi_series(token: str, ring: list[dict], date_from: str, date_to: str) -> list[dict]:
-    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"}
-    r = requests.post(STATS_URL, json=build_request(ring, date_from, date_to), headers=headers, timeout=180)
-    r.raise_for_status()
-    return parse_response(r.json())
+def site_ndvi_series(token, ring: list[dict], date_from: str, date_to: str) -> list[dict]:
+    return parse_response(post_statistics(token, build_request(ring, date_from, date_to), timeout=180))

@@ -102,9 +102,9 @@ It is switched on with `--verify` and gives one of four outcomes per site.
 
 The two checks work as follows.
 
-The **building** check reads the monthly Sentinel-2 NDVI series inside the footprint. A mean NDVI over the last year above 0.40 means vegetation, so the site is refuted. Below 0.25 means a built surface or bare soil, so it is compatible. The last vegetated month of the series dates the removal of vegetation, used as the opening date.
+The **building** check reads the monthly Sentinel-2 NDVI series inside the footprint. A month counts only if at least half of the polygon's pixels are free of clouds, shadows or snow (`s2_min_valid_fraction` = 0.5): in Noviglio January 2026 had 10 valid pixels out of 1797 and must not move the construction date. A mean NDVI over the last year above 0.40 means vegetation, so the site is refuted. Below 0.25 means a built surface or bare soil, so it is compatible. The last vegetated month of the series dates the removal of vegetation, used as the opening date.
 
-The **NO2** check compares the ratio between the value on the site and the regional background in the 24 months before opening with the same ratio afterwards, skipping the first 6 months. An increase of at least 20% is an anomaly. Comparing the same place removes the effect of a nearby city, which would make the absolute value misleading. It runs only on sites above 20 estimated MW and only if the opening date falls within the observed period.
+The **NO2** check compares the ratio between the value on the site and the regional background in the 24 months before opening with the same ratio afterwards, skipping the first 6 months. An increase of at least 20% is an anomaly. Comparing the same place removes the effect of a nearby city, which would make the absolute value misleading. It runs only on sites above 20 estimated MW and only if the opening date falls within the observed period. After the start-up, 24 months are considered (`no2_after_months`), and only that window is requested from Sentinel-5P, because each year of daily data takes about 75 seconds of processing. The monthly mean is computed from the daily values and counts only with at least 5 observed days (`no2_min_days`). The three new thresholds are assumptions, not calibrated (issue #4).
 
 Three limits must be stated clearly. NDVI does not tell a finished building from a construction site or a yard: the check can refute, not certify that the data center is running. The opening date is really the start of construction. The thresholds in `pipeline/verify.py` are initial choices, not calibrated on real cases: they must be calibrated on the first sites whose history is known.
 
@@ -420,7 +420,25 @@ Known limits that emerged from checking the ten largest sites, noted and not cor
 - Three of the ten largest buildings have neither name nor operator: they are tagged `building=data_center` but cannot be checked from OSM alone.
 - After calibration a 1582 m² building on 5 floors receives 21 MW: the number of floors counts as much as the footprint.
 
-**Not verified against the real services:** the calls to the Copernicus Statistical API for Sentinel-2 and Sentinel-5P. A check over an eight-year period makes one request per polygon and two for each site observed with Sentinel-5P: the use of the free Copernicus Data Space quota has not been measured. The environment in which the prototype was written cannot reach those services. The Copernicus request and response format follows the official documentation, but the first real run must be treated as an acceptance test. No dynamic security scan has been run.
+**Verified against Copernicus on 22 December 2026 (issue #3).** First real run of `--verify` on Italy, from July 2018 to December 2026, with the responses recorded in `tests/fixtures/cdse_*.json` and used by the tests. `python -m scripts.probe_cdse` repeats the test on one site. The service behaved differently from what the documentation suggested, and the code was corrected:
+
+- With a monthly interval Sentinel-5P uses a single acquisition per month: half of the months came out empty because of clouds. Daily intervals are now requested and the monthly mean is computed in the pipeline. In 2024 in Noviglio all 12 months have a value, with 12–28 valid days each.
+- With the `timeliness: OFFL` filter the Sentinel-5P catalogue starts in July 2022: earlier years are under `RPRO`, the reprocessing. The filter was removed.
+- A Sentinel-5P request over 4.5 years got a 504 response: requests are split into stretches of one calendar year. The service answers 429 when the limit is exceeded: the request is repeated.
+- Months without data have `"mean": "NaN"` written as a string. The token lasts 30 minutes and the check longer: it now renews itself.
+- Sentinel-2 also counts the pixels outside the polygon as "no data"; the polygon's pixels are in `geometryPixelCount`.
+
+Observed values: tropospheric NO2 between 4·10⁻⁵ and 1.9·10⁻⁴ mol/m² around Noviglio, higher in winter, the expected order of magnitude.
+
+Measured costs, in the `x-processingunits-spent` header: about 2.4 processing units for one year of daily Sentinel-5P data on a box, and about 1.6 for five years of Sentinel-2 on a 14-hectare polygon. The first complete check of Italy cost 78 units and 38 requests. The second, with the Sentinel-2 series already cached and Sentinel-5P extended to the years from 2018, cost 65 units, 34 requests and 19 minutes. The free Copernicus Data Space quota is 10,000 units and 10,000 requests a month, with 300 a minute (https://documentation.dataspace.copernicus.eu/Quotas.html, read on 22 December 2026). The summary reports the use of each run in `verification.cdse_usage`. The series read stay in the PostGIS archive or, without an archive, in `data/cache/cdse/`, and a re-run on the same period uses no quota.
+
+Outcome on 72 sites: 34 consistent, 38 not checkable, none refuted or underestimated.
+
+- Sentinel-2: 24 sites are points without a footprint and 14 have a footprint below 1000 m². Of the remaining 34, 21 were already built in July 2018 and 13 show vegetation removal between December 2018 and May 2025.
+- Noviglio: farmland until October 2023, NDVI between 0.1 and 0.2 since November 2023. This is consistent with the start of works announced for 2023, but does not tell a construction site from a finished building.
+- Sentinel-5P: the check was possible on 3 sites, above 20 MW and opened within the period. Change in the site/background ratio: +1% in Noviglio, −1% and +1% for two Stack Infrastructure buildings. No anomaly, as expected for grid-powered sites: at the scale of a TROPOMI pixel the data center cannot be told from the background. The other 4 sites above 20 MW were already built at the start of the series.
+
+No dynamic security scan has been run.
 
 A first real reading attempt on 12 December 2026, made from a browser, had failed on all three public instances: `overpass-api.de` replied with a message permanently blocking requests, the other two with an internal server error. All three answered HTTP 200, which is why the pipeline now checks the content of the response rather than the status code alone. If the block happens again from your terminal, the reliable route is the Geofabrik extract of Italy filtered with osmium and read with `--osm-geojson` (see "Input from an OSM extract with osmium").
 
@@ -523,7 +541,8 @@ The tile servers of openstreetmap.org are not suited to a site with traffic: in 
 
 1. Acceptance test on real data for Italy and comparison of the largest sites with the power declared by operators.
 2. Table of declared powers replacing the geometric estimate where it exists, with the source of every value.
-3. NO2 visual layer on the map through a WMS instance of the Copernicus Data Space.
+3. NO2 visual layer on the map through a WMS instance of the Copernicus Data Space (issue #7).
+4. Monthly, incremental Copernicus check, with a results package for those who install the application without credentials (issue #56), and satellite series in the site card (issue #57).
 4. Calibration of the check thresholds on sites with a known history, and search for OSM `power=generator` tags within the perimeter as a second hint of on-site generation.
 5. Hourly intensity per zone with the historical datasets of Electricity Maps (ODbL).
 6. Extension to other countries, PostGIS instead of files, scheduled updates.

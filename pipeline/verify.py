@@ -14,7 +14,11 @@ Le funzioni di classificazione sono pure: decidono solo in base alle serie ricev
 """
 from __future__ import annotations
 
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
 from . import s5p, sentinel2
 from .osm import Site, ring_area_m2
@@ -33,6 +37,10 @@ class Rules:
     no2_increase: float = 1.20        # aumento del rapporto sito/sfondo che conta come anomalia
     no2_before_months: int = 24       # finestra prima dell'apertura
     no2_after_gap_months: int = 6     # mesi di avviamento da ignorare dopo l'apertura
+    no2_after_months: int = 24        # finestra dopo l'avviamento: limita le richieste Sentinel-5P, che costano tempo
+    # Qualità minima di un mese (issue #3, dati osservati il 22/12/2026). Ipotesi, non tarate.
+    s2_min_valid_fraction: float = 0.5  # quota di pixel del poligono senza nubi: sotto, la media del mese non descrive il sito
+    no2_min_days: int = 5             # giorni con NO2 valido nel mese: sotto, la media mensile è dominata da pochi passaggi
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -47,8 +55,9 @@ def _mean(xs: list[float]) -> float:
 
 
 def building_check(series: list[dict], rules: Rules) -> dict:
-    """Esito del controllo Sentinel-2 da una serie [{"month": "AAAA-MM", "ndvi": x}]."""
-    valid = sorted(series, key=lambda m: m["month"])
+    """Esito del controllo Sentinel-2 da una serie [{"month": "AAAA-MM", "ndvi": x, "valid_fraction": f}]."""
+    valid = sorted((m for m in series if m.get("valid_fraction", 1.0) >= rules.s2_min_valid_fraction),
+                   key=lambda m: m["month"])
     if len(valid) < rules.min_months:
         return {"result": "non_verificabile", "reason": "osservazioni Sentinel-2 insufficienti",
                 "reason_en": "not enough Sentinel-2 observations"}
@@ -86,9 +95,11 @@ def no2_check(series: list[dict], opened: str | None, it_mw: float, rules: Rules
                 "reason_en": "opening date cannot be derived from the observed period"}
     o = _idx(opened)
     ratios = [(_idx(m["month"]), m["no2_mol_m2"] / m["background_mol_m2"])
-              for m in series if m.get("background_mol_m2") and m.get("no2_mol_m2") is not None]
+              for m in series if m.get("background_mol_m2") and m.get("no2_mol_m2") is not None
+              and m.get("days", rules.no2_min_days) >= rules.no2_min_days]
     before = [r for i, r in ratios if o - rules.no2_before_months <= i < o]
-    after = [r for i, r in ratios if i >= o + rules.no2_after_gap_months]
+    after = [r for i, r in ratios
+             if o + rules.no2_after_gap_months <= i < o + rules.no2_after_gap_months + rules.no2_after_months]
     if len(before) < rules.min_months or len(after) < rules.min_months:
         return {"result": "non_verificabile", "reason": "mesi insufficienti prima o dopo l'apertura",
                 "reason_en": "not enough months before or after opening"}
@@ -127,6 +138,41 @@ def onsite_note(state: str, onsite: dict | None, lang: str = "it") -> str | None
 
 # ---------- raccolta delle osservazioni ----------
 
+class FileCache:
+    """Cache su disco delle serie già lette, quando non c'è l'archivio PostGIS: una riesecuzione non riconsuma quota.
+
+    Stessa interfaccia del registro in store.py. Chiave: sensore, sito e periodo richiesto.
+    """
+
+    def __init__(self, directory: Path):
+        self.dir = Path(directory)
+
+    def _path(self, osm_id: str, sensor: str, date_from: str, date_to: str) -> Path:
+        safe = re.sub(r"[^A-Za-z0-9_-]", "_", osm_id)
+        return self.dir / f"{sensor}_{safe}_{date_from}_{date_to}.json"
+
+    def get_series(self, osm_id, sensor, date_from, date_to):
+        p = self._path(osm_id, sensor, date_from, date_to)
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+    def put_series(self, osm_id, sensor, date_from, date_to, series):
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self._path(osm_id, sensor, date_from, date_to).write_text(json.dumps(series), encoding="utf-8")
+
+
+def _add_months(day: str, n: int) -> str:
+    """Primo giorno del mese spostato di n mesi, da una data AAAA-MM-GG."""
+    i = _idx(day) - 1 + n
+    return f"{i // 12:04d}-{i % 12 + 1:02d}-01"
+
+
+def no2_window(opened: str, date_from: str, date_to: str, rules: Rules) -> tuple[str, str]:
+    """Periodo da chiedere a Sentinel-5P: solo i mesi che il confronto prima/dopo usa, dentro il periodo osservato."""
+    start = max(date_from, _add_months(opened + "-01", -rules.no2_before_months))
+    end = min(date_to, _add_months(opened + "-01", rules.no2_after_gap_months + rules.no2_after_months))
+    return start, end
+
+
 def cached_series(cache, osm_id: str, sensor: str, date_from: str, date_to: str, get):
     """Serie dal registro se è già stata letta per lo stesso periodo (issue #10), altrimenti la scarica e la registra."""
     series = cache.get_series(osm_id, sensor, date_from, date_to) if cache else None
@@ -159,27 +205,49 @@ def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str,
     return out
 
 
-def check_no2(token: str, features: list[dict], buildings: dict[str, dict], date_from: str, date_to: str,
-              rules: Rules, top: int = 25, fetch=None, cache=None) -> dict[str, dict]:
-    """Interroga Sentinel-5P solo dove il confronto è possibile, partendo dai siti più grandi."""
+def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from: str, date_to: str,
+              rules: Rules, top: int = 25, fetch=None, cache=None, workers: int = 4) -> dict[str, dict]:
+    """Interroga Sentinel-5P solo dove il confronto è possibile, partendo dai siti più grandi.
+
+    Le richieste partono in parallelo (ciascuna richiede circa un minuto di elaborazione per anno); cache e
+    classificazione restano nel filo principale, perché il registro PostGIS non è condiviso fra fili.
+    """
     fetch = fetch or s5p.site_series
-    out, asked = {}, 0
+    out, todo = {}, []
     for f in sorted(features, key=lambda f: -f["properties"]["it_mw"]["central"]):
         p = f["properties"]
         mw, opened = p["it_mw"]["central"], buildings.get(p["id"], {}).get("built_since")
         if mw < rules.no2_min_it_mw or not opened:
             out[p["id"]] = no2_check([], opened, mw, rules)  # non misurabile: nessuna chiamata al servizio
-        elif asked >= top:
+        elif len(todo) >= top:
             out[p["id"]] = {"result": "non_verificabile", "reason": f"fuori dai {top} siti più grandi osservati",
                             "reason_en": f"outside the {top} largest sites observed"}
         else:
-            asked += 1
             lon, lat = f["geometry"]["coordinates"]
-            try:
-                series = cached_series(cache, p["id"], "no2", date_from, date_to,
-                                       lambda lat=lat, lon=lon: fetch(token, lat, lon, date_from, date_to)["series"])
-                out[p["id"]] = no2_check(series, opened, mw, rules)
-            except Exception as e:
-                out[p["id"]] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(e)[:120],
-                                "reason_en": "Copernicus service unavailable: " + str(e)[:120]}
+            start, end = no2_window(opened, date_from, date_to, rules)
+            todo.append((p["id"], lat, lon, mw, opened, start, end))
+
+    series, missing = {}, []
+    for t in todo:
+        got = cache.get_series(t[0], "no2", t[5], t[6]) if cache else None
+        (missing.append(t) if got is None else series.__setitem__(t[0], got))
+
+    def get(t):
+        try:
+            return t, fetch(token, t[1], t[2], t[5], t[6])["series"], None
+        except Exception as e:  # un sito che fallisce non deve fermare gli altri
+            return t, None, e
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for t, got, err in pool.map(get, missing):
+            if err is not None:
+                out[t[0]] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(err)[:120],
+                             "reason_en": "Copernicus service unavailable: " + str(err)[:120]}
+                continue
+            series[t[0]] = got
+            if cache:
+                cache.put_series(t[0], "no2", t[5], t[6], got)
+    for t in todo:
+        if t[0] in series:
+            out[t[0]] = no2_check(series[t[0]], t[4], t[3], rules)
     return out

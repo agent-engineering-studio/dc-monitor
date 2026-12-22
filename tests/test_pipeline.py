@@ -5,7 +5,7 @@ import math
 import pytest
 from fastapi.testclient import TestClient
 
-from pipeline import osm, s5p, sentinel2, verify
+from pipeline import osm, sentinel2, verify
 from pipeline.config import Assumptions, Range
 from pipeline.estimate import emissions_tco2, energy_mwh, estimate
 
@@ -130,20 +130,6 @@ def test_parse_real_overpass_response_for_italy():
     assert all(s.footprint_m2 > 0 for s in sites if s.kind != "point")
     assert all(35 < s.lat < 48 and 6 < s.lon < 19 for s in sites)
     assert meta["osm_timestamp"] == "2026-12-13T18:44:29Z"
-
-
-def test_s5p_request_and_parsing():
-    req = s5p.build_request(45.5, 9.2, 0.05, "2026-01-01", "2026-03-01")
-    assert req["input"]["data"][0]["type"] == "sentinel-5p-l2"
-    assert req["input"]["bounds"]["bbox"] == pytest.approx([9.15, 45.45, 9.25, 45.55])
-    def stats(mean, n, nodata):
-        return {"outputs": {"no2": {"bands": {"B0": {"stats": {"mean": mean, "sampleCount": n, "noDataCount": nodata}}}}}}
-
-    payload = {"data": [
-        {"interval": {"from": "2026-01-01T00:00:00Z", "to": "2026-02-01T00:00:00Z"}, **stats(1.2e-4, 4, 0)},
-        {"interval": {"from": "2026-02-01T00:00:00Z", "to": "2026-03-01T00:00:00Z"}, **stats("NaN", 4, 4)},
-    ]}
-    assert s5p.parse_response(payload) == [{"month": "2026-01", "no2_mol_m2": 1.2e-4}]
 
 
 def test_api(tmp_path, monkeypatch, overpass):
@@ -299,9 +285,17 @@ def test_sentinel2_request_uses_footprint_polygon():
     assert poly["type"] == "Polygon" and poly["coordinates"][0][0] == poly["coordinates"][0][-1]
     assert poly["coordinates"][0][0] == [ring[0]["lon"], ring[0]["lat"]]            # GeoJSON: prima la longitudine
     assert req["input"]["data"][0]["type"] == "sentinel-2-l2a"
-    payload = {"data": [{"interval": {"from": "2025-01-01T00:00:00Z"},
-                         "outputs": {"ndvi": {"bands": {"B0": {"stats": {"mean": 0.2, "sampleCount": 9, "noDataCount": 1}}}}}}]}
-    assert sentinel2.parse_response(payload) == [{"month": "2025-01", "ndvi": 0.2}]
+    # la lettura della risposta è provata sulla risposta reale registrata, in test_cdse.py
+
+
+class FakeTokenSource:
+    """Al posto del token vero: nessuna richiesta al servizio di identità."""
+
+    def __call__(self):
+        return "token-di-prova"
+
+    def usage(self):
+        return {"requests": 0, "processing_units": 0.0}
 
 
 def test_run_with_verification(tmp_path, monkeypatch, overpass):
@@ -312,7 +306,7 @@ def test_run_with_verification(tmp_path, monkeypatch, overpass):
     dump = tmp_path / "dump.json"
     dump.write_text(json.dumps(overpass))
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
-    monkeypatch.setattr(run_mod.s5p, "get_token", lambda: "token-di-prova")
+    monkeypatch.setattr(run_mod.s5p, "TokenSource", FakeTokenSource)
     a2_lat = LAT0 + 350 * M_LAT
 
     def fake_ndvi(token, ring, d_from, d_to):

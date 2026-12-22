@@ -80,14 +80,16 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     if with_verify:
         if not (verify_from and verify_to):
             raise SystemExit("--verify richiede --verify-from e --verify-to (AAAA-MM-GG)")
-        token = s5p.get_token()
+        token = s5p.TokenSource()
+        # Serie già lette: nell'archivio PostGIS se c'è, altrimenti su disco, così una riesecuzione non riconsuma quota.
+        cache = db or verify.FileCache(Path(out_dir) / "cache" / "cdse")
         # 1. Sentinel-2 prima della stima: un sito smentito non deve ricevere potenza.
-        buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=db)
+        buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=cache)
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
         features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
-                               buildings, verify_from, verify_to, rules, top=no2_top, cache=db)
+                               buildings, verify_from, verify_to, rules, top=no2_top, cache=cache)
         for f in features:
             b = buildings[f["properties"]["id"]]
             n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito", "reason_en": "site refuted"})
@@ -96,7 +98,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             f["properties"]["verification"] = {"status": st, "building": b, "no2": n, "note": verify.onsite_note(st, og),
                                                "note_en": verify.onsite_note(st, og, lang="en")}
         counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
-        verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict()}
+        verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict(),
+                        # consumo della quota Copernicus in questa esecuzione (le serie in cache non costano)
+                        "cdse_usage": token.usage()}
     else:
         features, summary = estimate(sites, ci, a, national_mw, declared=per_site)
 
