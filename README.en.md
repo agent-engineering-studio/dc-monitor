@@ -291,7 +291,7 @@ Tests use no network: a fake client returns responses in `tests/fixtures/ai_*.js
 The simplest way is with containers. Docker is required; the full procedure for a server is in "Deployment".
 
     cp .env.example .env    # choose at least DC_MONITOR_DB_PASSWORD
-    make run        # application, PostGIS, HTTPS proxy and scheduling; the site answers on https://localhost
+    make run        # application, PostGIS, HTTPS proxy and scheduling; the site answers on https://localhost and on http://127.0.0.1:8000
     make test       # tests in a container without network, without .env or database
     make pipeline COUNTRY=IT NATIONAL_MW=609     # regenerates the data of a country
     make down       # stops everything; data stay in the volumes
@@ -358,6 +358,8 @@ The package for a server is in `compose.yaml` (issue #13): application, PostGIS,
 
 - The application image starts from `python:3.13-slim`, contains only the runtime dependencies (`requirements.txt`; the test ones are in `requirements-dev.txt` and in the `test` target), runs as user `app` and has a health check on `/api/health`.
 - No container runs as administrator: the application and the scheduler as `app`, PostGIS as `postgres`, Caddy as an unprivileged user on 8080 and 8443, published on the host's 80 and 443.
+- Every container has a fixed, unique name: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-scheduler`, plus `dc-monitor-test` and `dc-monitor-pipeline` for the tools. These are the names to use with `docker logs` or `docker exec`. Two copies of the project on the same machine must therefore be started one at a time. Runs with `docker compose run` (for example `make pipeline`) get a name of their own each time.
+- The map and the API also answer directly, without proxy or HTTPS, on `http://127.0.0.1:8000`. The port is changed with `WEB_PORT`. It stays bound to 127.0.0.1 (`WEB_BIND`): the API trusts the `X-Forwarded-For` header for the rate limit, and a port open to the network would let anyone get around it. From outside, traffic goes through the proxy.
 - The database has no published ports: only the services of Compose's internal network reach it. The official `postgis/postgis` image exists only for amd64; on ARM processors it runs under emulation.
 - `/api/health` reports the date of the latest run and the number of countries; it answers 503 if the database cannot be reached.
 - Cache headers: libraries in `vendor/` for a week, tiles for a day, API data for five minutes, pages and scripts always revalidated. The proxy compresses responses with zstd or gzip, except tiles, and adds HSTS.
@@ -369,7 +371,7 @@ First start:
     git clone https://github.com/agent-engineering-studio/dc-monitor.git && cd dc-monitor
     cp .env.example .env     # a long random DC_MONITOR_DB_PASSWORD, DC_MONITOR_DOMAIN with the public name
     docker compose up -d     # or make run
-    make smoke               # page and /api/health through the proxy
+    make smoke               # page and /api/health through the proxy and on the direct port
 
 With a public name pointing at the server, Caddy obtains the certificate from Let's Encrypt on first access; with `localhost` it uses a local certificate.
 

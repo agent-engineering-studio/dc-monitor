@@ -5,6 +5,8 @@
 #
 # Nessun contenitore gira come amministratore. La base di dati non ha porte pubblicate: la raggiungono solo
 # i servizi della rete interna. Tutta la configurazione arriva da variabili d'ambiente (vedi .env.example).
+# Ogni contenitore ha un nome fisso e univoco (dc-monitor-<servizio>), lo stesso da usare con docker logs,
+# docker exec e simili.
 name: dc-monitor
 
 x-app: &app
@@ -26,12 +28,17 @@ services:
   # API di sola lettura e mappa. Al primo avvio, se mancano i dati, carica il paese DC_MONITOR_AUTOLOAD.
   web:
     <<: *app
+    container_name: dc-monitor-web
     environment:
       <<: *app-env
       DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD:-IT}
       DC_MONITOR_API_DOCS: ${DC_MONITOR_API_DOCS:-0}
       DC_MONITOR_RATE_LIMIT: ${DC_MONITOR_RATE_LIMIT:-300}
-      FORWARDED_ALLOW_IPS: "*"           # solo il proxy raggiunge l'API: la porta non è pubblicata sull'host
+      FORWARDED_ALLOW_IPS: "*"           # fidato perché la porta diretta ascolta solo su 127.0.0.1 (WEB_BIND)
+    # Porta diretta della mappa e dell'API, senza proxy né HTTPS: per provare in locale. Resta legata a
+    # 127.0.0.1: aperta verso la rete, chiunque potrebbe falsare X-Forwarded-For e aggirare il limite di richieste.
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -39,6 +46,7 @@ services:
   # Base di dati: nessuna porta verso l'esterno.
   db:
     image: postgis/postgis:17-3.5
+    container_name: dc-monitor-db
     platform: linux/amd64                # l'immagine ufficiale esiste solo per amd64
     user: postgres
     environment:
@@ -58,6 +66,7 @@ services:
   proxy:
     build: ./proxy
     image: dc-monitor-proxy
+    container_name: dc-monitor-proxy
     environment:
       DC_MONITOR_DOMAIN: ${DC_MONITOR_DOMAIN:-localhost}
     ports:
@@ -72,6 +81,7 @@ services:
   # Esecuzione mensile della pipeline con registro dell'esito (issue #10).
   scheduler:
     <<: *app
+    container_name: dc-monitor-scheduler
     entrypoint: ["python", "-m", "pipeline.scheduler"]
     command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
     healthcheck:
@@ -83,14 +93,17 @@ services:
   # Strumenti: test (senza rete) e pipeline a mano. Si avviano con --profile tools.
   test:
     image: dc-monitor-test
+    container_name: dc-monitor-test
     build:
       context: .
       target: test
     profiles: [tools]
     network_mode: none
 
+  # docker compose run ignora container_name e dà a ogni esecuzione un nome proprio (dc-monitor-pipeline-run-…).
   pipeline:
     <<: *app
+    container_name: dc-monitor-pipeline
     profiles: [tools]
     restart: "no"
     entrypoint: ["python", "-m", "pipeline.run"]

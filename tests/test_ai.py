@@ -1,6 +1,7 @@
 """Base per i passi assistiti da un modello (issue #19). Nessuna chiamata di rete: client finto e fixture."""
 import json
 import re
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -161,10 +162,21 @@ def test_sites_identical_with_and_without_key(tmp_path, monkeypatch):
 
 # ---------- sicurezza ----------
 
+def _tracked_files() -> list[Path]:
+    """File tracciati da git; senza git (per esempio nell'immagine dei test) tutti i file, tranne quelli ignorati
+    per definizione: .env contiene le chiavi vere ed è giusto che le contenga."""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout  # noqa: S607
+        return [ROOT / n for n in out.decode().split("\0") if n and (ROOT / n).is_file()]
+    except (OSError, subprocess.CalledProcessError):
+        skip = {".git", ".venv", "data", "__pycache__", ".pytest_cache", ".ruff_cache", "vendor"}
+        return [f for f in ROOT.rglob("*") if f.is_file() and f.name != ".env"
+                and not skip & set(f.relative_to(ROOT).parts)]
+
+
 def test_no_api_key_in_tracked_files():
-    skip = {".git", ".venv", "data", "__pycache__", ".pytest_cache", ".ruff_cache", "vendor"}
     pattern = re.compile(r"sk-ant-[A-Za-z0-9_-]{10,}")
-    files = [f for f in ROOT.rglob("*") if f.is_file() and not skip & set(f.relative_to(ROOT).parts) and f.stat().st_size < 2_000_000]
+    files = [f for f in _tracked_files() if f.stat().st_size < 2_000_000]
     hits = [str(f.relative_to(ROOT)) for f in files if pattern.search(f.read_text(encoding="utf-8", errors="ignore"))]
     assert files and hits == []
 
