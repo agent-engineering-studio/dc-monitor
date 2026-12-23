@@ -78,44 +78,62 @@ def air_window(date_to: str, months: int) -> tuple[str, str]:
     return f"{i // 12:04d}-{i % 12 + 1:02d}-01", date_to[:7] + "-01"
 
 
+def cell_of(lat: float, lon: float, step: float) -> tuple[float, float]:
+    """Centro della cella di griglia che contiene il punto: i siti nella stessa cella condividono una lettura."""
+    return round(round(lat / step) * step, 4), round(round(lon / step) * step, 4)
+
+
 # --- rete -------------------------------------------------------------------------------------------------------
 
 def air_levels(token, features: list[dict], date_to: str, cache, min_days: int, offline: bool = False,
-               fetch=None, cfg: dict = CRITICALITY) -> dict[str, dict | None]:
-    """NO2 dell'aria attorno a ogni sito, dal registro dove c'è, da Sentinel-5P per i mesi che mancano.
+               fetch=None, workers: int = 4, today: str | None = None, cfg: dict = CRITICALITY) -> dict[str, dict | None]:
+    """NO2 dell'aria attorno a ogni sito: dal registro i mesi già letti, da Sentinel-5P quelli che mancano.
 
-    I siti nello stesso pixel di 0,05° condividono la stessa lettura: si chiede una volta sola.
+    Una richiesta per cella di griglia (non per sito), più celle in parallelo. Un errore lascia senza valore i siti
+    della cella, non ferma gli altri.
     """
+    from concurrent.futures import ThreadPoolExecutor
+
     from . import s5p, verify
 
     start, end = air_window(date_to, cfg["air_months"])
-    half = cfg["air_half_deg"]
-    memo: dict[tuple, list[dict]] = {}
+    today = today or verify._today()
+    step = cfg["air_cell_deg"]
+    if fetch is None:
+        offline = offline or token is None
 
-    def get_for(lat: float, lon: float):
-        cell = (round(lat / 0.05) * 0.05, round(lon / 0.05) * 0.05)
+        def fetch(lat: float, lon: float, a: str, b: str) -> list[dict]:
+            days = []
+            for x, y in s5p.year_chunks(a, b):
+                days += s5p.post_statistics(token, s5p.build_request(lat, lon, step / 2, x, y)).get("data", [])
+            return s5p.parse_response({"data": days})
 
-        def get(a: str, b: str) -> list[dict]:
-            key = (cell, a, b)
-            if key not in memo:
-                if fetch is not None:
-                    memo[key] = fetch(lat, lon, a, b)
-                else:
-                    days = []
-                    for x, y in s5p.year_chunks(a, b):
-                        days += s5p.post_statistics(token, s5p.build_request(lat, lon, half, x, y)).get("data", [])
-                    memo[key] = s5p.parse_response({"data": days})
-            return memo[key]
-        return get
-
-    out = {}
+    plans = {}
     for f in features:
         lon, lat = f["geometry"]["coordinates"]
+        points, chunks = verify.plan_fetch(cache, f["properties"]["id"], "no2_area", start, end, today, offline)
+        plans[f["properties"]["id"]] = (cell_of(lat, lon, step), points, chunks)
+
+    def get(job):
+        cell, chunk = job
         try:
-            series = verify.cached_series(cache, f["properties"]["id"], "no2_area", start, end, get_for(lat, lon),
-                                          offline=offline or token is None and fetch is None)
-        except Exception as e:  # servizio non disponibile: il segnale manca, il resto continua
-            print(f"NO2 dell'aria non letto per {f['properties']['id']}: {str(e)[:120]}")
-            series = []
-        out[f["properties"]["id"]] = air_mean(series, min_days, cfg["air_min_months"])
+            return job, fetch(cell[0], cell[1], *chunk), None
+        except Exception as e:  # servizio non disponibile: il segnale manca per la cella, il resto continua
+            return job, None, e
+
+    jobs = sorted({(cell, c) for cell, _, chunks in plans.values() for c in chunks})
+    read = {}
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for job, series, err in pool.map(get, jobs):
+            if err is not None:
+                print(f"NO2 dell'aria non letto per la cella {job[0]}: {str(err)[:120]}")
+            else:
+                read[job] = series
+    out = {}
+    for sid, (cell, points, chunks) in plans.items():
+        for c in chunks:
+            if (cell, c) in read:
+                verify.store_fetched(cache, sid, "no2_area", points, c, read[(cell, c)], today)
+        series = [points[m] for m in verify.months_between(start, end) if m in points]
+        out[sid] = air_mean(series, min_days, cfg["air_min_months"])
     return out

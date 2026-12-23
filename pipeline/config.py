@@ -149,13 +149,14 @@ VERIFY_UPDATE = {
 CRITICALITY = {
     # Ordine di priorità: il primo segnale presente colora il sito nella lettura «Criticità».
     "order": ("sottostimato", "smentito", "combustione", "aria", "cieco"),
-    # Aria già carica: media degli ultimi `air_months` mesi interi di NO2 troposferico Sentinel-5P in un riquadro di
-    # ±`air_half_deg` gradi attorno al sito (circa 11 × 11 km, due pixel TROPOMI). Ipotesi da tarare, non una norma:
+    # Aria già carica: media degli ultimi `air_months` mesi interi di NO2 troposferico Sentinel-5P nella cella di
+    # `air_cell_deg` gradi che contiene il sito (circa 11 × 8 km, due pixel TROPOMI per lato); i siti della stessa
+    # cella condividono la lettura, così la prima esecuzione resta sotto la mezz'ora. Ipotesi da tarare, non una norma:
     # le serie lette il 23/12/2026 danno 80-125 µmol/m² attorno ai siti dell'area milanese; 70 separa la pianura
     # padana e le grandi città dalle aree meno cariche. È contesto ambientale: non è l'NO2 prodotto dal sito.
     "air_loaded_mol_m2": 7e-5,
     "air_months": 12,
-    "air_half_deg": 0.05,
+    "air_cell_deg": 0.1,
     # Mesi validi minimi per dare un valore: con meno, il segnale non si calcola.
     "air_min_months": 6,
     # Punto cieco: sito che Sentinel-2 non può controllare (punto o impronta piccola) con potenza IT stimata centrale

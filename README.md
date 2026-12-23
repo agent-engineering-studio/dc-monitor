@@ -170,10 +170,10 @@ La lettura «Criticità» della mappa mostra dove la stima o l'ambiente chiedono
 - **Sottostimato**: lo stato di verifica omonimo, cioè NO2 in aumento dopo l'apertura.
 - **Smentito**: lo stato di verifica omonimo, cioè impronta ancora vegetata.
 - **Combustione senza verifica**: generatori a combustione mappati in OSM, oppure potenza stimata sopra la soglia NO2 (20 MW), e nessun confronto NO2 riuscito.
-- **Aria già carica**: media degli ultimi dodici mesi di NO2 troposferico Sentinel-5P in un riquadro di ±0,05° attorno al sito, sopra 70 µmol/m². È contesto ambientale: dice quanto è carica l'aria della zona, non quanto NO2 produce il data center.
+- **Aria già carica**: media degli ultimi dodici mesi di NO2 troposferico Sentinel-5P nella cella di 0,1° (circa 11 × 8 km) che contiene il sito, sopra 70 µmol/m². È contesto ambientale: dice quanto è carica l'aria della zona, non quanto NO2 produce il data center.
 - **Punto cieco**: sito che Sentinel-2 non può controllare (punto o impronta piccola) con potenza stimata di almeno 5 MW.
 
-Il primo segnale nell'ordine qui sopra colora il sito; la scheda li elenca tutti, ognuno con il link al paragrafo della pagina «Dati aperti». L'NO2 dell'aria si legge solo con le credenziali CDSE, con una richiesta per cella di 0,05° (i siti vicini la condividono) e il registro delle osservazioni come per la verifica; le esecuzioni successive chiedono solo i mesi nuovi. Con il solo pacchetto dei risultati il segnale «aria già carica» manca.
+Il primo segnale nell'ordine qui sopra colora il sito; la scheda li elenca tutti, ognuno con il link al paragrafo della pagina «Dati aperti». L'NO2 dell'aria si legge solo con le credenziali CDSE, con una richiesta per cella (i siti della stessa cella la condividono, più celle in parallelo) e il registro delle osservazioni come per la verifica; le esecuzioni successive chiedono solo i mesi nuovi. Con il solo pacchetto dei risultati il segnale «aria già carica» manca.
 
 La soglia di 70 µmol/m² è un'ipotesi da tarare: le serie lette il 23 dicembre 2026 attorno ai siti dell'area milanese danno fra 80 e 125 µmol/m².
 
@@ -192,7 +192,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Tipi di valore dichiarato che fanno da tetto alla stima di un sito: obiettivo di progetto, a regime, autorizzata. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
-- Criticità (issue #82): aria già carica sopra 70 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, riquadro di ±0,05° attorno al sito; punto cieco da 5 MW di potenza stimata.
+- Criticità (issue #82): aria già carica sopra 70 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco da 5 MW di potenza stimata.
 
 ## Primo risultato: il totale italiano
 
