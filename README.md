@@ -407,6 +407,44 @@ Senza contenitori:
 
 L'esecuzione scrive `data/sites_IT.geojson`, `data/summary_IT.json` e `data/analysis_IT.json`. L'API espone `/api/countries`, `/api/countries/{paese}/sites`, `/api/countries/{paese}/summary` e `/api/countries/{paese}/analysis`.
 
+### Chiavi da mettere in `.env`
+
+Tutte le chiavi vanno nel file `.env`, creato da `.env.example` con `cp .env.example .env`. Quel file non va mai nel repository: `.gitignore` lo esclude, e un controllo di GitHub cerca segreti a ogni push. Nessuna chiave è obbligatoria per vedere la mappa: ognuna accende una funzione in più.
+
+**Copernicus, per la verifica satellitare e il livello NO2:** `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET`.
+
+1. Registrati gratuitamente su https://dataspace.copernicus.eu (pulsante «Login», poi «Register»), oppure direttamente su https://identity.dataspace.copernicus.eu/auth/realms/CDSE/account/.
+2. Apri la dashboard https://shapps.dataspace.copernicus.eu/dashboard/, scheda «User Settings», sezione «OAuth clients», pulsante «Create». Dai un nome al client e scegli la scadenza.
+3. Copia subito il «Client ID» in `CDSE_CLIENT_ID` e il «Client secret» in `CDSE_CLIENT_SECRET`: il segreto si vede una volta sola.
+4. Guida ufficiale: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html. La quota gratuita è di 10.000 unità di elaborazione al mese.
+
+**ENTSO-E, per la modalità personale (intensità per zona e per ora):** `ENTSOE_API_TOKEN` e `DC_MONITOR_PERSONAL_DATA=1`.
+
+1. Registrati su https://transparency.entsoe.eu («Login», poi «Register») e conferma l'indirizzo dal messaggio che ricevi.
+2. Chiedi l'accesso all'API: scrivi a transparency@entsoe.eu con oggetto «RESTful API access» e, nel testo, l'indirizzo email con cui ti sei registrato. **Senza questo passo il token non si può generare**: il pulsante non compare.
+3. Attendi la conferma; secondo il centro assistenza arriva entro tre giorni lavorativi.
+4. Entra di nuovo su https://transparency.entsoe.eu, apri «My Account Settings» dal menu dell'account e premi «Generate a new token» nella sezione del token per la Web API. Copia il token in `ENTSOE_API_TOKEN` e metti `DC_MONITOR_PERSONAL_DATA=1`.
+5. Guida ufficiale: https://transparencyplatform.zendesk.com/hc/en-us/articles/12845911031188-How-to-get-security-token. I valori calcolati con questi dati sono per uso personale: non vanno pubblicati (vedi «Modalità personale»).
+
+**Anthropic, per i passi assistiti da un modello (facoltativi):** `ANTHROPIC_API_KEY`.
+
+1. Registrati su https://console.anthropic.com.
+2. Crea una chiave in https://console.anthropic.com/settings/keys e copiala in `ANTHROPIC_API_KEY`. L'uso è a pagamento in base al consumo; senza chiave quei passi si saltano e la stima non cambia.
+
+**Base di dati e server:**
+
+- `DC_MONITOR_DB_PASSWORD`: una password lunga e casuale per PostGIS, per esempio il risultato di `openssl rand -base64 32`. Non serve registrarsi da nessuna parte.
+- `DC_MONITOR_DOMAIN`: il nome pubblico del server; `localhost` sul proprio computer.
+- `WEB_PORT`, `WEB_BIND`, `HTTP_PORT`, `HTTPS_PORT`: le porte. I valori di `.env.example` vanno bene sul proprio computer.
+
+**Facoltative:**
+
+- `DC_MONITOR_VERIFICATION_URL`: indirizzo di un pacchetto dei risultati della verifica, per chi non ha credenziali Copernicus (vedi «Aggiornamento mensile della verifica»).
+- `DC_MONITOR_PUBLIC_INSTANCE=1`: va impostata solo su un'istanza pubblica; impedisce all'API di servire i dati della modalità personale.
+- `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: comportamento dell'applicazione, spiegato nei commenti di `.env.example`.
+
+Dopo aver modificato `.env`, `make run` riavvia i contenitori con i nuovi valori. Senza contenitori, le variabili si caricano nella shell con `set -a; . ./.env; set +a`.
+
 ### Ingresso da estratto OSM con osmium
 
 Quando Overpass rifiuta le richieste, o per lavorare su molti paesi, si parte dall'estratto per paese di Geofabrik e lo si riduce con osmium-tool ai soli data center. L'estratto dell'Italia pesa alcuni GB: non va messo nel repository e i test non lo scaricano. I passi:

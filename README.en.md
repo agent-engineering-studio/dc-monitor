@@ -409,6 +409,44 @@ Without containers:
 
 The run writes `data/sites_IT.geojson`, `data/summary_IT.json` and `data/analysis_IT.json`. The API exposes `/api/countries`, `/api/countries/{country}/sites`, `/api/countries/{country}/summary` and `/api/countries/{country}/analysis`.
 
+### Keys to put in `.env`
+
+All keys go in the `.env` file, created from `.env.example` with `cp .env.example .env`. That file must never go into the repository: `.gitignore` excludes it, and a GitHub check looks for secrets at every push. No key is required to see the map: each one switches on an extra feature.
+
+**Copernicus, for the satellite check and the NO2 layer:** `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET`.
+
+1. Register for free on https://dataspace.copernicus.eu ("Login", then "Register"), or directly on https://identity.dataspace.copernicus.eu/auth/realms/CDSE/account/.
+2. Open the dashboard https://shapps.dataspace.copernicus.eu/dashboard/, "User Settings" tab, "OAuth clients" section, "Create" button. Give the client a name and choose its expiry.
+3. Copy the "Client ID" into `CDSE_CLIENT_ID` and the "Client secret" into `CDSE_CLIENT_SECRET` right away: the secret is shown only once.
+4. Official guide: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html. The free quota is 10,000 processing units a month.
+
+**ENTSO-E, for personal mode (intensity by zone and by hour):** `ENTSOE_API_TOKEN` and `DC_MONITOR_PERSONAL_DATA=1`.
+
+1. Register on https://transparency.entsoe.eu ("Login", then "Register") and confirm your address from the message you receive.
+2. Request API access: write to transparency@entsoe.eu with "RESTful API access" as subject and, in the body, the email address you registered with. **Without this step the token cannot be generated**: the button does not appear.
+3. Wait for the confirmation; according to the help centre it arrives within three working days.
+4. Log in again on https://transparency.entsoe.eu, open "My Account Settings" from the account menu and press "Generate a new token" in the Web API token section. Copy the token into `ENTSOE_API_TOKEN` and set `DC_MONITOR_PERSONAL_DATA=1`.
+5. Official guide: https://transparencyplatform.zendesk.com/hc/en-us/articles/12845911031188-How-to-get-security-token. Values computed from these data are for personal use: they must not be published (see "Personal mode").
+
+**Anthropic, for the model-assisted steps (optional):** `ANTHROPIC_API_KEY`.
+
+1. Register on https://console.anthropic.com.
+2. Create a key at https://console.anthropic.com/settings/keys and copy it into `ANTHROPIC_API_KEY`. Usage is paid by consumption; without a key those steps are skipped and the estimate does not change.
+
+**Database and server:**
+
+- `DC_MONITOR_DB_PASSWORD`: a long random password for PostGIS, for example the output of `openssl rand -base64 32`. No registration needed.
+- `DC_MONITOR_DOMAIN`: the server's public name; `localhost` on your own computer.
+- `WEB_PORT`, `WEB_BIND`, `HTTP_PORT`, `HTTPS_PORT`: the ports. The values in `.env.example` are fine on your own computer.
+
+**Optional:**
+
+- `DC_MONITOR_VERIFICATION_URL`: address of a results package of the check, for those without Copernicus credentials (see "Monthly update of the check").
+- `DC_MONITOR_PUBLIC_INSTANCE=1`: to be set only on a public instance; it stops the API from serving personal-mode data.
+- `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: application behaviour, explained in the comments of `.env.example`.
+
+After editing `.env`, `make run` restarts the containers with the new values. Without containers, the variables are loaded into the shell with `set -a; . ./.env; set +a`.
+
 ### Input from an OSM extract with osmium
 
 When Overpass refuses requests, or to work on many countries, start from the Geofabrik per-country extract and reduce it with osmium-tool to data centers only. The extract of Italy weighs a few GB: it does not go in the repository and the tests do not download it. The steps:
