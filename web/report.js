@@ -2,6 +2,7 @@
    con textContent: nessun HTML interpretato, nessuna risorsa da domini esterni. Il PDF si ottiene con
    la stampa del browser. */
 import { currentLang, pickLang, setLang, t } from "./i18n.js";
+import { api } from "./api.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -26,7 +27,7 @@ async function load() {
   if (!/^[A-Z]{2}$/.test(country)) { $("report-title").textContent = t("report.missing"); return; }
   let rep;
   try {
-    const r = await fetch("/api/countries/" + encodeURIComponent(country) + "/report?lang=" + currentLang());
+    const r = await fetch(api("/api/countries/" + encodeURIComponent(country) + "/report?lang=" + currentLang()));
     if (!r.ok) throw new Error("HTTP " + r.status);
     rep = await r.json();
   } catch (e) {

@@ -489,6 +489,22 @@ Provato il 16 dicembre 2026 su una copia pulita del repository, con il solo `.en
 - dopo aver cancellato tutte le esecuzioni, `make restore` ha riportato 1 esecuzione e 72 siti, di nuovo serviti dall'API;
 - nelle immagini non c'è `.env` e la cronologia non contiene la password.
 
+## Sito su GitHub Pages
+
+Il sito del progetto è https://agentengineering.it/dc-monitor/ (issue #69). Ha due parti, costruite e pubblicate dal flusso `.github/workflows/pages.yml` a ogni push su `main`.
+
+- **Documentazione**, con Zensical (`zensical.toml`, dipendenza in `requirements-docs.txt`). Le pagine di presentazione stanno in `docs/`, in italiano e in inglese. README, manifesto e licenza dei dati non si riscrivono: `python -m scripts.build_pages docs` li copia in `build/docs` e porta i collegamenti agli altri file del repository verso GitHub.
+- **Mappa in sola lettura**, sotto `/dc-monitor/mappa/`. Sono le pagine di `web/` più le risposte dell'API salvate come file. `python -m scripts.build_pages map` chiede ogni risposta all'API vera, in memoria, sui dati dell'istantanea: i numeri sono quelli della pipeline, senza un secondo codice che li ricopi. La pagina statica ha `<meta name="dc-monitor-static">` e legge i file al posto dell'API (`web/api.js`). La Content-Security-Policy, che Pages non permette di mandare come intestazione, sta in un `<meta>`.
+
+I dati della mappa sono l'istantanea in `pages/data/`: siti, riepilogo, analisi e serie Copernicus per i grafici della scheda dell'Italia, con le date di lettura nel riepilogo. Il pacchetto dei risultati non si pubblica (decisione del 23 dicembre 2026, sopra): lo script non lo copia nemmeno se è nella cartella. Il flusso non chiama Overpass né Copernicus e non ha credenziali. Per aggiornarla si esegue la pipeline con la verifica e si copiano i file:
+
+    python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to AAAA-MM-01
+    cp /tmp/dc/{sites,summary,analysis,observations,candidates}_IT.* pages/data/
+
+Lo sfondo è un estratto dell'Italia fino allo zoom 10 (circa 116 MB), ricavato dal file di `make tiles` con `pmtiles extract --maxzoom=10` e pubblicato come asset della release `basemap-20261212-z10`. Il file da 585 MB non sta su Pages. Oltre lo zoom 10 la mappa ingrandisce gli stessi tile, con meno dettaglio.
+
+Nella versione statica non ci sono lo storico delle esecuzioni, che richiede PostGIS, né il report, finché non è approvato da una persona. La pagina li tratta come assenti, come fa senza base di dati.
+
 ## Stato delle verifiche
 
 Verificato con test automatici su geometrie e serie di valore noto: calcolo delle aree, ricomposizione dei multipoligoni, rimozione dei doppi conteggi, aritmetica delle emissioni, calibrazione, regole dello stato di verifica, azzeramento dei siti smentiti, API e intestazioni di sicurezza. La pagina è stata controllata in un browser su dati sintetici, su desktop e su mobile, compreso il fatto che i nomi presi da OSM non possano iniettare HTML.
