@@ -285,7 +285,7 @@ Test on real data on 23 December 2026, Italy from July 2018 to November 2026. Th
 
 The comparison lists the months in common and those that differ by more than 5%. Two independent readings of the same month should match: a difference means the service reprocessed the data or the package should not be used.
 
-Still to decide: who publishes the package and where. The repository is private, so its Releases cannot be downloaded by anyone. The planned route is the production instance with credentials, serving it from its own API. The Copernicus terms, read on 23 December 2026, allow redistributing derived data with the attribution "Contains modified Copernicus Sentinel data [Year]", which the package carries (see "NO2 layer on the map").
+Decision of 23 December 2026: the project is for personal use, so no instance publishes the package and no signature is planned. Each installation with its own Copernicus credentials writes it and uses it locally. The mechanism stays ready: a public instance could serve it from its own API. At that point a signature should be added, so that whoever downloads it can check who produced it. The Copernicus terms, read on 23 December 2026, allow redistributing derived data with the attribution "Contains modified Copernicus Sentinel data [Year]", which the package carries (see "NO2 layer on the map").
 
 ## PostGIS archive and history
 

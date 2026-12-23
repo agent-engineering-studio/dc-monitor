@@ -283,7 +283,7 @@ Prova sui dati reali del 23 dicembre 2026, Italia dal luglio 2018 al novembre 20
 
 Il confronto elenca i mesi in comune e quelli che differiscono di più del 5%. Due letture indipendenti dello stesso mese dovrebbero coincidere: una differenza indica che il servizio ha rielaborato i dati o che il pacchetto non va usato.
 
-Restano da decidere chi pubblica il pacchetto e dove. Il repository è privato, quindi le sue Releases non sono scaricabili da chiunque. La strada prevista è l'istanza di produzione con le credenziali, che lo serve dalla propria API. I termini Copernicus, letti il 23 dicembre 2026, consentono di ridistribuire i dati derivati con l'attribuzione «Contains modified Copernicus Sentinel data [Year]», che il pacchetto riporta (vedi «Livello NO2 sulla mappa»).
+Decisione del 23 dicembre 2026: il progetto è d'uso personale, quindi nessuna istanza pubblica il pacchetto e la firma non è prevista. Ogni installazione con le proprie credenziali Copernicus lo scrive e lo usa in locale. Il meccanismo resta pronto: un'istanza pubblica potrebbe servirlo dalla propria API. A quel punto andrebbe aggiunta una firma, perché chi scarica possa verificare chi l'ha prodotto. I termini Copernicus, letti il 23 dicembre 2026, consentono di ridistribuire i dati derivati con l'attribuzione «Contains modified Copernicus Sentinel data [Year]», che il pacchetto riporta (vedi «Livello NO2 sulla mappa»).
 
 ## Archivio PostGIS e storico
 
