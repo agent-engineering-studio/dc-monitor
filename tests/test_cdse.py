@@ -197,3 +197,32 @@ def test_check_no2_failure_of_one_site_does_not_stop_others():
     b = {"a": {"built_since": "2023-01"}, "b": {"built_since": "2023-01"}}
     out = verify.check_no2("t", feats, b, "2018-07-01", "2026-12-01", verify.Rules(), fetch=fetch)
     assert "non disponibile" in out["a"]["reason"] and out["b"]["result"] == "non_verificabile"
+
+
+def test_post_statistics_retries_after_read_timeout():
+    """Osservato il 23/12/2026: una richiesta di un anno senza risposta entro 600 s. Si ripete, poi si arrende."""
+    import requests as rq
+
+    class Ok:
+        status_code, headers = 200, {"x-processingunits-spent": "1.2"}
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"data": []}
+
+    calls = []
+
+    def post(*a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise rq.ReadTimeout("read timed out")
+        return Ok()
+
+    assert s5p.post_statistics("t", {}, post=post, sleep=lambda s: None) == {"data": []} and len(calls) == 2
+
+    def always(*a, **k):
+        raise rq.ConnectionError("reset")
+    with pytest.raises(rq.ConnectionError):
+        s5p.post_statistics("t", {}, retries=2, post=always, sleep=lambda s: None)

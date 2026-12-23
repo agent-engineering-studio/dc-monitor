@@ -710,7 +710,9 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     return lineChart({
       points: pts, yMin: Math.min(0.5, ...ys), yMax: Math.max(1.5, ...ys), yFmt: (y) => n1.format(y),
       hlines: [{ y: 1, text: t("chart.background") }], bands,
-      vline: o.built_since ? { x: midx(o.built_since), text: t("chart.works") } : null,
+      // apertura usata dal confronto: entrata in esercizio documentata, oppure inizio dei lavori visto da Sentinel-2
+      vline: (o.no2_opened || o.built_since)
+        ? { x: midx(o.no2_opened || o.built_since), text: t(o.no2_opened_source === "dichiarata" ? "chart.inService" : "chart.works") } : null,
       xTicks: yearTicks(Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))), caption,
     });
   }

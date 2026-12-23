@@ -14,7 +14,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, carbon, coverage, declared, national, osm, s5p, store, verify
+from . import ai, analysis, calibration, carbon, coverage, declared, national, osm, s5p, store, verify
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -33,6 +33,8 @@ from .estimate import estimate
 ROOT = Path(__file__).resolve().parent.parent
 BOUNDARIES = Path(__file__).resolve().parent / "boundaries"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
+# Date di entrata in esercizio documentate (issue #4): nel controllo NO2 sostituiscono la data ricavata da Sentinel-2.
+OPENINGS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
 
@@ -154,8 +156,10 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
         features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site, site_ci=site_ci)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
+        openings = calibration.declared_openings(OPENINGS_FILE.read_text(encoding="utf-8")) if OPENINGS_FILE.is_file() else {}
         no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
-                               buildings, verify_from, verify_to, rules, top=no2_top, cache=cache, offline=offline)
+                               buildings, verify_from, verify_to, rules, top=no2_top, cache=cache, offline=offline,
+                               opened_dates=openings)
         for f in features:
             b = buildings[f["properties"]["id"]]
             n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito", "reason_en": "site refuted"})
@@ -168,6 +172,10 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict(),
                         "mode": "cdse" if own else "bundle", "bundle": bundle_meta,
                         "last_month": verify.last_observed_month(cache, ids),
+                        # siti il cui confronto NO2 usa la data di esercizio documentata (issue #4)
+                        "openings_used": sorted(i for i, n in no2.items() if n.get("opened_source") == "dichiarata"),
+                        "openings_read_at": calibration.reference_read_at(OPENINGS_FILE.read_text(encoding="utf-8"))
+                        if OPENINGS_FILE.is_file() else None,
                         # consumo della quota Copernicus in questa esecuzione (le serie in cache non costano)
                         "cdse_usage": token.usage() if token else None}
         if own:
@@ -327,6 +335,8 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national
     elif no2 and no2.get("performed"):    # solo il livello visivo NO2 (issue #7)
         out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
                     "attribution": no2["attribution"], "attribution_en": no2["attribution"]})
+    if verification.get("openings_used"):
+        out.append({**SOURCES["calibration_sites"], "read_at": verification.get("openings_read_at")})
     if regions:
         out.append(dict(SOURCES["boundaries"]))
     if regional_ci:

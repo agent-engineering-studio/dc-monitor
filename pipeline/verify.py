@@ -28,17 +28,25 @@ from .osm import Site, ring_area_m2
 
 @dataclass(frozen=True)
 class Rules:
-    """Soglie di decisione. Sono scelte dichiarate, da tarare sui primi dati reali."""
+    """Soglie di decisione. Taratura del 23/12/2026 (issue #4, scripts/calibrate_rules.py): 14 siti dalla storia
+    documentata (data_reference/calibration_sites.csv) e 12 controlli negativi (campi, parcheggi, capannoni)."""
 
+    # Tarata: i 34 siti italiani osservati hanno NDVI recente fino a 0,22, i 4 campi di controllo fra 0,39 e 0,51.
+    # 0,35 classificherebbe vegetato anche il campo a 0,39 senza cambiare alcun sito; resta 0,40 perché quattro campi
+    # sono pochi e un falso «smentito» azzera la stima di un sito vero.
     ndvi_vegetated: float = 0.40      # sopra: terreno vegetato
+    # Tarata: sopra il massimo dei siti veri (0,22, Eni Ferrera); da 0,25 a 0,30 gli esiti sui siti noti non cambiano.
     ndvi_built: float = 0.25          # sotto: costruito o suolo nudo
-    min_footprint_m2: float = 1000    # sotto circa 10 pixel Sentinel-2 il valore non è affidabile
-    recent_months: int = 12           # un anno intero, per non scambiare un campo arato per un edificio
-    min_months: int = 6               # osservazioni valide minime per decidere
-    no2_min_it_mw: float = 20         # sotto questa potenza il segnale è sotto la sensibilità di TROPOMI
+    min_footprint_m2: float = 1000    # ipotesi: sotto circa 10 pixel Sentinel-2 il valore non è affidabile
+    recent_months: int = 12           # ipotesi: un anno intero, per non scambiare un campo arato per un edificio
+    min_months: int = 6               # ipotesi: osservazioni valide minime per decidere
+    no2_min_it_mw: float = 20         # ipotesi: sotto questa potenza il segnale è sotto la sensibilità di TROPOMI
+    # Rumore misurato, non sensibilità: su 9 siti con entrata in esercizio documentata e alimentati dalla rete il
+    # rapporto sito/sfondo cambia fra -8% e +3% dopo l'avvio; 1,20 sta oltre il doppio. Nessun sito di riferimento ha
+    # generazione in loco documentata dopo il 2018: che il controllo veda una combustione vera resta da provare.
     no2_increase: float = 1.20        # aumento del rapporto sito/sfondo che conta come anomalia
-    no2_before_months: int = 24       # finestra prima dell'apertura
-    no2_after_gap_months: int = 6     # mesi di avviamento da ignorare dopo l'apertura
+    no2_before_months: int = 24       # ipotesi: finestra prima dell'apertura
+    no2_after_gap_months: int = 6     # ipotesi: mesi di avviamento da ignorare dopo l'apertura
     no2_after_months: int = 24        # finestra dopo l'avviamento: limita le richieste Sentinel-5P, che costano tempo
     # Qualità minima di un mese (issue #3, dati osservati il 22/12/2026). Ipotesi, non tarate.
     s2_min_valid_fraction: float = 0.5  # quota di pixel del poligono senza nubi: sotto, la media del mese non descrive il sito
@@ -290,9 +298,24 @@ def check_buildings(token, sites: list[Site], date_from: str, date_to: str, rule
     return out
 
 
+def opening(osm_id: str, building: dict, declared: dict[str, str] | None) -> tuple[str | None, str | None]:
+    """Mese di apertura per il confronto NO2: la data di entrata in esercizio documentata se c'è, altrimenti la
+    rimozione della vegetazione vista da Sentinel-2, che è l'inizio dei lavori (issue #4: a Noviglio i lavori
+    risultano da novembre 2023, l'esercizio da settembre 2026)."""
+    if declared and declared.get(osm_id):
+        return declared[osm_id], "dichiarata"
+    since = building.get("built_since")
+    return (since, "sentinel2") if since else (None, None)
+
+
+def too_recent(opened: str, date_to: str, rules: Rules) -> bool:
+    """Dopo l'apertura servono l'avviamento e almeno min_months mesi osservati: altrimenti non si chiede nulla."""
+    return _add_months(opened + "-01", rules.no2_after_gap_months + rules.min_months) > date_to
+
+
 def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from: str, date_to: str,
               rules: Rules, top: int = 25, fetch=None, cache=None, workers: int = 4, offline: bool = False,
-              today: str | None = None) -> dict[str, dict]:
+              today: str | None = None, opened_dates: dict[str, str] | None = None) -> dict[str, dict]:
     """Interroga Sentinel-5P solo dove il confronto è possibile, partendo dai siti più grandi.
 
     Le richieste partono in parallelo (ciascuna richiede circa un minuto di elaborazione per anno); registro e
@@ -303,9 +326,14 @@ def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from
     out, todo = {}, []
     for f in sorted(features, key=lambda f: -f["properties"]["it_mw"]["central"]):
         p = f["properties"]
-        mw, opened = p["it_mw"]["central"], buildings.get(p["id"], {}).get("built_since")
+        mw = p["it_mw"]["central"]
+        opened, source = opening(p["id"], buildings.get(p["id"], {}), opened_dates)
         if mw < rules.no2_min_it_mw or not opened:
             out[p["id"]] = no2_check([], opened, mw, rules)  # non misurabile: nessuna chiamata al servizio
+        elif too_recent(opened, date_to, rules):
+            out[p["id"]] = {"result": "non_verificabile", "opened": opened, "opened_source": source,
+                            "reason": f"entrata in esercizio {opened}: mancano ancora i mesi da confrontare dopo l'avvio",
+                            "reason_en": f"in service since {opened}: the months to compare after start-up are not there yet"}
         elif len(todo) >= top:
             out[p["id"]] = {"result": "non_verificabile", "reason": f"fuori dai {top} siti più grandi osservati",
                             "reason_en": f"outside the {top} largest sites observed"}
@@ -313,8 +341,8 @@ def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from
             lon, lat = f["geometry"]["coordinates"]
             start, end = no2_window(opened, date_from, date_to, rules)
             points, chunks = plan_fetch(cache, p["id"], "no2", start, end, today, offline)
-            todo.append({"id": p["id"], "lat": lat, "lon": lon, "mw": mw, "opened": opened, "start": start, "end": end,
-                         "points": points, "chunks": chunks})
+            todo.append({"id": p["id"], "lat": lat, "lon": lon, "mw": mw, "opened": opened, "source": source,
+                         "start": start, "end": end, "points": points, "chunks": chunks})
 
     def get(job):
         site, chunk = job
@@ -338,7 +366,7 @@ def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from
                             "reason_en": "Copernicus service unavailable: " + str(err)[:120]}
         else:
             series = [t["points"][m] for m in months_between(t["start"], t["end"]) if m in t["points"]]
-            out[t["id"]] = no2_check(series, t["opened"], t["mw"], rules)
+            out[t["id"]] = {**no2_check(series, t["opened"], t["mw"], rules), "opened": t["opened"], "opened_source": t["source"]}
     return out
 
 
@@ -365,7 +393,9 @@ def site_chart(ndvi: list[dict], no2: list[dict], building: dict, no2_result: di
               "ok": m.get("days", rules.no2_min_days) >= rules.no2_min_days}
              for m in sorted(no2, key=lambda m: m["month"])
              if m.get("background_mol_m2") and m.get("no2_mol_m2") is not None]
-    opened = building.get("built_since")
+    since = building.get("built_since")
+    # finestre NO2 dalla stessa apertura usata dal controllo: esercizio documentato se c'è (issue #4), altrimenti lavori
+    opened = no2_result.get("opened") or since
     windows = None
     if opened and ratio:
         o = opened + "-01"
@@ -376,7 +406,9 @@ def site_chart(ndvi: list[dict], no2: list[dict], building: dict, no2_result: di
     return {
         "ndvi": nd,
         "ndvi_thresholds": {"vegetated": rules.ndvi_vegetated, "built": rules.ndvi_built},
-        "built_since": opened,
+        "built_since": since,
+        "no2_opened": opened,
+        "no2_opened_source": no2_result.get("opened_source") or ("sentinel2" if since else None),
         "no2_ratio": ratio,
         "no2_windows": windows,
         "no2_change": no2_result.get("change"),

@@ -162,6 +162,7 @@
   "chart.vegetated": "vegetated",
   "chart.built": "built or bare soil",
   "chart.works": "works",
+  "chart.inService": "in service",
   "chart.no2Title": "Tropospheric NO2: ratio between site and surroundings (Sentinel-5P, monthly mean)",
   "chart.no2Caption": "After the start-up the ratio changed by {change}% compared with the months before; an increase counts as an anomaly from +{threshold}%. A pixel covers about 5 km: the value describes the air of the area, not the site's stack.",
   "chart.no2NoChange": "The before/after comparison was not possible with these months. A pixel covers about 5 km: the value describes the air of the area, not the site's stack.",

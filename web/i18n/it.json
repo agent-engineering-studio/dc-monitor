@@ -162,6 +162,7 @@
   "chart.vegetated": "vegetato",
   "chart.built": "costruito o suolo nudo",
   "chart.works": "lavori",
+  "chart.inService": "esercizio",
   "chart.no2Title": "NO2 troposferico: rapporto fra sito e dintorni (Sentinel-5P, media mensile)",
   "chart.no2Caption": "Dopo l'avvio il rapporto è cambiato del {change}% rispetto ai mesi prima; un aumento conta come anomalia da +{threshold}%. Un pixel copre circa 5 km: il dato descrive l'aria della zona, non il camino del sito.",
   "chart.no2NoChange": "Il confronto prima e dopo l'avvio non è stato possibile con questi mesi. Un pixel copre circa 5 km: il dato descrive l'aria della zona, non il camino del sito.",
