@@ -47,15 +47,18 @@ def test_scheduled_run_passes_verification_period(tmp_path, monkeypatch):
     monkeypatch.delenv("DC_MONITOR_DATABASE_URL", raising=False)
     seen = {}
 
-    def fake(countries, out, osm, restart, verify=None):
-        seen["verify"] = verify
+    def fake(countries, out, osm, restart, verify=None, no2_layer=False):
+        seen["verify"], seen["no2"] = verify, no2_layer
         return {"countries_done": 1, "failed": []}
 
     entry = scheduler.once(["IT"], tmp_path, None, runner=fake, env={"DC_MONITOR_VERIFICATION_URL": "https://x/{country}"},
                            now=lambda: datetime(2026, 12, 1, 3, 0, tzinfo=UTC))
     assert seen["verify"] == {"from": "2018-07-01", "to": "2026-12-01"} and entry["verification"] == "bundle"
+    assert seen["no2"] is False                       # senza credenziali niente immagini NO2: si usano quelle che ci sono
     entry = scheduler.once(["IT"], tmp_path, None, runner=fake, env={})
     assert seen["verify"] is None and entry["verification"] == "nessuna"
+    scheduler.once(["IT"], tmp_path, None, runner=fake, env={"CDSE_CLIENT_ID": "a", "CDSE_CLIENT_SECRET": "b"})
+    assert seen["no2"] is True
 
 
 def test_outcome():
@@ -278,7 +281,8 @@ def test_series_cache_in_database(db_url):
 @needs_db
 def test_scheduled_run_is_logged(db_url, tmp_path, monkeypatch):
     monkeypatch.setenv("DC_MONITOR_DATABASE_URL", db_url)
-    fake = lambda countries, out, osm, restart, verify=None: {"countries_done": 1, "failed": [{"country": "DE", "message": "x"}]}  # noqa: E731
+    def fake(countries, out, osm, restart, verify=None, no2_layer=False):
+        return {"countries_done": 1, "failed": [{"country": "DE", "message": "x"}]}
     entry = scheduler.once(["IT", "DE"], tmp_path, None, runner=fake, env={})
     assert entry["outcome"] == "parziale" and "DE" in entry["message"]
     rows = query(db_url, "SELECT outcome, countries, finished_at FROM run_log ORDER BY id DESC LIMIT 1")

@@ -65,7 +65,8 @@ def once(countries: list[str], out_dir: Path, osm_dir: Path | None, runner=run_a
     db = store.Store(dsn) if dsn else None
     log_id = db.log_start(countries, started) if db else None
     try:
-        world = runner(countries, out_dir, osm_dir, restart=True, verify=period)
+        # con le credenziali si aggiornano anche le immagini del livello NO2 (issue #7)
+        world = runner(countries, out_dir, osm_dir, restart=True, verify=period, no2_layer=mode == "cdse")
         res, msg = outcome(world), "; ".join(f"{f['country']}: {f['message']}" for f in world["failed"])
     except (Exception, SystemExit) as e:
         res, msg = "errore", f"{type(e).__name__}: {str(e)[:500]}"

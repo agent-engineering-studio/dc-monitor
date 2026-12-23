@@ -118,6 +118,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Power of a site mapped as a point: 0.1 / 0.5 / 2 MW.
 - Built coverage of a campus: 30%.
 - Maximum distance to attach a generator to a site: 300 m from the perimeter.
+- NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, opacity from 40/255 up to full from 120 µmol/m², twelve months per run.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 
@@ -243,7 +244,7 @@ Test on real data on 23 December 2026, Italy from July 2018 to November 2026. Th
 
 The comparison lists the months in common and those that differ by more than 5%. Two independent readings of the same month should match: a difference means the service reprocessed the data or the package should not be used.
 
-Still to decide: who publishes the package and where. The repository is private, so its Releases cannot be downloaded by anyone. The planned route is the production instance with credentials, serving it from its own API. Before redistributing the derived data, the terms of the Copernicus Data Space service must be read. The Copernicus data policy allows reuse with the attribution "Contains modified Copernicus Sentinel data", which the package carries.
+Still to decide: who publishes the package and where. The repository is private, so its Releases cannot be downloaded by anyone. The planned route is the production instance with credentials, serving it from its own API. The Copernicus terms, read on 23 December 2026, allow redistributing derived data with the attribution "Contains modified Copernicus Sentinel data [Year]", which the package carries (see "NO2 layer on the map").
 
 ## PostGIS archive and history
 
@@ -535,6 +536,24 @@ The interface texts are in `web/i18n/it.json` and `web/i18n/en.json`, with the s
 
 Tests check that the two dictionaries have the same keys and the same placeholders, that they contain no HTML, that every key used by the pages exists, and that no text in either language says that the satellite confirms or measures emissions.
 
+### NO2 layer on the map
+
+In the panel, below the legend, the "Show air NO2" switch overlays the monthly mean of the Sentinel-5P tropospheric NO2 column on the map (issue #7). You choose the month and the opacity. The legend gives the scale in µmol/m², the method, the resolution and the Copernicus attribution. Next to it is the fixed sentence: the map shows NO2 in the air, mostly from traffic, heating and industry, not data center emissions. The layer sits below the site circles, which stay clickable.
+
+The pipeline writes the images with `--no2-layer` (`pipeline/no2_layer.py`), which requires Copernicus credentials. The scheduled monthly run updates them when the credentials are there. The pipeline asks the Process API for one PNG per month over the country's box, already projected in Web Mercator like the map. The monthly mean is computed over all orbits with valid data, as in the check. The API serves the images from `/api/countries/XX/no2/YYYY-MM.png`, and the index from `/api/countries/XX/no2`.
+
+- The browser never talks to Copernicus and receives no credentials or instance identifiers. The Content-Security-Policy does not change.
+- The quota is used once per month and per country, not for every visitor. A month already written is not requested again. As for the check, only the last two months are re-read, if read in an earlier month.
+- If the service does not answer, the images already written stay. Without images the switch is off with the reason, and the rest of the map works.
+
+The scale is fixed, from 0 to 200 µmol/m², the same for every month, so two months can be compared by eye. The colours are reversed cividis, distinct from the greens and reds of the circles. The opacity also grows with the value, so cleaner air lets the map underneath show through.
+
+The alternative considered was a WMS instance created in the Copernicus Data Space dashboard, with a relay in the API. It would have required a call to the service for every tile seen by every visitor, and an instance identifier to protect.
+
+Costs measured on 23 December 2026: one month over Italy (250 × 326 pixels, about 5 km) costs 3.1 processing units and about 40 seconds. The twelve months written at every run therefore cost about 37 units at the first run, then about 6 a month.
+
+**Terms of use, read on 23 December 2026.** Sentinel data are available "on a free, full and open basis" and are governed by the European Commission's legal notice (Copernicus Data Space terms, https://dataspace.copernicus.eu/terms-and-conditions, chapter 3; legal notice, https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). The legal notice allows reproduction, distribution, "communication to the public" and "adaptation, modification and combination with other data", within the law. Whoever publishes modified data must show the sentence "Contains modified Copernicus Sentinel data [Year]", which appears in the layer's legend, in the summary of sources and in the results package. The service FAQ says commercial services can also be built on the data (https://documentation.dataspace.copernicus.eu/FAQ.html). The terms forbid redistributing the web portal's material, such as the site's texts and images, not Sentinel data processed through the APIs. On the free quota they only forbid opening several accounts to get around it. The FAQ asks whoever uses the APIs in published work to cite the paper describing the service (Kovács et al., Scientific Data, 2026). For a written clarification there is the support form (https://helpcenter.dataspace.copernicus.eu/hc/en-gb/requests/new).
+
 ## Map background
 
 The map uses MapLibre GL JS with vector tiles in PMTiles format: a single file, `data/tiles/basemap.pmtiles`, served by the same API and read by the page in pieces with HTTP Range requests. The style is Protomaps' grey one, plain, so that the coloured circles stay readable. Fonts and icons are in `web/vendor/basemaps/`. The page contacts no other domain.
@@ -578,7 +597,6 @@ The tile servers of openstreetmap.org are not suited to a site with traffic: in 
 
 1. Acceptance test on real data for Italy and comparison of the largest sites with the power declared by operators.
 2. Table of declared powers replacing the geometric estimate where it exists, with the source of every value.
-3. NO2 visual layer on the map through a WMS instance of the Copernicus Data Space (issue #7).
 4. Calibration of the check thresholds on sites with a known history, and search for OSM `power=generator` tags within the perimeter as a second hint of on-site generation.
 5. Hourly intensity per zone with the historical datasets of Electricity Maps (ODbL).
 6. Extension to other countries, PostGIS instead of files, scheduled updates.

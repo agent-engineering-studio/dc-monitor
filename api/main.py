@@ -17,7 +17,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi import Path as PathParam
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from pipeline import export, national, store
@@ -346,6 +346,25 @@ def site_observations(country: str = Country, osm_id: str = PathParam(pattern=r"
     obs = _observations(country.upper())
     site = obs["sites"].get(osm_id) or {"ndvi": [], "no2_ratio": [], "last_month": None}
     return JSONResponse({"country": obs["country"], "period": obs["period"], "osm_id": osm_id, **site})
+
+
+@app.get("/api/countries/{country}/no2")
+def no2_index(country: str = Country) -> JSONResponse:
+    """Indice del livello visivo NO2 (issue #7): mesi disponibili, riquadro, scala di colore, attribuzione.
+
+    Le immagini le scrive la pipeline con --no2-layer; il browser non parla mai con Copernicus. Senza immagini la
+    risposta è 404 e la pagina mostra il livello come non disponibile.
+    """
+    return JSONResponse(_load(f"no2_{country.upper()}.json"))
+
+
+@app.get("/api/countries/{country}/no2/{month}.png")
+def no2_image(country: str = Country, month: str = PathParam(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")) -> FileResponse:
+    """Immagine mensile del livello NO2. Paese e mese sono validati: nessun percorso arbitrario."""
+    path = DATA / "no2" / f"{country.upper()}_{month}.png"
+    if not path.is_file():
+        raise HTTPException(404, "Immagine NO2 non disponibile per questo mese")
+    return FileResponse(path, media_type="image/png")
 
 
 # I tile vettoriali: un solo file letto dalla pagina a pezzi, con richieste HTTP Range.
