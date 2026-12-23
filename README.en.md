@@ -165,6 +165,20 @@ Acceptance test of 23 December 2026, with the maintainer's token. A real respons
 
 Published means (issue #81). The site is public and non-commercial: on 23 December 2026 the maintainer decided to publish only a few aggregate figures computed by us, that is the yearly mean and the monthly means of each zone. Hourly series and generation data stay in `data/personal/`. The means are in `data_reference/zonal_IT_2025.json`, generated locally with `python -m pipeline.zonal --year 2025` (the token is needed) and read by the pipeline even without a token, for example in the workflow that builds the GitHub Pages site. Each site gets the `ci_zone` property with zone and yearly mean, and the card shows it next to the estimate, which stays the regional one. The summary has the `carbon_intensity_zones` block and the ENTSO-E source in the list of sources. The ODbL ZIP contains neither: a test checks this. 2025 yearly means at constant load: NORD 232, CNOR 163, CSUD 195, SUD 186, CALA 235, SICI 174, SARD 417 g CO2/kWh. The risk must be stated: Terna's legal notes authorise reproduction only for personal, non-commercial use. The site is non-commercial but public, so only aggregates are published, and they will be removed if Terna asks.
 
+## Critical issues on the map (issue #82)
+
+The map's «Critical issues» view shows where the estimate or the environment needs attention. The signals are computed in `pipeline/criticality.py` with pure functions, after the verification, and they do not change the estimate. None measures a site's emissions: each points to a missing piece of data, and the «Open data» page explains for each who holds it, what the law says and what to ask of institutions.
+
+- **Underestimated**: the verification status of the same name, i.e. NO2 rising after opening.
+- **Refuted**: the verification status of the same name, i.e. a footprint still vegetated.
+- **Combustion without a check**: combustion generators mapped in OSM, or estimated power above the NO2 threshold (20 MW), and no successful NO2 comparison.
+- **Air already loaded**: the mean of the last twelve months of Sentinel-5P tropospheric NO2 in a ±0.05° box around the site, above 70 µmol/m². It is environmental context: it says how loaded the local air is, not how much NO2 the data centre produces.
+- **Blind spot**: a site Sentinel-2 cannot check (a point or a small footprint) with estimated power of at least 5 MW.
+
+The first signal in the order above colours the site; the site card lists them all, each linking to its paragraph on the «Open data» page. Air NO2 is read only with CDSE credentials, with one request per 0.05° cell (nearby sites share it) and the observation registry as for the verification; later runs ask only for new months. With only the results package, the «air already loaded» signal is missing.
+
+The 70 µmol/m² threshold is an assumption to be calibrated: the series read on 23 December 2026 around the sites of the Milan area give between 80 and 125 µmol/m².
+
 ## The assumptions, all in one file
 
 They are in `pipeline/config.py` and are declared choices, not measured data. They should be replaced with real values where operators publish them.
@@ -180,6 +194,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Declared value types that act as a ceiling on a site's estimate: project target, full build-out, authorised. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
+- Critical issues (issue #82): air already loaded above 70 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, ±0.05° box around the site; blind spot from 5 MW of estimated power.
 
 ## First result: the Italian total
 

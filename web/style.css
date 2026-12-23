@@ -27,6 +27,14 @@
   --st-smentito: #353a40;
   --st-non-verificabile: #6f767d;
 
+  /* criticità (issue #82): colore + forma, come gli stati */
+  --cr-sottostimato: #b1361e;
+  --cr-smentito: #353a40;
+  --cr-combustione: #a65f00;
+  --cr-aria: #6a3d9a;
+  --cr-cieco: #1d5f8a;
+  --cr-nessuna: #8a9096;
+
   /* affidabilità della stima */
   --cf-alta: #5b3f8c;
   --cf-media: #1b6a86;
@@ -62,6 +70,13 @@
     --st-sottostimato: #ff7a5c;
     --st-smentito: #d3d8dd;
     --st-non-verificabile: #8f99a2;
+
+    --cr-sottostimato: #ff7a5c;
+    --cr-smentito: #d3d8dd;
+    --cr-combustione: #ffb347;
+    --cr-aria: #c39bff;
+    --cr-cieco: #6fb6ea;
+    --cr-nessuna: #6c747c;
 
     --cf-alta: #c2a6f5;
     --cf-media: #5fb6d4;
@@ -152,6 +167,9 @@ select:disabled { opacity: 0.6; }
 .mark[data-mark="vuoto"] .m-body { fill-opacity: 0; stroke-width: 2.5; }
 .mark[data-mark="alone"] .m-body { fill-opacity: 0.6; }
 .mark[data-mark="alone"] .m-halo { stroke-width: 2; }
+.mark[data-mark="anello"] .m-body { fill-opacity: 0; stroke-width: 1; }
+.mark[data-mark="anello"] .m-halo { stroke-width: 2; }
+.mark[data-mark="fioco"] .m-body { fill-opacity: 0.12; stroke-width: 0.75; }
 
 /* elenco dei siti (issue #18) */
 .list-controls { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); }
@@ -283,6 +301,9 @@ input[type="search"] {
 .tag-label span { display: inline-block; }
 .tag-label span::first-letter { text-transform: uppercase; }
 .tag-help { margin: 2px 0 0 30px; font-size: var(--t-sm); color: var(--muted); }
+.crit-block { margin-top: var(--s-4); }
+.crit-block h4 { margin: 0 0 var(--s-2); font-size: var(--t-md); }
+.crit-block .tag > a { display: inline-block; margin: 2px 0 0 30px; font-size: var(--t-sm); }
 
 .card-facts { margin: 0; }
 .card-facts div { display: grid; grid-template-columns: 11em 1fr; gap: var(--s-3); padding: 6px 0; border-bottom: 1px solid var(--line); }
