@@ -128,3 +128,11 @@ def test_page_draws_charts_without_libraries_and_as_text_only():
     # nessuna libreria di grafici aggiunta
     html = (WEB / "index.html").read_text(encoding="utf-8")
     assert "chart.js" not in html.lower() and "d3" not in html.lower()
+
+
+def test_no2_windows_follow_the_documented_opening_when_there_is_one():
+    """Il grafico usa la stessa apertura del controllo (issue #4): esercizio documentato, non l'inizio dei lavori."""
+    c = verify.site_chart([], no2_points(), {"built_since": "2023-11"},
+                          {"opened": "2022-05", "opened_source": "dichiarata"}, RULES)
+    assert c["built_since"] == "2023-11" and c["no2_opened"] == "2022-05" and c["no2_opened_source"] == "dichiarata"
+    assert c["no2_windows"]["before"] == ["2020-05", "2022-04"] and c["no2_windows"]["after"][0] == "2022-11"

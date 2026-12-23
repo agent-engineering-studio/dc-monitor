@@ -22,7 +22,9 @@ Comportamento del servizio osservato il 22/12/2026 (issue #3):
   sotto "RPRO" (rielaborazione). Senza filtro il servizio restituisce entrambi, con gli stessi
   valori delle due tipologie, e la serie copre tutto il periodo;
 - una richiesta su 4,5 anni ha avuto risposta 504 (Gateway Timeout): le richieste si
-  spezzano in tratti di un anno solare.
+  spezzano in tratti di un anno solare;
+- il 23/12/2026 una richiesta di un anno non ha avuto risposta entro 600 secondi (timeout di
+  lettura): si ripete come un 5xx.
 """
 from __future__ import annotations
 
@@ -107,11 +109,18 @@ class TokenSource:
 
 
 def post_statistics(token, body: dict, timeout: float = 600, retries: int = 3, post=requests.post, sleep=time.sleep) -> dict:
-    """Invia una richiesta alla Statistical API. Ripete su 429 e sugli errori del servizio (5xx)."""
+    """Invia una richiesta alla Statistical API. Ripete su 429, sugli errori del servizio (5xx) e sui timeout di
+    lettura o le connessioni cadute: il 23/12/2026 una richiesta Sentinel-5P di un anno non ha avuto risposta in 600 s."""
     for attempt in range(retries + 1):
         bearer = token() if callable(token) else token
-        r = post(STATS_URL, json=body, timeout=timeout,
-                 headers={"Authorization": f"Bearer {bearer}", "Content-Type": "application/json", "Accept": "application/json"})
+        try:
+            r = post(STATS_URL, json=body, timeout=timeout,
+                     headers={"Authorization": f"Bearer {bearer}", "Content-Type": "application/json", "Accept": "application/json"})
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt < retries:
+                sleep(10 * (attempt + 1))
+                continue
+            raise
         if r.status_code == 429 or r.status_code >= 500:
             if attempt < retries:
                 sleep(float(r.headers.get("Retry-After") or 10 * (attempt + 1)))

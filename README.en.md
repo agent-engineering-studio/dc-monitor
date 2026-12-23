@@ -121,9 +121,30 @@ The two checks work as follows.
 
 The **building** check reads the monthly Sentinel-2 NDVI series inside the footprint. A month counts only if at least half of the polygon's pixels are free of clouds, shadows or snow (`s2_min_valid_fraction` = 0.5): in Noviglio January 2026 had 10 valid pixels out of 1797 and must not move the construction date. A mean NDVI over the last year above 0.40 means vegetation, so the site is refuted. Below 0.25 means a built surface or bare soil, so it is compatible. The last vegetated month of the series dates the removal of vegetation, used as the opening date.
 
-The **NO2** check compares the ratio between the value on the site and the regional background in the 24 months before opening with the same ratio afterwards, skipping the first 6 months. An increase of at least 20% is an anomaly. Comparing the same place removes the effect of a nearby city, which would make the absolute value misleading. It runs only on sites above 20 estimated MW and only if the opening date falls within the observed period. After the start-up, 24 months are considered (`no2_after_months`), and only that window is requested from Sentinel-5P, because each year of daily data takes about 75 seconds of processing. The monthly mean is computed from the daily values and counts only with at least 5 observed days (`no2_min_days`). The three new thresholds are assumptions, not calibrated (issue #4).
+The **NO2** check compares the ratio between the value on the site and the regional background in the 24 months before opening with the same ratio afterwards, skipping the first 6 months. An increase of at least 20% is an anomaly. Comparing the same place removes the effect of a nearby city, which would make the absolute value misleading. It runs only on sites above 20 estimated MW and only if the opening date falls within the observed period. After the start-up, 24 months are considered (`no2_after_months`), and only that window is requested from Sentinel-5P, because each year of daily data takes about 75 seconds of processing. The monthly mean is computed from the daily values and counts only with at least 5 observed days (`no2_min_days`). The opening date is the documented entry into service, when there is one; otherwise vegetation removal.
 
-Three limits must be stated clearly. NDVI does not tell a finished building from a construction site or a yard: the check can refute, not certify that the data center is running. The opening date is really the start of construction. The thresholds in `pipeline/verify.py` are initial choices, not calibrated on real cases: they must be calibrated on the first sites whose history is known.
+Three limits must be stated clearly. NDVI does not tell a finished building from a construction site or a yard: the check can refute, not certify that the data center is running. Without a documented entry-into-service date, the opening date is really the start of construction. The NDVI thresholds are calibrated on real cases; the NO2 ones are not, because there is no on-site combustion case to test them against (see below).
+
+### Threshold calibration (issue #4)
+
+On 23 December 2026 the thresholds were compared with two sets of real cases, using the series read from Copernicus and recorded in `tests/fixtures/`. `python -m scripts.calibrate_rules` repeats the comparison without network.
+
+- **Sites with a known history.** `data_reference/calibration_sites.csv` collects 47 figures on 21 Italian sites: start of works, entry into service, power, previous land use. Each figure has its source and a verbatim quote. The most important quotes were rechecked on the page, including ECMWF's statement on the start of works in Bologna in December 2018 and the inauguration of Noviglio on 22 September 2026.
+- **Negative controls.** Twelve OSM polygons that are not data centers, south of Milan, chosen with a fixed rule (the first four by identifier in each class): four fields, four car parks, four warehouses.
+
+Outcome of the **building** check, on 14 known sites with an observable footprint: 13 classified as expected.
+
+- Where the date can be derived, vegetation removal always precedes entry into service, by 11–39 months. Noviglio: works since November 2023, in service since September 2026.
+- Sites built before the series (Eni Ferrera, Stack Siziano) show as already built. Those on already sealed areas or in existing buildings (ECMWF Bologna, Data4 Cornaredo) show as built but not dated, as expected.
+- The only case that does not fit is Avalon 3 in Milan. Works started in October 2021, but the plot had NDVI 0.07 already in 2018: the check cannot date construction on an area already without vegetation.
+- Among the negative controls no field shows as built. Three show as vegetated, one with NDVI 0.39 stays "not checkable". Six car parks and warehouses out of eight show as built, the other two "not checkable". This is the known limit: the check sees the surface, not what is inside, and the site's identity comes from OpenStreetMap.
+- The thresholds stay at 0.40 and 0.25. On the known sites they give the same outcomes across the whole range 0.35–0.40 by 0.25–0.30. The 34 Italian sites observed have recent NDVI up to 0.22. Lowering the vegetated threshold to 0.35 would also classify the fourth field, but four fields are few and a false "refuted" zeroes a real site's estimate.
+
+Outcome of the **NO2** check, on 9 sites with a documented entry into service: the site/background ratio after start-up changes between −8% and +3%, and no site exceeds the 20% threshold. This is what to expect from grid-powered data centers. The range from −8% to +3% is the signal's noise, and the threshold is more than twice that. No reference site, however, has documented on-site generation after 2018: whether the check can see real combustion remains unproven, and the threshold remains an assumption.
+
+One correction came from the calibration. The NO2 comparison used vegetation removal, that is the start of works, as the opening date. It now uses the entry-into-service date documented in `calibration_sites.csv`, when there is one. In Noviglio the previous comparison set before against during construction. Now the site shows as "not checkable" until, after start-up, there are enough months to compare.
+
+A secondary point remains to be checked: OSM polygon w1115952168 in Bologna loses its vegetation in December 2018, the same month ECMWF works began, but no source says it is part of that site.
 
 ## The assumptions, all in one file
 
@@ -621,6 +642,6 @@ The tile servers of openstreetmap.org are not suited to a site with traffic: in 
 
 1. Acceptance test on real data for Italy and comparison of the largest sites with the power declared by operators.
 2. Table of declared powers replacing the geometric estimate where it exists, with the source of every value.
-4. Calibration of the check thresholds on sites with a known history, and search for OSM `power=generator` tags within the perimeter as a second hint of on-site generation.
+4. A reference site with documented on-site generation, to test the NO2 check; more known sites and more negative controls for the NDVI calibration.
 5. Hourly intensity per zone with the historical datasets of Electricity Maps (ODbL).
 6. Extension to other countries, PostGIS instead of files, scheduled updates.

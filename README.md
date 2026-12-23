@@ -119,9 +119,30 @@ I due controlli funzionano così.
 
 Il controllo **edificio** legge la serie mensile di NDVI Sentinel-2 dentro l'impronta. Un mese conta solo se almeno metà dei pixel del poligono è senza nubi, ombre o neve (`s2_min_valid_fraction` = 0,5): a Noviglio il gennaio 2026 aveva 10 pixel validi su 1797 e non deve spostare la data dei lavori. NDVI medio dell'ultimo anno sopra 0,40 significa vegetazione, quindi sito smentito. Sotto 0,25 significa superficie costruita o suolo nudo, quindi compatibile. L'ultimo mese vegetato della serie data la rimozione della vegetazione, usata come data di apertura.
 
-Il controllo **NO2** confronta il rapporto fra il valore sul sito e lo sfondo regionale nei 24 mesi prima dell'apertura con lo stesso rapporto dopo, saltando i primi 6 mesi. Un aumento di almeno il 20% è un'anomalia. Il confronto sullo stesso luogo elimina l'effetto della città vicina, che renderebbe ingannevole il valore assoluto. Viene eseguito solo sui siti sopra i 20 MW stimati e solo se la data di apertura cade nel periodo osservato. Dopo l'avviamento si guardano 24 mesi (`no2_after_months`), e si chiede a Sentinel-5P solo quella finestra, perché ogni anno di dati giornalieri richiede circa 75 secondi di elaborazione. La media mensile si calcola dai valori giornalieri e vale solo con almeno 5 giorni osservati (`no2_min_days`). Le tre soglie nuove sono ipotesi, non tarate (issue #4).
+Il controllo **NO2** confronta il rapporto fra il valore sul sito e lo sfondo regionale nei 24 mesi prima dell'apertura con lo stesso rapporto dopo, saltando i primi 6 mesi. Un aumento di almeno il 20% è un'anomalia. Il confronto sullo stesso luogo elimina l'effetto della città vicina, che renderebbe ingannevole il valore assoluto. Viene eseguito solo sui siti sopra i 20 MW stimati e solo se la data di apertura cade nel periodo osservato. Dopo l'avviamento si guardano 24 mesi (`no2_after_months`), e si chiede a Sentinel-5P solo quella finestra, perché ogni anno di dati giornalieri richiede circa 75 secondi di elaborazione. La media mensile si calcola dai valori giornalieri e vale solo con almeno 5 giorni osservati (`no2_min_days`). Come data di apertura si usa l'entrata in esercizio documentata, quando c'è; altrimenti la rimozione della vegetazione.
 
-Tre limiti vanno detti chiaramente. L'NDVI non distingue un edificio finito da un cantiere o da un piazzale: il controllo può smentire, non certificare che il data center sia in funzione. La data di apertura è in realtà la data di inizio cantiere. Le soglie in `pipeline/verify.py` sono scelte iniziali, non tarate su casi reali: vanno calibrate sui primi siti di cui si conosce la storia.
+Tre limiti vanno detti chiaramente. L'NDVI non distingue un edificio finito da un cantiere o da un piazzale: il controllo può smentire, non certificare che il data center sia in funzione. Senza una data di esercizio documentata, la data di apertura è in realtà la data di inizio cantiere. Le soglie NDVI sono tarate su casi reali; quelle NO2 no, perché manca un caso di combustione in loco con cui provarle (vedi sotto).
+
+### Taratura delle soglie (issue #4)
+
+Le soglie sono state confrontate il 23 dicembre 2026 con due insiemi di casi reali, usando le serie lette da Copernicus e registrate in `tests/fixtures/`. `python -m scripts.calibrate_rules` ripete il confronto senza rete.
+
+- **Siti dalla storia nota.** `data_reference/calibration_sites.csv` raccoglie 47 dati su 21 siti italiani: inizio lavori, entrata in esercizio, potenza, uso del suolo precedente. Ogni dato ha la fonte e la frase copiata alla lettera. Le citazioni più importanti sono state ricontrollate sulla pagina, fra cui il comunicato dell'ECMWF sull'inizio dei lavori a Bologna nel dicembre 2018 e l'inaugurazione di Noviglio il 22 settembre 2026.
+- **Controlli negativi.** Dodici poligoni OSM che non sono data center, a sud di Milano, scelti con una regola fissa (i primi quattro per identificativo in ogni classe): quattro campi, quattro parcheggi, quattro capannoni.
+
+Esito del controllo **edificio**, su 14 siti noti con un'impronta osservabile: 13 classificati come atteso.
+
+- Dove la data si ricava, la rimozione della vegetazione precede sempre l'entrata in esercizio, di 11–39 mesi. Noviglio: lavori da novembre 2023, esercizio da settembre 2026.
+- I siti costruiti prima della serie (Eni Ferrera, Stack Siziano) risultano già costruiti. Quelli su aree già impermeabilizzate o in edifici esistenti (ECMWF Bologna, Data4 Cornaredo) risultano costruiti ma non datati, come ci si aspetta.
+- L'unico caso che non torna è Avalon 3 a Milano. I lavori sono iniziati a ottobre 2021, ma il lotto aveva NDVI 0,07 già nel 2018: il controllo non può datare un cantiere su un'area già senza vegetazione.
+- Fra i controlli negativi nessun campo risulta costruito. Tre risultano vegetati, uno con NDVI 0,39 resta «non verificabile». Sei parcheggi e capannoni su otto risultano costruiti, gli altri due «non verificabili». È il limite noto: il controllo vede la superficie, non che cosa c'è dentro, e l'identità del sito la dà OpenStreetMap.
+- Le soglie restano 0,40 e 0,25. Sui siti noti danno gli stessi esiti in tutto l'intervallo 0,35–0,40 per 0,25–0,30. I 34 siti italiani osservati hanno NDVI recente fino a 0,22. Abbassare la soglia del vegetato a 0,35 classificherebbe anche il quarto campo, ma quattro campi sono pochi e un falso «smentito» azzera la stima di un sito vero.
+
+Esito del controllo **NO2**, su 9 siti con entrata in esercizio documentata: il rapporto sito/sfondo dopo l'avvio cambia fra −8% e +3%, e nessun sito supera la soglia del 20%. È quello che ci si aspetta da data center alimentati dalla rete. Fra −8% e +3% sta il rumore del segnale, e la soglia è oltre il doppio. Nessun sito di riferimento ha però generazione in loco documentata dopo il 2018: che il controllo riesca a vedere una combustione vera resta non provato, e la soglia resta un'ipotesi.
+
+Una correzione è venuta dalla taratura. Il confronto NO2 usava come data di apertura la rimozione della vegetazione, cioè l'inizio dei lavori. Ora usa la data di entrata in esercizio documentata in `calibration_sites.csv`, quando c'è. A Noviglio il confronto precedente metteva a paragone il prima e il durante del cantiere. Ora il sito risulta «non verificabile» finché, dopo l'avvio, non ci saranno abbastanza mesi da confrontare.
+
+Un dato secondario resta da verificare: il poligono OSM w1115952168 a Bologna perde la vegetazione nel dicembre 2018, lo stesso mese dell'inizio dei lavori dell'ECMWF, ma nessuna fonte dice che faccia parte di quel sito.
 
 ## Le ipotesi, tutte in un file
 
@@ -619,6 +640,6 @@ I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la
 
 1. Collaudo su dati reali per l'Italia e confronto dei siti più grandi con le potenze dichiarate dagli operatori.
 2. Tabella di potenze dichiarate che sostituisce la stima geometrica dove esiste, con la fonte di ogni valore.
-4. Taratura delle soglie di verifica su siti dalla storia nota, e ricerca dei tag OSM `power=generator` nel perimetro come secondo indizio di generazione in loco.
+4. Un sito di riferimento con generazione in loco documentata, per provare il controllo NO2; più siti noti e più controlli negativi per la taratura NDVI.
 5. Intensità oraria per zona con i dataset storici di Electricity Maps (ODbL).
 6. Estensione agli altri paesi, PostGIS al posto dei file, aggiornamento pianificato.
