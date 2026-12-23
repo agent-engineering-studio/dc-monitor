@@ -132,6 +132,16 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         zpath = zonal.write(Path(out_dir), country, zdata)
         print(f"Modalità personale: intensità per zona in {zpath} ({len(zdata['zones'])} zone, "
               f"{len(zdata['errors'])} errori). Uso personale: non pubblicare questo file.")
+    # Medie annue per zona pubblicabili (issue #81), dal file di riferimento generato in locale: nessun token serve qui.
+    zref = zonal.latest_reference(country) if country == "IT" and regions else None
+    zone_codes = site_regions or ({s.osm_id: analysis.region_code_of(s.lon, s.lat, regions) for s in sites} if zref else {})
+    site_zone = zonal.site_zones(zref, zone_codes, zonal.load_zones(zonal.ZONES_FILE.read_text(encoding="utf-8"))) if zref else {}
+    zones_summary = {"published": True, "year": zref["year"], "attribution": zref["attribution"],
+                     "attribution_en": zref["attribution_en"], "method": zref["method"], "method_en": zref["method_en"],
+                     "zones": {z: {"mean_g_kwh": v["mean_g_kwh"], "monthly": v["monthly"]} for z, v in zref["zones"].items()},
+                     "note": "medie calcolate da dc-monitor; serie orarie e dati di produzione non pubblicati",
+                     "note_en": "means computed by dc-monitor; hourly series and generation data not published"} \
+        if zref else {"published": False}
     regional_ci = {"performed": bool(site_ci), "sites": len(site_ci), "outside_regions": len(site_regions) - len(site_ci),
                    "method": "nazionale Ember × fattore ISPRA della regione / fattore ISPRA nazionale",
                    "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",
@@ -202,6 +212,12 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci)
 
 
+    # media annua della zona di ogni sito (issue #81): informazione in più, la stima resta quella regionale
+    for f in features:
+        z = site_zone.get(f["properties"]["id"])
+        if z:
+            f["properties"]["ci_zone"] = z
+
     # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
     no2_summary = {"performed": False}
     if no2_layer:
@@ -240,6 +256,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "carbon_intensity_g_kwh": ci, "carbon_intensity_year": ci_year,
         "carbon_intensity_regional": regional_ci,
+        "carbon_intensity_zones": zones_summary,
         **meta, **summary,
         "verification": verification,
         "no2_layer": no2_summary,
@@ -251,6 +268,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
                                 regions=regions is not None, regional_ci=regional_ci["performed"],
+                                zones_published=zones_summary,
                                 declared_read_at=dec_read_at if (summary["declared_power"]["sites_used"]
                                                                  or summary["sites_capped"]) else None,
                                 known=coverage.sources_of(known), no2=no2_summary),
@@ -325,7 +343,7 @@ def declared_read_at(rows: list[dict]) -> str | None:
 
 
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national: dict | None, verification: dict,
-                 osm_input: str = "overpass", regions: bool = False, regional_ci: bool = False,
+                 osm_input: str = "overpass", regions: bool = False, regional_ci: bool = False, zones_published=None,
                  declared_read_at: str | None = None, known: list[dict] | None = None,
                  no2: dict | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
@@ -350,6 +368,9 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national
         out.append(dict(SOURCES["boundaries"]))
     if regional_ci:
         out.append(dict(SOURCES["regional_ci"]))
+    if zones_published and zones_published.get("published"):
+        out.append({**SOURCES["entsoe_zones"], "attribution": zones_published["attribution"],
+                    "attribution_en": zones_published["attribution_en"], "year": zones_published["year"]})
     if declared_read_at:
         out.append({**SOURCES["declared_power"], "read_at": declared_read_at})
     for k in known or []:      # elenchi di riferimento della copertura (issue #21)
