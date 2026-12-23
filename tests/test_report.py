@@ -42,7 +42,7 @@ def fake(paragraphs):
 
 GOOD = {
     "sintesi": "La stima centrale è 1,37 Mt CO₂ l'anno, con una forbice da 0,73 a 2,19 Mt CO₂.",
-    "ripartizione": "La Lombardia pesa per il 70% del totale stimato, e i primi 10 siti per il 62%.",
+    "ripartizione": "La Lombardia pesa per il 66% dei siti mappati, e i primi 10 siti per il 57%.",
     "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,91 a 1,82 Mt CO₂.",
     "limiti": "Solo 1 dei 2 siti noti risulta mappato: l'elenco di riferimento è parziale.",
 }

@@ -60,7 +60,20 @@ A site with an eligible figure has **high** reliability: it uses the declared va
 
 An ineligible figure replaces nothing: the site stays an exploratory estimate, never a zero, and the card shows the source with the reason for the exclusion. The summary lists the excluded figures with their reason and the rows that match no site.
 
-Today the file holds a single figure, and it is excluded. For the Noviglio campus (way 945724439), which the estimate puts at about 116 MW IT, Compass's press release of 8 August 2022, read on 16 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023": a project target for the whole campus, not the power installed at the end of 2025. No installed power of the largest Italian sites is documented yet with perimeter and date; sources can be read with the help of a model (below), and each row goes in only after a person has checked it.
+Today the file holds a single figure, excluded as installed power but used as a ceiling (below). For the Noviglio campus (way 945724439), which calibration alone would put at about 116 MW IT, Compass's press release of 8 August 2022, read on 16 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023": a project target for the whole campus, not the power installed at the end of 2025. No installed power of the largest Italian sites is documented yet with perimeter and date; sources can be read with the help of a model (below), and each row goes in only after a person has checked it.
+
+### Declared ceilings and unattributed power
+
+Calibration has a known flaw: data centers missing from OSM push their power onto the mapped sites. Without limits a site can receive more than its operator declares it could ever host. Two corrections, in the same pure functions as the estimate (`allocate` in `pipeline/estimate.py`).
+
+- **Declared ceiling.** A figure that is not eligible as installed power, but describes the maximum planned for the same perimeter (project target, full-build-out or authorised power, IT power, https source), limits the site's estimate from above. The central value drops to the ceiling and the range shrinks in the same proportion. The date does not matter: a maximum planned for the whole site stays a maximum even before the works are finished.
+- **Unattributed power.** The part removed does not go to other sites, because no data say where it is: it stays in the summary as `unattributed_it_mw` and in the national total, with the general load and PUE assumptions. The country total does not change; only what is assigned to individual sites changes. The sums by region, operator and type in the analysis cover the mapped sites (`mapped`); the `total` field also includes the unattributed share.
+
+The site card shows where the number comes from: the estimate from geometry alone, the national calibration factor and, if any, the ceiling applied with its source.
+
+Real example, Noviglio: geometry gives 34.7 MW (144,630 m² × 30% × 0.8 kW/m²), the national calibration ×3.35 brings it to 116.2 MW, the declared ceiling brings the estimate back to 48 MW. 68.2 MW stay unattributed. The press release says "48MW+": the "+" means 48 MW is the minimum announced for the project, not a guaranteed maximum. It is the only public figure with a clear source, perimeter and type, and for this reason it is used as a ceiling; a more recent figure from the same operator would replace it.
+
+A second limit stays off: the maximum calibration factor per site (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). With k = 3.35, a limit of 1.5 would leave about half of the national power unattributed to mapped sites. There is no data yet to justify a value, because the factor k mixes two causes that today's data cannot separate: assumed densities that are too low and sites missing from OSM. The value must be chosen and documented before switching it on.
 
 ### Proposals read by a model
 
@@ -119,6 +132,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Built coverage of a campus: 30%.
 - Maximum distance to attach a generator to a site: 300 m from the perimeter.
 - NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, opacity from 40/255 up to full from 120 µmol/m², twelve months per run.
+- Declared value types that act as a ceiling on a site's estimate: project target, full build-out, authorised. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 

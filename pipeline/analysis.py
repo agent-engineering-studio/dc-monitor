@@ -44,6 +44,11 @@ def subtotal(features: list[dict], a: Assumptions, ci_g_kwh: float, calibrated: 
     return {"it_mw": p.round(1), "tco2_y": t.round(0)}
 
 
+def unattributed_feature(mw: float) -> dict:
+    """Quota del totale nazionale non attribuita a siti mappati (Fase A), come pseudo-sito per le somme."""
+    return {"properties": {"id": "__non_attribuita__", "it_mw": {"low": mw, "central": mw, "high": mw}, "declared": None}}
+
+
 def _declared_pue(f: dict) -> float | None:
     d = f["properties"].get("declared")
     return d["pue"] if d and d["status"] == "used" else None
@@ -148,6 +153,8 @@ def _bounds(a: Assumptions, param: str) -> tuple[float, float]:
 def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None, excluded, declared=None) -> dict:
     features, summary = estimate(sites, ci, a, national_mw, excluded, declared)
     total = sum(f["properties"]["tco2_y"]["central"] for f in features)
+    if summary["unattributed_it_mw"]:   # la quota non attribuita fa parte del totale (Fase A)
+        total += subtotal([unattributed_feature(summary["unattributed_it_mw"])], a, ci, bool(national_mw))["tco2_y"]["central"]
     by_kind = {k: sum(f["properties"]["tco2_y"]["central"] for f in features if f["properties"]["kind"] == k) for k in KINDS}
     return {"tco2_y": round(total), "share_by_kind": {k: round(v / total, 4) if total else 0.0 for k, v in by_kind.items()},
             "top_share": concentration(features, ANALYSIS["top_n"])["share"]}
@@ -278,7 +285,11 @@ def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptio
         "country": summary["country"],
         "generated_at": summary["generated_at"],
         "calibrated": calibrated,
-        "total": subtotal(features, a, ci, calibrated),
+        # totale nazionale = siti mappati + potenza non attribuita (Fase A); i raggruppamenti sommano i siti mappati
+        "total": subtotal(features + ([unattributed_feature(summary["unattributed_it_mw"])]
+                                      if summary.get("unattributed_it_mw") else []), a, ci, calibrated),
+        "mapped": subtotal(features, a, ci, calibrated),
+        "unattributed_it_mw": summary.get("unattributed_it_mw") or 0.0,
         "by_operator": group(features, lambda p: normalize_operator(p.get("operator")), _operator_label, **kw),
         "by_kind": group(features, lambda p: p["kind"], **kw),
         "by_confidence": group(features, lambda p: p["confidence"], **kw),

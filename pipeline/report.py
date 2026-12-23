@@ -105,6 +105,11 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
         numeri.append(f"- {'Calibrazione' if it else 'Calibration'}: {'la geometria OSM dà' if it else 'OSM geometry gives'} "
                       f"{num(s['raw_it_mw_from_geometry'], 1, lang)} MW; {'fattore' if it else 'factor'} k = "
                       f"{num(s['calibration_factor_k'], 2, lang)}.")
+    if s.get("unattributed_it_mw"):
+        numeri.append(f"- {'Potenza non attribuita a siti mappati' if it else 'Power not attributed to mapped sites'}: "
+                      f"{num(s['unattributed_it_mw'], 1, lang)} MW, "
+                      + ("compresa nel totale nazionale: oltre i tetti dichiarati dei siti, nessun dato dice dove sia."
+                         if it else "included in the national total: beyond the sites' declared ceilings, no data say where it is."))
     dp = s.get("declared_power") or {}
     numeri.append(f"- {'Potenze dichiarate usate' if it else 'Declared power figures used'}: {num(dp.get('sites_used', 0), 0, lang)}.")
     out["numeri"] = numeri
@@ -124,7 +129,7 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
                        f"{num(unatt['sites'], 0, lang)}, {pct(unatt['share'], lang)} {'della potenza' if it else 'of the power'}.")
         c = an["concentration"]
         rip.append(f"- {'I primi' if it else 'The top'} {c['top']} {'siti fanno il' if it else 'sites make up'} "
-                   f"{pct(c['share'], lang)} {'del totale stimato' if it else 'of the estimated total'}.")
+                   f"{pct(c['share'], lang)} {'del totale dei siti mappati' if it else 'of the mapped sites total'}.")
     out["ripartizione"] = rip
     sens: list[str] = []
     if an:

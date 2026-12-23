@@ -4,7 +4,7 @@ emissioni (tCO2/anno) = potenza IT (MW) × fattore di carico × PUE × 8760 h ×
 """
 from __future__ import annotations
 
-from .config import DECLARED, HOURS_PER_YEAR, Assumptions, Range
+from .config import CALIBRATION, DECLARED, HOURS_PER_YEAR, Assumptions, Range
 from .osm import Site
 
 CONFIDENCE = {"building": "media", "campus": "bassa", "point": "molto bassa"}
@@ -42,7 +42,8 @@ def declared_range(mw: float) -> Range:
     return Range(mw * (1 - d), mw, mw * (1 + d))
 
 
-def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict | None = None) -> dict:
+def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict | None = None,
+            calibration: dict | None = None) -> dict:
     used = declared is not None and declared["status"] == "used"
     mwh = energy_mwh(p, a, declared["pue"] if used else None)
     return {
@@ -55,6 +56,8 @@ def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict |
             "confidence": "alta" if used else CONFIDENCE[s.kind], "osm_url": s.osm_url,
             "onsite_generation": s.onsite,
             "declared": declared,
+            # da dove viene il numero (Fase A): geometria, fattore di calibrazione, eventuale tetto dichiarato
+            "calibration": calibration,
         },
     }
 
@@ -73,8 +76,43 @@ def total_energy(powers: dict[str, Range], pues: dict[str, float | None], a: Ass
     return Range(lo, ce, hi)
 
 
+UNATTRIBUTED = "__non_attribuita__"
+
+
+def allocate(raw: dict[str, Range], fixed: dict[str, Range], k: float, declared: dict,
+             max_factor: float | None) -> tuple[dict[str, Range], dict[str, dict], float]:
+    """Potenza di ogni sito dalla geometria e dal fattore k, con i limiti della Fase A. Funzione pura.
+
+    - Con `max_factor`, nessun sito riceve più di `max_factor` volte la sua stima geometrica.
+    - Un tetto dichiarato (obiettivo, a regime, autorizzata, stesso perimetro) limita il valore centrale; la forbice
+      si riduce nella stessa proporzione.
+    La potenza tolta non va agli altri siti: si somma nella quota non attribuita.
+    Restituisce (potenze, scomposizione per sito, potenza non attribuita in MW).
+    """
+    powers, breakdown, unattributed = {}, {}, 0.0
+    for i, r in raw.items():
+        if i in fixed:
+            powers[i] = fixed[i]
+            continue
+        f = min(k, max_factor) if max_factor is not None and k > 1 else k
+        p = r.scale(f)
+        unattributed += r.central * (k - f)
+        d = declared.get(i) or {}
+        cap = d["it_mw"] if d.get("cap") else None
+        capped = cap is not None and p.central > cap
+        if capped:
+            unattributed += p.central - cap
+            p = p.scale(cap / p.central)
+        powers[i] = p
+        breakdown[i] = {"geometry_mw": round(r.central, 3), "factor": round(f, 3), "calibrated_mw": round(r.central * f, 3),
+                        "capped_at_mw": cap if capped else None,
+                        "cap_value_type": d.get("value_type") if capped else None}
+    return powers, breakdown, unattributed
+
+
 def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw: float | None = None,
-             excluded: frozenset[str] | set[str] = frozenset(), declared: dict | None = None) -> tuple[list[dict], dict]:
+             excluded: frozenset[str] | set[str] = frozenset(), declared: dict | None = None,
+             max_factor: float | None = CALIBRATION["max_site_factor"]) -> tuple[list[dict], dict]:
     """Stima per sito e totale nazionale.
 
     I siti con una potenza dichiarata idonea (issue #5) usano quel valore, con una forbice stretta.
@@ -97,21 +135,28 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     incoherent = bool(national_it_mw) and declared_mw > national_it_mw
     residual = national_it_mw - declared_mw if national_it_mw else None
     k = residual / raw_others if national_it_mw and not incoherent and raw_others > 0 else 1.0
-    powers = {s.osm_id: fixed.get(s.osm_id) or raw[s.osm_id].scale(k) for s in active}
-    features = [feature(s, powers.get(s.osm_id, ZERO), ci_g_kwh, a, declared.get(s.osm_id)) for s in sites]
+    powers, breakdown, unattributed = allocate(raw, fixed, k, declared, max_factor)
+    features = [feature(s, powers.get(s.osm_id, ZERO), ci_g_kwh, a, declared.get(s.osm_id), breakdown.get(s.osm_id))
+                for s in sites]
 
     # Totale: con calibrazione la potenza è un dato, l'incertezza resta su carico e PUE.
     calibrated = bool(national_it_mw)
-    central = sum(p.central for p in powers.values())
+    # La potenza non attribuita resta nel totale nazionale, con le ipotesi generali di carico e PUE.
+    counted = {**powers, UNATTRIBUTED: Range(unattributed, unattributed, unattributed)} if unattributed else powers
+    central = sum(p.central for p in counted.values())
     total_p = Range(central, central, central) if calibrated else Range(
-        sum(p.low for p in powers.values()), central, sum(p.high for p in powers.values()))
+        sum(p.low for p in counted.values()), central, sum(p.high for p in counted.values()))
     pues = {i: declared[i]["pue"] for i in fixed}
-    total_mwh = total_energy(powers, pues, a, calibrated)
+    total_mwh = total_energy(counted, pues, a, calibrated)
     summary = {
         "sites_by_kind": {kd: sum(1 for s in sites if s.kind == kd) for kd in ("building", "campus", "point")},
         "raw_it_mw_from_geometry": round(raw_total, 1),
         "national_it_mw_reference": national_it_mw,
         "calibration_factor_k": round(k, 3),
+        # Fase A: potenza del totale nazionale che nessun sito mappato può contenere (tetti dichiarati, fattore massimo)
+        "unattributed_it_mw": round(unattributed, 1),
+        "sites_capped": sorted(i for i, b in breakdown.items() if b["capped_at_mw"] is not None),
+        "max_site_factor": max_factor,
         "declared_power": {"sites_used": len(fixed), "it_mw": round(declared_mw, 1),
                            "residual_it_mw": None if residual is None else round(residual, 1),
                            "exceeds_national_total": incoherent},
