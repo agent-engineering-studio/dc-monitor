@@ -242,7 +242,7 @@ Prova sui dati reali del 23 dicembre 2026, Italia dal luglio 2018 al novembre 20
 
 Il confronto elenca i mesi in comune e quelli che differiscono di più del 5%. Due letture indipendenti dello stesso mese dovrebbero coincidere: una differenza indica che il servizio ha rielaborato i dati o che il pacchetto non va usato.
 
-Restano da decidere chi pubblica il pacchetto e dove. Il repository è privato, quindi le sue Releases non sono scaricabili da chiunque. La strada prevista è l'istanza di produzione con le credenziali, che lo serve dalla propria API. Prima di ridistribuire i dati derivati vanno letti i termini del servizio Copernicus Data Space. La politica dati Copernicus consente il riuso con l'attribuzione «Contains modified Copernicus Sentinel data», che il pacchetto riporta.
+Restano da decidere chi pubblica il pacchetto e dove. Il repository è privato, quindi le sue Releases non sono scaricabili da chiunque. La strada prevista è l'istanza di produzione con le credenziali, che lo serve dalla propria API. I termini Copernicus, letti il 23 dicembre 2026, consentono di ridistribuire i dati derivati con l'attribuzione «Contains modified Copernicus Sentinel data [Year]», che il pacchetto riporta (vedi «Livello NO2 sulla mappa»).
 
 ## Archivio PostGIS e storico
 
@@ -550,7 +550,7 @@ L'alternativa valutata era un'istanza WMS creata nella dashboard del Copernicus 
 
 Costi misurati il 23 dicembre 2026: un mese sull'Italia (250 × 326 pixel, circa 5 km) costa 3,1 unità di elaborazione e circa 40 secondi. I dodici mesi scritti a ogni esecuzione costano quindi circa 37 unità alla prima esecuzione, poi circa 6 al mese.
 
-**Termini d'uso: non verificati.** La pagina dei termini del Copernicus Data Space (`documentation.dataspace.copernicus.eu/Terms.html`) rispondeva 404 il 23 dicembre 2026. La pagina delle quote parla di una quota gratuita per account, «to guarantee fair sharing of free tier resources», senza dire se un sito pubblico possa servire immagini derivate. Prima di pubblicare il livello vanno letti i termini, e la stessa lettura serve per il pacchetto dei risultati della verifica.
+**Termini d'uso, letti il 23 dicembre 2026.** I dati Sentinel sono disponibili «on a free, full and open basis» e sono regolati dalla nota legale della Commissione europea (termini del Copernicus Data Space, https://dataspace.copernicus.eu/terms-and-conditions, capitolo 3; nota legale, https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). La nota legale consente riproduzione, distribuzione, «communication to the public» e «adaptation, modification and combination with other data», nei limiti della legge. Chi pubblica dati modificati deve riportare la frase «Contains modified Copernicus Sentinel data [Year]», che compare nella legenda del livello, nel riepilogo delle fonti e nel pacchetto dei risultati. Le FAQ del servizio dicono che sui dati si possono costruire anche servizi commerciali (https://documentation.dataspace.copernicus.eu/FAQ.html). I termini vietano di ridistribuire il materiale del portale web, come testi e immagini del sito, non i dati Sentinel elaborati con le API. Sulla quota gratuita vietano solo di aprire più account per aggirarla. Le FAQ chiedono di citare l'articolo che descrive il servizio (Kovács e altri, Scientific Data, 2026) a chi usa le API in un lavoro pubblicato. Per un chiarimento scritto c'è il modulo del servizio di assistenza (https://helpcenter.dataspace.copernicus.eu/hc/en-gb/requests/new).
 
 ## Sfondo della mappa
 
@@ -595,7 +595,6 @@ I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la
 
 1. Collaudo su dati reali per l'Italia e confronto dei siti più grandi con le potenze dichiarate dagli operatori.
 2. Tabella di potenze dichiarate che sostituisce la stima geometrica dove esiste, con la fonte di ogni valore.
-3. Lettura dei termini d'uso del Copernicus Data Space prima di pubblicare il livello NO2 e il pacchetto dei risultati.
 4. Taratura delle soglie di verifica su siti dalla storia nota, e ricerca dei tag OSM `power=generator` nel perimetro come secondo indizio di generazione in loco.
 5. Intensità oraria per zona con i dataset storici di Electricity Maps (ODbL).
 6. Estensione agli altri paesi, PostGIS al posto dei file, aggiornamento pianificato.

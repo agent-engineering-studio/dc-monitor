@@ -244,7 +244,7 @@ Test on real data on 23 December 2026, Italy from July 2018 to November 2026. Th
 
 The comparison lists the months in common and those that differ by more than 5%. Two independent readings of the same month should match: a difference means the service reprocessed the data or the package should not be used.
 
-Still to decide: who publishes the package and where. The repository is private, so its Releases cannot be downloaded by anyone. The planned route is the production instance with credentials, serving it from its own API. Before redistributing the derived data, the terms of the Copernicus Data Space service must be read. The Copernicus data policy allows reuse with the attribution "Contains modified Copernicus Sentinel data", which the package carries.
+Still to decide: who publishes the package and where. The repository is private, so its Releases cannot be downloaded by anyone. The planned route is the production instance with credentials, serving it from its own API. The Copernicus terms, read on 23 December 2026, allow redistributing derived data with the attribution "Contains modified Copernicus Sentinel data [Year]", which the package carries (see "NO2 layer on the map").
 
 ## PostGIS archive and history
 
@@ -552,7 +552,7 @@ The alternative considered was a WMS instance created in the Copernicus Data Spa
 
 Costs measured on 23 December 2026: one month over Italy (250 × 326 pixels, about 5 km) costs 3.1 processing units and about 40 seconds. The twelve months written at every run therefore cost about 37 units at the first run, then about 6 a month.
 
-**Terms of use: not verified.** The Copernicus Data Space terms page (`documentation.dataspace.copernicus.eu/Terms.html`) returned 404 on 23 December 2026. The quotas page describes a free quota per account, "to guarantee fair sharing of free tier resources", without saying whether a public site may serve derived images. The terms must be read before publishing the layer, and the same reading is needed for the results package of the check.
+**Terms of use, read on 23 December 2026.** Sentinel data are available "on a free, full and open basis" and are governed by the European Commission's legal notice (Copernicus Data Space terms, https://dataspace.copernicus.eu/terms-and-conditions, chapter 3; legal notice, https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). The legal notice allows reproduction, distribution, "communication to the public" and "adaptation, modification and combination with other data", within the law. Whoever publishes modified data must show the sentence "Contains modified Copernicus Sentinel data [Year]", which appears in the layer's legend, in the summary of sources and in the results package. The service FAQ says commercial services can also be built on the data (https://documentation.dataspace.copernicus.eu/FAQ.html). The terms forbid redistributing the web portal's material, such as the site's texts and images, not Sentinel data processed through the APIs. On the free quota they only forbid opening several accounts to get around it. The FAQ asks whoever uses the APIs in published work to cite the paper describing the service (Kovács et al., Scientific Data, 2026). For a written clarification there is the support form (https://helpcenter.dataspace.copernicus.eu/hc/en-gb/requests/new).
 
 ## Map background
 
@@ -597,7 +597,6 @@ The tile servers of openstreetmap.org are not suited to a site with traffic: in 
 
 1. Acceptance test on real data for Italy and comparison of the largest sites with the power declared by operators.
 2. Table of declared powers replacing the geometric estimate where it exists, with the source of every value.
-3. Reading the Copernicus Data Space terms of use before publishing the NO2 layer and the results package.
 4. Calibration of the check thresholds on sites with a known history, and search for OSM `power=generator` tags within the perimeter as a second hint of on-site generation.
 5. Hourly intensity per zone with the historical datasets of Electricity Maps (ODbL).
 6. Extension to other countries, PostGIS instead of files, scheduled updates.
