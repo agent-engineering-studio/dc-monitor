@@ -146,3 +146,23 @@ def test_download_package_and_api_keep_personal_data_private(tmp_path, monkeypat
         assert all("Uso personale" not in z.read(n).decode("utf-8", "ignore") for n in z.namelist())
         monkeypatch.setenv("DC_MONITOR_PUBLIC_INSTANCE", "1")
         assert c.get("/api/countries/IT/personal/zonal").status_code == 404     # un'istanza pubblica non li serve
+
+
+def test_real_response_from_entsoe():
+    """Risposta reale dell'API ENTSO-E (23/12/2026): zona NORD, 1 gennaio 2025, documento A75. Il servizio usa
+    intervalli di 15 minuti, a volte più Period per la stessa fonte, e serie di consumo (outBiddingZone) per pompaggio
+    e accumuli; la prima richiesta ha avuto risposta 527 (interruzione del gateway), la seconda 200."""
+    x = (FIX / "entsoe_a75_nord_2025-01-01_2026-12-23.xml").read_text(encoding="utf-8")
+    assert "securityToken" not in x
+    gen = zonal.parse(x)
+    assert len(gen) == 24 and min(gen) == "2025-01-01T00" and max(gen) == "2025-01-01T23"
+    assert {"B04", "B16", "B11", "B20"} <= set(gen["2025-01-01T12"])
+    h = zonal.hourly_intensity(gen, ZONAL["factors_g_kwh"])
+    s = zonal.summarize(h)
+    assert s["hours"] == 24 and s["mean_g_kwh"] == pytest.approx(282.0, abs=0.1)
+    assert s["min_g_kwh"] == pytest.approx(229.1, abs=0.1) and s["max_g_kwh"] == pytest.approx(313.4, abs=0.1)
+
+
+def test_coal_derived_gas_uses_the_syngas_factor():
+    """B03 in Italia è il gas di sintesi di Sarroch: ISPRA lo conta fra i prodotti petroliferi (tabella 1.1)."""
+    assert ZONAL["factors_g_kwh"]["B03"] == ZONAL["factors_g_kwh"]["B06"] == 497.2

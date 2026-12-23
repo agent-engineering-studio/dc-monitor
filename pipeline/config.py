@@ -91,12 +91,16 @@ ZONAL = {
     "api_url": "https://web-api.tp.entsoe.eu/api",
     # Fattori di emissione per fonte, g CO2 per kWh di produzione lorda, anno 2024: ISPRA (2026), Rapporti 430/2026,
     # tabella 1.8 («Riproduzione autorizzata citando la fonte»). Abbinamento ai tipi di produzione ENTSO-E (psrType):
-    # B02, B05 carbone → «Solidi» 862,4; B03 gas derivati 1326,8; B04 gas naturale 370,6; B06, B07 prodotti
+    # B02, B05 carbone → «Solidi» 862,4; B03 → «Prodotti petroliferi» 497,2 (vedi sotto); B04 gas naturale 370,6; B06, B07 prodotti
     # petroliferi 497,2; B01 biomassa → «Rifiuti e bioenergie» 188,8; B17 rifiuti → «Rifiuti non rinnovabili» 1592,5
     # (scelta prudente: parte dei rifiuti è rinnovabile, quindi è una sovrastima); B20 altro → «Totale termoelettrico»
     # 370,7. Le altre fonti (idro, solare, eolico, geotermico, nucleare, accumuli) contano 0 emissioni dirette:
     # il geotermico ha emissioni proprie, escluse anche da ISPRA dal totale termoelettrico.
-    "factors_g_kwh": {"B01": 188.8, "B02": 862.4, "B03": 1326.8, "B04": 370.6, "B05": 862.4, "B06": 497.2,
+    # B03 «Fossil Coal-derived gas»: nei dati ENTSO-E 2025 per l'Italia è quasi tutto in Sardegna (4,04 TWh su 4,18),
+    # cioè il gas di sintesi della gassificazione di Sarroch. ISPRA (tabella 1.1) mette il «gas di sintesi da processi di
+    # gassificazione» fra i prodotti petroliferi, non fra i «gas derivati» (altoforno, cokeria, acciaieria, 1326,8).
+    # Con 1326,8 la Sardegna risultava 686 g/kWh contro i 429 di ISPRA per la produzione 2024; con 497,2, 394.
+    "factors_g_kwh": {"B01": 188.8, "B02": 862.4, "B03": 497.2, "B04": 370.6, "B05": 862.4, "B06": 497.2,
                       "B07": 497.2, "B08": 862.4, "B17": 1592.5, "B20": 370.7},
     "factors_year": 2024,
     # Anno solare osservato: l'ultimo intero. L'API dà al massimo un anno per richiesta di produzione per tipo.

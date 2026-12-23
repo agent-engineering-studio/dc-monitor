@@ -15,8 +15,12 @@ Metodo: intensità della produzione della zona, ora per ora = Σ produzione per 
 Non tiene conto degli scambi fra zone né dell'import: è l'intensità di ciò che la zona produce, non di ciò che consuma.
 Per un data center a carico costante l'intensità media dell'anno è la media semplice delle ore.
 
-NON VERIFICATO contro il servizio reale: il formato segue la documentazione ufficiale (collezione Postman e centro
-assistenza) e l'esempio di risposta per la zona DE-LU; la prima esecuzione con un token vero è un collaudo.
+Comportamento del servizio osservato il 23/12/2026 (collaudo con il token del maintainer):
+- risposte con intervalli di 15 minuti (PT15M) e, per alcune fonti, più Period nello stesso giorno;
+- serie di consumo (outBiddingZone_Domain) per pompaggio e accumuli, escluse dal calcolo;
+- una risposta 527 «Unexpected interruption of server connection» del gateway, riuscita alla ripetizione;
+- un anno di una zona pesa da 16 a 41 MB e richiede 40-50 secondi; le 7 zone circa 5 minuti;
+- ore senza alcuna fonte fossile nei dati (124 in Sicilia, 80 in CNOR, 14 in Calabria nel 2025): probabili lacune.
 """
 from __future__ import annotations
 
