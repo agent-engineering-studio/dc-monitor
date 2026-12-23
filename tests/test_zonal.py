@@ -38,6 +38,10 @@ def test_switch_needs_explicit_choice_and_token():
     assert zonal.enabled({"ENTSOE_API_TOKEN": "t"}) is False                     # il token da solo non basta
     assert zonal.enabled({"DC_MONITOR_PERSONAL_DATA": "1"}) is False
     assert zonal.enabled({"DC_MONITOR_PERSONAL_DATA": "1", "ENTSOE_API_TOKEN": "t"}) is True
+    # mai su un'istanza pubblica né nel flusso di GitHub che costruisce il sito pubblico
+    on = {"DC_MONITOR_PERSONAL_DATA": "1", "ENTSOE_API_TOKEN": "t"}
+    assert zonal.enabled({**on, "DC_MONITOR_PUBLIC_INSTANCE": "1"}) is False
+    assert zonal.enabled({**on, "GITHUB_ACTIONS": "true"}) is False
 
 
 def test_parse_averages_sub_hourly_values_and_ignores_consumption():
@@ -104,6 +108,8 @@ def run_it(out, monkeypatch, personal):
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     if personal:
+        monkeypatch.delenv("GITHUB_ACTIONS", raising=False)            # i test girano anche in GitHub Actions
+        monkeypatch.delenv("DC_MONITOR_PUBLIC_INSTANCE", raising=False)
         monkeypatch.setenv("DC_MONITOR_PERSONAL_DATA", "1")
         monkeypatch.setenv("ENTSOE_API_TOKEN", "segreto")
         monkeypatch.setattr(zonal, "fetch", lambda token, eic, year: XML)
