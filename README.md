@@ -116,6 +116,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Potenza di un sito mappato come punto: 0,1 / 0,5 / 2 MW.
 - Copertura edificata di un campus: 30%.
 - Distanza massima per associare un generatore a un sito: 300 m dal perimetro.
+- Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, opacità da 40/255 fino a piena da 120 µmol/m², dodici mesi per esecuzione.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
 
@@ -533,6 +534,24 @@ I testi dell'interfaccia stanno in `web/i18n/it.json` e `web/i18n/en.json`, con 
 
 I test controllano che i due dizionari abbiano le stesse chiavi e gli stessi segnaposto, che non contengano HTML, che ogni chiave usata dalle pagine esista, e che nessun testo, in nessuna delle due lingue, dica che il satellite conferma o misura le emissioni.
 
+### Livello NO2 sulla mappa
+
+Nel pannello, sotto la legenda, l'interruttore «Mostra l'NO2 dell'aria» sovrappone alla mappa la media mensile della colonna troposferica di NO2 Sentinel-5P (issue #7). Si sceglie il mese e l'opacità. La legenda riporta la scala in µmol/m², il metodo, la risoluzione e l'attribuzione Copernicus. Accanto c'è la frase fissa: la mappa mostra l'NO2 dell'aria, prodotto soprattutto da traffico, riscaldamento e industria, non le emissioni dei data center. Il livello sta sotto i cerchi dei siti, che restano cliccabili.
+
+Le immagini le scrive la pipeline con `--no2-layer` (`pipeline/no2_layer.py`), che richiede le credenziali Copernicus. L'esecuzione mensile pianificata le aggiorna quando le credenziali ci sono. La pipeline chiede alla Process API un PNG per mese sul riquadro del paese, già proiettato in Web Mercator come la mappa. La media del mese è calcolata su tutte le orbite con dati validi, come nella verifica. L'API serve le immagini da `/api/countries/XX/no2/AAAA-MM.png`, e l'indice da `/api/countries/XX/no2`.
+
+- Il browser non parla mai con Copernicus e non riceve credenziali né identificativi di istanza. La Content-Security-Policy non cambia.
+- La quota si consuma una volta per mese e per paese, non a ogni visitatore. Un mese già scritto non si richiede. Come per la verifica, si rileggono solo gli ultimi due mesi, se letti in un mese precedente.
+- Se il servizio non risponde, restano le immagini già scritte. Senza immagini l'interruttore è spento con il motivo, e il resto della mappa funziona.
+
+La scala è fissa, da 0 a 200 µmol/m², la stessa per tutti i mesi, così due mesi si confrontano a occhio. I colori sono cividis rovesciati, distinti dai verdi e dai rossi dei cerchi. Anche l'opacità cresce con il valore, così l'aria meno carica lascia vedere la mappa sotto.
+
+L'alternativa valutata era un'istanza WMS creata nella dashboard del Copernicus Data Space, con un tramite nell'API. Avrebbe richiesto una chiamata al servizio per ogni riquadro visto da ogni visitatore, e un identificativo di istanza da proteggere.
+
+Costi misurati il 23 dicembre 2026: un mese sull'Italia (250 × 326 pixel, circa 5 km) costa 3,1 unità di elaborazione e circa 40 secondi. I dodici mesi scritti a ogni esecuzione costano quindi circa 37 unità alla prima esecuzione, poi circa 6 al mese.
+
+**Termini d'uso: non verificati.** La pagina dei termini del Copernicus Data Space (`documentation.dataspace.copernicus.eu/Terms.html`) rispondeva 404 il 23 dicembre 2026. La pagina delle quote parla di una quota gratuita per account, «to guarantee fair sharing of free tier resources», senza dire se un sito pubblico possa servire immagini derivate. Prima di pubblicare il livello vanno letti i termini, e la stessa lettura serve per il pacchetto dei risultati della verifica.
+
 ## Sfondo della mappa
 
 La mappa usa MapLibre GL JS con tile vettoriali in formato PMTiles: un unico file, `data/tiles/basemap.pmtiles`, servito dalla stessa API e letto dalla pagina a pezzi con richieste HTTP Range. Lo stile è quello grigio di Protomaps, sobrio, perché i cerchi colorati restino leggibili. Font e icone sono in `web/vendor/basemaps/`. La pagina non contatta nessun altro dominio.
@@ -576,7 +595,7 @@ I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la
 
 1. Collaudo su dati reali per l'Italia e confronto dei siti più grandi con le potenze dichiarate dagli operatori.
 2. Tabella di potenze dichiarate che sostituisce la stima geometrica dove esiste, con la fonte di ogni valore.
-3. Livello visivo NO2 sulla mappa tramite un'istanza WMS del Copernicus Data Space (issue #7).
+3. Lettura dei termini d'uso del Copernicus Data Space prima di pubblicare il livello NO2 e il pacchetto dei risultati.
 4. Taratura delle soglie di verifica su siti dalla storia nota, e ricerca dei tag OSM `power=generator` nel perimetro come secondo indizio di generazione in loco.
 5. Intensità oraria per zona con i dataset storici di Electricity Maps (ODbL).
 6. Estensione agli altri paesi, PostGIS al posto dei file, aggiornamento pianificato.

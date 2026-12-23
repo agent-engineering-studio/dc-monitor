@@ -72,6 +72,23 @@
           </select>
         </div>
         <ul class="legend" id="legend"></ul>
+        <div id="no2-box" class="no2-box">
+          <label class="check"><input type="checkbox" id="no2-on" disabled> <span data-i18n="no2.toggle">Mostra l'NO2 dell'aria (Sentinel-5P)</span></label>
+          <p id="no2-status" class="hint"></p>
+          <div id="no2-controls" hidden>
+            <div class="field">
+              <label for="no2-month" data-i18n="no2.month">Mese</label>
+              <select id="no2-month"></select>
+            </div>
+            <div class="field">
+              <label for="no2-opacity" data-i18n="no2.opacity">Opacità del livello</label>
+              <input type="range" id="no2-opacity" min="0.2" max="1" step="0.05" value="0.75">
+            </div>
+            <div id="no2-legend" class="no2-legend"></div>
+            <p class="hint strong" data-i18n="no2.note">La mappa mostra l'NO2 dell'aria, prodotto soprattutto da traffico, riscaldamento e industria, non le emissioni dei data center.</p>
+            <p id="no2-attr" class="hint"></p>
+          </div>
+        </div>
         <p class="hint" data-i18n="card.keyboardHint">Da tastiera: porta il fuoco sulla mappa, spostala con le frecce e premi Invio per aprire la scheda del sito più vicino al centro.</p>
         <p class="hint" data-i18n="legend.hint">L'area del cerchio è proporzionale alle emissioni stimate del sito. Forma e riempimento distinguono le classi anche senza colore.</p>
         <p id="verification" class="hint"></p>

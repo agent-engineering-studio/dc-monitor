@@ -378,3 +378,16 @@ body.doc { display: block; height: auto; }
 .ch-axis { font-size: 10px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .ch-label { font-size: 10px; fill: var(--muted); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; }
 .ch-label.strong { fill: var(--ink); font-weight: 600; }
+/* livello NO2 (issue #7) */
+.no2-box { margin: var(--s-3) 0; padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.no2-box .check { display: flex; gap: var(--s-2); align-items: center; font-weight: 600; cursor: pointer; }
+.no2-box .check input { width: 18px; height: 18px; accent-color: var(--link); }
+.no2-box .check:has(input:disabled) { color: var(--muted); cursor: default; }
+.no2-box input[type="range"] { width: 100%; accent-color: var(--link); }
+.no2-box .hint.strong { color: var(--ink); font-weight: 600; }
+.no2-legend { margin: var(--s-2) 0; }
+.no2-legend-title { font-size: var(--t-xs); color: var(--muted); margin: 0 0 var(--s-1); }
+.no2-bar { height: 12px; border-radius: var(--r-1); border: 1px solid var(--control);
+  background-color: var(--map-bg); }
+.no2-ticks { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--muted);
+  font-variant-numeric: tabular-nums; margin-top: 2px; }

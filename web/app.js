@@ -177,8 +177,87 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       },
     });
   }
+  // ---------- livello NO2 (issue #7) ----------
+  // Immagini mensili scritte dalla pipeline e servite dalla nostra API: il browser non parla con Copernicus.
+  let no2 = null;   // indice del paese caricato, oppure null
+  const no2Url = (m) => "/api/countries/" + encodeURIComponent(no2.country) + "/no2/" + encodeURIComponent(m) + ".png";
+
+  function hideNo2() {
+    if (map && map.getLayer("no2")) map.removeLayer("no2");
+    if (map && map.getSource("no2")) map.removeSource("no2");
+  }
+  function showNo2() {
+    hideNo2();
+    if (!map || !no2 || !$("no2-on").checked || mode !== "country") return;
+    const [w, s, e, n] = no2.bbox;
+    map.addSource("no2", { type: "image", url: no2Url($("no2-month").value), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+    // sotto i cerchi dei siti, così restano cliccabili e leggibili
+    map.addLayer({ id: "no2", type: "raster", source: "no2", paint: { "raster-opacity": Number($("no2-opacity").value), "raster-fade-duration": 0 } },
+      map.getLayer("sites-halo") ? "sites-halo" : undefined);
+  }
+  function no2Off(message) {
+    $("no2-on").checked = false;
+    $("no2-on").disabled = !no2;
+    $("no2-controls").hidden = true;
+    $("no2-status").textContent = message || "";
+    hideNo2();
+  }
+  // Legenda: la stessa scala e la stessa opacità crescente dell'immagine, con unità, periodo e fonte.
+  function no2Legend() {
+    const box = $("no2-legend");
+    box.replaceChildren();
+    const st = no2.stops, max = st[st.length - 1][0];
+    const rgba = (v, c) => {
+      const a = (no2.min_alpha + (255 - no2.min_alpha) * Math.min(1, v / no2.alpha_full_at)) / 255;
+      return "rgba(" + [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join(",") + "," + a.toFixed(2) + ")";
+    };
+    const bar = el("div", undefined, "no2-bar");
+    bar.style.backgroundImage = "linear-gradient(to right, " + st.map(([v, c]) => rgba(v, c) + " " + (100 * v / max) + "%").join(", ") + ")";
+    bar.setAttribute("aria-hidden", "true");
+    const ticks = el("div", undefined, "no2-ticks");
+    st.forEach(([v], i) => ticks.append(el("span", (i === st.length - 1 ? "≥ " : "") + n0.format(v * 1e6))));
+    box.append(el("p", t("no2.legendTitle"), "no2-legend-title"), bar, ticks);
+    box.setAttribute("aria-label", t("no2.legendAria", { max: n0.format(max * 1e6) }));
+  }
+  async function loadNo2(country) {
+    no2 = null;
+    no2Off("");
+    $("no2-status").textContent = t("no2.loading");
+    let idx = null;
+    try { idx = await getJson("/api/countries/" + encodeURIComponent(country) + "/no2"); } catch (e) { idx = null; }
+    if (!current || current.summary.country !== country) return;   // nel frattempo si è cambiato paese
+    if (!idx || !Array.isArray(idx.months) || !idx.months.length || !Array.isArray(idx.bbox) || idx.bbox.length !== 4) {
+      no2Off(t("no2.unavailable"));
+      return;
+    }
+    no2 = idx;
+    $("no2-on").disabled = false;
+    $("no2-status").textContent = "";
+    const sel = $("no2-month");
+    sel.replaceChildren(...idx.months.map((m) => { const o = el("option", monthName(m.month)); o.value = m.month; return o; }));
+    sel.value = idx.months[idx.months.length - 1].month;
+    $("no2-attr").textContent = t("no2.attribution") + " " + idx.attribution + ".";
+    no2Legend();
+  }
+  function setupNo2() {
+    $("no2-on").addEventListener("change", () => {
+      $("no2-controls").hidden = !$("no2-on").checked;
+      showNo2();
+    });
+    $("no2-month").addEventListener("change", () => {
+      const src = map && map.getSource("no2");
+      if (src) src.updateImage({ url: no2Url($("no2-month").value) }); else showNo2();
+    });
+    $("no2-opacity").addEventListener("input", () => {
+      if (map && map.getLayer("no2")) map.setPaintProperty("no2", "raster-opacity", Number($("no2-opacity").value));
+    });
+  }
+
   function setLayers() {
     const w = mode === "world";
+    // il livello NO2 è per paese: nella vista mondiale si nasconde
+    $("no2-box").hidden = w;
+    if (w) hideNo2(); else showNo2();
     ["sites-halo", "sites", "sites-change", "sites-sel-under", "sites-sel"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "none" : "visible"));
     ["world-clusters", "world-points"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "visible" : "none"));
   }
@@ -288,6 +367,10 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     mapReady = new Promise((resolve) => map.once("load", resolve)).then(() => {
       addSiteLayers();
       addWorldLayers();
+      // un'immagine NO2 che non si carica non deve fermare la mappa: il livello risulta non disponibile
+      map.on("error", (e) => {
+        if (e && e.sourceId === "no2") { no2Off(t("no2.failed")); }
+      });
       map.on("click", "world-clusters", async (e) => {
         const f = e.features && e.features[0];
         if (!f) return;
@@ -334,7 +417,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   async function restyle() {
     await mapReady;
     map.once("style.load", () => {
-      addSiteLayers(); addWorldLayers();
+      addSiteLayers(); addWorldLayers(); showNo2();
       if (mode === "world" && world) drawWorld(false); else if (current) draw(false);
     });
     map.setStyle(basemapStyle(cfg), { diff: false });
@@ -1044,6 +1127,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       const [summary, sites] = await Promise.all([getJson(base + "/summary"), getJson(base + "/sites")]);
       current = { summary, sites };
       mode = "country"; setPanel(); if (map) setLayers();
+      loadNo2(country);
       shownCache = null; listLimit = PAGE;
       const h = readHash();
       view = !h.country || h.country === country ? h.view : { ...VIEW0 };
@@ -1122,6 +1206,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     $("card-close").addEventListener("click", () => closeCard());
     fillFilters();
     setupList();
+    setupNo2();
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) { e.preventDefault(); closeCard(); } });
     window.addEventListener("popstate", syncFromHash);
     window.addEventListener("hashchange", syncFromHash);

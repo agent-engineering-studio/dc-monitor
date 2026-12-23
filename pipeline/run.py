@@ -15,8 +15,19 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import ai, analysis, carbon, coverage, declared, national, osm, s5p, store, verify
+from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
-from .config import COMBUSTION_SOURCES, COVERAGE, DATA_LICENSE, DECLARED, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
+from .config import (
+    COMBUSTION_SOURCES,
+    COVERAGE,
+    DATA_LICENSE,
+    DECLARED,
+    NO2_LAYER,
+    ONSITE_MAX_DISTANCE_M,
+    RENEWABLE_SOURCES,
+    SOURCES,
+    Assumptions,
+)
 from .estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,7 +70,7 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         no2_top: int = 25, rules: verify.Rules | None = None, verification_bundle: str | None = None,
         osm_geojson: Path | None = None, osm_date: str | None = None,
         declared_file: Path | None = DECLARED_FILE, known_file: Path | None = coverage.KNOWN_FILE,
-        generic_json: Path | None = None, db=None, export_files: bool = False) -> dict:
+        generic_json: Path | None = None, db=None, export_files: bool = False, no2_layer: bool = False) -> dict:
     """Esegue la pipeline per un paese. Con DC_MONITOR_DATABASE_URL (o `db`) scrive l'esecuzione su PostGIS e
     i file sites/summary solo con export_files; senza database scrive i file come sempre (issue #10)."""
     own_db = db is None and store.dsn_from_env() is not None
@@ -68,14 +79,14 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     try:
         return _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules,
                     verification_bundle,
-                    osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files)
+                    osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files, no2_layer)
     finally:
         if own_db:
             db.close()
 
 
 def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules, verification_bundle,
-         osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files) -> dict:
+         osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files, no2_layer=False) -> dict:
     country = country.upper()
     if not osm.ISO2_RE.match(country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
@@ -163,6 +174,11 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     regions_file = BOUNDARIES / f"regions_{country}.geojson"
     regions = json.loads(regions_file.read_text(encoding="utf-8")) if regions_file.is_file() else None
 
+    # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
+    no2_summary = {"performed": False}
+    if no2_layer:
+        no2_summary = make_no2_layer(country, regions, features, Path(out_dir))
+
     # Passi assistiti da un modello (issue #19): saltati senza chiave. Le proposte non toccano la stima.
     ai_on, ai_budget = ai.available(), ai.Budget()
     if not ai_on:
@@ -197,6 +213,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "carbon_intensity_g_kwh": ci, "carbon_intensity_year": ci_year,
         **meta, **summary,
         "verification": verification,
+        "no2_layer": no2_summary,
         "declared_power": {**summary["declared_power"], "reference_date": DECLARED["reference_date"],
                            "rows": len(rows), "unmatched": unmatched,
                            "excluded": [{"osm_id": i, "reason": d["reason"], "source_url": d["source_url"]}
@@ -205,7 +222,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
                                 regions=regions is not None, declared_used=summary["declared_power"]["sites_used"] > 0,
-                                known=coverage.sources_of(known)),
+                                known=coverage.sources_of(known), no2=no2_summary),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
         "ai": ai_budget.to_dict(ai_on),
@@ -253,9 +270,26 @@ def national_source(country: str, national_mw: float | None) -> dict | None:
     return {**SOURCES["national_it_mw"], "name": f"{SOURCES['national_it_mw']['name']}: {national_mw:g} MW"}
 
 
+def make_no2_layer(country: str, regions: dict | None, features: list[dict], out_dir: Path, token=None, fetch=None) -> dict:
+    """Scrive le immagini mensili del livello NO2 e restituisce il riepilogo. Senza credenziali non fa nulla."""
+    if token is None and fetch is None and not cdse_credentials_present():
+        print("Livello NO2 saltato: servono le credenziali CDSE.")
+        return {"performed": False, "reason": "credenziali CDSE assenti", "reason_en": "CDSE credentials missing"}
+    bbox = no2_layer_mod.country_bbox(regions, features, NO2_LAYER["pad_deg"])
+    if bbox is None:
+        return {"performed": False, "reason": "nessun riquadro per il paese", "reason_en": "no bounding box for the country"}
+    token = token or (s5p.TokenSource() if fetch is None else None)
+    months = no2_layer_mod.last_months(datetime.now(UTC).date().isoformat(), NO2_LAYER["months"])
+    index = no2_layer_mod.render(token, country, bbox, months, out_dir, fetch=fetch)
+    return {"performed": bool(index["months"]), "months": len(index["months"]),
+            "last_month": index["months"][-1]["month"] if index["months"] else None,
+            "failed": index["failed"], "attribution": index["attribution"],
+            "cdse_usage": token.usage() if hasattr(token, "usage") else None}
+
+
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national: dict | None, verification: dict,
                  osm_input: str = "overpass", regions: bool = False, declared_used: bool = False,
-                 known: list[dict] | None = None) -> list[dict]:
+                 known: list[dict] | None = None, no2: dict | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
     if osm_input == "osmium":
@@ -269,6 +303,9 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national
         out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
                     "attribution": f'{SOURCES["copernicus"]["attribution"]} ({verification["from"][:4]}-{verification["to"][:4]})',
                     "attribution_en": f'{SOURCES["copernicus"]["attribution_en"]} ({verification["from"][:4]}-{verification["to"][:4]})'})
+    elif no2 and no2.get("performed"):    # solo il livello visivo NO2 (issue #7)
+        out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
+                    "attribution": no2["attribution"], "attribution_en": no2["attribution"]})
     if regions:
         out.append(dict(SOURCES["boundaries"]))
     if declared_used:
@@ -294,6 +331,8 @@ def main() -> None:
     p.add_argument("--export-files", action="store_true",
                    help="con il database (DC_MONITOR_DATABASE_URL) scrive anche sites_XX.geojson e summary_XX.json")
     p.add_argument("--coverage-generic-json", type=Path, help="Risposta Overpass degli oggetti vicini ai siti noti, senza rete")
+    p.add_argument("--no2-layer", action="store_true",
+                   help="Immagini mensili NO2 Sentinel-5P per il livello della mappa (richiede credenziali CDSE)")
     p.add_argument("--no2-top", type=int, default=25, help="Numero massimo di siti osservati con Sentinel-5P")
     p.add_argument("--verification-bundle", help="Pacchetto dei risultati della verifica (file o https://), per --verify senza credenziali")
     args = p.parse_args()
@@ -301,7 +340,7 @@ def main() -> None:
         raise SystemExit("--osm-date va scritta AAAA-MM-GG")
     s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to,
             args.no2_top, verification_bundle=args.verification_bundle, osm_geojson=args.osm_geojson, osm_date=args.osm_date,
-            generic_json=args.coverage_generic_json, export_files=args.export_files)
+            generic_json=args.coverage_generic_json, export_files=args.export_files, no2_layer=args.no2_layer)
     t = s["total_mtco2_y"]
     print(f'{s["country"]}: {s["sites"]} siti, {s["total_it_mw"]["central"]} MW IT, '
           f'{t["central"]} MtCO2/anno (forbice {t["low"]}-{t["high"]}), k={s["calibration_factor_k"]}')

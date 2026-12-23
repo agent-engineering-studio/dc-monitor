@@ -54,6 +54,25 @@ DECLARED = {
     "range": 0.10,
 }
 
+# Livello visivo NO2 sulla mappa (issue #7), immagini mensili scritte dalla pipeline (pipeline/no2_layer.py).
+NO2_LAYER = {
+    # Scala di colore fissa, in mol/m² di colonna troposferica: la stessa per tutti i mesi, così due mesi si
+    # confrontano a occhio. 2·10⁻⁴ copre il valore più alto osservato attorno a Noviglio d'inverno (1,9·10⁻⁴, issue
+    # #3). Colori cividis rovesciati: chiaro per i valori bassi, scuro per gli alti; leggibile con le principali
+    # forme di daltonismo e distinto dai verdi e dai rossi dei cerchi.
+    "stops": ((0.0, "#fee838"), (4e-5, "#c9b86b"), (8e-5, "#8f8a73"), (1.2e-4, "#5f6070"), (1.6e-4, "#33406c"),
+              (2e-4, "#00224e")),
+    # Opacità del pixel: cresce con il valore, da min_alpha (0-255) a piena opacità da alpha_full_at in su, così l'aria
+    # meno carica lascia vedere la mappa sotto. La pagina applica sopra l'opacità scelta con il cursore.
+    "min_alpha": 40,
+    "alpha_full_at": 1.2e-4,
+    "res_deg": 0.05,        # lato del pixel in gradi: circa 5 km, vicino alla risoluzione TROPOMI (3,5 × 5,5 km)
+    "min_qa": 75,           # qualità minima del pixel, come nella verifica
+    "min_orbits": 3,        # orbite valide minime nel mese: sotto, il pixel resta trasparente
+    "months": 12,           # mesi interi scritti a ogni esecuzione con le credenziali
+    "pad_deg": 0.3,         # margine attorno ai confini del paese
+}
+
 # Generazione in loco (issue #6). Un generatore o un impianto OSM viene associato al data center
 # che lo contiene oppure, se è fuori, al sito il cui perimetro è più vicino entro questa distanza.
 ONSITE_MAX_DISTANCE_M = 300.0
