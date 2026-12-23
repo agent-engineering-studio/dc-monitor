@@ -146,15 +146,21 @@ def test_noviglio_project_target_caps_but_does_not_replace_the_estimate(tmp_path
     c = n["calibration"]
     assert c["capped_at_mw"] == 48 and c["cap_value_type"] == "obiettivo" and c["calibrated_mw"] == pytest.approx(before, abs=0.01)
     assert c["geometry_mw"] * c["factor"] == pytest.approx(c["calibrated_mw"], rel=1e-3)
-    # gli altri siti non cambiano, il totale nazionale nemmeno
-    assert all(p[i]["it_mw"] == p0[i]["it_mw"] for i in p if i != "w945724439")
-    assert s["unattributed_it_mw"] == pytest.approx(before - 48, abs=0.1) and s["sites_capped"] == ["w945724439"]
+    # anche l'Eni Green Data Center ha un tetto documentato (30 MW «fino a», issue #70): gli altri siti non cambiano
+    eni = p["w1361440709"]
+    assert eni["it_mw"]["central"] == 30.0 and eni["calibration"]["cap_value_type"] == "a_regime"
+    assert all(p[i]["it_mw"] == p0[i]["it_mw"] for i in p if i not in ("w945724439", "w1361440709"))
+    eni_before = p0["w1361440709"]["it_mw"]["central"]
+    assert s["unattributed_it_mw"] == pytest.approx(before - 48 + eni_before - 30, abs=0.1)
+    assert s["sites_capped"] == ["w1361440709", "w945724439"]
     assert s["total_it_mw"] == base["total_it_mw"]
-    # le emissioni cambiano di poco: i MW tolti a Noviglio (Lombardia, issue #14) usano l'intensità nazionale
+    # le emissioni cambiano di poco: i MW tolti ai siti con tetto usano l'intensità nazionale (issue #14)
     assert s["total_mtco2_y"]["central"] == pytest.approx(base["total_mtco2_y"]["central"], abs=0.02)
     assert s["declared_power"]["sites_used"] == 0
-    assert s["declared_power"]["excluded"] == [{"osm_id": "w945724439", "reason": "obiettivo_di_progetto",
-                                                "source_url": "https://www.compassdatacenters.com/it/news/milan/"}]
+    excluded = {x["osm_id"]: x for x in s["declared_power"]["excluded"]}
+    assert excluded["w945724439"] == {"osm_id": "w945724439", "reason": "obiettivo_di_progetto",
+                                      "source_url": "https://www.compassdatacenters.com/it/news/milan/"}
+    assert excluded["w1361440709"]["reason"] == "potenza_a_regime"
     assert any(src["name"].startswith("Potenze IT dichiarate") for src in s["sources"])    # il tetto usa la fonte
 
 

@@ -41,8 +41,8 @@ def fake(paragraphs):
 
 
 GOOD = {
-    "sintesi": "La stima centrale è 1,36 Mt CO₂ l'anno, con una forbice da 0,72 a 2,17 Mt CO₂.",
-    "ripartizione": "La Lombardia pesa per il 66% dei siti mappati, e i primi 10 siti per il 58%.",
+    "sintesi": "La stima centrale è 1,36 Mt CO₂ l'anno, con una forbice da 0,73 a 2,18 Mt CO₂.",
+    "ripartizione": "La Lombardia pesa per il 65% dei siti mappati, e i primi 10 siti per il 56%.",
     "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,91 a 1,81 Mt CO₂.",
     "limiti": "Solo 1 dei 2 siti noti risulta mappato: l'elenco di riferimento è parziale.",
 }
@@ -114,8 +114,8 @@ def test_same_numbers_with_and_without_key(data, monkeypatch):
     assert all(x["comment"] is None or x["comment"]["by"] is None for x in plain["sections"])
     # i numeri dei testi fissi vengono dal riepilogo
     sintesi = plain["sections"][0]["fixed"][0]
-    assert "1,36 Mt CO₂ (forbice 0,72–2,17 Mt)" in sintesi and "71 data center" in sintesi
-    assert "1.36 Mt CO₂ (range 0.72–2.17 Mt)" in report.build(s, an, "en", ai.Budget())["sections"][0]["fixed"][0]
+    assert "1,36 Mt CO₂ (forbice 0,73–2,18 Mt)" in sintesi and "71 data center" in sintesi
+    assert "1.36 Mt CO₂ (range 0.73–2.18 Mt)" in report.build(s, an, "en", ai.Budget())["sections"][0]["fixed"][0]
 
 
 def test_every_source_has_licence_and_read_date(data):
