@@ -1,5 +1,7 @@
 # Versioni fissate per avere esecuzioni riproducibili; gli aggiornamenti arrivano da Dependabot.
 requests==2.34.2
+# lettura sicura dell'XML ENTSO-E nella modalità personale (issue #73)
+defusedxml==0.7.1
 pycountry==26.2.16
 fastapi==0.168.1
 uvicorn==0.58.0

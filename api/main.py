@@ -367,6 +367,19 @@ def no2_image(country: str = Country, month: str = PathParam(pattern=r"^\d{4}-(0
     return FileResponse(path, media_type="image/png")
 
 
+@app.get("/api/countries/{country}/personal/zonal")
+def personal_zonal(country: str = Country) -> JSONResponse:
+    """Modalità personale (issue #73): intensità per zona da dati ENTSO-E/Terna, solo per chi l'ha calcolata in locale.
+
+    Non è un dato pubblicabile: un'istanza pubblica imposta DC_MONITOR_PUBLIC_INSTANCE=1 e la rotta risponde sempre 404.
+    """
+    path = DATA / "personal" / f"zonal_{country.upper()}.json"
+    if os.environ.get("DC_MONITOR_PUBLIC_INSTANCE", "").strip() == "1" or not path.is_file():
+        raise HTTPException(404, "Nessun dato personale")
+    return JSONResponse(json.loads(path.read_text(encoding="utf-8")),
+                        headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"})
+
+
 # I tile vettoriali: un solo file letto dalla pagina a pezzi, con richieste HTTP Range.
 app.mount("/tiles", StaticFiles(directory=TILES, check_dir=False), name="tiles")
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

@@ -86,6 +86,23 @@ CALIBRATION = {
     "max_site_factor": None,
 }
 
+# Modalità personale (issue #73): intensità oraria per zona di mercato da ENTSO-E, solo in locale, mai pubblicata.
+ZONAL = {
+    "api_url": "https://web-api.tp.entsoe.eu/api",
+    # Fattori di emissione per fonte, g CO2 per kWh di produzione lorda, anno 2024: ISPRA (2026), Rapporti 430/2026,
+    # tabella 1.8 («Riproduzione autorizzata citando la fonte»). Abbinamento ai tipi di produzione ENTSO-E (psrType):
+    # B02, B05 carbone → «Solidi» 862,4; B03 gas derivati 1326,8; B04 gas naturale 370,6; B06, B07 prodotti
+    # petroliferi 497,2; B01 biomassa → «Rifiuti e bioenergie» 188,8; B17 rifiuti → «Rifiuti non rinnovabili» 1592,5
+    # (scelta prudente: parte dei rifiuti è rinnovabile, quindi è una sovrastima); B20 altro → «Totale termoelettrico»
+    # 370,7. Le altre fonti (idro, solare, eolico, geotermico, nucleare, accumuli) contano 0 emissioni dirette:
+    # il geotermico ha emissioni proprie, escluse anche da ISPRA dal totale termoelettrico.
+    "factors_g_kwh": {"B01": 188.8, "B02": 862.4, "B03": 1326.8, "B04": 370.6, "B05": 862.4, "B06": 497.2,
+                      "B07": 497.2, "B08": 862.4, "B17": 1592.5, "B20": 370.7},
+    "factors_year": 2024,
+    # Anno solare osservato: l'ultimo intero. L'API dà al massimo un anno per richiesta di produzione per tipo.
+    "year": None,
+}
+
 # Generazione in loco (issue #6). Un generatore o un impianto OSM viene associato al data center
 # che lo contiene oppure, se è fuori, al sito il cui perimetro è più vicino entro questa distanza.
 ONSITE_MAX_DISTANCE_M = 300.0

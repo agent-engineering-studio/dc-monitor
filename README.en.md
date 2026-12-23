@@ -148,6 +148,19 @@ One correction came from the calibration. The NO2 comparison used vegetation rem
 
 A secondary point remains to be checked: OSM polygon w1115952168 in Bologna loses its vegetation in December 2018, the same month ECMWF works began, but no source says it is part of that site.
 
+### Personal mode: intensity by zone and by hour (issue #73)
+
+Electricity generation by source and by bidding zone, published by Terna on the ENTSO-E Transparency Platform, cannot be republished without Terna's consent (see the "Open data" page and issue #14). ENTSO-E's terms of use, however, allow using it "for any purpose whatsoever" with the source cited. For those who use the application on their own computer, with no commercial purpose and without publishing the results, there is therefore a personal mode (`pipeline/zonal.py`).
+
+- It is switched on with `DC_MONITOR_PERSONAL_DATA=1` and a personal token in `ENTSOE_API_TOKEN`. The token is obtained by registering on https://transparency.entsoe.eu and writing to transparency@entsoe.eu with "RESTful API access" as subject; according to the help centre it arrives within three working days.
+- For each of the seven Italian zones the pipeline reads actual generation per type for the last full year (document A75), one request per zone. It computes the intensity hour by hour with ISPRA's per-source factors (Rapporti 430/2026, table 1.8, year 2024): coal 862.4, natural gas 370.6, derived gases 1326.8, petroleum products 497.2, biomass 188.8 g CO2/kWh. Waste uses the non-renewable waste factor, 1592.5, which overestimates. Hydro, solar, wind, geothermal and storage count zero direct emissions.
+- It is the intensity of what the zone produces, not of what it consumes: exchanges between zones and imports are not considered. For a data center with constant load the simple mean of the year's hours is used.
+- Regions and zones come from GME's document on the electricity market zones (18 October 2023), in `data_reference/zones_IT.csv`; for Sicily, Sardinia and Calabria the match is inferred from the zone name. EIC codes come from the ENTSO-E list.
+- The values go into `data/personal/zonal_IT.json`, separate from the public files. They never enter the summary, the sites GeoJSON, the ODbL ZIP or the results package: a test checks this. The site card shows a "Zone intensity (personal use)" row with the warning not to publish it. The estimate remains the regional one.
+- A public instance, including the GitHub Pages site, must not include `data/personal/`, and must set `DC_MONITOR_PUBLIC_INSTANCE=1`: with that variable the API does not serve personal data even if the file exists.
+
+Not verified against the real service: the response format follows ENTSO-E's official documentation (Postman collection and help centre, read on 23 December 2026). The first run with a real token must be treated as an acceptance test.
+
 ## The assumptions, all in one file
 
 They are in `pipeline/config.py` and are declared choices, not measured data. They should be replaced with real values where operators publish them.
@@ -158,6 +171,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Power of a site mapped as a point: 0.1 / 0.5 / 2 MW.
 - Built coverage of a campus: 30%.
 - Maximum distance to attach a generator to a site: 300 m from the perimeter.
+- Personal mode: ISPRA 2024 factors per source (coal 862.4, gas 370.6, derived gases 1326.8, petroleum 497.2, biomass 188.8, waste 1592.5 g CO2/kWh; other sources zero), simple mean of the hours, exchanges between zones excluded.
 - NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, opacity from 40/255 up to full from 120 µmol/m², twelve months per run.
 - Declared value types that act as a ceiling on a site's estimate: project target, full build-out, authorised. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
