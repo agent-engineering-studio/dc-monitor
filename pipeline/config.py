@@ -241,6 +241,15 @@ SOURCES = {
         "license": "dato fornito a mano", "license_en": "figure entered by hand", "license_url": "",
         "attribution": "", "url": "",
     },
+    "entsoe_zones": {
+        "name": "Medie annue e mensili dell'intensità per zona di mercato, calcolate da dc-monitor da dati ENTSO-E (Terna)",
+        "name_en": "Annual and monthly intensity means per bidding zone, computed by dc-monitor from ENTSO-E (Terna) data",
+        "license": "solo cifre aggregate calcolate da noi; i dati di produzione non sono ripubblicati e non sono nello ZIP",
+        "license_en": "aggregate figures computed by us only; generation data are not republished and not in the ZIP",
+        "license_url": "https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961",
+        "url": "https://transparency.entsoe.eu",
+        "read_at": "2026-12-23",
+    },
     "regional_ci": {
         "name": "ISPRA, Settore elettrico: emissioni di CO2 e altri impatti, edizione 2026 (Rapporti 430/2026), tabella 2.3",
         "name_en": "ISPRA, Electricity sector: CO2 emissions and other impacts, 2026 edition (Rapporti 430/2026), table 2.3",

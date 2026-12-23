@@ -75,7 +75,17 @@ def license_text(summary: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _without_zones(collection: dict, summary: dict) -> tuple[dict, dict]:
+    """Toglie dai file ODbL le medie per zona (issue #81): derivano da dati ENTSO-E/Terna non riutilizzabili in ODbL."""
+    feats = [{**f, "properties": {k: v for k, v in f["properties"].items() if k != "ci_zone"}} for f in collection["features"]]
+    summ = {k: v for k, v in summary.items() if k != "carbon_intensity_zones"}
+    if "sources" in summ:
+        summ["sources"] = [s for s in summ["sources"] if "ENTSO-E" not in s.get("name", "")]
+    return {**collection, "features": feats}, summ
+
+
 def package(country: str, collection: dict, summary: dict) -> bytes:
+    collection, summary = _without_zones(collection, summary)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("LICENZA.txt", license_text(summary))

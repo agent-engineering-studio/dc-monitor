@@ -172,3 +172,44 @@ def test_real_response_from_entsoe():
 def test_coal_derived_gas_uses_the_syngas_factor():
     """B03 in Italia è il gas di sintesi di Sarroch: ISPRA lo conta fra i prodotti petroliferi (tabella 1.1)."""
     assert ZONAL["factors_g_kwh"]["B03"] == ZONAL["factors_g_kwh"]["B06"] == 497.2
+
+
+# ---------- medie pubblicabili (issue #81) ----------
+
+def test_aggregates_keep_only_means_never_hourly_series():
+    zones = zonal.load_zones(zonal.ZONES_FILE.read_text(encoding="utf-8"))
+    d = zonal.compute({}, 2025, "t", zones, fetch_fn=lambda eic, y: XML)
+    agg = zonal.aggregates(d)
+    text = json.dumps(agg)
+    assert "hourly" not in text and "T00" not in text                       # nessuna serie oraria
+    assert agg["zones"]["NORD"] == {"eic": "10Y1001A1001A73I", "mean_g_kwh": 185.3, "hours": 2, "monthly": {"2025-01": 185.3}}
+    assert "ENTSO-E" in agg["attribution"] and "ISPRA" in agg["attribution"]
+
+
+def test_site_zones_from_reference():
+    zones = zonal.load_zones(zonal.ZONES_FILE.read_text(encoding="utf-8"))
+    ref = {"year": 2025, "zones": {"NORD": {"mean_g_kwh": 233.0}, "SARD": {"mean_g_kwh": None}}}
+    assert zonal.site_zones(ref, {"w1": "IT-25", "w2": "IT-88", "w3": ""}, zones) == {
+        "w1": {"zone": "NORD", "mean_g_kwh": 233.0, "year": 2025}}
+
+
+def test_published_reference_file_has_no_hourly_data_and_every_zone():
+    ref = zonal.latest_reference("IT")
+    if ref is None:
+        pytest.skip("file di riferimento non ancora generato")
+    assert "hourly" not in json.dumps(ref) and len(ref["zones"]) == 7
+    assert all(v["mean_g_kwh"] and len(v["monthly"]) == 12 for v in ref["zones"].values())
+    assert ref["zones"]["SARD"]["mean_g_kwh"] < 600                          # dopo la correzione del gas di sintesi
+
+
+def test_zip_never_contains_zone_values():
+    from pipeline import export
+    coll = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [9, 45]},
+            "properties": {"id": "w1", "name": "x", "ci_zone": {"zone": "NORD", "mean_g_kwh": 233.0, "year": 2025}}}]}
+    summ = {"country": "IT", "carbon_intensity_zones": {"published": True}, "sources": [
+        {"name": "Medie annue e mensili dell'intensità per zona di mercato, calcolate da dc-monitor da dati ENTSO-E (Terna)"},
+        {"name": "OpenStreetMap"}]}
+    c2, s2 = export._without_zones(coll, summ)
+    assert "ci_zone" not in c2["features"][0]["properties"] and "carbon_intensity_zones" not in s2
+    assert [s["name"] for s in s2["sources"]] == ["OpenStreetMap"]
+    assert "ci_zone" in coll["features"][0]["properties"]                    # l'originale, servito dal sito, resta intatto

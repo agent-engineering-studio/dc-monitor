@@ -577,7 +577,13 @@ import { api, asset } from "./api.js";
       [t("site.onsite"), g ? onsiteText(g) : t("site.onsiteNone")],
     ]));
     // Modalità personale (issue #73): intensità per zona calcolata in locale da dati non ripubblicabili.
-    const pz = personalZonal && personalZonal.sites && personalZonal.sites[p.id];
+    // Media annua della zona di mercato, pubblicata (issue #81): solo cifre aggregate calcolate da noi.
+    const cz = p.ci_zone;
+    if (cz) {
+      det.append(facts([[t("site.ciZone"), n0.format(cz.mean_g_kwh) + " g CO₂/kWh", t("site.ciZoneSub", { zone: cz.zone, year: cz.year })]]));
+      det.append(el("p", t("note.ciZone"), "note"));
+    }
+    const pz = !cz && personalZonal && personalZonal.sites && personalZonal.sites[p.id];
     if (pz) {
       det.append(facts([[t("site.ciZonal"), n0.format(pz.ci_g_kwh) + " g CO₂/kWh",
         t("site.ciZonalSub", { zone: pz.zone, year: personalZonal.year })]]));

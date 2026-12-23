@@ -190,3 +190,68 @@ def redact(text: str) -> str:
 
 __all__ = ["enabled", "load_zones", "parse", "hourly_intensity", "summarize", "request_params", "fetch", "compute",
            "write", "last_full_year", "redact", "NOTICE"]
+
+
+# ---------- medie pubblicabili (issue #81) ----------
+#
+# Decisione del maintainer del 23/12/2026: sul sito pubblico, non commerciale, vanno solo aggregati calcolati da noi,
+# cioè la media annua e le medie mensili di ogni zona. Niente serie orarie né dati di produzione, che restano in
+# data/personal/. Le medie stanno in data_reference/zonal_IT_<anno>.json, generato in locale con il token
+# (python -m pipeline.zonal --year 2025) e letto dalla pipeline anche senza token, per esempio nel flusso di GitHub
+# Pages. Rischio dichiarato: le note legali di Terna autorizzano la riproduzione solo per uso personale e non commerciale.
+
+REFERENCE_DIR = Path(__file__).resolve().parent.parent / "data_reference"
+ATTRIBUTION = ("Fonte: ENTSO-E Transparency Platform, produzione effettiva per tipo (dati Terna); "
+               "elaborazione dc-monitor con i fattori ISPRA (Rapporti 430/2026, tabella 1.8)")
+ATTRIBUTION_EN = ("Source: ENTSO-E Transparency Platform, actual generation per type (Terna data); "
+                  "processed by dc-monitor with ISPRA factors (Rapporti 430/2026, table 1.8)")
+
+
+def aggregates(data: dict) -> dict:
+    """Dal calcolo completo solo le cifre pubblicabili: media annua, medie mensili e ore coperte per zona."""
+    return {"country": "IT", "year": data["year"], "generated_at": data["generated_at"],
+            "attribution": ATTRIBUTION, "attribution_en": ATTRIBUTION_EN, "factors": data["factors"],
+            "method": "intensità della produzione della zona; media semplice delle ore (carico costante); scambi esclusi",
+            "method_en": "intensity of the zone's production; simple mean of the hours (constant load); exchanges excluded",
+            "zones": {z: {"eic": v["eic"], "mean_g_kwh": v["mean_g_kwh"], "hours": v["hours"], "monthly": v["monthly"]}
+                      for z, v in sorted(data["zones"].items())}}
+
+
+def reference_path(country: str, year: int) -> Path:
+    return REFERENCE_DIR / f"zonal_{country}_{year}.json"
+
+
+def latest_reference(country: str) -> dict | None:
+    files = sorted(REFERENCE_DIR.glob(f"zonal_{country}_*.json"))
+    return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
+
+
+def site_zones(ref: dict, site_regions: dict[str, str], zones: dict[str, dict]) -> dict[str, dict]:
+    """Per sito: zona e media annua pubblicabile. Un sito fuori da ogni regione nota resta senza."""
+    out = {}
+    for i, code in site_regions.items():
+        z = zones.get(code)
+        if z and z["zone"] in ref["zones"] and ref["zones"][z["zone"]]["mean_g_kwh"] is not None:
+            out[i] = {"zone": z["zone"], "mean_g_kwh": ref["zones"][z["zone"]]["mean_g_kwh"], "year": ref["year"]}
+    return out
+
+
+def main() -> None:
+    import argparse
+    p = argparse.ArgumentParser(description="Medie per zona pubblicabili (issue #81): richiede ENTSOE_API_TOKEN")
+    p.add_argument("--year", type=int, default=None, help="anno solare intero, es. 2025")
+    args = p.parse_args()
+    token = os.environ.get(TOKEN_ENV, "").strip()
+    if not token:
+        raise SystemExit("Serve ENTSOE_API_TOKEN nell'ambiente (vedi README, «Chiavi da mettere in .env»)")
+    year = args.year or last_full_year()
+    data = compute({}, year, token, load_zones(ZONES_FILE.read_text(encoding="utf-8")))
+    if data["errors"]:
+        raise SystemExit(f"Zone non lette: {data['errors']}: il file di riferimento non viene scritto")
+    path = reference_path("IT", year)
+    path.write_text(json.dumps(aggregates(data), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Scritto {path}: medie annue " + ", ".join(f"{z} {v['mean_g_kwh']}" for z, v in sorted(data["zones"].items())))
+
+
+if __name__ == "__main__":
+    main()
