@@ -14,7 +14,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, calibration, carbon, coverage, declared, national, osm, s5p, store, verify
+from . import ai, analysis, calibration, carbon, coverage, declared, national, osm, s5p, store, verify, zonal
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -26,6 +26,7 @@ from .config import (
     ONSITE_MAX_DISTANCE_M,
     RENEWABLE_SOURCES,
     SOURCES,
+    ZONAL,
     Assumptions,
 )
 from .estimate import estimate
@@ -123,6 +124,14 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     ratios = carbon.regional_ratios(reg_file.read_text(encoding="utf-8")) if reg_file and regions else {}
     site_regions = {s.osm_id: analysis.region_code_of(s.lon, s.lat, regions) for s in sites} if ratios else {}
     site_ci = carbon.site_intensities(ci, ratios, site_regions)
+    # Modalità personale (issue #73): intensità per zona da ENTSO-E, scritta in un file separato e mai nei file pubblici.
+    if zonal.enabled() and country == "IT" and regions:
+        codes = site_regions or {s.osm_id: analysis.region_code_of(s.lon, s.lat, regions) for s in sites}
+        zdata = zonal.compute(codes, ZONAL["year"] or zonal.last_full_year(), os.environ[zonal.TOKEN_ENV],
+                              zonal.load_zones(zonal.ZONES_FILE.read_text(encoding="utf-8")))
+        zpath = zonal.write(Path(out_dir), country, zdata)
+        print(f"Modalità personale: intensità per zona in {zpath} ({len(zdata['zones'])} zone, "
+              f"{len(zdata['errors'])} errori). Uso personale: non pubblicare questo file.")
     regional_ci = {"performed": bool(site_ci), "sites": len(site_ci), "outside_regions": len(site_regions) - len(site_ci),
                    "method": "nazionale Ember × fattore ISPRA della regione / fattore ISPRA nazionale",
                    "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",

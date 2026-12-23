@@ -66,7 +66,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   const label = (prefix, v) => { const k = prefix + "." + v; const s = t(k); return s === k ? v : s; };
   const $ = (id) => document.getElementById(id);
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  let current = null;
+  let current = null, personalZonal = null;
 
   // Attribuzioni: testo fisso scritto qui, non dati esterni.
   const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
@@ -576,6 +576,13 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       [t("site.mappedAs"), label("kind", p.kind), p.footprint_m2 ? n0.format(p.footprint_m2) + " m²" : ""],
       [t("site.onsite"), g ? onsiteText(g) : t("site.onsiteNone")],
     ]));
+    // Modalità personale (issue #73): intensità per zona calcolata in locale da dati non ripubblicabili.
+    const pz = personalZonal && personalZonal.sites && personalZonal.sites[p.id];
+    if (pz) {
+      det.append(facts([[t("site.ciZonal"), n0.format(pz.ci_g_kwh) + " g CO₂/kWh",
+        t("site.ciZonalSub", { zone: pz.zone, year: personalZonal.year })]]));
+      det.append(el("p", t("note.personal"), "note strong"));
+    }
     if (g && g.combustion) det.append(el("p", t("note.combustion"), "note"));
     if (g && g.nearby_grid_plants) {
       det.append(el("p", t("note.gridPlant", { plants: g.nearby_grid_plants.map((c) => c.output || c.source).join(", ") }), "note"));
@@ -1145,6 +1152,10 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       const base = "/api/countries/" + encodeURIComponent(country);
       const [summary, sites] = await Promise.all([getJson(base + "/summary"), getJson(base + "/sites")]);
       current = { summary, sites };
+      // dati personali (issue #73): ci sono solo se calcolati in locale; un'istanza pubblica risponde sempre 404
+      personalZonal = null;
+      getJson(base + "/personal/zonal").then((d) => { personalZonal = d; if (selected && byId.has(selected)) renderCard(byId.get(selected)); })
+        .catch(() => { personalZonal = null; });
       mode = "country"; setPanel(); if (map) setLayers();
       loadNo2(country);
       shownCache = null; listLimit = PAGE;

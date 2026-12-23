@@ -23,6 +23,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
 - `pipeline/calibration.py`, `scripts/calibrate_rules.py` e `data_reference/calibration_sites.csv`: taratura delle soglie su siti dalla storia nota e controlli negativi (issue #4); le date di esercizio documentate entrano nel confronto NO2.
 - `pipeline/verify.py`: regole dello stato di verifica (funzioni pure), registro delle osservazioni per mese, raccolta incrementale e serie per i grafici della scheda (`site_chart`, issue #57).
+- `pipeline/zonal.py` e `data_reference/zones_IT.csv`: modalità personale (issue #73), intensità oraria per zona da ENTSO-E con il token dell'utente; i valori stanno in `data/personal/` e non entrano mai nei file pubblici.
 - `pipeline/no2_layer.py`: immagini mensili NO2 Sentinel-5P per il livello della mappa (issue #7), scritte dalla pipeline con `--no2-layer` e servite dall'API; il browser non parla con Copernicus.
 - `pipeline/verification_bundle.py`: pacchetto dei risultati della verifica per le installazioni senza credenziali Copernicus (issue #56): porta osservazioni, mai verdetti; si valida sempre prima di caricarlo.
 - `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.

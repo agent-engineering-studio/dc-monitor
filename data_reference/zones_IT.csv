@@ -1,0 +1,26 @@
+# Zone di mercato italiane e regioni (issue #73). Fonte delle regioni: GME, «Zone del mercato elettrico», 18/10/2023,
+# https://gme.mercatoelettrico.org/portals/0/Documents/it-IT/20231018_ME_Zone.pdf, letto il 23/12/2026 (righe NORD, CNOR,
+# CSUD, SUD). Per SICI, SARD e CALA il documento non elenca le regioni: l'abbinamento a Sicilia, Sardegna e Calabria è
+# una deduzione dal nome della zona. Codici EIC: ENTSO-E, «Area List with Energy Identification Code»,
+# https://transparencyplatform.zendesk.com/hc/en-us/articles/15885757676308, letto il 23/12/2026.
+region_code,region,zone,eic
+IT-23,Valle d'Aosta,NORD,10Y1001A1001A73I
+IT-21,Piemonte,NORD,10Y1001A1001A73I
+IT-42,Liguria,NORD,10Y1001A1001A73I
+IT-25,Lombardia,NORD,10Y1001A1001A73I
+IT-32,Trentino-Alto Adige,NORD,10Y1001A1001A73I
+IT-34,Veneto,NORD,10Y1001A1001A73I
+IT-36,Friuli-Venezia Giulia,NORD,10Y1001A1001A73I
+IT-45,Emilia-Romagna,NORD,10Y1001A1001A73I
+IT-52,Toscana,CNOR,10Y1001A1001A70O
+IT-57,Marche,CNOR,10Y1001A1001A70O
+IT-62,Lazio,CSUD,10Y1001A1001A71M
+IT-65,Abruzzo,CSUD,10Y1001A1001A71M
+IT-72,Campania,CSUD,10Y1001A1001A71M
+IT-55,Umbria,CSUD,10Y1001A1001A71M
+IT-67,Molise,SUD,10Y1001A1001A788
+IT-75,Puglia,SUD,10Y1001A1001A788
+IT-77,Basilicata,SUD,10Y1001A1001A788
+IT-78,Calabria,CALA,10Y1001C--00096J
+IT-82,Sicilia,SICI,10Y1001A1001A75E
+IT-88,Sardegna,SARD,10Y1001A1001A74G

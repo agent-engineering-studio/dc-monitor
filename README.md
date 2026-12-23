@@ -146,6 +146,19 @@ Una correzione è venuta dalla taratura. Il confronto NO2 usava come data di ape
 
 Un dato secondario resta da verificare: il poligono OSM w1115952168 a Bologna perde la vegetazione nel dicembre 2018, lo stesso mese dell'inizio dei lavori dell'ECMWF, ma nessuna fonte dice che faccia parte di quel sito.
 
+### Modalità personale: intensità per zona e per ora (issue #73)
+
+La produzione elettrica per fonte e per zona di mercato, pubblicata da Terna sulla piattaforma di trasparenza ENTSO-E, non si può ripubblicare senza il consenso di Terna (vedi la pagina «Dati aperti» e la issue #14). Le condizioni d'uso di ENTSO-E consentono però di usarla «for any purpose whatsoever» citando la fonte. Per chi usa l'applicazione sul proprio computer, senza scopo commerciale e senza pubblicare i risultati, c'è quindi una modalità personale (`pipeline/zonal.py`).
+
+- Si accende con `DC_MONITOR_PERSONAL_DATA=1` e con un token personale in `ENTSOE_API_TOKEN`. Il token si ottiene registrandosi su https://transparency.entsoe.eu e scrivendo a transparency@entsoe.eu con oggetto «RESTful API access»; secondo il centro assistenza arriva entro tre giorni lavorativi.
+- Per ognuna delle sette zone italiane la pipeline legge la produzione effettiva per tipo dell'ultimo anno intero (documento A75), una richiesta per zona. Calcola l'intensità ora per ora con i fattori ISPRA per fonte (Rapporti 430/2026, tabella 1.8, anno 2024): carbone 862,4, gas naturale 370,6, gas derivati 1326,8, prodotti petroliferi 497,2, biomassa 188,8 g CO2/kWh. I rifiuti usano il fattore dei rifiuti non rinnovabili, 1592,5, che sovrastima. Idro, solare, eolico, geotermico e accumuli contano zero emissioni dirette.
+- È l'intensità di ciò che la zona produce, non di ciò che consuma: scambi fra zone e import non sono considerati. Per un data center a carico costante si usa la media semplice delle ore dell'anno.
+- Regioni e zone vengono dal documento del GME sulle zone del mercato elettrico (18 ottobre 2023), in `data_reference/zones_IT.csv`; per Sicilia, Sardegna e Calabria l'abbinamento è dedotto dal nome della zona. I codici EIC vengono dall'elenco ENTSO-E.
+- I valori vanno in `data/personal/zonal_IT.json`, separato dai file pubblici. Non entrano nel riepilogo, nel GeoJSON dei siti, nello ZIP con licenza ODbL né nel pacchetto dei risultati: un test lo controlla. La scheda del sito mostra una riga «Intensità della zona (uso personale)» con l'avvertenza di non pubblicarla. La stima resta quella regionale.
+- Un'istanza pubblica, compreso il sito su GitHub Pages, non deve includere `data/personal/`, e deve impostare `DC_MONITOR_PUBLIC_INSTANCE=1`: con quella variabile l'API non serve i dati personali nemmeno se il file esiste.
+
+Non verificato contro il servizio reale: il formato della risposta segue la documentazione ufficiale di ENTSO-E (collezione Postman e centro assistenza, lette il 23 dicembre 2026). La prima esecuzione con un token vero va trattata come un collaudo.
+
 ## Le ipotesi, tutte in un file
 
 Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vanno sostituite con valori reali dove gli operatori li pubblicano.
@@ -156,6 +169,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Potenza di un sito mappato come punto: 0,1 / 0,5 / 2 MW.
 - Copertura edificata di un campus: 30%.
 - Distanza massima per associare un generatore a un sito: 300 m dal perimetro.
+- Modalità personale: fattori ISPRA 2024 per fonte (carbone 862,4, gas 370,6, gas derivati 1326,8, petroliferi 497,2, biomassa 188,8, rifiuti 1592,5 g CO2/kWh; altre fonti zero), media semplice delle ore, scambi fra zone esclusi.
 - Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, opacità da 40/255 fino a piena da 120 µmol/m², dodici mesi per esecuzione.
 - Tipi di valore dichiarato che fanno da tetto alla stima di un sito: obiettivo di progetto, a regime, autorizzata. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
