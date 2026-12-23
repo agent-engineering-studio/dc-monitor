@@ -32,6 +32,8 @@ function link(url, text) {
       el("li", t("doc.coverage", { v: n(a.campus_coverage * 100, 0) })),
       el("li", t("doc.ci", { v: n(s.carbon_intensity_g_kwh, 0), year: s.carbon_intensity_year })),
     );
+    const rc = s.carbon_intensity_regional;
+    if (rc && rc.performed) $("assumptions").append(el("li", t("doc.ciRegional", { year: rc.reference_year })));
     $("calibration").textContent = s.national_it_mw_reference
       ? t("doc.calibration", { ref: n(s.national_it_mw_reference, 0), raw: n(s.raw_it_mw_from_geometry, 0) })
       : t("doc.calibrationNone");

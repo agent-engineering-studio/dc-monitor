@@ -113,6 +113,19 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         print(f"ATTENZIONE: nessun data center trovato in OSM per {country}: la mappa sarà vuota.")
     ci, ci_year = carbon.carbon_intensity(country, out_dir / "cache")
 
+    # Confini delle regioni: servono all'intensità regionale e agli aggregati per regione (vedi pipeline/boundaries).
+    regions_file = BOUNDARIES / f"regions_{country}.geojson"
+    regions = json.loads(regions_file.read_text(encoding="utf-8")) if regions_file.is_file() else None
+    # Intensità per regione (issue #14, metodo A): nazionale Ember × rapporto regione/Italia dei fattori ISPRA.
+    reg_file = carbon.regional_file(country)
+    ratios = carbon.regional_ratios(reg_file.read_text(encoding="utf-8")) if reg_file and regions else {}
+    site_regions = {s.osm_id: analysis.region_code_of(s.lon, s.lat, regions) for s in sites} if ratios else {}
+    site_ci = carbon.site_intensities(ci, ratios, site_regions)
+    regional_ci = {"performed": bool(site_ci), "sites": len(site_ci), "outside_regions": len(site_regions) - len(site_ci),
+                   "method": "nazionale Ember × fattore ISPRA della regione / fattore ISPRA nazionale",
+                   "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",
+                   "reference_year": 2024, "ratios": ratios} if ratios else {"performed": False}
+
     # Potenze dichiarate (issue #5): solo i dati idonei sostituiscono la stima, gli altri restano con il motivo.
     rows = declared.parse(declared_file.read_text(encoding="utf-8")) if declared_file and declared_file.is_file() else []
     per_site, unmatched = declared.attach({s.osm_id: s.kind for s in sites}, rows, DECLARED["reference_date"],
@@ -139,7 +152,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         # 1. Sentinel-2 prima della stima: un sito smentito non deve ricevere potenza.
         buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=cache, offline=offline)
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
-        features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site)
+        features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site, site_ci=site_ci)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
                                buildings, verify_from, verify_to, rules, top=no2_top, cache=cache, offline=offline)
@@ -169,11 +182,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             {"country": country, "period": {"from": verify_from, "to": verify_to}, "last_month": verification["last_month"],
              "sites": verify.site_charts(cache, features, rules)}, ensure_ascii=False), encoding="utf-8")
     else:
-        features, summary = estimate(sites, ci, a, national_mw, declared=per_site)
+        features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci)
 
-    # Confini per gli aggregati per regione: solo se c'è il file del paese (vedi pipeline/boundaries).
-    regions_file = BOUNDARIES / f"regions_{country}.geojson"
-    regions = json.loads(regions_file.read_text(encoding="utf-8")) if regions_file.is_file() else None
 
     # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
     no2_summary = {"performed": False}
@@ -212,6 +222,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "country": country,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "carbon_intensity_g_kwh": ci, "carbon_intensity_year": ci_year,
+        "carbon_intensity_regional": regional_ci,
         **meta, **summary,
         "verification": verification,
         "no2_layer": no2_summary,
@@ -222,7 +233,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
-                                regions=regions is not None,
+                                regions=regions is not None, regional_ci=regional_ci["performed"],
                                 declared_read_at=dec_read_at if (summary["declared_power"]["sites_used"]
                                                                  or summary["sites_capped"]) else None,
                                 known=coverage.sources_of(known), no2=no2_summary),
@@ -247,7 +258,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     # Cambi rispetto all'esecuzione precedente, mostrati sulla mappa (issue #10).
     summary["changes"] = analysis.changes(previous, features, previous_at)
     report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),
-                              declared=per_site, regions=regions, previous=previous)
+                              declared=per_site, regions=regions, previous=previous, site_ci=site_ci)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
     (out_dir / f"analysis_{country}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     if candidates is not None:
@@ -297,8 +308,9 @@ def declared_read_at(rows: list[dict]) -> str | None:
 
 
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national: dict | None, verification: dict,
-                 osm_input: str = "overpass", regions: bool = False, declared_read_at: str | None = None,
-                 known: list[dict] | None = None, no2: dict | None = None) -> list[dict]:
+                 osm_input: str = "overpass", regions: bool = False, regional_ci: bool = False,
+                 declared_read_at: str | None = None, known: list[dict] | None = None,
+                 no2: dict | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
     if osm_input == "osmium":
@@ -317,6 +329,8 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national
                     "attribution": no2["attribution"], "attribution_en": no2["attribution"]})
     if regions:
         out.append(dict(SOURCES["boundaries"]))
+    if regional_ci:
+        out.append(dict(SOURCES["regional_ci"]))
     if declared_read_at:
         out.append({**SOURCES["declared_power"], "read_at": declared_read_at})
     for k in known or []:      # elenchi di riferimento della copertura (issue #21)

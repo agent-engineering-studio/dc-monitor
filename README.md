@@ -26,11 +26,15 @@ L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `teleco
 
 L'intensità carbonica della rete è il dato annuo per paese di Ember (CC BY 4.0), letto dal dataset energia di Our World in Data su GitHub. Per l'Italia il valore 2025 è 284,78 g CO2/kWh. Data di lettura: quella del download del file, registrata a ogni esecuzione.
 
+Per l'Italia l'intensità si corregge per regione (issue #14), con i fattori di emissione per i consumi elettrici di ISPRA. La fonte è il rapporto «Settore elettrico: emissioni di CO2 e altri impatti», edizione 2026 (Rapporti 430/2026), tabella 2.3, anno 2024. È la colonna con l'import estero ripartito nei due macro-compartimenti, che ISPRA indica come la più realistica. Licenza: «Riproduzione autorizzata citando la fonte». I valori stanno in `data_reference/regional_ci_IT.csv`, letti il 23 dicembre 2026. Il metodo usato si chiama A: un sito riceve l'intensità nazionale Ember dell'anno più recente moltiplicata per il rapporto fra il fattore ISPRA della sua regione e quello italiano. In Lombardia, per esempio, 284,78 × 186,1 / 192,6 = 275,2 g CO2/kWh. Così il livello resta quello dell'ultimo anno, e dalle regioni si prende solo la differenza relativa. Un sito che cade fuori da ogni regione resta alla media nazionale.
+
+Il fattore regionale tiene conto della produzione della regione, degli scambi con le altre regioni e dell'import. Lo fa con il modello che ISPRA stesso chiama «concettuale semplificato», e i valori cambiano molto da un anno all'altro: il Lazio è passato da 330,9 g/kWh nel 2023 a 174,2 nel 2024. Nelle regioni ricche di idroelettrico il fattore è molto basso (Trentino-Alto Adige 29,7, Valle d'Aosta 6,4), perché la produzione locale copre gran parte dei consumi. Il valore resta annuo. Un'intensità per zona di mercato e per ora richiederebbe i dati di produzione per fonte di Terna e ENTSO-E, che oggi non si possono ripubblicare senza un permesso.
+
 Il totale nazionale di potenza IT serve per la calibrazione e va fornito a mano. Per l'Italia l'Osservatorio Data Center del Politecnico di Milano indica 609 MW IT installati nel 2025, valore letto il 12 dicembre 2026.
 
 Le osservazioni satellitari vengono dalla Statistical API di Sentinel Hub sul Copernicus Data Space Ecosystem: NDVI da Sentinel-2 (`sentinel-2-l2a`, pixel di 10 m) e NO2 troposferico da Sentinel-5P (`sentinel-5p-l2`, pixel di circa 3,5 × 5,5 km). Servono credenziali OAuth gratuite.
 
-I confini delle regioni, usati solo per gli aggregati dell'analisi, vengono da Natural Earth, Admin 1 – States, Provinces alla scala 1:10 milioni, versione 5.1.2, di pubblico dominio, letti il 16 dicembre 2026. Per l'Italia le unità sono le 110 province di Natural Earth, ciascuna con il codice ISO della sua regione; il nome della regione viene da `pycountry`. Il file estratto è `pipeline/boundaries/regions_IT.geojson` e si rigenera con `python -m pipeline.boundaries.genera <file Natural Earth> IT`. Alla scala 1:10 milioni la costa e i confini sono approssimati di alcune centinaia di metri: un sito sulla costa o a ridosso di un confine può cadere fuori da ogni regione o in quella vicina.
+I confini delle regioni, usati per l'intensità regionale e per gli aggregati dell'analisi, vengono da Natural Earth, Admin 1 – States, Provinces alla scala 1:10 milioni, versione 5.1.2, di pubblico dominio, letti il 16 dicembre 2026. Per l'Italia le unità sono le 110 province di Natural Earth, ciascuna con il codice ISO della sua regione; il nome della regione viene da `pycountry`. Il file estratto è `pipeline/boundaries/regions_IT.geojson` e si rigenera con `python -m pipeline.boundaries.genera <file Natural Earth> IT`. Alla scala 1:10 milioni la costa e i confini sono approssimati di alcune centinaia di metri: un sito sulla costa o a ridosso di un confine può cadere fuori da ogni regione o in quella vicina.
 
 ## Come viene stimata la potenza di un sito
 
@@ -141,7 +145,7 @@ Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
     609 MW × 0,6 × 1,5 × 8760 h = 4,80 TWh/anno
     4,80 TWh × 284,78 g/kWh    = 1,37 Mt CO2/anno   (forbice 0,73 – 2,19)
 
-Questo numero non dipende da OSM. La ripartizione per sito richiede di eseguire la pipeline.
+Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,36 Mt CO2/anno (forbice 0,72 – 2,17), con i tetti dichiarati e la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
 
 ## Copertura di OpenStreetMap
 

@@ -12,7 +12,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 
 - `pipeline/config.py`: tutte le ipotesi della stima (densità, carico, PUE). Sono scelte dichiarate.
 - `pipeline/osm.py`: lettura Overpass, geometria, rimozione dei doppi conteggi.
-- `pipeline/carbon.py`: intensità carbonica per paese (Ember via Our World in Data).
+- `pipeline/carbon.py`: intensità carbonica per paese (Ember via Our World in Data) e, per l'Italia, corretta per regione con i fattori ISPRA (`data_reference/regional_ci_IT.csv`, issue #14).
 - `pipeline/declared.py` e `data_reference/declared_power.csv`: potenze dichiarate dagli operatori e regole di idoneità.
 - `pipeline/propose_power.py`: proposte di potenza lette da un modello in `data_reference/proposed_power.csv`, mai lette dalla stima.
 - `pipeline/coverage.py` e `data_reference/known_sites.csv`: copertura di OSM rispetto ai data center noti da fonti con licenza compatibile; i candidati non entrano nella stima.
