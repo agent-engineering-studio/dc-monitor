@@ -1,0 +1,60 @@
+# Sito di documentazione, costruito da Zensical (https://zensical.org) con le pagine che
+# scripts/build_pages.py prepara in build/docs: docs/ più README, manifesto e licenza dei dati.
+# Pubblicato su GitHub Pages da .github/workflows/pages.yml, con la mappa in sola lettura sotto mappa/.
+
+[project]
+site_name = "dc-monitor"
+site_description = "Data center italiani su OpenStreetMap, emissioni stimate con la loro forbice, verifica satellitare Copernicus."
+site_url = "https://agentengineering.it/dc-monitor/"
+repo_url = "https://github.com/agent-engineering-studio/dc-monitor"
+repo_name = "agent-engineering-studio/dc-monitor"
+docs_dir = "build/docs"
+site_dir = "site"
+copyright = "Codice MIT · Dati ODbL 1.0 · Contains modified Copernicus Sentinel data · © OpenStreetMap contributors"
+nav = [
+  { "Italiano" = [
+    { "dc-monitor" = "index.md" },
+    { "Documentazione tecnica" = "readme.md" },
+    { "Manifesto" = "manifesto.md" },
+    { "Licenza dei dati" = "licenza-dati.md" },
+  ] },
+  { "English" = [
+    { "dc-monitor" = "en/index.md" },
+    { "Technical documentation" = "en/readme.md" },
+    { "Manifesto" = "en/manifesto.md" },
+    { "Data licence" = "en/licenza-dati.md" },
+  ] },
+]
+
+[project.theme]
+language = "it"
+# Niente caratteri da Google Fonts: il sito non carica nulla da altri domini.
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "blue grey"
+accent = "teal"
+toggle.icon = "lucide/moon"
+toggle.name = "Tema scuro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "blue grey"
+accent = "teal"
+toggle.icon = "lucide/sun"
+toggle.name = "Tema chiaro"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/agent-engineering-studio/dc-monitor"

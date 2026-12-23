@@ -529,6 +529,22 @@ Tried on 16 December 2026 on a clean copy of the repository, with only `.env`:
 - after deleting all runs, `make restore` brought back 1 run and 72 sites, served again by the API;
 - the images contain no `.env` and their history does not contain the password.
 
+## Site on GitHub Pages
+
+The project site is https://agentengineering.it/dc-monitor/ (issue #69). It has two parts, built and published by `.github/workflows/pages.yml` on every push to `main`.
+
+- **Documentation**, built with Zensical (`zensical.toml`, dependency in `requirements-docs.txt`). The landing pages live in `docs/`, in Italian and English. The README, manifesto and data licence are not rewritten: `python -m scripts.build_pages docs` copies them into `build/docs` and points links to other repository files at GitHub.
+- **Read-only map**, under `/dc-monitor/mappa/`. It is the `web/` pages plus the API responses saved as files. `python -m scripts.build_pages map` asks the real API, in memory, for every response on the snapshot data: the figures are the pipeline's, with no second piece of code copying them. The static page carries `<meta name="dc-monitor-static">` and reads the files instead of the API (`web/api.js`). The Content-Security-Policy, which Pages cannot send as a header, sits in a `<meta>`.
+
+The map data is the snapshot in `pages/data/`: sites, summary, analysis and the Copernicus series behind the site card charts for Italy, with read dates in the summary. The results package is not published (decision of 23 December 2026, above): the script skips it even if it is in the folder. The workflow calls neither Overpass nor Copernicus and holds no credentials. To refresh it, run the pipeline with the check and copy the files:
+
+    python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to YYYY-MM-01
+    cp /tmp/dc/{sites,summary,analysis,observations,candidates}_IT.* pages/data/
+
+The background is an extract of Italy up to zoom 10 (about 116 MB), cut from the `make tiles` file with `pmtiles extract --maxzoom=10` and published as an asset of the `basemap-20261212-z10` release. The 585 MB file does not fit on Pages. Beyond zoom 10 the map enlarges the same tiles, with less detail.
+
+The static version has no run history, which needs PostGIS, and no report until a person approves it. The page treats them as missing, as it does without a database.
+
 ## State of the checks
 
 Verified with automated tests on geometries and series of known value: area calculation, reassembly of multipolygons, removal of double counting, emissions arithmetic, calibration, check-status rules, zeroing of refuted sites, API and security headers. The page was checked in a browser on synthetic data, on desktop and mobile, including the fact that names taken from OSM cannot inject HTML.

@@ -5,6 +5,7 @@
    Nemmeno i testi: stanno in i18n/it.json e i18n/en.json (vedi i18n.js). */
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
+import { api, asset } from "./api.js";
 
 (function () {
   "use strict";
@@ -73,7 +74,6 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 
   let protocolAdded = false;
   function basemapStyle(cfg) {
-    const origin = window.location.origin;
     if (cfg.basemap === "pmtiles") {
       if (!protocolAdded) {
         const protocol = new window.pmtiles.Protocol();
@@ -82,11 +82,11 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       }
       return {
         version: 8,
-        glyphs: origin + "/vendor/basemaps/fonts/{fontstack}/{range}.pbf",
-        sprite: origin + "/vendor/basemaps/sprites/grayscale",
+        glyphs: asset("vendor/basemaps/fonts/") + "{fontstack}/{range}.pbf",
+        sprite: asset("vendor/basemaps/sprites/grayscale"),
         sources: {
           protomaps: {
-            type: "vector", url: "pmtiles://" + origin + cfg.pmtiles_url,
+            type: "vector", url: "pmtiles://" + asset(cfg.pmtiles_url),
             attribution: '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> ' + OSM_ATTR,
           },
         },
@@ -180,7 +180,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   // ---------- livello NO2 (issue #7) ----------
   // Immagini mensili scritte dalla pipeline e servite dalla nostra API: il browser non parla con Copernicus.
   let no2 = null;   // indice del paese caricato, oppure null
-  const no2Url = (m) => "/api/countries/" + encodeURIComponent(no2.country) + "/no2/" + encodeURIComponent(m) + ".png";
+  const no2Url = (m) => api("/api/countries/" + encodeURIComponent(no2.country) + "/no2/" + encodeURIComponent(m) + ".png");
 
   function hideNo2() {
     if (map && map.getLayer("no2")) map.removeLayer("no2");
@@ -748,7 +748,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     let rows = null;
     if (!historyOff) {
       try {
-        const r = await fetch("/api/sites/" + encodeURIComponent(id) + "/history");
+        const r = await fetch(api("/api/sites/" + encodeURIComponent(id) + "/history"));
         if (r.ok) rows = await r.json();
         // 404 per un sito sconosciuto è normale; 404 per archivio assente vale per tutti i siti
         else if (r.status === 404) historyOff = (await r.json().catch(() => ({}))).detail !== "Sito sconosciuto";
@@ -1121,7 +1121,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       li.append(el("span", "."));
       ul.append(li);
     });
-    $("download").href = "/api/countries/" + encodeURIComponent(s.country) + "/download";
+    $("download").href = api("/api/countries/" + encodeURIComponent(s.country) + "/download", ".zip");
   }
 
   // Stati della pagina: "loading", "empty", "error", oppure null quando i dati sono mostrati.
@@ -1141,7 +1141,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
   }
 
   async function getJson(url) {
-    const r = await fetch(url);
+    const r = await fetch(api(url));
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   }

@@ -1,0 +1,61 @@
+# Sito GitHub Pages (issue #69): documentazione Zensical e mappa in sola lettura sotto mappa/.
+# I dati vengono dall'istantanea in pages/data/, mai da Overpass o da Copernicus: nessuna credenziale.
+# Lo sfondo della mappa è un asset della release BASEMAP_TAG (Italia fino allo zoom 10, ~116 MB).
+# Serve, una volta: Settings → Pages → Source: "GitHub Actions".
+name: pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["docs/**", "pages/**", "web/**", "api/**", "scripts/build_pages.py", "zensical.toml",
+            "requirements-docs.txt", "README*.md", "MANIFESTO*.md", "LICENZA_DATI*.md", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASEMAP_TAG: basemap-20261212-z10
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-docs.txt httpx==0.29.0
+      - name: Documentazione
+        run: |
+          python -m scripts.build_pages docs --out build/docs
+          zensical build --clean --strict
+      - name: Sfondo della mappa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$BASEMAP_TAG" --pattern basemap.pmtiles --dir build/tiles
+      - name: Mappa in sola lettura
+        run: python -m scripts.build_pages map --data pages/data --out site/mappa --tiles build/tiles/basemap.pmtiles
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

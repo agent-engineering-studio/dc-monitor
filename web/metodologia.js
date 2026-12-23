@@ -1,6 +1,7 @@
 /* Riempie la pagina di metodologia (italiana o inglese) con i valori del riepilogo. Tutto entra come testo.
    La lingua è quella della pagina (<html lang>); i testi vengono da i18n/it.json e i18n/en.json. */
 import { locale, setLang, t } from "./i18n.js";
+import { api } from "./api.js";
 
 const $ = (id) => document.getElementById(id);
 const lang = document.documentElement.lang === "en" ? "en" : "it";
@@ -20,7 +21,7 @@ function link(url, text) {
   const params = new URLSearchParams(location.search);
   const country = (params.get("paese") || params.get("country") || "IT").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
   try {
-    const res = await fetch("/api/countries/" + country + "/summary");
+    const res = await fetch(api("/api/countries/" + country + "/summary"));
     if (!res.ok) throw new Error("HTTP " + res.status);
     const s = await res.json();
     const a = s.assumptions;
@@ -49,7 +50,7 @@ function link(url, text) {
       li.append(el("span", "."));
       ul.append(li);
     });
-    $("download").href = "/api/countries/" + country + "/download";
+    $("download").href = api("/api/countries/" + country + "/download", ".zip");
     $("updated").textContent = t("doc.updated", { date: day(s.generated_at), country });
   } catch (e) {
     $("assumptions").replaceChildren(el("li", t("doc.noValues")));

@@ -1,0 +1,182 @@
+"""Sito GitHub Pages di dc-monitor (issue #69): documentazione e mappa in sola lettura.
+
+    python -m scripts.build_pages docs --out build/docs                     # pagine per Zensical
+    python -m scripts.build_pages map --data pages/data --out site/mappa \\
+        --tiles basemap.pmtiles                                             # mappa statica
+
+La mappa statica sono le pagine di web/ più le risposte dell'API salvate come file. Le risposte si chiedono
+all'API vera, in memoria (TestClient), sui dati dell'istantanea: i numeri restano quelli calcolati dalla
+pipeline, senza un secondo codice che li ricopi. Nessuna chiamata di rete.
+
+La documentazione non si riscrive: README, manifesto e licenza dei dati si copiano dalla radice del
+repository, con i collegamenti fra loro adattati al sito e quelli verso altri file portati su GitHub.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import posixpath
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO = "https://github.com/agent-engineering-studio/dc-monitor"
+
+# Documenti della radice e dove vanno nel sito; le pagine scritte apposta stanno in docs/.
+DOCS = {
+    "README.md": "readme.md",
+    "README.en.md": "en/readme.md",
+    "MANIFESTO.md": "manifesto.md",
+    "MANIFESTO.en.md": "en/manifesto.md",
+    "LICENZA_DATI.md": "licenza-dati.md",
+    "LICENZA_DATI.en.md": "en/licenza-dati.md",
+}
+
+# La stessa politica dell'API in modalità pmtiles (api.main.content_security_policy), come <meta> perché
+# GitHub Pages non permette intestazioni proprie. frame-ancestors in un <meta> non vale e si omette.
+STATIC_CSP = ("default-src 'self'; script-src 'self'; worker-src 'self'; img-src 'self' data: blob:; "
+              "connect-src 'self'; style-src 'self' 'unsafe-inline'")
+
+_LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+# --- funzioni pure ---------------------------------------------------------------------------------------------
+
+def static_path(url: str, ext: str | None = None) -> str:
+    """Percorso del file che sostituisce una risposta dell'API, come lo calcola web/api.js.
+
+    "/api/countries/IT/summary" -> "api/countries/IT/summary.json"; "?lang=en" entra nel nome
+    ("report.en.json"); un indirizzo con estensione (".png") la tiene; ext la impone (".zip").
+    """
+    path, _, query = url.partition("?")
+    lang = dict(p.split("=", 1) for p in query.split("&") if "=" in p).get("lang")
+    last = path.rsplit("/", 1)[-1]
+    suffix = ext if ext is not None else ("" if "." in last else ".json")
+    return path.lstrip("/") + (f".{lang}" if lang else "") + suffix
+
+
+def static_head(html: str) -> str:
+    """Segna la pagina come statica e le dà la Content-Security-Policy, subito dopo <meta charset>."""
+    tags = ('\n  <meta name="dc-monitor-static" content="github-pages">'
+            f'\n  <meta http-equiv="Content-Security-Policy" content="{STATIC_CSP}">')
+    marker = '<meta charset="utf-8">'
+    if marker not in html:
+        raise ValueError("pagina senza <meta charset=\"utf-8\">: non so dove aggiungere i meta")
+    return html.replace(marker, marker + tags, 1)
+
+
+def rewrite_links(text: str, source: str, dest: str) -> str:
+    """Collegamenti relativi di un documento della radice, riportati al sito.
+
+    Un documento elencato in DOCS diventa il percorso relativo alla sua pagina; un altro file del repository
+    diventa il suo indirizzo su GitHub; indirizzi assoluti e ancore restano come sono.
+    """
+    def fix(m: re.Match) -> str:
+        target = m.group(1)
+        if re.match(r"^[a-z]+:|^#|^/", target):
+            return m.group(0)
+        file, _, anchor = target.partition("#")
+        file = posixpath.normpath(posixpath.join(posixpath.dirname(source), file))
+        if file in DOCS:
+            new = posixpath.relpath(DOCS[file], posixpath.dirname(dest) or ".")
+        else:
+            new = f"{REPO}/blob/main/{file}"
+        return f"]({new}{'#' + anchor if anchor else ''})"
+    return _LINK.sub(fix, text)
+
+
+# --- costruzione -----------------------------------------------------------------------------------------------
+
+def build_docs(out: Path, root: Path = ROOT) -> list[str]:
+    """Pagine per Zensical: docs/ più i documenti della radice con i collegamenti adattati."""
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(root / "docs", out)
+    for src, dest in DOCS.items():
+        text = (root / src).read_text(encoding="utf-8")
+        (out / dest).parent.mkdir(parents=True, exist_ok=True)
+        (out / dest).write_text(rewrite_links(text, src, dest), encoding="utf-8")
+    return sorted(str(p.relative_to(out)) for p in out.rglob("*.md"))
+
+
+def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROOT) -> list[str]:
+    """Pagine di web/ e risposte dell'API salvate come file. Restituisce i file di dati scritti."""
+    os.environ.pop("DC_MONITOR_DATABASE_URL", None)       # l'istantanea viene dai file, mai da una base di dati
+    from fastapi.testclient import TestClient
+
+    from api import main as api_main
+
+    api_main.DATA, api_main.TILES = data, data / "tiles"
+    api_main.AUTOLOAD, api_main.BASEMAP, api_main.RATE_LIMIT = "", "pmtiles", 0
+
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(root / "web", out)
+    for page in out.glob("*.html"):
+        page.write_text(static_head(page.read_text(encoding="utf-8")), encoding="utf-8")
+
+    written: list[str] = []
+
+    def save(client, url: str, ext: str | None = None, required: bool = True) -> object | None:
+        r = client.get(url)
+        if r.status_code == 404 and not required:
+            return None
+        r.raise_for_status()
+        path = out / static_path(url, ext)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(r.content)
+        written.append(static_path(url, ext))
+        return r.json() if path.suffix == ".json" else None
+
+    with TestClient(api_main.app) as c:
+        save(c, "/api/config")
+        (out / "api" / "status.json").write_text(json.dumps({"state": "pronto", "country": None, "message": ""}))
+        written.append("api/status.json")
+        countries = save(c, "/api/countries")
+        if not countries:
+            raise SystemExit(f"nessun paese in {data}: manca summary_XX.json")
+        save(c, "/api/world/summary", required=False)
+        save(c, "/api/world/sites", required=False)
+        for cc in countries:
+            base = f"/api/countries/{cc}"
+            sites = save(c, base + "/sites")
+            save(c, base + "/summary")
+            save(c, base + "/analysis", required=False)
+            # il pacchetto dei risultati non si pubblica (decisione del 23/12/2026, #72): resta d'uso locale
+            save(c, base + "/download", ext=".zip")
+            for lang in ("it", "en"):
+                save(c, f"{base}/report?lang={lang}", required=False)
+            if (data / f"observations_{cc}.json").is_file():
+                for f in sites["features"]:
+                    save(c, f"{base}/sites/{f['properties']['id']}/observations")
+            no2 = save(c, base + "/no2", required=False)
+            for m in (no2 or {}).get("months", []):
+                save(c, f"{base}/no2/{m['month']}.png")
+
+    if tiles is not None:
+        (out / "tiles").mkdir(exist_ok=True)
+        shutil.copyfile(tiles, out / "tiles" / api_main.PMTILES_FILE)
+    return written
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Sito GitHub Pages di dc-monitor (issue #69)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    d = sub.add_parser("docs", help="pagine della documentazione per Zensical")
+    d.add_argument("--out", type=Path, default=ROOT / "build" / "docs")
+    m = sub.add_parser("map", help="mappa in sola lettura dai dati di un'istantanea")
+    m.add_argument("--data", type=Path, default=ROOT / "pages" / "data")
+    m.add_argument("--out", type=Path, default=ROOT / "site" / "mappa")
+    m.add_argument("--tiles", type=Path, help="file PMTiles dello sfondo; senza, la mappa resta senza sfondo")
+    a = ap.parse_args()
+    if a.cmd == "docs":
+        print("\n".join(build_docs(a.out)))
+    else:
+        files = build_map(a.data, a.out, a.tiles)
+        print(f"{len(files)} file di dati in {a.out}")
+
+
+if __name__ == "__main__":
+    main()

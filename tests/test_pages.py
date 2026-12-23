@@ -1,0 +1,109 @@
+"""Sito GitHub Pages (issue #69): percorsi dei file statici, documenti copiati, mappa costruita dall'API."""
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from scripts import build_pages as bp
+
+FIXTURES = Path(__file__).parent / "fixtures"
+WEB = Path(__file__).parent.parent / "web"
+
+
+@pytest.mark.parametrize(("url", "ext", "expected"), [
+    ("/api/countries/IT/summary", None, "api/countries/IT/summary.json"),
+    ("/api/countries", None, "api/countries.json"),
+    ("/api/countries/IT/report?lang=en", None, "api/countries/IT/report.en.json"),
+    ("/api/countries/IT/no2/2026-11.png", None, "api/countries/IT/no2/2026-11.png"),
+    ("/api/countries/IT/download", ".zip", "api/countries/IT/download.zip"),
+    ("/api/sites/w945724439/history", None, "api/sites/w945724439/history.json"),
+])
+def test_static_path(url, ext, expected):
+    assert bp.static_path(url, ext) == expected
+
+
+def test_static_path_matches_page_helper():
+    """La regola sta anche in web/api.js: le due versioni devono restare uguali."""
+    js = (WEB / "api.js").read_text(encoding="utf-8")
+    assert 'last.includes(".") ? "" : ".json"' in js
+    assert '"." + lang' in js
+    assert 'replace(/^\\//, "")' in js
+
+
+def test_static_head_marks_page_and_sets_policy():
+    html = bp.static_head('<head>\n  <meta charset="utf-8">\n</head>')
+    assert '<meta name="dc-monitor-static"' in html
+    assert "default-src 'self'" in html and "connect-src 'self'" in html
+    assert "frame-ancestors" not in html                       # in un <meta> non vale
+    with pytest.raises(ValueError):
+        bp.static_head("<head></head>")
+
+
+@pytest.mark.parametrize(("text", "source", "dest", "expected"), [
+    ("[EN](README.en.md)", "README.md", "readme.md", "[EN](en/readme.md)"),
+    ("[IT](README.md)", "README.en.md", "en/readme.md", "[IT](../readme.md)"),
+    ("[m](MANIFESTO.md#gli-impegni)", "README.md", "readme.md", "[m](manifesto.md#gli-impegni)"),
+    ("[f](pipeline/config.py)", "README.md", "readme.md",
+     "[f](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/config.py)"),
+    ("[r](https://example.org/x.md) [a](#sopra)", "README.md", "readme.md", "[r](https://example.org/x.md) [a](#sopra)"),
+])
+def test_rewrite_links(text, source, dest, expected):
+    assert bp.rewrite_links(text, source, dest) == expected
+
+
+def test_docs_keep_no_link_to_repository_files(tmp_path):
+    pages = bp.build_docs(tmp_path / "docs")
+    assert {"index.md", "en/index.md", "readme.md", "en/readme.md", "manifesto.md", "licenza-dati.md"} <= set(pages)
+    for page in pages:
+        text = (tmp_path / "docs" / page).read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)\s]+)\)", text):
+            assert target.startswith(("http", "#")) or target.split("#")[0].endswith(".md"), (page, target)
+
+
+def test_docs_never_claim_that_satellites_confirm_emissions():
+    for page in (Path(__file__).parent.parent / "docs").rglob("*.md"):
+        text = page.read_text(encoding="utf-8").lower()
+        assert not re.search(r"satellit\w* (conferma|misura) le emissioni|satellite (confirms|measures) the emissions", text)
+
+
+@pytest.fixture
+def snapshot(tmp_path, monkeypatch):
+    from pipeline import carbon
+    from pipeline import run as run_mod
+
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    data = tmp_path / "data"
+    run_mod.run("IT", 609, data, overpass_json=FIXTURES / "overpass_IT_2026-12-13.json")
+    return data
+
+
+def test_map_is_built_from_api_responses(snapshot, tmp_path):
+    out = tmp_path / "mappa"
+    tiles = tmp_path / "t.pmtiles"
+    tiles.write_bytes(b"PMTiles")
+    (snapshot / "verification_IT.json").write_text("{}")         # presente in locale, mai pubblicato (#72)
+    files = bp.build_map(snapshot, out, tiles)
+
+    assert json.loads((out / "api/countries.json").read_text()) == ["IT"]
+    assert json.loads((out / "api/config.json").read_text())["basemap"] == "pmtiles"
+    assert json.loads((out / "api/status.json").read_text())["state"] == "pronto"
+    summary = json.loads((out / "api/countries/IT/summary.json").read_text())
+    assert summary == json.loads((snapshot / "summary_IT.json").read_text())
+    assert (out / "api/countries/IT/download.zip").read_bytes()[:2] == b"PK"
+    assert (out / "tiles/basemap.pmtiles").read_bytes() == b"PMTiles"
+    assert "api/countries/IT/sites.json" in files
+    # senza verifica, niente osservazioni né report: la pagina li tratta come assenti
+    assert not (out / "api/countries/IT/sites").exists()
+    assert not (out / "api/countries/IT/verification.json").exists()
+    for page in ("index.html", "metodologia.html", "methodology.html", "report.html"):
+        assert 'name="dc-monitor-static"' in (out / page).read_text(encoding="utf-8")
+    assert 'name="dc-monitor-static"' not in (WEB / "index.html").read_text(encoding="utf-8")
+
+
+def test_pages_ask_the_api_only_through_the_helper():
+    """Una chiamata diretta a /api/... non funzionerebbe sul sito statico."""
+    for js in WEB.glob("*.js"):
+        text = js.read_text(encoding="utf-8")
+        assert not re.search(r'fetch\("/api', text), js.name
+        assert not re.search(r'\.href = "/api', text), js.name

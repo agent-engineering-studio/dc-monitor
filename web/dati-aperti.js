@@ -1,6 +1,7 @@
 /* Pagina «Dati aperti» (issue #66): una riga sullo stato attuale della mappa, letta dal riepilogo dell'API.
    Tutto entra come testo; se l'API non risponde la riga resta vuota e la pagina resta leggibile. */
 import { locale, setLang, t } from "./i18n.js";
+import { api } from "./api.js";
 
 const lang = document.documentElement.lang === "en" ? "en" : "it";
 
@@ -8,7 +9,7 @@ const lang = document.documentElement.lang === "en" ? "en" : "it";
   try { await setLang(lang, { remember: false }); } catch (e) { return; }
   const box = document.getElementById("live-status");
   try {
-    const r = await fetch("/api/countries/IT/summary");
+    const r = await fetch(api("/api/countries/IT/summary"));
     if (!r.ok) return;
     const s = await r.json();
     const day = (d) => new Date(d).toLocaleDateString(locale());
