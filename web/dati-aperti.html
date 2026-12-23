@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dati aperti · Data center e emissioni</title>
+  <meta name="description" content="Quali dati pubblici servono per monitorare il consumo di energia dei data center in Italia, quali mancano, a chi chiederli e come contribuire su OpenStreetMap.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="en" href="open-data.html">
+</head>
+<body class="doc">
+  <main class="article">
+    <p class="doc-langs"><a href="./?lang=it">← Torna alla mappa</a> <a href="open-data.html" hreflang="en" lang="en">Read in English</a></p>
+    <p class="kicker">Civic hacking · dati aperti</p>
+    <h1>Quanta energia consumano i data center? Nessuno lo pubblica. Proviamo a scoprirlo insieme.</h1>
+    <p class="lead">I data center sono infrastrutture pubbliche di fatto: usano la rete elettrica di tutti, occupano suolo e richiedono autorizzazioni. Eppure in Italia non esiste un elenco pubblico dei siti, della loro potenza o dei loro consumi. Questo sito <b>stima</b> quei consumi e le emissioni con soli dati aperti, e dichiara ogni ipotesi. Questa pagina dice che cosa si sa, che cosa manca, chi ha i dati che mancano e come chiunque può aiutare.</p>
+
+    <h2>L'obiettivo</h2>
+    <p>Monitorare nel tempo l'energia elettrica che i data center italiani consumano e le emissioni che ne derivano. Una stima sostituita da dati veri, sito per sito, ogni volta che un dato vero diventa pubblico. Tutto il lavoro è aperto: il codice ha licenza MIT, i dati pubblicati hanno licenza ODbL 1.0, ogni numero porta la sua fonte e la sua forbice.</p>
+    <p id="live-status" class="muted"></p>
+
+    <h2>Le fonti che usiamo, e il loro stato</h2>
+    <ul>
+      <li><b>OpenStreetMap</b>: dove sono i data center e quanto sono grandi. Licenza ODbL 1.0. È la base di tutto, ed è incompleta: molti siti mancano o sono mappati come capannoni generici. <em>Stato: in uso, si migliora con il contributo di chiunque (vedi sotto).</em></li>
+      <li><b>Politecnico di Milano, Osservatorio Data Center</b>: la potenza IT installata in Italia, 609 MW nel 2025, usata per calibrare il totale. <em>Stato: in uso; è un solo numero nazionale, non dice dove sia la potenza.</em></li>
+      <li><b>Ember</b> (tramite Our World in Data): l'intensità carbonica media annua della rete italiana. Licenza CC BY 4.0. <em>Stato: in uso.</em></li>
+      <li><b>ISPRA</b>, <a href="https://emissioni.sina.isprambiente.it/emissioni-co2-settore-elettrico/" target="_blank" rel="noopener">Settore elettrico: emissioni di CO₂</a>, edizione 2026: i fattori di emissione per i consumi elettrici di ogni regione. Riproduzione autorizzata citando la fonte. <em>Stato: in uso per correggere l'intensità per regione; è annuale e si basa su un modello semplificato degli scambi fra regioni.</em></li>
+      <li><b>Copernicus Sentinel-2 e Sentinel-5P</b>: controllano se dove la mappa indica un data center c'è davvero una superficie costruita, e come cambia l'NO₂ nell'aria attorno. I dati sono «free, full and open» e si possono ridistribuire con l'attribuzione «Contains modified Copernicus Sentinel data». <em>Stato: in uso come verifica; il satellite non vede le emissioni di un data center alimentato dalla rete, e non le misura.</em></li>
+      <li><b>Wikidata</b>: un elenco di data center noti, per capire quanti mancano in OpenStreetMap. Licenza CC0. <em>Stato: in uso; l'elenco italiano è molto breve.</em></li>
+      <li><b>Dichiarazioni degli operatori</b>: la potenza IT di un sito detta in un comunicato o in un documento pubblico. <em>Stato: in uso quando c'è una fonte citabile con perimetro e data; oggi un solo valore, ed è un obiettivo di progetto.</em></li>
+    </ul>
+
+    <h2>Che cosa manca</h2>
+    <p>Ogni lacuna qui sotto rende la stima più larga di quanto dovrebbe essere. Per ognuna: chi ha il dato e come dovrebbe essere pubblicato.</p>
+
+    <h3>1. Potenza e consumo di ogni data center</h3>
+    <p><b>Il dato esiste, e la legge chiede già di pubblicarlo.</b> La direttiva europea sull'efficienza energetica (<a href="https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32023L1791" target="_blank" rel="noopener">direttiva (UE) 2023/1791</a>, articolo 12 e allegato VII) impone ai data center con almeno 500 kW di potenza IT installata di rendere pubbliche ogni anno: nome del centro, titolare e gestore, data di entrata in funzione, comune, superficie, potenza installata, e le prestazioni dell'ultimo anno, fra cui il consumo di energia e l'uso di energia rinnovabile. In Italia l'obbligo è nell'<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16" target="_blank" rel="noopener">articolo 16 del decreto-legge 16 settembre 2024, n. 131</a>, con l'aggiornamento entro il 15 maggio di ogni anno. Secondo le <a href="https://mase.gov.it/sites/default/files/Archivio_Energia/Efficienza_Energetica/faq_datacenter.pdf" target="_blank" rel="noopener">indicazioni del Ministero dell'ambiente e della sicurezza energetica</a>, i gestori pubblicano queste informazioni «in apposita sezione del proprio sito internet». Restano escluse le informazioni coperte da segreto commerciale e i centri per la difesa e la protezione civile.</p>
+    <p>Gli stessi dati vanno anche in una banca dati europea. Lì però sono pubblici solo in forma aggregata, per Stato e per Unione: il <a href="https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32024R1364" target="_blank" rel="noopener">regolamento delegato (UE) 2024/1364</a> tiene riservati i dati dei singoli siti. Il totale italiano compare nel <a href="https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en" target="_blank" rel="noopener">quadro aggregato della Commissione</a>.</p>
+    <p><b>Che cosa chiediamo.</b></p>
+    <ul>
+      <li>Ai <b>gestori</b>: pubblicare le informazioni dell'articolo 16 in una pagina stabile e trovabile, con l'identificativo del sito (meglio se anche quello di OpenStreetMap), la potenza IT installata con la data di riferimento, il consumo annuo in MWh e il perimetro a cui si riferiscono.</li>
+      <li>Al <b>Ministero dell'ambiente e della sicurezza energetica</b>, che valida i caricamenti nella banca dati europea: pubblicare l'elenco dei siti soggetti all'obbligo e i link alle pagine dei gestori, in un unico file aperto.</li>
+      <li>Alla <b>Commissione europea</b>: pubblicare almeno potenza e consumo per sito, o per regione, invece del solo totale nazionale.</li>
+    </ul>
+    <p><b>Come aiutare subito.</b> Se trovi la pagina in cui un gestore pubblica i dati dell'articolo 16, <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">segnalala</a> con il link. Una potenza installata con fonte, perimetro e data sostituisce la stima di quel sito, con la fonte citata accanto.</p>
+
+    <h3>2. L'intensità carbonica per zona e per ora</h3>
+    <p>Oggi usiamo una media annua, corretta per regione. L'elettricità di un data center a Milano alle tre di notte non ha la stessa CO₂ di quella a Palermo a mezzogiorno. Per calcolarla servono la produzione elettrica per fonte, per zona di mercato e per ora. <b>Il dato esiste</b>: lo pubblica Terna sulla <a href="https://transparency.entsoe.eu" target="_blank" rel="noopener">piattaforma di trasparenza ENTSO-E</a>. <b>Ma non si può ripubblicare</b>. ENTSO-E rende libera con licenza CC BY 4.0 solo una parte dei dati, e la produzione per fonte non c'è; per il resto chiede il consenso del titolare, cioè Terna per l'Italia. Le note legali del sito di Terna autorizzano la riproduzione solo per uso personale e non commerciale.</p>
+    <p><b>Che cosa chiediamo.</b> A <b>Terna</b>: pubblicare la produzione per fonte e per zona di mercato con una licenza aperta (CC BY 4.0), come ENTSO-E fa già per una parte dei dati della piattaforma. A <b>ENTSO-E</b>: aggiungere la produzione effettiva per fonte (articolo 16 del regolamento UE 543/2013) all'elenco dei dati riutilizzabili liberamente.</p>
+
+    <h3>3. Generatori e generazione in loco</h3>
+    <p>Gruppi elettrogeni e impianti di cogenerazione producono emissioni dirette che la stima da rete non conta. OpenStreetMap ne mostra pochi. Le autorizzazioni (autorizzazione unica ambientale, autorizzazione integrata ambientale, permessi alle emissioni in atmosfera) sono atti pubblici, ma sparsi fra Regioni, Province e Comuni, spesso in PDF non ricercabili.</p>
+    <p><b>Che cosa chiediamo.</b> Alle <b>Regioni</b>: un elenco aperto degli impianti di generazione autorizzati presso i data center, con potenza termica, combustibile e ore di funzionamento autorizzate.</p>
+
+    <h3>4. Un elenco ufficiale dei data center</h3>
+    <p>Non esiste un registro pubblico dei data center italiani con posizione, gestore e potenza. Ogni stima, questa compresa, parte da elenchi parziali.</p>
+    <p><b>Che cosa chiediamo.</b> Che l'elenco dei siti soggetti all'articolo 16 sia pubblicato come dato aperto, con coordinate e gestore: è il registro minimo da cui partire.</p>
+
+    <h2>Come dovrebbero essere fatti i dati</h2>
+    <p>Un dato pubblico è utile solo se si può trovare, leggere da un programma e riusare. Per ogni data center chiediamo:</p>
+    <ul>
+      <li>un identificativo stabile, la posizione (coordinate o perimetro) e il gestore;</li>
+      <li>la potenza IT installata in kW o MW, con la data di riferimento e il perimetro (un edificio, una fase, l'intero campus);</li>
+      <li>il consumo elettrico annuo in MWh, misurato al contatore, e il PUE;</li>
+      <li>la quota di energia rinnovabile e come è ottenuta (produzione propria, contratti di acquisto, garanzie d'origine);</li>
+      <li>i generatori sul posto: potenza, combustibile, ore di funzionamento nell'anno;</li>
+      <li>un formato aperto (CSV o JSON) con una licenza aperta (CC BY 4.0, CC0 o ODbL), un indirizzo stabile e un aggiornamento annuale.</li>
+    </ul>
+    <p>Potenza e consumo di un edificio non sono dati personali, e per i siti sopra i 500 kW sono già soggetti a pubblicazione per legge.</p>
+
+    <h2>Come chiedere i dati alle pubbliche amministrazioni</h2>
+    <p>Chiunque, senza dover essere titolare di un interesse, può chiedere a una pubblica amministrazione i dati e i documenti che detiene, con l'<b>accesso civico generalizzato</b> (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5" target="_blank" rel="noopener">decreto legislativo 33/2013, articolo 5</a>). L'amministrazione può negare l'accesso per i limiti dell'articolo 5-bis, fra cui gli interessi economici e commerciali. Alla Commissione europea si scrive con il <a href="https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32001R1049" target="_blank" rel="noopener">regolamento (CE) 1049/2001</a>, che non chiede di motivare la domanda. I dati dei singoli siti nella banca dati europea sono però riservati per regola.</p>
+    <p>Un esempio di richiesta di accesso civico al Ministero dell'ambiente e della sicurezza energetica:</p>
+    <blockquote class="request">Ai sensi dell'articolo 5, comma 2, del decreto legislativo 33/2013, chiedo l'elenco dei centri dati che hanno comunicato le informazioni di cui all'articolo 16 del decreto-legge 131/2024, con denominazione, gestore, comune e indirizzo della pagina internet in cui ciascun gestore le pubblica, per gli anni 2024 e 2025, in formato aperto.</blockquote>
+    <p>Se fai una richiesta, <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">raccontala</a>: risposte e dinieghi sono informazioni utili a tutti.</p>
+
+    <h2>Aggiungere o correggere un data center su OpenStreetMap</h2>
+    <p>La mappa di questo sito si costruisce su OpenStreetMap: ogni data center che aggiungi lì entra qui alla successiva elaborazione, e resta a disposizione di chiunque altro. Bastano un account gratuito e dieci minuti.</p>
+    <ol>
+      <li>Crea un account su <a href="https://www.openstreetmap.org/user/new" target="_blank" rel="noopener">openstreetmap.org</a>.</li>
+      <li>Cerca il luogo e premi <b>Modifica</b>: si apre l'editor iD nel browser. La prima volta propone una breve guida, vale la pena seguirla.</li>
+      <li>Se l'edificio è già disegnato, selezionalo. Altrimenti disegnalo come area, seguendo il contorno del tetto sulle immagini aeree dell'editor.</li>
+      <li>Aggiungi i tag. Per un edificio: <code>building=data_center</code>. Per il perimetro di un campus con più edifici: un'area con <code>landuse=industrial</code> e <code>industrial=data_centre</code>. In entrambi i casi puoi usare anche <code>telecom=data_center</code>, che questo sito legge allo stesso modo.</li>
+      <li>Aggiungi <code>name</code> e <code>operator</code> se sono indicati sul posto o in una fonte pubblica, e <code>building:levels</code> con il numero di piani: la stima moltiplica la superficie per i piani, e un dato in più la rende meno incerta.</li>
+      <li>Se vedi un gruppo elettrogeno o un impianto, mappalo con <code>power=generator</code> e il tag <code>generator:source</code> (per esempio <code>diesel</code> o <code>gas</code>): la scheda del sito lo segnala.</li>
+      <li>Salva con un commento che dica che cosa hai fatto, per esempio «Aggiunto data center di … da immagini aeree».</li>
+    </ol>
+    <p>Due regole di OpenStreetMap da rispettare: non copiare da Google Maps o da altre mappe protette, e non inventare. Si mappa ciò che si vede sulle immagini consentite dall'editor, ciò che si conosce di persona o ciò che dice una fonte aperta. Il nome di un gestore va messo solo se è scritto sul posto o in un documento pubblico. Le regole complete sono sulla <a href="https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center" target="_blank" rel="noopener">pagina del wiki di OpenStreetMap sui data center</a>.</p>
+    <p>Un sito che risulta data center ma non lo è si corregge nello stesso modo, togliendo il tag. Un errore di questo sito, invece, si <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">segnala qui</a>.</p>
+
+    <h2>Altri modi di partecipare</h2>
+    <ul>
+      <li>Trova un documento pubblico in cui un gestore dichiara la potenza IT installata di un sito, con data e perimetro, e segnalalo.</li>
+      <li>Rileggi le stime della tua zona sulla mappa: chi conosce un luogo vede subito un errore.</li>
+      <li>Il codice è aperto: chi programma può proporre miglioramenti su <a href="https://github.com/agent-engineering-studio/dc-monitor" target="_blank" rel="noopener">GitHub</a>.</li>
+      <li>Fai circolare questa pagina: la trasparenza cresce quando più persone chiedono gli stessi dati.</li>
+    </ul>
+
+    <p class="muted">Norme e fonti citate in questa pagina lette il 23 dicembre 2026. Il metodo completo è nella pagina di <a href="metodologia.html">metodologia</a>.</p>
+  </main>
+  <script type="module" src="dati-aperti.js"></script>
+</body>
+</html>

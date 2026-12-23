@@ -391,3 +391,8 @@ body.doc { display: block; height: auto; }
   background-color: var(--map-bg); }
 .no2-ticks { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--muted);
   font-variant-numeric: tabular-nums; margin-top: 2px; }
+/* pagina «Dati aperti» (issue #66) */
+.article h3 { font-size: 17px; margin: var(--s-5) 0 var(--s-2); text-transform: none; letter-spacing: 0; }
+.article code { font-size: 0.92em; padding: 1px 5px; border-radius: var(--r-1); background: var(--surface-2); overflow-wrap: anywhere; }
+.article .request { margin: var(--s-3) 0; padding: var(--s-3) 14px; border-left: 3px solid var(--link); background: var(--surface); font-size: 15px; }
+.article ol li, .article ul li { overflow-wrap: anywhere; }
