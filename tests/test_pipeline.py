@@ -321,6 +321,19 @@ def test_run_with_verification(tmp_path, monkeypatch, overpass):
 
     monkeypatch.setattr(verify.sentinel2, "site_ndvi_series", fake_ndvi)
     monkeypatch.setattr(verify.s5p, "site_series", fake_no2)
+    air_calls = []
+
+    def fake_air(token, request):
+        # NO2 dell'aria attorno al sito (issue #82): sei giorni al mese, sopra la soglia dell'aria carica
+        air_calls.append(request["aggregation"]["timeRange"])
+        a, b = request["aggregation"]["timeRange"]["from"][:7], request["aggregation"]["timeRange"]["to"][:7]
+        out = []
+        for m in verify.months_between(a + "-01", b + "-01"):
+            out += [{"interval": {"from": f"{m}-{d:02d}T00:00:00Z"},
+                     "outputs": {"no2": {"bands": {"B0": {"stats": {"mean": 1.2e-4, "sampleCount": 16, "noDataCount": 0}}}}}}
+                    for d in range(1, 7)]
+        return {"data": out}
+    monkeypatch.setattr("pipeline.s5p.post_statistics", fake_air)
     summary = run_mod.run("IT", 609, tmp_path, overpass_json=dump, with_verify=True,
                           verify_from="2018-07-01", verify_to="2026-12-01")
     feats = {f["properties"]["id"]: f["properties"] for f in json.loads((tmp_path / "sites_IT.geojson").read_text())["features"]}
@@ -330,6 +343,12 @@ def test_run_with_verification(tmp_path, monkeypatch, overpass):
     assert feats["w2"]["verification"]["status"] == "sottostimato"               # NO2 in aumento dopo il 2021-04
     assert feats["w2"]["verification"]["building"]["built_since"] == "2021-04"
     assert summary["verification"]["by_status"] == {"coerente": 0, "sottostimato": 3, "smentito": 1, "non verificabile": 1}
+    # criticità (issue #82): ogni sito ha la sua aria letta, i siti vicini condividono la stessa richiesta
+    assert air_calls and len(air_calls) < len(feats) * 2
+    assert feats["w2"]["criticality"]["main"] == "sottostimato"
+    assert feats["w3"]["criticality"]["main"] == "smentito"
+    assert all("aria" in [x["code"] for x in p["criticality"]["signals"]] for p in feats.values())
+    assert summary["criticality"]["by_signal"]["sottostimato"] == 3 and summary["criticality"]["by_signal"]["aria"] == 5
 
 
 # ---------- generazione in loco (issue #6) ----------

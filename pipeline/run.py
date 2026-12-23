@@ -14,7 +14,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, calibration, carbon, coverage, declared, national, osm, s5p, store, verify, zonal
+from . import ai, analysis, calibration, carbon, coverage, criticality, declared, national, osm, s5p, store, verify, zonal
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -154,6 +154,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     dec_read_at = declared_read_at(rows)
 
     verification, refuted = {"performed": False}, set()
+    criticality_summary = {"performed": False}
     if with_verify:
         # Serie già lette: nell'archivio PostGIS se c'è, altrimenti su disco, così una riesecuzione non riconsuma quota.
         cache = db or verify.FileCache(Path(out_dir) / "cache" / "cdse")
@@ -187,6 +188,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             f["properties"]["verification"] = {"status": st, "building": b, "no2": n, "note": verify.onsite_note(st, og),
                                                "note_en": verify.onsite_note(st, og, lang="en")}
         counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
+        # Criticità (issue #82): segnali per la mappa, più l'NO2 dell'aria attorno ai siti. Non toccano la stima.
+        airs = criticality.air_levels(token, features, verify_to, cache, rules.no2_min_days, offline=offline)
+        criticality_summary = criticality.assess(features, airs, rules.no2_min_it_mw)
         ids = [f["properties"]["id"] for f in features]
         verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict(),
                         "mode": "cdse" if own else "bundle", "bundle": bundle_meta,
@@ -260,6 +264,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         **meta, **summary,
         "verification": verification,
         "no2_layer": no2_summary,
+        "criticality": criticality_summary,
         "declared_power": {**summary["declared_power"], "reference_date": DECLARED["reference_date"],
                            "rows": len(rows), "unmatched": unmatched,
                            "excluded": [{"osm_id": i, "reason": d["reason"], "source_url": d["source_url"]}

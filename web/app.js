@@ -38,6 +38,8 @@ import { api, asset } from "./api.js";
     tenue: { fo: 0.3, sw: 1, halo: false },
     vuoto: { fo: 0, sw: 2.5, halo: false },
     alone: { fo: 0.6, sw: 1.5, halo: true },
+    anello: { fo: 0, sw: 1, halo: true },
+    fioco: { fo: 0.12, sw: 0.75, halo: false },
   };
 
   // Due letture della stessa mappa: quanto è solida la stima, e che cosa ha visto il satellite.
@@ -61,7 +63,21 @@ import { api, asset } from "./api.js";
         ["non verificabile", "--st-non-verificabile", "tenue", "legend.status.non verificabile"],
       ],
     },
+    // Criticità (issue #82): il primo segnale in ordine di priorità colora il sito; la scheda li elenca tutti.
+    criticality: {
+      key: (p) => (p.criticality && p.criticality.main) || "nessuna",
+      items: [
+        ["sottostimato", "--cr-sottostimato", "alone", "legend.crit.sottostimato"],
+        ["smentito", "--cr-smentito", "vuoto", "legend.crit.smentito"],
+        ["combustione", "--cr-combustione", "pieno", "legend.crit.combustione"],
+        ["aria", "--cr-aria", "anello", "legend.crit.aria"],
+        ["cieco", "--cr-cieco", "tenue", "legend.crit.cieco"],
+        ["nessuna", "--cr-nessuna", "fioco", "legend.crit.nessuna"],
+      ],
+    },
   };
+  const CRIT_CODES = SCHEMES.criticality.items.map((i) => i[0]).filter((c) => c !== "nessuna");
+  const critOf = (p) => (p.criticality ? p.criticality.signals.map((x) => x.code) : []);
   const FALLBACK = ["", "--st-non-verificabile", "tenue", ""];
   // Valore codificato nei dati tradotto con il dizionario; se manca la chiave resta il valore originale.
   const label = (prefix, v) => { const k = prefix + "." + v; const s = t(k); return s === k ? v : s; };
@@ -499,6 +515,28 @@ import { api, asset } from "./api.js";
     return box;
   }
 
+  // Criticità del sito (issue #82): ogni segnale con il suo simbolo, che cosa significa e dove si legge come colmarlo.
+  function criticalityBlock(c) {
+    const box = el("div", undefined, "crit-block");
+    box.append(el("h4", t("card.crit")));
+    if (!c.signals.length) {
+      box.append(el("p", t("card.critNone"), "note"));
+      return box;
+    }
+    const page = t("links.openDataHref");
+    c.signals.forEach((x) => {
+      const [, cssVar, mark] = SCHEMES.criticality.items.find((i) => i[0] === x.code);
+      const vars = { mw: n1.format(x.it_mw || 0), umol: n0.format(x.umol_m2 || 0), months: x.months || 0 };
+      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? ".point" : ""), vars);
+      const tg = tag(cssVar, mark, t("crit." + x.code), help);
+      const a = el("a", t("card.critHow"));
+      a.href = page + "#gap-" + x.code;
+      tg.append(a);
+      box.append(tg);
+    });
+    return box;
+  }
+
   function facts(rows) {
     const dl = el("dl", undefined, "card-facts");
     rows.forEach(([k, v, sub]) => {
@@ -608,6 +646,7 @@ import { api, asset } from "./api.js";
       sat.append(el("p", t("card.satelliteNone"), "note"));
     }
     sat.append(el("p", t("note.satellite"), "note strong"));
+    if (p.criticality) sat.append(criticalityBlock(p.criticality));
     const charts = el("div", undefined, "card-charts");
     sat.append(charts);
     body.append(sat);
@@ -882,6 +921,7 @@ import { api, asset } from "./api.js";
       li.append(markSvg(cssVar, mark), text);
       ul.append(li);
     });
+    $("legend-crit").hidden = scheme() !== SCHEMES.criticality;
   }
 
   async function draw(fit) {
@@ -915,9 +955,10 @@ import { api, asset } from "./api.js";
 
   // ---------- elenco dei siti (issue #18) ----------
   // Ricerca, filtri e ordinamento valgono per l'elenco, per la mappa e per la legenda, e stanno nell'indirizzo.
-  const VIEW0 = { q: "", stato: "", aff: "", tipo: "", cambio: "", ordine: "emissioni" };
+  const VIEW0 = { q: "", stato: "", crit: "", aff: "", tipo: "", cambio: "", ordine: "emissioni" };
   const VIEW_VALUES = {
     stato: SCHEMES.verification.items.map((i) => i[0]),
+    crit: CRIT_CODES,
     aff: SCHEMES.confidence.items.map((i) => i[0]),
     tipo: ["building", "campus", "point"],
     cambio: ["nuovo", "stato_cambiato"],
@@ -930,7 +971,7 @@ import { api, asset } from "./api.js";
   function cleanView(h) {
     const v = { ...VIEW0 };
     v.q = (h.get("q") || "").slice(0, 80);
-    for (const k of ["stato", "aff", "tipo", "cambio", "ordine"]) if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k);
+    for (const k of ["stato", "crit", "aff", "tipo", "cambio", "ordine"]) if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k);
     return v;
   }
   const fold = (x) => (x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -942,6 +983,7 @@ import { api, asset } from "./api.js";
     shownCache = current.sites.features.filter(({ properties: p }) =>
       (!q || fold(p.name).includes(q) || fold(p.operator).includes(q)) &&
       (!view.stato || statusOf(p) === view.stato) &&
+      (!view.crit || critOf(p).includes(view.crit)) &&
       (!view.aff || p.confidence === view.aff) &&
       (!view.tipo || p.kind === view.tipo) &&
       (!view.cambio || (p.change && p.change.kind === view.cambio)));
@@ -982,6 +1024,7 @@ import { api, asset } from "./api.js";
       sel.replaceChildren(...pairs.map(([v, text]) => { const o = el("option", text); o.value = v; return o; }));
     };
     opts("f-stato", [["", t("list.all")], ...SCHEMES.verification.items.map((i) => [i[0], label("status", i[0])])]);
+    opts("f-crit", [["", t("list.all")], ...CRIT_CODES.map((c) => [c, t("crit." + c)])]);
     opts("f-aff", [["", t("list.all")], ...SCHEMES.confidence.items.map((i) => [i[0], label("confidence", i[0])])]);
     opts("f-tipo", [["", t("list.all")], ...VIEW_VALUES.tipo.map((k) => [k, label("kind", k)])]);
     opts("f-ordine", VIEW_VALUES.ordine.map((k) => [k, t("sort." + k)]));
@@ -991,11 +1034,13 @@ import { api, asset } from "./api.js";
   function syncControls() {
     if (!typing) $("q").value = view.q;          // durante la digitazione il campo resta di chi scrive
     $("f-stato").value = view.stato; $("f-aff").value = view.aff; $("f-tipo").value = view.tipo; $("f-ordine").value = view.ordine;
-    $("f-cambio").value = view.cambio;
+    $("f-cambio").value = view.cambio; $("f-crit").value = view.crit;
     const ch = current && current.summary.changes;
     $("f-cambio-box").hidden = !(ch && (ch.new || ch.status_changed)) && !view.cambio;
     const v = current && current.summary.verification;
     $("f-stato-box").hidden = !(v && v.performed) && !view.stato;
+    const cr = current && current.summary.criticality;
+    $("f-crit-box").hidden = !(cr && cr.performed) && !view.crit;
     $("list-reset").hidden = JSON.stringify({ ...view, ordine: "" }) === JSON.stringify({ ...VIEW0, ordine: "" });
   }
 
@@ -1058,7 +1103,7 @@ import { api, asset } from "./api.js";
       clearTimeout(typing);
       typing = setTimeout(() => { typing = null; setView({ ...view, q: $("q").value.slice(0, 80) }); }, 150);
     });
-    [["f-stato", "stato"], ["f-aff", "aff"], ["f-tipo", "tipo"], ["f-cambio", "cambio"], ["f-ordine", "ordine"]].forEach(([id, k]) => {
+    [["f-stato", "stato"], ["f-crit", "crit"], ["f-aff", "aff"], ["f-tipo", "tipo"], ["f-cambio", "cambio"], ["f-ordine", "ordine"]].forEach(([id, k]) => {
       $(id).addEventListener("change", () => setView({ ...view, [k]: $(id).value }));
     });
     $("list-reset").addEventListener("click", () => { setView({ ...VIEW0, ordine: view.ordine }); $("q").focus(); });
@@ -1112,7 +1157,10 @@ import { api, asset } from "./api.js";
         + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length }) : "")
       : t("calibration.none");
     const v = s.verification || { performed: false };
-    if (!colorbyTouched) $("colorby").value = v.performed ? "verification" : "confidence";
+    const crit = s.criticality && s.criticality.performed;
+    $("colorby-crit").hidden = !crit;
+    // le criticità sono la lettura che chiede attenzione: quando ci sono, la mappa parte da lì
+    if (!colorbyTouched) $("colorby").value = crit ? "criticality" : v.performed ? "verification" : "confidence";
     $("colorby-box").hidden = !v.performed;
     $("verification").textContent = v.performed ? verificationText(v) : t("verification.none");
     $("updated").textContent = s.osm_timestamp

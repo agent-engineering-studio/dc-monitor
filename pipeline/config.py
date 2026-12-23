@@ -145,6 +145,28 @@ VERIFY_UPDATE = {
     "bundle_max_bytes": 50_000_000,
 }
 
+# Criticità sulla mappa (issue #82): segnali per sito, letti da chi deve decidere dove guardare. Non cambiano la stima.
+CRITICALITY = {
+    # Ordine di priorità: il primo segnale presente colora il sito nella lettura «Criticità».
+    "order": ("sottostimato", "smentito", "combustione", "aria", "cieco"),
+    # Aria già carica: media degli ultimi `air_months` mesi interi di NO2 troposferico Sentinel-5P nella cella di
+    # `air_cell_deg` gradi che contiene il sito (circa 11 × 8 km, due pixel TROPOMI per lato); i siti della stessa
+    # cella condividono la lettura, così la prima esecuzione resta sotto la mezz'ora. Ipotesi da tarare, non una norma:
+    # le serie lette il 23/12/2026 danno 80-125 µmol/m² attorno ai siti dell'area milanese; 70 separa la pianura
+    # padana e le grandi città dalle aree meno cariche. È contesto ambientale: non è l'NO2 prodotto dal sito.
+    # Prima esecuzione sull'Italia (23/12/2026, 67 siti): da 18 a 116 µmol/m², mediana 77; a 70 si accendeva metà
+    # dei siti. 100 tiene il terzo più carico, il nucleo dell'area milanese.
+    "air_loaded_mol_m2": 1e-4,
+    "air_months": 12,
+    "air_cell_deg": 0.1,
+    # Mesi validi minimi per dare un valore: con meno, il segnale non si calcola.
+    "air_min_months": 6,
+    # Punto cieco: sito che Sentinel-2 non può controllare. Un punto lo è sempre, perché la sua dimensione non si
+    # conosce (riceve la potenza ipotizzata uguale per tutti); un'impronta piccola solo se la potenza IT stimata
+    # centrale arriva a questo valore. Scelta dichiarata: 5 MW è la taglia di un data center di colocation medio.
+    "blind_min_mw": 5.0,
+}
+
 # Esecuzione pianificata (issue #10): una volta al mese, perché i dati di base cambiano lentamente.
 SCHEDULE = {"day": 1, "hour_utc": 3}
 

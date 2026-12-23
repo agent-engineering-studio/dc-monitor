@@ -260,7 +260,8 @@ def test_migrations_are_applied_once(db_url):
         finally:
             await conn.close()
     assert asyncio.run(go()) == []
-    assert [r["version"] for r in query(db_url, "SELECT version FROM schema_migrations")] == ["001_schema", "002_observation_month"]
+    assert [r["version"] for r in query(db_url, "SELECT version FROM schema_migrations")] == ["001_schema", "002_observation_month",
+                                                                                         "003_no2_area"]
 
 
 @needs_db
@@ -273,6 +274,10 @@ def test_series_cache_in_database(db_url):
         assert st.get_months("w1", "no2") == ({"2020-01": "2026-12-22", "2020-02": "2026-12-22"}, {"2020-01": no2[0]})
         ndvi = [{"month": "2020-01", "ndvi": 0.2, "valid_fraction": 0.006}]
         st.put_months("w1", "ndvi", ["2020-01"], ndvi)
+        # NO2 dell'aria attorno al sito (issue #82): il vincolo della migrazione 003 accetta il nuovo tipo
+        area = [{"month": "2026-01", "no2_mol_m2": 1.1e-4, "days": 14, "read_at": "2026-12-23"}]
+        st.put_months("w1", "no2_area", ["2026-01"], area, "2026-12-23")
+        assert st.get_months("w1", "no2_area") == ({"2026-01": "2026-12-23"}, {"2026-01": area[0]})
         assert st.get_months("w1", "ndvi")[1]["2020-01"]["valid_fraction"] == 0.006
         st.put_months("w1", "no2", ["2020-01"], [], "2027-01-02")   # rilettura senza dati: il valore vecchio sparisce
         assert st.get_months("w1", "no2") == ({"2020-01": "2027-01-02", "2020-02": "2026-12-22"}, {})

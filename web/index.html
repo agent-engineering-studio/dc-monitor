@@ -68,10 +68,12 @@
           <label for="colorby" data-i18n="colorby.label">Colora i siti per</label>
           <select id="colorby">
             <option value="verification" data-i18n="colorby.verification">Stato di verifica satellitare</option>
+            <option value="criticality" id="colorby-crit" data-i18n="colorby.criticality" hidden>Criticità</option>
             <option value="confidence" data-i18n="colorby.confidence">Affidabilità della stima</option>
           </select>
         </div>
         <ul class="legend" id="legend"></ul>
+        <p id="legend-crit" class="hint" hidden><span data-i18n="legend.critHint">Il segnale più importante colora il sito; la scheda li elenca tutti. Nessun segnale misura le emissioni: dicono dove guardare.</span> <a href="dati-aperti.html#criticita" data-i18n="legend.critLink" data-i18n-href="legend.critHref">Come colmare queste lacune</a></p>
         <div id="no2-box" class="no2-box">
           <label class="check"><input type="checkbox" id="no2-on" disabled> <span data-i18n="no2.toggle">Mostra l'NO2 dell'aria (Sentinel-5P)</span></label>
           <p id="no2-status" class="hint"></p>
@@ -110,6 +112,10 @@
           <div id="f-stato-box" class="field">
             <label for="f-stato" data-i18n="list.status">Stato di verifica</label>
             <select id="f-stato"></select>
+          </div>
+          <div id="f-crit-box" class="field" hidden>
+            <label for="f-crit" data-i18n="list.crit">Criticità</label>
+            <select id="f-crit"></select>
           </div>
           <div class="field">
             <label for="f-aff" data-i18n="list.confidence">Affidabilità</label>
