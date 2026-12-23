@@ -1,0 +1,70 @@
+{
+  "country": "IT",
+  "coverage": {
+    "known": 2,
+    "presente": 1,
+    "generico": 1,
+    "assente": 0,
+    "share_mapped": 0.5,
+    "generic_checked": true,
+    "sources": [
+      {
+        "name": "Wikidata",
+        "license": "CC0 1.0",
+        "read_at": "2026-12-16",
+        "sites": 2
+      }
+    ],
+    "limits": {
+      "match_near_m": 150.0,
+      "match_far_m": 600.0,
+      "name_min_similarity": 0.5,
+      "generic_m": 80.0
+    }
+  },
+  "sites": [
+    {
+      "ref_id": "wikidata:Q115707655",
+      "name": "Tecnopolo di Bologna - Data Valley Hub",
+      "operator": "",
+      "lat": 44.520469,
+      "lon": 11.35995,
+      "source_name": "Wikidata",
+      "source_url": "https://www.wikidata.org/wiki/Q115707655",
+      "group": "presente",
+      "osm_id": "w149066780",
+      "distance_m": 12,
+      "name_similarity": 0.0
+    },
+    {
+      "ref_id": "wikidata:Q142068358",
+      "name": "Sicily Hub",
+      "operator": "Telecom Italia Sparkle",
+      "lat": 38.161167,
+      "lon": 13.31538,
+      "source_name": "Wikidata",
+      "source_url": "https://www.wikidata.org/wiki/Q142068358",
+      "group": "generico",
+      "osm_id": "w280105229",
+      "distance_m": 7,
+      "name_similarity": null,
+      "osm_tags": {
+        "building": "yes"
+      }
+    }
+  ],
+  "mislabeled_nearby": [
+    {
+      "id": "w149066801",
+      "lat": 44.5210733,
+      "lon": 11.3603459,
+      "tags": {
+        "building": "yes",
+        "name": "Data Centre CINECA"
+      }
+    }
+  ],
+  "name_match_proposals": [],
+  "note": "Candidati da verificare a mano in OpenStreetMap: non entrano nella stima e non si copiano in OSM da fonti con licenza incompatibile.",
+  "generated_at": "2026-12-23T17:17:53+00:00"
+}
