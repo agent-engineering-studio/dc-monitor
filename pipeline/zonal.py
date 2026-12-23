@@ -49,8 +49,11 @@ RESOLUTION_MIN = {"PT15M": 15, "PT30M": 30, "PT60M": 60}
 
 
 def enabled(env=None) -> bool:
-    """Modalità personale accesa: scelta esplicita e token presente."""
+    """Modalità personale accesa: scelta esplicita e token presente, e mai su un'istanza pubblica o in GitHub Actions,
+    dove i risultati finirebbero nel sito pubblico (per esempio GitHub Pages) anche per un segreto aggiunto per errore."""
     env = os.environ if env is None else env
+    if env.get("DC_MONITOR_PUBLIC_INSTANCE", "").strip() == "1" or env.get("GITHUB_ACTIONS", "").strip() == "true":
+        return False
     return env.get(SWITCH_ENV, "").strip() == "1" and bool(env.get(TOKEN_ENV, "").strip())
 
 
