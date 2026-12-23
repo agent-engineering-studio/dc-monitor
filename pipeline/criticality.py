@@ -7,7 +7,8 @@ sito letta da Sentinel-5P (unica funzione con la rete, `air_levels`):
 - smentito: l'impronta è ancora terreno vegetato (esito della verifica): la stima contava un sito che lì non c'è;
 - combustione: generatori a combustione mappati in OSM, o potenza sopra la soglia NO2, senza un controllo NO2 riuscito;
 - aria: l'aria attorno al sito è già carica di NO2. È contesto ambientale, non l'NO2 prodotto dal data center;
-- cieco: un sito grande che Sentinel-2 non può controllare (punto o impronta piccola).
+- cieco: un sito che Sentinel-2 non può controllare: un punto, di cui non si conosce la dimensione, o un'impronta
+  piccola con molta potenza stimata.
 
 Nessun segnale dice quanto emette un sito: il satellite non lo misura. I segnali dicono dove guardare, e la pagina
 «Dati aperti» spiega per ognuno quale dato manca e chi lo ha.
@@ -44,8 +45,8 @@ def signals(p: dict, air: dict | None, no2_min_mw: float, cfg: dict = CRITICALIT
         out.append({"code": "combustione", "mapped": bool(og.get("combustion")), "it_mw": round(mw, 1)})
     if air and air["no2_mol_m2"] >= cfg["air_loaded_mol_m2"]:
         out.append({"code": "aria", "umol_m2": round(air["no2_mol_m2"] * 1e6, 1), "months": air["months"]})
-    if building == "non_verificabile" and mw >= cfg["blind_min_mw"]:
-        out.append({"code": "cieco", "it_mw": round(mw, 1)})
+    if building == "non_verificabile" and (p.get("kind") == "point" or mw >= cfg["blind_min_mw"]):
+        out.append({"code": "cieco", "it_mw": round(mw, 1), "point": p.get("kind") == "point"})
     order = {c: i for i, c in enumerate(cfg["order"])}
     return sorted(out, key=lambda s: order[s["code"]])
 

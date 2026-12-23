@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-23T17:17:53+00:00",
+  "generated_at": "2026-12-23T19:02:42+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -41,7 +41,7 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-23T16:59:51Z",
+  "osm_timestamp": "2026-12-23T18:55:20Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 8,
@@ -136,13 +136,30 @@
     ],
     "openings_read_at": "2026-12-23",
     "cdse_usage": {
-      "requests": 38,
-      "processing_units": 69.89
+      "requests": 12,
+      "processing_units": 14.56
     },
-    "published_sha256": "ed2f3a3d36381f1de76ddd2433d143a63bcaf72beb0b35274d8e3218718cb4ff"
+    "published_sha256": "5de79ebcaaa67fc13dbb262d4987da27f6833b3656998c66c1cc35977777291d"
   },
   "no2_layer": {
     "performed": false
+  },
+  "criticality": {
+    "performed": true,
+    "by_signal": {
+      "sottostimato": 0,
+      "smentito": 0,
+      "combustione": 4,
+      "aria": 14,
+      "cieco": 24
+    },
+    "none": 31,
+    "thresholds": {
+      "air_loaded_umol_m2": 100.0,
+      "air_months": 12,
+      "blind_min_mw": 5.0,
+      "no2_min_it_mw": 20
+    }
   },
   "assumptions": {
     "density_kw_m2": {
@@ -306,9 +323,20 @@
   "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
   "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). Does not include on-site generators, renewable PPAs, water or embodied emissions.",
   "changes": {
-    "previous_generated_at": "2026-12-23T16:58:56+00:00",
-    "new": 0,
-    "gone": [],
+    "previous_generated_at": "2026-12-23T18:55:27+00:00",
+    "new": 7,
+    "gone": [
+      {
+        "id": "n9884991527",
+        "name": "ACI Sede si Sarzana",
+        "operator": ""
+      },
+      {
+        "id": "w185576073",
+        "name": "Archivio di Stato",
+        "operator": ""
+      }
+    ],
     "status_changed": 0
   }
 }

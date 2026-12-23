@@ -285,7 +285,7 @@
   "legend.crit.smentito": "Refuted: where the map shows a data centre the satellite sees vegetated land",
   "legend.crit.combustione": "Combustion without a check: generators or large power, no NO₂ comparison possible",
   "legend.crit.aria": "Air already loaded with NO₂ around the site (context, not the site's emissions)",
-  "legend.crit.cieco": "Blind spot: large site the satellite cannot check",
+  "legend.crit.cieco": "Blind spot: a site the satellite cannot check (a point, or a small footprint with high power)",
   "legend.crit.nessuna": "No signal",
   "crit.sottostimato": "underestimated",
   "crit.smentito": "refuted",
@@ -297,8 +297,9 @@
   "crit.help.combustione.mapped": "OpenStreetMap shows combustion generators, and the NO₂ comparison was not possible. Their direct emissions are not in the estimate.",
   "crit.help.combustione.power": "Estimated power of {mw} MW, above the NO₂ comparison threshold, but the comparison was not possible (missing opening date or observed months). Any generators are invisible.",
   "crit.help.aria": "{months}-month mean of Sentinel-5P tropospheric NO₂ around the site: {umol} µmol/m². The local air is already loaded; this is not the NO₂ produced by the data centre.",
-  "crit.help.cieco": "Estimated power of {mw} MW, but the site is a point or a footprint too small for Sentinel-2: no check is possible.",
+  "crit.help.cieco": "Estimated power of {mw} MW, but the footprint is too small for Sentinel-2: no check is possible.",
   "card.crit": "Critical issues",
   "card.critNone": "No critical issue flagged for this site.",
-  "card.critHow": "Which data is missing and how to fill it"
+  "card.critHow": "Which data is missing and how to fill it",
+  "crit.help.cieco.point": "The site is only a point in OpenStreetMap: its size is unknown and the estimate gives it the assumed power shared by all points ({mw} MW). Without a footprint Sentinel-2 has nothing to check."
 }

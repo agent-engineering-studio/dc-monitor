@@ -41,9 +41,13 @@ def test_aria_gia_carica_sopra_soglia():
     assert codes(site(), {"no2_mol_m2": soglia * 0.8, "months": 12}) == []
 
 
-def test_punto_cieco_solo_se_grande():
-    assert codes(site("non verificabile", building="non_verificabile", mw=CRITICALITY["blind_min_mw"])) == ["cieco"]
-    assert codes(site("non verificabile", building="non_verificabile", mw=CRITICALITY["blind_min_mw"] - 0.1)) == []
+def test_punto_cieco():
+    big = CRITICALITY["blind_min_mw"]
+    assert codes(site("non verificabile", building="non_verificabile", mw=big)) == ["cieco"]
+    assert codes(site("non verificabile", building="non_verificabile", mw=big - 0.1)) == []
+    # un punto è sempre cieco: la sua potenza è l'ipotesi uguale per tutti, la dimensione vera non si conosce
+    pt = {**site("non verificabile", building="non_verificabile", mw=1.7), "kind": "point"}
+    assert criticality.signals(pt, None, 20) == [{"code": "cieco", "it_mw": 1.7, "point": True}]
 
 
 def test_ordine_di_priorita():
@@ -66,11 +70,11 @@ def test_air_window_dodici_mesi_interi():
 
 def test_assess_scrive_il_sito_e_il_riepilogo():
     feats = [{"properties": site(sid="a", mw=25)}, {"properties": site(sid="b")}]
-    out = criticality.assess(feats, {"a": {"no2_mol_m2": 8e-5, "months": 12}}, 20)
+    out = criticality.assess(feats, {"a": {"no2_mol_m2": 1.1e-4, "months": 12}}, 20)
     assert feats[0]["properties"]["criticality"] == {
         "signals": [{"code": "combustione", "mapped": False, "it_mw": 25.0},
-                    {"code": "aria", "umol_m2": 80.0, "months": 12}],
-        "main": "combustione", "air_umol_m2": 80.0}
+                    {"code": "aria", "umol_m2": 110.0, "months": 12}],
+        "main": "combustione", "air_umol_m2": 110.0}
     assert feats[1]["properties"]["criticality"]["main"] is None
     assert out["by_signal"]["combustione"] == 1 and out["by_signal"]["aria"] == 1 and out["none"] == 1
 

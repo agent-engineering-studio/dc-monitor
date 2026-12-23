@@ -527,7 +527,7 @@ import { api, asset } from "./api.js";
     c.signals.forEach((x) => {
       const [, cssVar, mark] = SCHEMES.criticality.items.find((i) => i[0] === x.code);
       const vars = { mw: n1.format(x.it_mw || 0), umol: n0.format(x.umol_m2 || 0), months: x.months || 0 };
-      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : ""), vars);
+      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? ".point" : ""), vars);
       const tg = tag(cssVar, mark, t("crit." + x.code), help);
       const a = el("a", t("card.critHow"));
       a.href = page + "#gap-" + x.code;

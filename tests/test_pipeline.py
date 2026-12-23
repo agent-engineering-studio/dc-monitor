@@ -330,7 +330,7 @@ def test_run_with_verification(tmp_path, monkeypatch, overpass):
         out = []
         for m in verify.months_between(a + "-01", b + "-01"):
             out += [{"interval": {"from": f"{m}-{d:02d}T00:00:00Z"},
-                     "outputs": {"no2": {"bands": {"B0": {"stats": {"mean": 9e-5, "sampleCount": 16, "noDataCount": 0}}}}}}
+                     "outputs": {"no2": {"bands": {"B0": {"stats": {"mean": 1.2e-4, "sampleCount": 16, "noDataCount": 0}}}}}}
                     for d in range(1, 7)]
         return {"data": out}
     monkeypatch.setattr("pipeline.s5p.post_statistics", fake_air)

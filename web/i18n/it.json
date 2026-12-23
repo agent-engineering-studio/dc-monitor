@@ -285,7 +285,7 @@
   "legend.crit.smentito": "Smentito: dove la mappa indica un data center il satellite vede terreno vegetato",
   "legend.crit.combustione": "Combustione senza verifica: generatori o grande potenza, nessun confronto NO₂ possibile",
   "legend.crit.aria": "Aria già carica di NO₂ attorno al sito (contesto, non emissione del sito)",
-  "legend.crit.cieco": "Punto cieco: sito grande che il satellite non può controllare",
+  "legend.crit.cieco": "Punto cieco: sito che il satellite non può controllare (un punto, o un'impronta piccola con molta potenza)",
   "legend.crit.nessuna": "Nessun segnale",
   "crit.sottostimato": "sottostimato",
   "crit.smentito": "smentito",
@@ -297,8 +297,9 @@
   "crit.help.combustione.mapped": "OpenStreetMap mostra generatori a combustione, e il confronto NO₂ non è stato possibile. Le loro emissioni dirette non sono nella stima.",
   "crit.help.combustione.power": "Potenza stimata di {mw} MW, sopra la soglia del confronto NO₂, ma il confronto non è stato possibile (manca la data di apertura o i mesi osservati). Eventuali generatori non si vedono.",
   "crit.help.aria": "Media di {months} mesi di NO₂ troposferico Sentinel-5P attorno al sito: {umol} µmol/m². L'aria della zona è già carica; il dato non è l'NO₂ prodotto dal data center.",
-  "crit.help.cieco": "Potenza stimata di {mw} MW, ma il sito è un punto o un'impronta troppo piccola per Sentinel-2: nessun controllo è possibile.",
+  "crit.help.cieco": "Potenza stimata di {mw} MW, ma l'impronta è troppo piccola per Sentinel-2: nessun controllo è possibile.",
   "card.crit": "Criticità",
   "card.critNone": "Nessuna criticità segnalata per questo sito.",
-  "card.critHow": "Quale dato manca e come colmarlo"
+  "card.critHow": "Quale dato manca e come colmarlo",
+  "crit.help.cieco.point": "Il sito è solo un punto in OpenStreetMap: la sua dimensione non si conosce e la stima gli dà la potenza ipotizzata uguale per tutti i punti ({mw} MW). Senza un'impronta Sentinel-2 non ha nulla da controllare."
 }

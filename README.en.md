@@ -172,12 +172,12 @@ The map's «Critical issues» view shows where the estimate or the environment n
 - **Underestimated**: the verification status of the same name, i.e. NO2 rising after opening.
 - **Refuted**: the verification status of the same name, i.e. a footprint still vegetated.
 - **Combustion without a check**: combustion generators mapped in OSM, or estimated power above the NO2 threshold (20 MW), and no successful NO2 comparison.
-- **Air already loaded**: the mean of the last twelve months of Sentinel-5P tropospheric NO2 in the 0.1° cell containing the site (about 11 × 8 km), above 70 µmol/m². It is environmental context: it says how loaded the local air is, not how much NO2 the data centre produces.
-- **Blind spot**: a site Sentinel-2 cannot check (a point or a small footprint) with estimated power of at least 5 MW.
+- **Air already loaded**: the mean of the last twelve months of Sentinel-5P tropospheric NO2 in the 0.1° cell containing the site (about 11 × 8 km), above 100 µmol/m². It is environmental context: it says how loaded the local air is, not how much NO2 the data centre produces.
+- **Blind spot**: a site Sentinel-2 cannot check. A point always is, because its size is unknown and it gets the same assumed power as every other point; a footprint too small, when the estimated power reaches 5 MW.
 
 The first signal in the order above colours the site; the site card lists them all, each linking to its paragraph on the «Open data» page. Air NO2 is read only with CDSE credentials, with one request per cell (sites in the same cell share it, several cells in parallel) and the observation registry as for the verification; later runs ask only for new months. With only the results package, the «air already loaded» signal is missing.
 
-The 70 µmol/m² threshold is an assumption to be calibrated: the series read on 23 December 2026 around the sites of the Milan area give between 80 and 125 µmol/m².
+The 100 µmol/m² threshold is an assumption to be calibrated. In the first run over Italy (23 December 2026, 67 sites) the means range from 18 to 116 µmol/m², median 77: with 70 half the sites lit up, with 100 the most loaded third remains, the core of the Milan area. In that run: 4 sites with combustion without a check (between 22 and 48 MW, Noviglio included), none underestimated or refuted. Reading the air cost about twenty requests and less than one processing unit, out of 10,000 free per month, because some cells were already in the registry.
 
 ## The assumptions, all in one file
 
@@ -194,7 +194,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Declared value types that act as a ceiling on a site's estimate: project target, full build-out, authorised. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
-- Critical issues (issue #82): air already loaded above 70 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot from 5 MW of estimated power.
+- Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
 
 ## First result: the Italian total
 
