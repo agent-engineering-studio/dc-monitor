@@ -570,6 +570,9 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     }
     det.append(el("h3", t("card.details")), facts([
       [t("site.energy"), n0.format(p.mwh_y.central) + " " + t("unit.mwhYear"), range(p.mwh_y, n0)],
+      ...(p.ci_g_kwh ? [[t("site.ci"), n0.format(p.ci_g_kwh) + " g CO₂/kWh",
+        current && current.summary.carbon_intensity_regional && current.summary.carbon_intensity_regional.performed
+          ? t("site.ciRegional") : t("site.ciNational")]] : []),
       [t("site.mappedAs"), label("kind", p.kind), p.footprint_m2 ? n0.format(p.footprint_m2) + " m²" : ""],
       [t("site.onsite"), g ? onsiteText(g) : t("site.onsiteNone")],
     ]));
@@ -944,7 +947,8 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     const tco2 = (k) => feats.reduce((acc, f) => {
       const q = f.properties, d = q.declared;
       const pue = d && d.status === "used" && d.pue ? d.pue : a.pue[k];
-      return acc + (cal ? q.it_mw.central : q.it_mw[k]) * a.load_factor[k] * pue * 8760 * s.carbon_intensity_g_kwh / 1000;
+      const ci = q.ci_g_kwh || s.carbon_intensity_g_kwh;   // intensità del sito: regionale dove c'è (issue #14)
+      return acc + (cal ? q.it_mw.central : q.it_mw[k]) * a.load_factor[k] * pue * 8760 * ci / 1000;
     }, 0);
     return { low: tco2("low"), central: tco2("central"), high: tco2("high") };
   }
@@ -1084,7 +1088,9 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       $("f-coverage-note").textContent = t("facts.coverageNote", { generic: n0.format(cov.generico), absent: n0.format(cov.assente), sources: src });
     }
     $("f-ci").textContent = n0.format(s.carbon_intensity_g_kwh) + " g CO₂/kWh";
-    $("f-ci-note").textContent = t("facts.ciNote", { year: s.carbon_intensity_year });
+    const rc = s.carbon_intensity_regional;
+    $("f-ci-note").textContent = t("facts.ciNote", { year: s.carbon_intensity_year })
+      + (rc && rc.performed ? "; " + t("facts.ciRegional", { year: rc.reference_year }) : "");
     $("method").textContent = pick(s, "method_note");
     $("calibration").textContent = s.national_it_mw_reference
       ? t("calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })

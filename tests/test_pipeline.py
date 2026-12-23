@@ -145,7 +145,8 @@ def test_api(tmp_path, monkeypatch, overpass):
     c = TestClient(api_main.app)
     assert c.get("/api/countries").json() == ["IT"]
     assert len(c.get("/api/countries/it/sites").json()["features"]) == 5
-    assert c.get("/api/countries/IT/summary").json()["total_mtco2_y"]["central"] == 1.37
+    # i siti di prova sono in Lombardia: intensità regionale 284,78 × 186,1/192,6 (ISPRA 2024) = 275,2 g/kWh (issue #14)
+    assert c.get("/api/countries/IT/summary").json()["total_mtco2_y"]["central"] == 1.32
     assert c.get("/api/countries/FR/sites").status_code == 404
     assert c.get("/api/countries/..%2F..%2Fetc/sites").status_code in (404, 422)
     assert c.get("/api/countries/ITA/sites").status_code == 422
@@ -614,11 +615,14 @@ def test_summary_carries_what_the_page_needs_for_partial_sums(tmp_path, monkeypa
     a = s["assumptions"]
     sites = json.loads((tmp_path / "sites_IT.geojson").read_text())["features"]
 
-    # stessa regola della pagina (subtotal in app.js), applicata a tutti i siti: deve dare il totale nazionale
-    def tco2(p, k):
-        return p * a["load_factor"][k] * a["pue"][k] * 8760 * s["carbon_intensity_g_kwh"] / 1000 / 1e6
-    # siti mappati più la potenza non attribuita (Fase A): insieme fanno il totale nazionale
+    # stessa regola della pagina (subtotal in app.js), applicata a tutti i siti più la potenza non attribuita (Fase A):
+    # deve dare il totale nazionale. Ogni sito ha la sua intensità (regionale, issue #14); la quota non attribuita,
+    # che non ha una regione, usa la media nazionale.
+    def tco2(k):
+        sites_t = sum(f["properties"]["it_mw"]["central"] * f["properties"]["ci_g_kwh"] for f in sites)
+        rest = s["unattributed_it_mw"] * s["carbon_intensity_g_kwh"]
+        return (sites_t + rest) * a["load_factor"][k] * a["pue"][k] * 8760 / 1000 / 1e6
     p = sum(f["properties"]["it_mw"]["central"] for f in sites) + s["unattributed_it_mw"]
     assert s["national_it_mw_reference"] == 609 and p == pytest.approx(609, abs=0.5)
     for k in ("low", "central", "high"):
-        assert tco2(p, k) == pytest.approx(s["total_mtco2_y"][k], abs=0.01)
+        assert tco2(k) == pytest.approx(s["total_mtco2_y"][k], abs=0.01)

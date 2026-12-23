@@ -220,6 +220,16 @@ SOURCES = {
         "license": "dato fornito a mano", "license_en": "figure entered by hand", "license_url": "",
         "attribution": "", "url": "",
     },
+    "regional_ci": {
+        "name": "ISPRA, Settore elettrico: emissioni di CO2 e altri impatti, edizione 2026 (Rapporti 430/2026), tabella 2.3",
+        "name_en": "ISPRA, Electricity sector: CO2 emissions and other impacts, 2026 edition (Rapporti 430/2026), table 2.3",
+        "license": "riproduzione autorizzata citando la fonte", "license_en": "reproduction authorised with the source cited",
+        "license_url": "https://emissioni.sina.isprambiente.it/wp-content/uploads/2026/07/R430-2026_emissioni-CO2-settore-elettrico.pdf",
+        "attribution": "ISPRA (2026), Settore elettrico: emissioni di CO2 e altri impatti. Edizione 2026. Rapporti n. 430/26",
+        "attribution_en": "ISPRA (2026), Settore elettrico: emissioni di CO2 e altri impatti. Edizione 2026. Rapporti n. 430/26",
+        "url": "https://emissioni.sina.isprambiente.it/emissioni-co2-settore-elettrico/",
+        "read_at": "2026-12-23",
+    },
     "declared_power": {
         "name": "Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv)",
         "name_en": "IT power declared by operators, one public source per site (data_reference/declared_power.csv)",

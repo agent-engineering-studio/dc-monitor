@@ -78,15 +78,18 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
     mt = f"{num(t['central'], 2, lang)} Mt CO₂"
     forb = f"{'forbice' if it else 'range'} {rng(t, 2, lang)} Mt"
     k = s.get("sites_by_kind", {})
+    regional = (s.get("carbon_intensity_regional") or {}).get("performed")   # issue #14
+    grid_it = "intensità media della rete nazionale, corretta per regione" if regional else "intensità media della rete nazionale"
+    grid_en = "average intensity of the national grid, adjusted by region" if regional else "average intensity of the national grid"
     out: dict[str, list[str]] = {}
     out["sintesi"] = [
         (f"Le emissioni annue stimate legate all'elettricità consumata dai {num(s['sites'], 0, lang)} data center mappati "
          f"in OpenStreetMap sono {mt} ({forb}). È una stima, non una misura: deriva dalla superficie mappata, da ipotesi "
-         f"dichiarate e dall'intensità media della rete nazionale.")
+         f"dichiarate e dall'{grid_it}.")
         if it else
         (f"The estimated annual emissions linked to the electricity used by the {num(s['sites'], 0, lang)} data centers mapped "
          f"in OpenStreetMap are {mt} ({forb}). It is an estimate, not a measurement: it derives from the mapped floor area, "
-         f"declared assumptions and the average intensity of the national grid."),
+         f"declared assumptions and the {grid_en}."),
     ]
     numeri = [
         f"- {'Emissioni stimate' if it else 'Estimated emissions'}: {mt} / {'anno' if it else 'year'} ({forb}).",

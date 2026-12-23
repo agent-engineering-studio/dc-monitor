@@ -43,6 +43,31 @@ def dataset_read_at(cache_dir: Path) -> str | None:
     return datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
 
 
+# Intensità per regione (issue #14): fattori ISPRA per i consumi elettrici, usati come rapporto sulla media nazionale.
+REGIONAL_DIR = Path(__file__).resolve().parent.parent / "data_reference"
+
+
+def regional_ratios(text: str) -> dict[str, float]:
+    """Rapporto fra il fattore di ogni regione e quello nazionale, per codice ISO 3166-2 (es. IT-25 → 0,966).
+
+    Metodo A: la pipeline moltiplica l'intensità nazionale Ember dell'anno più recente per questo rapporto, così il
+    livello resta quello dell'ultimo anno e dalle regioni si prende solo la differenza relativa.
+    """
+    rows = list(csv.DictReader(line for line in text.splitlines() if line and not line.startswith("#")))
+    national = next(float(r["g_co2_kwh"]) for r in rows if "-" not in r["region_code"])
+    return {r["region_code"]: round(float(r["g_co2_kwh"]) / national, 4) for r in rows if "-" in r["region_code"]}
+
+
+def regional_file(iso2: str) -> Path | None:
+    p = REGIONAL_DIR / f"regional_ci_{iso2.upper()}.csv"
+    return p if p.is_file() else None
+
+
+def site_intensities(national_ci: float, ratios: dict[str, float], site_regions: dict[str, str]) -> dict[str, float]:
+    """Intensità per sito: nazionale × rapporto della regione. Un sito fuori da ogni regione nota resta nazionale."""
+    return {i: national_ci * ratios[code] for i, code in site_regions.items() if code in ratios}
+
+
 def carbon_intensity(iso2: str, cache_dir: Path) -> tuple[float, int]:
     """Ritorna (gCO2/kWh, anno) per l'ultimo anno disponibile."""
     iso3 = iso2_to_iso3(iso2)

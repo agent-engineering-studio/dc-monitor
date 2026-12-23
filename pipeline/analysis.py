@@ -14,7 +14,7 @@ from collections import defaultdict
 from dataclasses import replace
 
 from .config import ANALYSIS, Assumptions, Range
-from .estimate import emissions_tco2, estimate, total_energy
+from .estimate import estimate, total_emissions
 from .osm import Site
 
 UNATTRIBUTED = "non attribuito"
@@ -40,7 +40,9 @@ def subtotal(features: list[dict], a: Assumptions, ci_g_kwh: float, calibrated: 
         sum(f["properties"]["it_mw"]["low"] for f in features), central,
         sum(f["properties"]["it_mw"]["high"] for f in features))
     powers = {f["properties"]["id"]: Range(**f["properties"]["it_mw"]) for f in features}
-    t = emissions_tco2(total_energy(powers, {f["properties"]["id"]: _declared_pue(f) for f in features}, a, calibrated), ci_g_kwh)
+    # ogni sito con la sua intensità della rete (regionale dove c'è, issue #14)
+    ci = {f["properties"]["id"]: f["properties"].get("ci_g_kwh") or ci_g_kwh for f in features}
+    t = total_emissions(powers, {f["properties"]["id"]: _declared_pue(f) for f in features}, a, calibrated, ci)
     return {"it_mw": p.round(1), "tco2_y": t.round(0)}
 
 
@@ -109,6 +111,16 @@ def _in_polygon(x: float, y: float, rings: list) -> bool:
     return _in_ring(x, y, rings[0]) and not any(_in_ring(x, y, h) for h in rings[1:])
 
 
+def region_code_of(lon: float, lat: float, regions: dict | None) -> str:
+    """Codice ISO 3166-2 della regione che contiene il punto, o stringa vuota."""
+    for f in (regions or {}).get("features", []):
+        g = f["geometry"]
+        polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+        if any(_in_polygon(lon, lat, p) for p in polys):
+            return f["properties"].get("region_code", "")
+    return ""
+
+
 def region_of(lon: float, lat: float, regions: dict | None) -> str:
     """Regione che contiene il punto, o stringa vuota se nessuna (costa approssimata, confine, mare)."""
     for f in (regions or {}).get("features", []):
@@ -150,8 +162,9 @@ def _bounds(a: Assumptions, param: str) -> tuple[float, float]:
     return (v.low, v.high) if isinstance(v, Range) else ANALYSIS["campus_coverage_bounds"]
 
 
-def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None, excluded, declared=None) -> dict:
-    features, summary = estimate(sites, ci, a, national_mw, excluded, declared)
+def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None, excluded, declared=None,
+             site_ci=None) -> dict:
+    features, summary = estimate(sites, ci, a, national_mw, excluded, declared, site_ci=site_ci)
     total = sum(f["properties"]["tco2_y"]["central"] for f in features)
     if summary["unattributed_it_mw"]:   # la quota non attribuita fa parte del totale (Fase A)
         total += subtotal([unattributed_feature(summary["unattributed_it_mw"])], a, ci, bool(national_mw))["tco2_y"]["central"]
@@ -161,7 +174,7 @@ def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | 
 
 
 def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None,
-                excluded: frozenset[str] = frozenset(), declared: dict | None = None) -> list[dict]:
+                excluded: frozenset[str] = frozenset(), declared: dict | None = None, site_ci=None) -> list[dict]:
     """Un'ipotesi alla volta dal valore basso a quello alto, le altre al centrale, con e senza calibrazione.
 
     Con la calibrazione densità, copertura del campus e potenza dei punti spostano solo la ripartizione:
@@ -175,7 +188,8 @@ def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float
             if mode == "calibrated" and not national_mw:
                 continue
             values = (("low", lo), ("central", _central(a, param)), ("high", hi))
-            row[mode] = {side: _reading(sites, ci, _pinned(a, param, v), ref, excluded, declared) for side, v in values}
+            row[mode] = {side: _reading(sites, ci, _pinned(a, param, v), ref, excluded, declared, site_ci)
+                         for side, v in values}
         out.append(row)
     return out
 
@@ -274,7 +288,7 @@ def changes(previous: dict | None, features: list[dict], previous_generated_at: 
 
 def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptions, ci: float,
             national_mw: float | None, excluded: frozenset[str] = frozenset(), declared: dict | None = None,
-            regions: dict | None = None, previous: dict | None = None) -> dict:
+            regions: dict | None = None, previous: dict | None = None, site_ci: dict | None = None) -> dict:
     calibrated = bool(national_mw)
     kw = {"a": a, "ci_g_kwh": ci, "calibrated": calibrated}
     region_rows = None
@@ -295,7 +309,7 @@ def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptio
         "by_confidence": group(features, lambda p: p["confidence"], **kw),
         "by_region": region_rows,
         "concentration": concentration(features, ANALYSIS["top_n"]),
-        "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded), declared),
+        "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded), declared, site_ci),
         "checks": checks(features, summary.get("calibration_factor_k") or 1.0),
         "compared_with_previous": compare(previous, features, ANALYSIS["change_min"]),
         "limits": dict(ANALYSIS),

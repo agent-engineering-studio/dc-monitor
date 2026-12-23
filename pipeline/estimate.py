@@ -53,6 +53,8 @@ def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict |
             "id": s.osm_id, "name": s.name, "operator": s.operator, "kind": s.kind,
             "footprint_m2": round(s.footprint_m2), "levels": s.levels,
             "it_mw": p.round(3), "mwh_y": mwh.round(0), "tco2_y": emissions_tco2(mwh, ci_g_kwh).round(0),
+            # intensità della rete usata per questo sito: nazionale, o regionale dove c'è (issue #14)
+            "ci_g_kwh": round(ci_g_kwh, 1),
             "confidence": "alta" if used else CONFIDENCE[s.kind], "osm_url": s.osm_url,
             "onsite_generation": s.onsite,
             "declared": declared,
@@ -72,6 +74,16 @@ def total_energy(powers: dict[str, Range], pues: dict[str, float | None], a: Ass
     for i, p in powers.items():
         q = Range(p.central, p.central, p.central) if calibrated else p
         e = energy_mwh(q, a, pues.get(i))
+        lo, ce, hi = lo + e.low, ce + e.central, hi + e.high
+    return Range(lo, ce, hi)
+
+
+def total_emissions(powers: dict[str, Range], pues: dict[str, float | None], a: Assumptions, calibrated: bool,
+                    ci: dict[str, float]) -> Range:
+    """Emissioni totali (t CO2/anno) sito per sito, ciascuno con la sua intensità della rete (issue #14)."""
+    lo = ce = hi = 0.0
+    for i, p in powers.items():
+        e = emissions_tco2(total_energy({i: p}, pues, a, calibrated), ci[i])
         lo, ce, hi = lo + e.low, ce + e.central, hi + e.high
     return Range(lo, ce, hi)
 
@@ -112,7 +124,8 @@ def allocate(raw: dict[str, Range], fixed: dict[str, Range], k: float, declared:
 
 def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw: float | None = None,
              excluded: frozenset[str] | set[str] = frozenset(), declared: dict | None = None,
-             max_factor: float | None = CALIBRATION["max_site_factor"]) -> tuple[list[dict], dict]:
+             max_factor: float | None = CALIBRATION["max_site_factor"],
+             site_ci: dict[str, float] | None = None) -> tuple[list[dict], dict]:
     """Stima per sito e totale nazionale.
 
     I siti con una potenza dichiarata idonea (issue #5) usano quel valore, con una forbice stretta.
@@ -123,7 +136,11 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
 
     I siti in `excluded` (smentiti dal satellite) restano in elenco a zero e non partecipano né alla
     somma né alla ripartizione.
+
+    `site_ci` dà l'intensità della rete per sito (regionale, issue #14); un sito che non c'è usa `ci_g_kwh`.
     """
+    site_ci = site_ci or {}
+    ci = {s.osm_id: site_ci.get(s.osm_id, ci_g_kwh) for s in sites}
     declared = declared or {}
     active = [s for s in sites if s.osm_id not in excluded]
     fixed = {s.osm_id: declared_range(declared[s.osm_id]["it_mw"]) for s in active
@@ -136,7 +153,7 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     residual = national_it_mw - declared_mw if national_it_mw else None
     k = residual / raw_others if national_it_mw and not incoherent and raw_others > 0 else 1.0
     powers, breakdown, unattributed = allocate(raw, fixed, k, declared, max_factor)
-    features = [feature(s, powers.get(s.osm_id, ZERO), ci_g_kwh, a, declared.get(s.osm_id), breakdown.get(s.osm_id))
+    features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, declared.get(s.osm_id), breakdown.get(s.osm_id))
                 for s in sites]
 
     # Totale: con calibrazione la potenza è un dato, l'incertezza resta su carico e PUE.
@@ -162,6 +179,7 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
                            "exceeds_national_total": incoherent},
         "total_it_mw": total_p.round(1),
         "total_twh_y": total_mwh.scale(1e-6).round(2),
-        "total_mtco2_y": emissions_tco2(total_mwh, ci_g_kwh).scale(1e-6).round(2),
+        # la quota non attribuita non ha una regione: usa l'intensità nazionale
+        "total_mtco2_y": total_emissions(counted, pues, a, calibrated, {**ci, UNATTRIBUTED: ci_g_kwh}).scale(1e-6).round(2),
     }
     return features, summary

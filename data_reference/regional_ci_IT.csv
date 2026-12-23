@@ -1,0 +1,31 @@
+# Fattori di emissione per i consumi elettrici per regione, anno 2024 (issue #14).
+# Fonte: ISPRA (2026), Settore elettrico: emissioni di CO2 e altri impatti. Edizione 2026. Rapporti n. 430/26, ISPRA, Roma.
+# https://emissioni.sina.isprambiente.it/wp-content/uploads/2026/07/R430-2026_emissioni-CO2-settore-elettrico.pdf
+# Tabella 2.3, colonna «Consumi elettrici2»: incluse perdite di rete e quota importata, surplus dell'import ripartito nei due
+# compartimenti individuati; ISPRA la indica come la più realistica delle due e come «una ragionevole approssimazione dei
+# fattori effettivi», ottenuta con un «modello concettuale semplificato».
+# Licenza: «Riproduzione autorizzata citando la fonte» (pagina 2 del rapporto). Letta il 23/12/2026.
+# La pipeline non usa questi valori assoluti: usa il rapporto fra la regione e l'Italia, applicato all'intensità
+# nazionale Ember dell'anno più recente (metodo A, vedi README).
+region_code,region,g_co2_kwh
+IT-21,Piemonte,207.6
+IT-23,Valle d'Aosta,6.4
+IT-25,Lombardia,186.1
+IT-32,Trentino-Alto Adige,29.7
+IT-34,Veneto,102.8
+IT-36,Friuli-Venezia Giulia,124.9
+IT-42,Liguria,165.0
+IT-45,Emilia-Romagna,246.7
+IT-52,Toscana,160.1
+IT-55,Umbria,129.3
+IT-57,Marche,107.3
+IT-62,Lazio,174.2
+IT-65,Abruzzo,160.8
+IT-67,Molise,263.7
+IT-72,Campania,225.0
+IT-75,Puglia,260.3
+IT-77,Basilicata,56.6
+IT-78,Calabria,297.8
+IT-82,Sicilia,253.1
+IT-88,Sardegna,519.2
+IT,Italia,192.6

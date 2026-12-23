@@ -149,7 +149,9 @@ def test_noviglio_project_target_caps_but_does_not_replace_the_estimate(tmp_path
     # gli altri siti non cambiano, il totale nazionale nemmeno
     assert all(p[i]["it_mw"] == p0[i]["it_mw"] for i in p if i != "w945724439")
     assert s["unattributed_it_mw"] == pytest.approx(before - 48, abs=0.1) and s["sites_capped"] == ["w945724439"]
-    assert s["total_mtco2_y"] == base["total_mtco2_y"] and s["total_it_mw"] == base["total_it_mw"]
+    assert s["total_it_mw"] == base["total_it_mw"]
+    # le emissioni cambiano di poco: i MW tolti a Noviglio (Lombardia, issue #14) usano l'intensità nazionale
+    assert s["total_mtco2_y"]["central"] == pytest.approx(base["total_mtco2_y"]["central"], abs=0.02)
     assert s["declared_power"]["sites_used"] == 0
     assert s["declared_power"]["excluded"] == [{"osm_id": "w945724439", "reason": "obiettivo_di_progetto",
                                                 "source_url": "https://www.compassdatacenters.com/it/news/milan/"}]

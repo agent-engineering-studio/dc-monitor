@@ -28,11 +28,15 @@ The list of sites comes from OpenStreetMap through Overpass, with the tags `tele
 
 Grid carbon intensity is Ember's yearly figure per country (CC BY 4.0), read from the Our World in Data energy dataset on GitHub. For Italy the 2025 value is 284.78 g CO2/kWh. Read date: the date the file was downloaded, recorded at every run.
 
+For Italy the intensity is adjusted by region (issue #14), with ISPRA's emission factors for electricity consumption. The source is the report "Settore elettrico: emissioni di CO2 e altri impatti", 2026 edition (Rapporti 430/2026), table 2.3, year 2024. It is the column with foreign imports split between the two macro-areas, which ISPRA calls the more realistic one. Licence: "Riproduzione autorizzata citando la fonte" (reproduction authorised with the source cited). The values are in `data_reference/regional_ci_IT.csv`, read on 23 December 2026. The method used is called A: a site gets the latest Ember national intensity multiplied by the ratio between its region's ISPRA factor and the Italian one. In Lombardy, for example, 284.78 × 186.1 / 192.6 = 275.2 g CO2/kWh. This keeps the level of the latest year and takes from the regions only the relative difference. A site falling outside every region stays at the national average.
+
+The regional factor accounts for the region's production, its exchanges with other regions and imports. It does so with the model ISPRA itself calls a "simplified conceptual" one, and the values change a lot from year to year: Lazio went from 330.9 g/kWh in 2023 to 174.2 in 2024. In regions rich in hydropower the factor is very low (Trentino-Alto Adige 29.7, Valle d'Aosta 6.4), because local production covers most consumption. The value stays annual. An intensity per bidding zone and per hour would require Terna's and ENTSO-E's generation-by-source data, which today cannot be republished without permission.
+
 The national IT power total is used for calibration and must be supplied by hand. For Italy the Data Center Observatory of the Politecnico di Milano reports 609 MW of IT capacity installed in 2025, a value read on 12 December 2026.
 
 Satellite observations come from the Sentinel Hub Statistical API on the Copernicus Data Space Ecosystem: NDVI from Sentinel-2 (`sentinel-2-l2a`, 10 m pixels) and tropospheric NO2 from Sentinel-5P (`sentinel-5p-l2`, pixels of about 3.5 × 5.5 km). Free OAuth credentials are required.
 
-Region boundaries, used only for the aggregates of the analysis, come from Natural Earth, Admin 1 – States, Provinces at 1:10 million scale, version 5.1.2, public domain, read on 16 December 2026. For Italy the units are Natural Earth's 110 provinces, each with the ISO code of its region; the region name comes from `pycountry`. The extracted file is `pipeline/boundaries/regions_IT.geojson` and is regenerated with `python -m pipeline.boundaries.genera <Natural Earth file> IT`. At 1:10 million scale coast and borders are approximated by a few hundred metres: a site on the coast or right at a border can fall outside every region or in the neighbouring one.
+Region boundaries, used for the regional intensity and for the aggregates of the analysis, come from Natural Earth, Admin 1 – States, Provinces at 1:10 million scale, version 5.1.2, public domain, read on 16 December 2026. For Italy the units are Natural Earth's 110 provinces, each with the ISO code of its region; the region name comes from `pycountry`. The extracted file is `pipeline/boundaries/regions_IT.geojson` and is regenerated with `python -m pipeline.boundaries.genera <Natural Earth file> IT`. At 1:10 million scale coast and borders are approximated by a few hundred metres: a site on the coast or right at a border can fall outside every region or in the neighbouring one.
 
 ## How the power of a site is estimated
 
@@ -143,7 +147,7 @@ With 609 MW of IT capacity, the central assumptions and the 2025 intensity of th
     609 MW × 0.6 × 1.5 × 8760 h = 4.80 TWh/year
     4.80 TWh × 284.78 g/kWh    = 1.37 Mt CO2/year   (range 0.73 – 2.19)
 
-This number does not depend on OSM. The breakdown by site requires running the pipeline.
+This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.36 Mt CO2/year (range 0.72 – 2.17), with the declared ceilings and the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
 
 ## OpenStreetMap coverage
 
