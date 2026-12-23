@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open data · Data centers and emissions</title>
+  <meta name="description" content="Which public data are needed to monitor the energy use of data centers in Italy, which are missing, whom to ask and how to contribute on OpenStreetMap.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="it" href="dati-aperti.html">
+</head>
+<body class="doc">
+  <main class="article">
+    <p class="doc-langs"><a href="./?lang=en">← Back to the map</a> <a href="dati-aperti.html" hreflang="it" lang="it">Leggi in italiano</a></p>
+    <p class="kicker">Civic hacking · open data</p>
+    <h1>How much energy do data centers use? Nobody publishes it. Let's find out together.</h1>
+    <p class="lead">Data centers are public infrastructure in all but name: they use everyone's power grid, occupy land and need permits. Yet in Italy there is no public list of sites, of their power or of their consumption. This site <b>estimates</b> that consumption and the resulting emissions from open data only, and declares every assumption. This page says what is known, what is missing, who holds the missing data and how anyone can help.</p>
+
+    <h2>The goal</h2>
+    <p>To monitor over time the electricity used by Italian data centers and the emissions it causes. An estimate replaced by real data, site by site, every time a real figure becomes public. All the work is open: the code is MIT-licensed, the published data are under ODbL 1.0, every number carries its source and its range.</p>
+    <p id="live-status" class="muted"></p>
+
+    <h2>The sources we use, and their status</h2>
+    <ul>
+      <li><b>OpenStreetMap</b>: where data centers are and how large they are. Licence ODbL 1.0. It is the basis of everything, and it is incomplete: many sites are missing or mapped as generic warehouses. <em>Status: in use, improved by anyone's contribution (see below).</em></li>
+      <li><b>Politecnico di Milano, Data Center Observatory</b>: the IT power installed in Italy, 609 MW in 2025, used to calibrate the total. <em>Status: in use; it is a single national figure and does not say where the power is.</em></li>
+      <li><b>Ember</b> (through Our World in Data): the annual average carbon intensity of the Italian grid. Licence CC BY 4.0. <em>Status: in use.</em></li>
+      <li><b>ISPRA</b>, <a href="https://emissioni.sina.isprambiente.it/emissioni-co2-settore-elettrico/" target="_blank" rel="noopener">Electricity sector: CO₂ emissions</a>, 2026 edition: the emission factors for electricity consumption in each region. Reproduction authorised with the source cited. <em>Status: in use to adjust the intensity by region; it is annual and based on a simplified model of exchanges between regions.</em></li>
+      <li><b>Copernicus Sentinel-2 and Sentinel-5P</b>: they check whether there really is a built surface where the map shows a data center, and how NO₂ in the air around it changes. The data are "free, full and open" and can be redistributed with the attribution "Contains modified Copernicus Sentinel data". <em>Status: in use as a check; the satellite does not see the emissions of a grid-powered data center, and does not measure them.</em></li>
+      <li><b>Wikidata</b>: a list of known data centers, to check how many are missing from OpenStreetMap. Licence CC0. <em>Status: in use; the Italian list is very short.</em></li>
+      <li><b>Operator statements</b>: the IT power of a site stated in a press release or a public document. <em>Status: in use when there is a citable source with perimeter and date; today a single figure, and it is a project target.</em></li>
+    </ul>
+
+    <h2>What is missing</h2>
+    <p>Each gap below makes the estimate wider than it should be. For each: who holds the data and how it should be published.</p>
+
+    <h3>1. Power and consumption of each data center</h3>
+    <p><b>The data exist, and the law already requires their publication.</b> The European Energy Efficiency Directive (<a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L1791" target="_blank" rel="noopener">Directive (EU) 2023/1791</a>, Article 12 and Annex VII) requires data centers with at least 500 kW of installed IT power to make public every year: the name of the center, owner and operator, the date it started operating, the municipality, floor area, installed power, and the performance of the last year, including energy consumption and the use of renewable energy. In Italy the obligation is in <a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16" target="_blank" rel="noopener">Article 16 of Decree-Law no. 131 of 16 September 2024</a>, with an update by 15 May every year. According to the <a href="https://mase.gov.it/sites/default/files/Archivio_Energia/Efficienza_Energetica/faq_datacenter.pdf" target="_blank" rel="noopener">guidance of the Ministry of Environment and Energy Security</a>, operators publish this information in a dedicated section of their own website. Information covered by trade secrets and centers for defence and civil protection are excluded.</p>
+    <p>The same data also go into a European database. There, however, they are public only in aggregate form, per Member State and for the Union: <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1364" target="_blank" rel="noopener">Delegated Regulation (EU) 2024/1364</a> keeps individual sites' data confidential. The Italian total appears in the <a href="https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en" target="_blank" rel="noopener">Commission's aggregated overview</a>.</p>
+    <p><b>What we ask.</b></p>
+    <ul>
+      <li>To <b>operators</b>: publish the Article 16 information on a stable, findable page, with the site identifier (ideally also the OpenStreetMap one), the installed IT power with its reference date, the annual consumption in MWh and the perimeter they refer to.</li>
+      <li>To the <b>Ministry of Environment and Energy Security</b>, which validates uploads to the European database: publish the list of sites subject to the obligation and the links to the operators' pages, in a single open file.</li>
+      <li>To the <b>European Commission</b>: publish at least power and consumption per site, or per region, instead of the national total only.</li>
+    </ul>
+    <p><b>How to help right now.</b> If you find the page where an operator publishes the Article 16 data, <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">report it</a> with the link. An installed power figure with source, perimeter and date replaces that site's estimate, with the source cited next to it.</p>
+
+    <h3>2. Carbon intensity by zone and by hour</h3>
+    <p>Today we use an annual average, adjusted by region. The electricity of a data center in Milan at three in the morning does not carry the same CO₂ as that of one in Palermo at noon. Computing it requires electricity generation by source, by bidding zone and by hour. <b>The data exist</b>: Terna publishes them on the <a href="https://transparency.entsoe.eu" target="_blank" rel="noopener">ENTSO-E Transparency Platform</a>. <b>But they cannot be republished</b>. ENTSO-E makes only part of the data free under a CC BY 4.0 licence, and generation by source is not included; for the rest it requires the agreement of the owner, which for Italy is Terna. The legal notes of Terna's website authorise reproduction only for personal, non-commercial use.</p>
+    <p><b>What we ask.</b> To <b>Terna</b>: publish generation by source and by bidding zone under an open licence (CC BY 4.0), as ENTSO-E already does for part of the platform's data. To <b>ENTSO-E</b>: add actual generation per production type (Article 16 of Regulation (EU) 543/2013) to the list of freely reusable data.</p>
+
+    <h3>3. Generators and on-site generation</h3>
+    <p>Backup generators and cogeneration plants produce direct emissions that the grid-based estimate does not count. OpenStreetMap shows few of them. Permits (single environmental authorisation, integrated environmental authorisation, air emission permits) are public acts, but scattered among Regions, Provinces and Municipalities, often in unsearchable PDFs.</p>
+    <p><b>What we ask.</b> To the <b>Regions</b>: an open list of generation plants authorised at data centers, with thermal power, fuel and authorised operating hours.</p>
+
+    <h3>4. An official list of data centers</h3>
+    <p>There is no public register of Italian data centers with location, operator and power. Every estimate, this one included, starts from partial lists.</p>
+    <p><b>What we ask.</b> That the list of sites subject to Article 16 be published as open data, with coordinates and operator: it is the minimum register to start from.</p>
+
+    <h2>How the data should be made</h2>
+    <p>Public data are useful only if they can be found, read by a program and reused. For each data center we ask for:</p>
+    <ul>
+      <li>a stable identifier, the location (coordinates or perimeter) and the operator;</li>
+      <li>the installed IT power in kW or MW, with its reference date and perimeter (a building, a phase, the whole campus);</li>
+      <li>the annual electricity consumption in MWh, metered, and the PUE;</li>
+      <li>the share of renewable energy and how it is obtained (own production, purchase agreements, guarantees of origin);</li>
+      <li>on-site generators: power, fuel, operating hours in the year;</li>
+      <li>an open format (CSV or JSON) with an open licence (CC BY 4.0, CC0 or ODbL), a stable address and a yearly update.</li>
+    </ul>
+    <p>The power and consumption of a building are not personal data, and for sites above 500 kW they are already subject to publication by law.</p>
+
+    <h2>How to request data from public administrations</h2>
+    <p>Anyone, without having to hold a specific interest, can ask an Italian public administration for the data and documents it holds, through <b>generalised civic access</b> (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5" target="_blank" rel="noopener">Legislative Decree 33/2013, Article 5</a>). The administration can refuse access within the limits of Article 5-bis, including economic and commercial interests. The European Commission is addressed under <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32001R1049" target="_blank" rel="noopener">Regulation (EC) 1049/2001</a>, which does not require reasons for the request. Individual sites' data in the European database, however, are confidential by rule.</p>
+    <p>An example of a civic access request to the Ministry of Environment and Energy Security (to be sent in Italian):</p>
+    <blockquote class="request" lang="it">Ai sensi dell'articolo 5, comma 2, del decreto legislativo 33/2013, chiedo l'elenco dei centri dati che hanno comunicato le informazioni di cui all'articolo 16 del decreto-legge 131/2024, con denominazione, gestore, comune e indirizzo della pagina internet in cui ciascun gestore le pubblica, per gli anni 2024 e 2025, in formato aperto.</blockquote>
+    <p>In English: under Article 5(2) of Legislative Decree 33/2013, I request the list of data centers that communicated the Article 16 information, with name, operator, municipality and the web address where each operator publishes it, for 2024 and 2025, in an open format.</p>
+    <p>If you make a request, <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">tell us about it</a>: answers and refusals are useful information for everyone.</p>
+
+    <h2>Adding or correcting a data center on OpenStreetMap</h2>
+    <p>This site's map is built on OpenStreetMap: every data center you add there comes here at the next processing run, and stays available to everyone else. All it takes is a free account and ten minutes.</p>
+    <ol>
+      <li>Create an account on <a href="https://www.openstreetmap.org/user/new" target="_blank" rel="noopener">openstreetmap.org</a>.</li>
+      <li>Find the place and press <b>Edit</b>: the iD editor opens in the browser. The first time it offers a short walkthrough, which is worth following.</li>
+      <li>If the building is already drawn, select it. Otherwise draw it as an area, following the outline of the roof on the editor's aerial imagery.</li>
+      <li>Add the tags. For a building: <code>building=data_center</code>. For the perimeter of a campus with several buildings: an area with <code>landuse=industrial</code> and <code>industrial=data_centre</code>. In both cases you can also use <code>telecom=data_center</code>, which this site reads the same way.</li>
+      <li>Add <code>name</code> and <code>operator</code> if they are shown on site or in a public source, and <code>building:levels</code> with the number of floors: the estimate multiplies floor area by floors, and one more fact makes it less uncertain.</li>
+      <li>If you see a backup generator or a plant, map it with <code>power=generator</code> and the <code>generator:source</code> tag (for example <code>diesel</code> or <code>gas</code>): the site card shows it.</li>
+      <li>Save with a comment saying what you did, for example "Added data center of … from aerial imagery".</li>
+    </ol>
+    <p>Two OpenStreetMap rules to respect: do not copy from Google Maps or other protected maps, and do not invent. Map what you see on the imagery allowed by the editor, what you know first-hand or what an open source says. An operator's name goes in only if it is written on site or in a public document. The full rules are on the <a href="https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center" target="_blank" rel="noopener">OpenStreetMap wiki page on data centers</a>.</p>
+    <p>A site that shows as a data center but is not one is corrected the same way, by removing the tag. An error of this site, instead, is <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">reported here</a>.</p>
+
+    <h2>Other ways to take part</h2>
+    <ul>
+      <li>Find a public document in which an operator states the installed IT power of a site, with date and perimeter, and report it.</li>
+      <li>Review the estimates of your area on the map: whoever knows a place spots an error at once.</li>
+      <li>The code is open: programmers can propose improvements on <a href="https://github.com/agent-engineering-studio/dc-monitor" target="_blank" rel="noopener">GitHub</a>.</li>
+      <li>Share this page: transparency grows when more people ask for the same data.</li>
+    </ul>
+
+    <p class="muted">Laws and sources cited on this page read on 23 December 2026. The full method is on the <a href="methodology.html">methodology</a> page.</p>
+  </main>
+  <script type="module" src="dati-aperti.js"></script>
+</body>
+</html>
