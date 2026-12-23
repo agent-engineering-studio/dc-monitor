@@ -25,7 +25,7 @@ Each site gets one of four states: consistent, underestimated, contradicted, not
 
 ## The map on this site
 
-The [map](https://agentengineering.it/dc-monitor/mappa/?lang=en) is read-only: it shows a snapshot of the results for Italy, computed by the pipeline and stored in the repository under `pages/data/`, with the date of each source. Run history and the country report need the full application, which installs with Docker: see the [technical documentation](readme.md#how-to-run-it).
+The [map](https://agentengineering.it/dc-monitor/mappa/?lang=en) is read-only: it shows the results for Italy, recomputed by the pipeline on every site update and once a month, with the Copernicus check and the Sentinel-5P NO2 layer. The date of each source is in the map footer. Run history and the country report need the full application, which installs with Docker: see the [technical documentation](readme.md#how-to-run-it).
 
 ## Read more
 
