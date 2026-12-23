@@ -73,6 +73,19 @@ NO2_LAYER = {
     "pad_deg": 0.3,         # margine attorno ai confini del paese
 }
 
+# Ripartizione della potenza nazionale fra i siti mappati (Fase A del piano del 22/12/2026).
+CALIBRATION = {
+    # Tetti: un valore dichiarato che non descrive la potenza installata, ma il massimo previsto per lo stesso
+    # perimetro (obiettivo di progetto, potenza a regime o autorizzata), limita dall'alto la stima del sito.
+    # La parte oltre il tetto non si ridistribuisce sugli altri siti: resta «non attribuita», perché nessun dato
+    # dice dove sia. Il totale nazionale non cambia.
+    "cap_value_types": ("obiettivo", "a_regime", "autorizzata"),
+    # Fattore massimo di calibrazione per sito: None = nessun limite. Con k nazionale 3,35 (Italia, 609 MW) un
+    # limite per esempio a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati.
+    # Non c'è ancora un dato che giustifichi un valore: resta spento finché non lo si sceglie e documenta.
+    "max_site_factor": None,
+}
+
 # Generazione in loco (issue #6). Un generatore o un impianto OSM viene associato al data center
 # che lo contiene oppure, se è fuori, al sito il cui perimetro è più vicino entro questa distanza.
 ONSITE_MAX_DISTANCE_M = 300.0

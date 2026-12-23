@@ -617,7 +617,8 @@ def test_summary_carries_what_the_page_needs_for_partial_sums(tmp_path, monkeypa
     # stessa regola della pagina (subtotal in app.js), applicata a tutti i siti: deve dare il totale nazionale
     def tco2(p, k):
         return p * a["load_factor"][k] * a["pue"][k] * 8760 * s["carbon_intensity_g_kwh"] / 1000 / 1e6
-    p = sum(f["properties"]["it_mw"]["central"] for f in sites)
-    assert s["national_it_mw_reference"] == 609
+    # siti mappati più la potenza non attribuita (Fase A): insieme fanno il totale nazionale
+    p = sum(f["properties"]["it_mw"]["central"] for f in sites) + s["unattributed_it_mw"]
+    assert s["national_it_mw_reference"] == 609 and p == pytest.approx(609, abs=0.5)
     for k in ("low", "central", "high"):
         assert tco2(p, k) == pytest.approx(s["total_mtco2_y"][k], abs=0.01)

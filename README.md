@@ -58,7 +58,20 @@ Un sito con dato idoneo ha affidabilità **alta**: usa il valore dichiarato come
 
 Un dato non idoneo non sostituisce nulla: il sito resta una stima esplorativa, mai uno zero, e la scheda mostra la fonte con il motivo dell'esclusione. Il riepilogo elenca i dati esclusi con il motivo e le righe che non trovano un sito.
 
-Il file contiene oggi un solo dato, ed è escluso. Per il campus di Noviglio (way 945724439), che la stima vale circa 116 MW IT, il comunicato di Compass dell'8 agosto 2022, letto il 16 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023»: è un obiettivo di progetto per l'intero campus, non la potenza installata a fine 2025. Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
+Il file contiene oggi un solo dato, ed è escluso come potenza installata ma usato come tetto (sotto). Per il campus di Noviglio (way 945724439), che la sola calibrazione porterebbe a circa 116 MW IT, il comunicato di Compass dell'8 agosto 2022, letto il 16 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023»: è un obiettivo di progetto per l'intero campus, non la potenza installata a fine 2025. Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
+
+### Tetti dichiarati e potenza non attribuita
+
+La calibrazione ha un difetto noto: i data center che mancano in OSM fanno ricadere la loro potenza sui siti mappati. Senza limiti un sito può ricevere più di quanto il suo operatore dichiari di poter mai ospitare. Due correzioni, nelle stesse funzioni pure della stima (`allocate` in `pipeline/estimate.py`).
+
+- **Tetto dichiarato.** Un dato non idoneo come potenza installata, ma che descrive il massimo previsto per lo stesso perimetro (obiettivo di progetto, potenza a regime o autorizzata, potenza IT, fonte https), limita dall'alto la stima del sito. Il valore centrale scende al tetto e la forbice si riduce nella stessa proporzione. La data non conta: un massimo previsto per l'intero sito resta un massimo anche prima che i lavori finiscano.
+- **Potenza non attribuita.** La parte tolta non va agli altri siti, perché nessun dato dice dove sia: resta nel riepilogo come `unattributed_it_mw` e nel totale nazionale, con le ipotesi generali di carico e PUE. Il totale del paese non cambia; cambia solo quanto viene assegnato ai singoli siti. Le somme per regione, operatore e tipo nell'analisi riguardano i siti mappati (`mapped`), il campo `total` comprende anche la quota non attribuita.
+
+La scheda del sito mostra da dove viene il numero: la stima dalla sola geometria, il fattore di calibrazione nazionale e, se c'è, il tetto applicato con la sua fonte.
+
+Esempio reale, Noviglio: la geometria dà 34,7 MW (144.630 m² × 30% × 0,8 kW/m²), la calibrazione nazionale ×3,35 porta a 116,2 MW, il tetto dichiarato riporta la stima a 48 MW. Restano non attribuiti 68,2 MW. Il comunicato dice «48MW+»: il «+» indica che 48 MW è il minimo annunciato per il progetto, non un massimo garantito. È l'unico numero pubblico con fonte, perimetro e tipo chiari, e per questo è usato come tetto; un dato più recente dello stesso operatore lo sostituirebbe.
+
+Resta spento un secondo limite, il fattore massimo di calibrazione per sito (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). Con k = 3,35, un limite a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati. Non c'è ancora un dato che giustifichi un valore, perché il fattore k mescola due cause che non si possono separare con i dati di oggi: densità ipotizzate troppo basse e siti mancanti in OSM. Il valore va scelto e documentato prima di accenderlo.
 
 ### Proposte lette da un modello
 
@@ -117,6 +130,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Copertura edificata di un campus: 30%.
 - Distanza massima per associare un generatore a un sito: 300 m dal perimetro.
 - Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, opacità da 40/255 fino a piena da 120 µmol/m², dodici mesi per esecuzione.
+- Tipi di valore dichiarato che fanno da tetto alla stima di un sito: obiettivo di progetto, a regime, autorizzata. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
 

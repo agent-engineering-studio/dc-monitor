@@ -117,6 +117,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     rows = declared.parse(declared_file.read_text(encoding="utf-8")) if declared_file and declared_file.is_file() else []
     per_site, unmatched = declared.attach({s.osm_id: s.kind for s in sites}, rows, DECLARED["reference_date"],
                                           DECLARED["max_age_days"])
+    dec_read_at = declared_read_at(rows)
 
     verification, refuted = {"performed": False}, set()
     if with_verify:
@@ -221,7 +222,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
-                                regions=regions is not None, declared_used=summary["declared_power"]["sites_used"] > 0,
+                                regions=regions is not None,
+                                declared_read_at=dec_read_at if (summary["declared_power"]["sites_used"]
+                                                                 or summary["sites_capped"]) else None,
                                 known=coverage.sources_of(known), no2=no2_summary),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
@@ -287,8 +290,14 @@ def make_no2_layer(country: str, regions: dict | None, features: list[dict], out
             "cdse_usage": token.usage() if hasattr(token, "usage") else None}
 
 
+def declared_read_at(rows: list[dict]) -> str | None:
+    """Data di lettura più recente delle fonti dichiarate, per il riepilogo delle fonti."""
+    dates = [r["read_at"] for r in rows if r.get("read_at")]
+    return max(dates) if dates else None
+
+
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national: dict | None, verification: dict,
-                 osm_input: str = "overpass", regions: bool = False, declared_used: bool = False,
+                 osm_input: str = "overpass", regions: bool = False, declared_read_at: str | None = None,
                  known: list[dict] | None = None, no2: dict | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
@@ -308,8 +317,8 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national
                     "attribution": no2["attribution"], "attribution_en": no2["attribution"]})
     if regions:
         out.append(dict(SOURCES["boundaries"]))
-    if declared_used:
-        out.append(dict(SOURCES["declared_power"]))
+    if declared_read_at:
+        out.append({**SOURCES["declared_power"], "read_at": declared_read_at})
     for k in known or []:      # elenchi di riferimento della copertura (issue #21)
         src = SOURCES["known_sites"].get(k["name"], {})
         out.append({**src, "license": k["license"], "read_at": k["read_at"]})

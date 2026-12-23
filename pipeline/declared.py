@@ -15,6 +15,8 @@ import io
 import re
 from datetime import date
 
+from .config import CALIBRATION
+
 COLUMNS = ("osm_id", "it_mw", "power_kind", "value_type", "perimeter", "pue", "reference_date",
            "published_date", "source_url", "source_title", "quote", "read_at", "note")
 POWER_KINDS = ("it", "elettrica")
@@ -74,6 +76,14 @@ def eligibility(row: dict, site_kind: str | None, scenario_date: str, max_age_da
     return ""
 
 
+def cap_eligible(row: dict, site_kind: str | None, value_types: tuple[str, ...]) -> bool:
+    """Un dato non idoneo come potenza installata può valere come tetto: potenza IT massima prevista per lo
+    stesso perimetro del sito OSM, con fonte valida. La data non conta: un massimo previsto resta un massimo."""
+    return (site_kind is not None and bool(row["it_mw"]) and row["it_mw"] > 0 and bool(URL_RE.match(row["source_url"]))
+            and row["power_kind"] == "it" and row["value_type"] in value_types
+            and row["perimeter"] in SITE_PERIMETER.get(site_kind, ()))
+
+
 def attach(site_kinds: dict[str, str], rows: list[dict], scenario_date: str, max_age_days: int) -> tuple[dict, list[dict]]:
     """Per ogni sito il dato usato o il primo escluso, con il motivo; e le righe che non trovano un sito.
 
@@ -87,7 +97,9 @@ def attach(site_kinds: dict[str, str], rows: list[dict], scenario_date: str, max
                 "perimeter": row["perimeter"], "pue": row["pue"], "reference_date": row["reference_date"] or None,
                 "published_date": row["published_date"] or None, "source_url": row["source_url"],
                 "source_title": row["source_title"], "quote": row["quote"], "read_at": row["read_at"] or None,
-                "status": "excluded" if reason else "used", "reason": reason or None}
+                "status": "excluded" if reason else "used", "reason": reason or None,
+                # tetto alla stima (Fase A): solo per i dati esclusi che descrivono un massimo dello stesso perimetro
+                "cap": bool(reason) and cap_eligible(row, site_kinds.get(row["osm_id"]), CALIBRATION["cap_value_types"])}
         if reason == "sito_non_trovato":
             unmatched.append({"osm_id": row["osm_id"], **info})
             continue

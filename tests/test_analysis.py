@@ -183,7 +183,7 @@ def test_run_writes_analysis_and_api_serves_it(tmp_path, monkeypatch):
     for key in ("by_operator", "by_kind", "by_confidence", "by_region"):
         assert sum(g["sites"] for g in rep[key]) == s["sites"] == 71
         for k in ("low", "central", "high"):
-            assert sum(g["tco2_y"][k] for g in rep[key]) == pytest.approx(rep["total"]["tco2_y"][k], abs=len(rep[key]))
+            assert sum(g["tco2_y"][k] for g in rep[key]) == pytest.approx(rep["mapped"]["tco2_y"][k], abs=len(rep[key]))
     assert rep["compared_with_previous"] is None
     assert any(src["name"].startswith("Natural Earth") for src in s["sources"])  # nuovo dato esterno nel riepilogo
     assert {r["param"] for r in rep["sensitivity"]} == set(analysis.SENSITIVITY_PARAMS)

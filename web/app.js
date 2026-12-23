@@ -521,6 +521,14 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     em.append(el("h3", t("site.emissions")), rangeBar(p.tco2_y, n0, t("unit.tYear")));
     const pw = el("section", undefined, "card-block");
     pw.append(el("h3", t("site.power")), rangeBar(p.it_mw, n1, "MW"));
+    // Da dove viene il numero (Fase A): geometria, fattore di calibrazione nazionale, eventuale tetto dichiarato.
+    const cb = p.calibration;
+    if (cb) {
+      pw.append(el("p", t("calib.breakdown", { geo: n1.format(cb.geometry_mw), k: n2.format(cb.factor), cal: n1.format(cb.calibrated_mw) }), "note"));
+      if (cb.capped_at_mw != null) {
+        pw.append(el("p", t("calib.capped", { cap: n1.format(cb.capped_at_mw), type: label("declaredType", cb.cap_value_type) }), "note strong"));
+      }
+    }
     body.append(em, pw);
 
     const tags = el("section", undefined, "card-block");
@@ -538,13 +546,15 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     const d = p.declared;
     if (d) {
       const dec = el("section", undefined, "card-block");
-      dec.append(el("h3", t(d.status === "used" ? "declared.used" : "declared.excluded")));
+      const capped = !!(p.calibration && p.calibration.capped_at_mw != null);
+      dec.append(el("h3", t(d.status === "used" ? "declared.used" : capped ? "declared.cap" : "declared.excluded")));
       dec.append(facts([
         [t("declared.value"), n1.format(d.it_mw) + " MW", label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
         [t("declared.perimeter"), label("declaredPerimeter", d.perimeter),
           d.reference_date ? t("declared.referenceDate", { date: day(d.reference_date) }) : t("declared.noDate")],
       ].concat(d.status === "used" && d.pue ? [[t("declared.pue"), n2.format(d.pue), ""]] : [])));
       if (d.status !== "used") dec.append(el("p", t("declaredReason." + d.reason), "note strong"));
+      if (capped) dec.append(el("p", t("declared.capNote"), "note"));
       if (d.quote) dec.append(el("blockquote", d.quote, "card-quote"));
       const src = el("p", undefined, "card-link");
       const a = safeLink(d.source_url, d.source_title || t("declared.source"));
@@ -1078,6 +1088,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     $("method").textContent = pick(s, "method_note");
     $("calibration").textContent = s.national_it_mw_reference
       ? t("calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })
+        + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length }) : "")
       : t("calibration.none");
     const v = s.verification || { performed: false };
     if (!colorbyTouched) $("colorby").value = v.performed ? "verification" : "confidence";

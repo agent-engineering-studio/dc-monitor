@@ -19,7 +19,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/report.py` e `web/report.html`: report per paese con numeri dal calcolo, commento assistito controllato, bozza fino all'approvazione di una persona.
 - `pipeline/run_all.py` e `pipeline/national.py`: esecuzione su più paesi con ripresa, riepilogo mondiale, totali nazionali con fonte in `data_reference/national_it_mw.csv`.
 - `pipeline/store.py`, `db/migrations/` e `pipeline/scheduler.py`: archivio PostGIS con storico (asyncpg, senza ORM), esecuzione mensile; la connessione arriva solo da `DC_MONITOR_DATABASE_URL`.
-- `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione.
+- `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione, con i tetti dichiarati e la potenza non attribuita (`allocate`).
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
 - `pipeline/verify.py`: regole dello stato di verifica (funzioni pure), registro delle osservazioni per mese, raccolta incrementale e serie per i grafici della scheda (`site_chart`, issue #57).
 - `pipeline/no2_layer.py`: immagini mensili NO2 Sentinel-5P per il livello della mappa (issue #7), scritte dalla pipeline con `--no2-layer` e servite dall'API; il browser non parla con Copernicus.

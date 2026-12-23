@@ -132,18 +132,28 @@ def run(tmp_path, monkeypatch, declared_file):
     return s, by_id(sites_fc["features"])
 
 
-def test_noviglio_project_target_does_not_replace_the_estimate(tmp_path, monkeypatch):
-    """Il dato pubblico reale di Noviglio è un obiettivo di progetto del 2022: resta la stima esplorativa."""
+def test_noviglio_project_target_caps_but_does_not_replace_the_estimate(tmp_path, monkeypatch):
+    """Il dato pubblico reale di Noviglio è un obiettivo di progetto del 2022 (48 MW+ per l'intero campus): non
+    sostituisce la stima, ma la limita dall'alto (Fase A). La parte tolta resta non attribuita, non va agli altri."""
     base, p0 = run(tmp_path / "senza", monkeypatch, None)
     s, p = run(tmp_path / "con", monkeypatch, ROOT / "data_reference" / "declared_power.csv")
     n = p["w945724439"]
     assert n["declared"]["status"] == "excluded" and n["declared"]["reason"] == "obiettivo_di_progetto"
-    assert n["confidence"] == "bassa" and n["it_mw"] == p0["w945724439"]["it_mw"]       # stima esplorativa, non zero
-    assert n["declared"]["source_url"].startswith("https://")
-    assert s["declared_power"]["sites_used"] == 0 and s["total_mtco2_y"] == base["total_mtco2_y"]
+    assert n["declared"]["cap"] is True and n["confidence"] == "bassa"
+    before = p0["w945724439"]["it_mw"]["central"]
+    assert before > 100 and n["it_mw"]["central"] == 48.0                                # 116 MW stimati, tetto 48
+    assert n["it_mw"]["high"] / n["it_mw"]["central"] == pytest.approx(before and p0["w945724439"]["it_mw"]["high"] / before, rel=1e-3)
+    c = n["calibration"]
+    assert c["capped_at_mw"] == 48 and c["cap_value_type"] == "obiettivo" and c["calibrated_mw"] == pytest.approx(before, abs=0.01)
+    assert c["geometry_mw"] * c["factor"] == pytest.approx(c["calibrated_mw"], rel=1e-3)
+    # gli altri siti non cambiano, il totale nazionale nemmeno
+    assert all(p[i]["it_mw"] == p0[i]["it_mw"] for i in p if i != "w945724439")
+    assert s["unattributed_it_mw"] == pytest.approx(before - 48, abs=0.1) and s["sites_capped"] == ["w945724439"]
+    assert s["total_mtco2_y"] == base["total_mtco2_y"] and s["total_it_mw"] == base["total_it_mw"]
+    assert s["declared_power"]["sites_used"] == 0
     assert s["declared_power"]["excluded"] == [{"osm_id": "w945724439", "reason": "obiettivo_di_progetto",
                                                 "source_url": "https://www.compassdatacenters.com/it/news/milan/"}]
-    assert not any(src["name"].startswith("Potenze IT dichiarate") for src in s["sources"])
+    assert any(src["name"].startswith("Potenze IT dichiarate") for src in s["sources"])    # il tetto usa la fonte
 
 
 def test_synthetic_installed_value_replaces_the_estimate_and_calibrates_the_residual(tmp_path, monkeypatch):
