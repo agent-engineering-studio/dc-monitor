@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from datetime import date, datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -136,33 +136,40 @@ async def country_history(conn, country: str) -> list[dict]:
 
 # ---------- serie satellitari ----------
 
+def _key(sensor: str) -> str:
+    return "ndvi" if sensor == "ndvi" else "no2_mol_m2"
+
+
 def _row_to_point(sensor: str, r) -> dict:
-    if sensor == "ndvi":
-        return {"month": r["month"], "ndvi": r["value"]}
-    return {"month": r["month"], "no2_mol_m2": r["value"], **json.loads(r["extra"])}
+    # i campi accessori (quota di pixel validi, giorni validi, sfondo, data di lettura) stanno in extra per
+    # entrambi i sensori: senza, i filtri di qualità di verify.Rules non avrebbero i dati per decidere
+    return {"month": r["month"], _key(sensor): r["value"], **json.loads(r["extra"])}
 
 
-async def get_series(conn, osm_id: str, sensor: str, date_from: str, date_to: str) -> list[dict] | None:
-    """Serie già letta per lo stesso periodo, oppure None se va scaricata."""
-    have = await conn.fetchval("SELECT 1 FROM observation_period WHERE osm_id = $1 AND sensor = $2 AND date_from = $3 AND date_to = $4",
-                               osm_id, sensor, date.fromisoformat(date_from), date.fromisoformat(date_to))
-    if not have:
-        return None
-    rows = await conn.fetch("SELECT month, value, extra FROM observation WHERE osm_id = $1 AND sensor = $2 "
-                            "AND month >= $3 AND month <= $4 ORDER BY month", osm_id, sensor, date_from[:7], date_to[:7])
-    return [_row_to_point(sensor, r) for r in rows]
+async def get_months(conn, osm_id: str, sensor: str) -> tuple[dict[str, str], dict[str, dict]]:
+    """Mesi già chiesti al servizio, con la data di lettura, e punti dei mesi con osservazioni (issue #56)."""
+    asked = {r["month"]: r["fetched_at"].date().isoformat() for r in await conn.fetch(
+        "SELECT month, fetched_at FROM observation_month WHERE osm_id = $1 AND sensor = $2", osm_id, sensor)}
+    rows = await conn.fetch("SELECT month, value, extra FROM observation WHERE osm_id = $1 AND sensor = $2 ORDER BY month",
+                            osm_id, sensor)
+    return asked, {r["month"]: _row_to_point(sensor, r) for r in rows}
 
 
-async def put_series(conn, osm_id: str, sensor: str, date_from: str, date_to: str, series: list[dict]) -> None:
-    key = "ndvi" if sensor == "ndvi" else "no2_mol_m2"
+async def put_months(conn, osm_id: str, sensor: str, asked: list[str], points: list[dict], read_at: str | None = None) -> None:
+    """Registra un tratto letto: i mesi chiesti senza dati perdono l'eventuale valore precedente."""
+    key = _key(sensor)
     async with conn.transaction():
-        for m in series:
+        await conn.execute("DELETE FROM observation WHERE osm_id = $1 AND sensor = $2 AND month = ANY($3::text[])",
+                           osm_id, sensor, list(asked))
+        for m in points:
             extra = {k: v for k, v in m.items() if k not in ("month", key)}
             await conn.execute("INSERT INTO observation VALUES ($1, $2, $3, $4, $5::jsonb) ON CONFLICT (osm_id, sensor, month) "
                                "DO UPDATE SET value = EXCLUDED.value, extra = EXCLUDED.extra",
                                osm_id, sensor, m["month"], m.get(key), json.dumps(extra))
-        await conn.execute("INSERT INTO observation_period (osm_id, sensor, date_from, date_to) VALUES ($1, $2, $3, $4) "
-                           "ON CONFLICT DO NOTHING", osm_id, sensor, date.fromisoformat(date_from), date.fromisoformat(date_to))
+        when = datetime.fromisoformat(read_at + "T00:00:00+00:00") if read_at else datetime.now(UTC)
+        await conn.executemany("INSERT INTO observation_month (osm_id, sensor, month, fetched_at) VALUES ($1, $2, $3, $4) "
+                               "ON CONFLICT (osm_id, sensor, month) DO UPDATE SET fetched_at = EXCLUDED.fetched_at",
+                               [(osm_id, sensor, m, when) for m in asked])
 
 
 # ---------- registro delle esecuzioni pianificate ----------
@@ -201,11 +208,11 @@ class Store:
             return (await run_sites(self.conn, r["id"]), r["generated_at"].isoformat()) if r else (None, None)
         return self._run(go())
 
-    def get_series(self, osm_id, sensor, date_from, date_to):
-        return self._run(get_series(self.conn, osm_id, sensor, date_from, date_to))
+    def get_months(self, osm_id, sensor):
+        return self._run(get_months(self.conn, osm_id, sensor))
 
-    def put_series(self, osm_id, sensor, date_from, date_to, series):
-        return self._run(put_series(self.conn, osm_id, sensor, date_from, date_to, series))
+    def put_months(self, osm_id, sensor, asked, points, read_at=None):
+        return self._run(put_months(self.conn, osm_id, sensor, asked, points, read_at))
 
     def log_start(self, countries_, started_at):
         return self._run(log_start(self.conn, countries_, started_at))

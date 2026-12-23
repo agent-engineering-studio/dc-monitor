@@ -18,9 +18,11 @@ import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from . import s5p, sentinel2
+from .config import VERIFY_UPDATE
 from .osm import Site, ring_area_m2
 
 
@@ -138,26 +140,79 @@ def onsite_note(state: str, onsite: dict | None, lang: str = "it") -> str | None
 
 # ---------- raccolta delle osservazioni ----------
 
-class FileCache:
-    """Cache su disco delle serie già lette, quando non c'è l'archivio PostGIS: una riesecuzione non riconsuma quota.
+# ---------- registro delle osservazioni per mese (issue #56) ----------
+#
+# Il registro tiene, per sito e sensore, i mesi già chiesti al servizio con la data della lettura, compresi
+# quelli rimasti senza osservazioni valide, e i valori dei mesi con dati. Una nuova esecuzione chiede solo i
+# mesi mancanti e, fra gli ultimi `refresh_months`, quelli letti in un mese precedente: il servizio può ancora
+# completarli, ma due esecuzioni nello stesso mese non li richiedono. Due implementazioni con la stessa
+# interfaccia: FileCache su disco e lo Store PostGIS (store.py).
+#
+#   get_months(osm_id, sensor) -> (mesi chiesti: dict mese -> data di lettura, punti: dict mese -> punto)
+#   put_months(osm_id, sensor, mesi chiesti: list, punti: list, read_at: AAAA-MM-GG)
 
-    Stessa interfaccia del registro in store.py. Chiave: sensore, sito e periodo richiesto.
+SENSORS = ("ndvi", "no2")
+
+
+def months_between(date_from: str, date_to: str) -> list[str]:
+    """Mesi AAAA-MM coperti da [date_from, date_to): date_to è esclusiva, come nella timeRange del servizio."""
+    first, last = _idx(date_from), _idx(date_to) - (1 if date_to[8:10] == "01" else 0)
+    return [f"{(i - 1) // 12:04d}-{(i - 1) % 12 + 1:02d}" for i in range(first, last + 1)]
+
+
+def missing_ranges(wanted: list[str], asked: dict[str, str], refresh_from: str | None, today: str = "9999-12-31") -> list[tuple[str, str]]:
+    """Tratti contigui di mesi da chiedere: quelli mai chiesti e quelli da `refresh_from` in poi letti in un mese
+    precedente a quello di `today`.
+
+    Restituisce coppie (primo giorno del primo mese, primo giorno del mese dopo l'ultimo), pronte per una richiesta.
     """
+    def stale(m: str) -> bool:
+        return refresh_from is not None and m >= refresh_from and asked[m][:7] < today[:7]
+
+    todo = [m for m in wanted if m not in asked or stale(m)]
+    out, start, prev = [], None, None
+    for m in todo:
+        if start is None:
+            start = m
+        elif _idx(m) != _idx(prev) + 1:
+            out.append((start + "-01", _add_months(prev + "-01", 1)))
+            start = m
+        prev = m
+    if start is not None:
+        out.append((start + "-01", _add_months(prev + "-01", 1)))
+    return out
+
+
+def refresh_from_month(today: str, refresh_months: int) -> str:
+    """Primo mese da rileggere comunque: il mese di `today` e i `refresh_months` - 1 precedenti."""
+    return _add_months(today[:7] + "-01", -(refresh_months - 1))[:7]
+
+
+class FileCache:
+    """Registro su disco, quando non c'è l'archivio PostGIS: un file per sito e sensore."""
 
     def __init__(self, directory: Path):
         self.dir = Path(directory)
 
-    def _path(self, osm_id: str, sensor: str, date_from: str, date_to: str) -> Path:
-        safe = re.sub(r"[^A-Za-z0-9_-]", "_", osm_id)
-        return self.dir / f"{sensor}_{safe}_{date_from}_{date_to}.json"
+    def _path(self, osm_id: str, sensor: str) -> Path:
+        return self.dir / f"{sensor}_{re.sub(r'[^A-Za-z0-9_-]', '_', osm_id)}.json"
 
-    def get_series(self, osm_id, sensor, date_from, date_to):
-        p = self._path(osm_id, sensor, date_from, date_to)
-        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    def get_months(self, osm_id, sensor):
+        p = self._path(osm_id, sensor)
+        if not p.exists():
+            return {}, {}
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return dict(d["asked"]), {m["month"]: m for m in d["points"]}
 
-    def put_series(self, osm_id, sensor, date_from, date_to, series):
+    def put_months(self, osm_id, sensor, asked, points, read_at=None):
+        read_at = read_at or _today()
+        old_asked, old = self.get_months(osm_id, sensor)
+        # un mese richiesto di nuovo sostituisce il precedente, anche se ora risulta vuoto
+        merged = {m: v for m, v in old.items() if m not in set(asked)} | {m["month"]: m for m in points}
         self.dir.mkdir(parents=True, exist_ok=True)
-        self._path(osm_id, sensor, date_from, date_to).write_text(json.dumps(series), encoding="utf-8")
+        self._path(osm_id, sensor).write_text(json.dumps({
+            "asked": dict(sorted((old_asked | dict.fromkeys(asked, read_at)).items())),
+            "points": [merged[m] for m in sorted(merged)]}), encoding="utf-8")
 
 
 def _add_months(day: str, n: int) -> str:
@@ -173,18 +228,47 @@ def no2_window(opened: str, date_from: str, date_to: str, rules: Rules) -> tuple
     return start, end
 
 
-def cached_series(cache, osm_id: str, sensor: str, date_from: str, date_to: str, get):
-    """Serie dal registro se è già stata letta per lo stesso periodo (issue #10), altrimenti la scarica e la registra."""
-    series = cache.get_series(osm_id, sensor, date_from, date_to) if cache else None
-    if series is None:
-        series = get()
-        if cache:
-            cache.put_series(osm_id, sensor, date_from, date_to, series)
-    return series
+def _today() -> str:
+    return datetime.now(UTC).date().isoformat()
 
 
-def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str, rules: Rules, fetch=None,
-                    cache=None) -> dict[str, dict]:
+def plan_fetch(cache, osm_id: str, sensor: str, date_from: str, date_to: str, today: str, offline: bool):
+    """Che cosa serve chiedere per una serie: (punti già noti, tratti da chiedere). Nessuna chiamata di rete."""
+    if cache is None:
+        return {}, ([] if offline else [(date_from, date_to)])
+    asked, points = cache.get_months(osm_id, sensor)
+    if offline:
+        return points, []
+    return points, missing_ranges(months_between(date_from, date_to), asked,
+                                  refresh_from_month(today, VERIFY_UPDATE["refresh_months"]), today)
+
+
+def store_fetched(cache, osm_id: str, sensor: str, points: dict, chunk: tuple[str, str], series: list[dict], today: str):
+    """Registra un tratto letto: ogni punto porta la data di lettura; i mesi del tratto risultano chiesti."""
+    stamped = [{**m, "read_at": today} for m in series]
+    if cache is not None:
+        cache.put_months(osm_id, sensor, months_between(*chunk), stamped, today)
+    for m in months_between(*chunk):
+        points.pop(m, None)
+    points.update({m["month"]: m for m in stamped})
+
+
+def cached_series(cache, osm_id: str, sensor: str, date_from: str, date_to: str, get, today: str | None = None,
+                  offline: bool = False) -> list[dict]:
+    """Serie del periodo: dal registro i mesi già letti, dal servizio (get(da, a)) solo quelli mancanti.
+
+    Con offline=True non si chiede nulla: si usa ciò che c'è nel registro, per esempio un pacchetto importato.
+    """
+    today = today or _today()
+    points, chunks = plan_fetch(cache, osm_id, sensor, date_from, date_to, today, offline)
+    for chunk in chunks:
+        store_fetched(cache, osm_id, sensor, points, chunk, get(*chunk), today)
+    wanted = months_between(date_from, date_to)
+    return [points[m] for m in wanted if m in points]
+
+
+def check_buildings(token, sites: list[Site], date_from: str, date_to: str, rules: Rules, fetch=None,
+                    cache=None, offline: bool = False, today: str | None = None) -> dict[str, dict]:
     fetch = fetch or sentinel2.site_ndvi_series
     out = {}
     for s in sites:
@@ -195,9 +279,10 @@ def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str,
             out[s.osm_id] = {"result": "non_verificabile", "reason": f"impronta sotto {rules.min_footprint_m2:g} m²",
                              "reason_en": f"footprint below {rules.min_footprint_m2:g} m²"}
         else:
+            ring = max(s.rings, key=ring_area_m2)
             try:
                 series = cached_series(cache, s.osm_id, "ndvi", date_from, date_to,
-                                       lambda s=s: fetch(token, max(s.rings, key=ring_area_m2), date_from, date_to))
+                                       lambda a, b, ring=ring: fetch(token, ring, a, b), today=today, offline=offline)
                 out[s.osm_id] = building_check(series, rules)
             except Exception as e:  # un sito che fallisce non deve fermare gli altri
                 out[s.osm_id] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(e)[:120],
@@ -206,13 +291,15 @@ def check_buildings(token: str, sites: list[Site], date_from: str, date_to: str,
 
 
 def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from: str, date_to: str,
-              rules: Rules, top: int = 25, fetch=None, cache=None, workers: int = 4) -> dict[str, dict]:
+              rules: Rules, top: int = 25, fetch=None, cache=None, workers: int = 4, offline: bool = False,
+              today: str | None = None) -> dict[str, dict]:
     """Interroga Sentinel-5P solo dove il confronto è possibile, partendo dai siti più grandi.
 
-    Le richieste partono in parallelo (ciascuna richiede circa un minuto di elaborazione per anno); cache e
+    Le richieste partono in parallelo (ciascuna richiede circa un minuto di elaborazione per anno); registro e
     classificazione restano nel filo principale, perché il registro PostGIS non è condiviso fra fili.
     """
     fetch = fetch or s5p.site_series
+    today = today or _today()
     out, todo = {}, []
     for f in sorted(features, key=lambda f: -f["properties"]["it_mw"]["central"]):
         p = f["properties"]
@@ -225,29 +312,39 @@ def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from
         else:
             lon, lat = f["geometry"]["coordinates"]
             start, end = no2_window(opened, date_from, date_to, rules)
-            todo.append((p["id"], lat, lon, mw, opened, start, end))
+            points, chunks = plan_fetch(cache, p["id"], "no2", start, end, today, offline)
+            todo.append({"id": p["id"], "lat": lat, "lon": lon, "mw": mw, "opened": opened, "start": start, "end": end,
+                         "points": points, "chunks": chunks})
 
-    series, missing = {}, []
-    for t in todo:
-        got = cache.get_series(t[0], "no2", t[5], t[6]) if cache else None
-        (missing.append(t) if got is None else series.__setitem__(t[0], got))
-
-    def get(t):
+    def get(job):
+        site, chunk = job
         try:
-            return t, fetch(token, t[1], t[2], t[5], t[6])["series"], None
+            return site, chunk, fetch(token, site["lat"], site["lon"], *chunk)["series"], None
         except Exception as e:  # un sito che fallisce non deve fermare gli altri
-            return t, None, e
+            return site, chunk, None, e
 
+    failed = {}
+    jobs = [(t, c) for t in todo for c in t["chunks"]]
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        for t, got, err in pool.map(get, missing):
+        for site, chunk, series, err in pool.map(get, jobs):
             if err is not None:
-                out[t[0]] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(err)[:120],
-                             "reason_en": "Copernicus service unavailable: " + str(err)[:120]}
-                continue
-            series[t[0]] = got
-            if cache:
-                cache.put_series(t[0], "no2", t[5], t[6], got)
+                failed[site["id"]] = err
+            else:
+                store_fetched(cache, site["id"], "no2", site["points"], chunk, series, today)
     for t in todo:
-        if t[0] in series:
-            out[t[0]] = no2_check(series[t[0]], t[4], t[3], rules)
+        if t["id"] in failed:
+            err = failed[t["id"]]
+            out[t["id"]] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(err)[:120],
+                            "reason_en": "Copernicus service unavailable: " + str(err)[:120]}
+        else:
+            series = [t["points"][m] for m in months_between(t["start"], t["end"]) if m in t["points"]]
+            out[t["id"]] = no2_check(series, t["opened"], t["mw"], rules)
     return out
+
+
+def last_observed_month(cache, osm_ids: list[str]) -> str | None:
+    """Mese più recente con un'osservazione valida fra i siti indicati, per la pagina."""
+    if cache is None:
+        return None
+    months = [m for i in osm_ids for sensor in SENSORS for m in cache.get_months(i, sensor)[1]]
+    return max(months) if months else None

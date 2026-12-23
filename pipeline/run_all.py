@@ -103,7 +103,8 @@ def load_state(path: Path, restart: bool) -> dict:
 
 
 def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, restart: bool = False,
-            runner=run.run, sleep=time.sleep, pause_s: float | None = None, log=print) -> dict:
+            runner=run.run, sleep=time.sleep, pause_s: float | None = None, log=print, verify: dict | None = None) -> dict:
+    """Esegue i paesi in serie. `verify`, se presente, attiva la verifica satellitare: {"from": ..., "to": ...}."""
     out_dir.mkdir(parents=True, exist_ok=True)
     state_path = out_dir / STATE_FILE
     state = load_state(state_path, restart)
@@ -133,6 +134,8 @@ def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, re
             live_calls += 0 if kwargs else 1
             try:
                 # anche con il database servono i file per paese: il riepilogo mondiale li legge
+                if verify:
+                    kwargs = {**kwargs, "with_verify": True, "verify_from": verify.get("from"), "verify_to": verify.get("to")}
                 s = runner(c, national.reference_mw(c, table), out_dir, export_files=True, **kwargs)
                 state["countries"][c] = {"status": "done", "message": "", "finished_at": now(),
                                          "calibrated": bool(s.get("national_it_mw_reference"))}

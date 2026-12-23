@@ -36,6 +36,8 @@
   "legend.status.non verificabile": "Non verificabile dal satellite",
   "verification.done": "Verifica satellitare eseguita su osservazioni dal {from} al {to}. Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore.",
   "verification.none": "Verifica satellitare non ancora eseguita: i cerchi mostrano solo l'affidabilità della stima.",
+  "verification.lastMonth": "Ultimo mese con osservazioni satellitari: {month}.",
+  "verification.bundle": "Le osservazioni vengono da un pacchetto pubblicato il {date} (impronta {sha}…): la classificazione è rifatta qui con le regole del progetto.",
   "method.title": "Che cosa è stimato e che cosa no",
   "calibration.title": "Come è calibrato il totale",
   "calibration.text": "Il totale è calibrato su {ref} MW IT installati nel paese: la geometria OSM da sola ne darebbe {raw} (fattore di correzione {k}). I valori dei singoli siti sono ripartizioni di quel totale, non misure.",

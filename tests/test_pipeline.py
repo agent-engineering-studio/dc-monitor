@@ -307,6 +307,8 @@ def test_run_with_verification(tmp_path, monkeypatch, overpass):
     dump.write_text(json.dumps(overpass))
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(run_mod.s5p, "TokenSource", FakeTokenSource)
+    monkeypatch.setenv("CDSE_CLIENT_ID", "id-di-prova")
+    monkeypatch.setenv("CDSE_CLIENT_SECRET", "segreto-di-prova")
     a2_lat = LAT0 + 350 * M_LAT
 
     def fake_ndvi(token, ring, d_from, d_to):

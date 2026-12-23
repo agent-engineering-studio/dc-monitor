@@ -118,6 +118,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Power of a site mapped as a point: 0.1 / 0.5 / 2 MW.
 - Built coverage of a campus: 30%.
 - Maximum distance to attach a generator to a site: 300 m from the perimeter.
+- Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 
 ## First result: the Italian total
@@ -210,6 +211,40 @@ The world reference is the IEA estimate, Energy and AI (April 2025, CC BY 4.0), 
 
 If the world summary exists, the map starts from the "World (processed countries)" view. At low zoom MapLibre groups nearby circles; a click on a group zooms in, a click on a site opens its country and its card. The panel shows the total, the share of the reference and the ranking of the countries, and a row opens the country. Checked on 16 December 2026 in Chromium with 20,001 synthetic sites over six countries: world view ready in 2.8 seconds, 60 frames per second while panning and zooming. The sites of all countries come in a single file with reduced fields, about 7 MB for 20,000 sites; with many more sites, loading by visible area will be needed.
 
+## Monthly update of the check and results package
+
+The application can be installed anywhere, but Copernicus credentials are personal and are not distributed. The free quota is 10,000 processing units a month per account. For this reason the check works in two ways (issue #56).
+
+- **With credentials** (`CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET`) the pipeline asks the service only for the months missing from the register. At every run it also writes `data/verification_XX.json`, the results package, which the API serves at `/api/countries/XX/verification`.
+- **Without credentials**, with `DC_MONITOR_VERIFICATION_URL` (for example `https://checking-site/api/countries/{country}/verification`), the pipeline downloads the package, checks it, loads it into the register and asks the service for nothing. A file can also be given by hand, with `--verification-bundle`.
+- **With neither**, the check is skipped and the scheduled run's log says so.
+
+The package carries observations, not verdicts: the monthly NDVI and NO2 series with the read date of every month. The classification (consistent, refuted, ...) is always redone locally with the rules in `verify.Rules`. A package therefore cannot impose an outcome different from the one the installed code derives from the data.
+
+The register keeps, for every site and sensor, the months already requested with the read date, including those left without valid observations. A new run asks for the months never requested and, among the last two (`VERIFY_UPDATE["refresh_months"]` in `pipeline/config.py`), those read in an earlier month. The month just closed can still receive observations, because Sentinel-5P OFFL arrives a few days late. Two runs in the same month make no requests. The scheduled run observes from July 2018 to the first day of the current month, excluded. The register is in the PostGIS archive, in the `observation_month` table, or on disk in `data/cache/cdse/`.
+
+The comparison between estimate and satellite is read over months and years, not days. Sentinel-2 gives one useful value a month because of clouds. Sentinel-5P NO2 is daily, but with pixels of about 5 km. The estimate is annual by construction. No Copernicus data measure a site's emissions. The page shows the latest month with observations and, when the observations come from a package, its date and fingerprint.
+
+Every package is checked before it enters the register.
+
+- It is downloaded only from an `https://` address and up to 50 MB (`VERIFY_UPDATE["bundle_max_bytes"]`).
+- Format and version must be recognised, and the SHA-256 fingerprint must match the content.
+- Every identifier, month and value must fall within limits: NDVI between −1 and 1, NO2 between −0.01 and 0.01 mol/m², days between 0 and 31. A value out of bounds makes the whole package rejected.
+
+The fingerprint detects a damaged or truncated file, not a forgery, because whoever alters the file can recompute it. Authenticity will need a signature, not yet provided: until then, `DC_MONITOR_VERIFICATION_URL` should point only to a site you trust.
+
+Commands:
+
+    python -m pipeline.verification_bundle export --country IT      # writes data/verification_IT.json from the register
+    python -m pipeline.verification_bundle import https://.../IT     # checks and loads a package
+    python -m pipeline.verification_bundle compare a.json b.json      # two readings of the same period
+
+Test on real data on 23 December 2026, Italy from July 2018 to November 2026. The first run with an empty register made 68 requests, used 134 processing units and took 18 and a half minutes. The second, right after, made no requests and took 47 seconds, almost all spent reading OpenStreetMap, with the same outcomes. The package for Italy weighs 434 kB and holds 37 series. A run without credentials that loaded it gave the same outcome for all 72 sites, without calling the service.
+
+The comparison lists the months in common and those that differ by more than 5%. Two independent readings of the same month should match: a difference means the service reprocessed the data or the package should not be used.
+
+Still to decide: who publishes the package and where. The repository is private, so its Releases cannot be downloaded by anyone. The planned route is the production instance with credentials, serving it from its own API. Before redistributing the derived data, the terms of the Copernicus Data Space service must be read. The Copernicus data policy allows reuse with the attribution "Contains modified Copernicus Sentinel data", which the package carries.
+
 ## PostGIS archive and history
 
 With a PostGIS database the pipeline keeps every run instead of overwriting the files (issue #10). The connection string comes only from the environment, in the `DC_MONITOR_DATABASE_URL` variable; without it, everything works on files as before.
@@ -225,7 +260,7 @@ The schema is in `db/migrations/`, SQL files applied in order and recorded in `s
 - `site`: the OSM site with footprint, centroid, kind, name, operator, first and last run in which it appears. Spatial indexes on footprint and centroid;
 - `estimate`: power, energy and emissions with range and reliability, per site and run;
 - `verification`: status and outcome of the two satellite checks, per site and run;
-- `observation` and `observation_period`: the monthly NDVI and NO2 series read from Copernicus. A rerun over the same period reads the series from the archive instead of downloading it again;
+- `observation` and `observation_month`: the monthly NDVI and NO2 series read from Copernicus and the months already requested from the service, with the read date. A new run asks only for the missing months (see "Monthly update of the check"). Migration `002_observation_month` replaced `observation_period`, carrying its periods over as months;
 - `run_log`: the log of scheduled runs.
 
 The access layer is `pipeline/store.py`, with `asyncpg`, no ORM and always parameterised queries. With the database the API reads sites and summaries from the latest run and adds:
@@ -430,7 +465,7 @@ Known limits that emerged from checking the ten largest sites, noted and not cor
 
 Observed values: tropospheric NO2 between 4·10⁻⁵ and 1.9·10⁻⁴ mol/m² around Noviglio, higher in winter, the expected order of magnitude.
 
-Measured costs, in the `x-processingunits-spent` header: about 2.4 processing units for one year of daily Sentinel-5P data on a box, and about 1.6 for five years of Sentinel-2 on a 14-hectare polygon. The first complete check of Italy cost 78 units and 38 requests. The second, with the Sentinel-2 series already cached and Sentinel-5P extended to the years from 2018, cost 65 units, 34 requests and 19 minutes. The free Copernicus Data Space quota is 10,000 units and 10,000 requests a month, with 300 a minute (https://documentation.dataspace.copernicus.eu/Quotas.html, read on 22 December 2026). The summary reports the use of each run in `verification.cdse_usage`. The series read stay in the PostGIS archive or, without an archive, in `data/cache/cdse/`, and a re-run on the same period uses no quota.
+Measured costs, in the `x-processingunits-spent` header: about 2.4 processing units for one year of daily Sentinel-5P data on a box, and about 1.6 for five years of Sentinel-2 on a 14-hectare polygon. The first complete check of Italy cost 78 units and 38 requests. The second, with the Sentinel-2 series already cached and Sentinel-5P extended to the years from 2018, cost 65 units, 34 requests and 19 minutes. The free Copernicus Data Space quota is 10,000 units and 10,000 requests a month, with 300 a minute (https://documentation.dataspace.copernicus.eu/Quotas.html, read on 22 December 2026). The summary reports the use of each run in `verification.cdse_usage`. The series read stay in the PostGIS archive or, without an archive, in `data/cache/cdse/`, and a new run asks only for the missing months (issue #56).
 
 Outcome on 72 sites: 34 consistent, 38 not checkable, none refuted or underestimated.
 

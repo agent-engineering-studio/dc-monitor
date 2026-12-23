@@ -79,6 +79,19 @@ RUN_ALL = {
     "multi_zone": ("US", "CA", "AU", "BR", "CN", "IN", "RU"),
 }
 
+# Aggiornamento della verifica satellitare (issue #56).
+VERIFY_UPDATE = {
+    # Inizio del periodo osservato nelle esecuzioni pianificate: Sentinel-2 L2A copre l'Europa da allora con
+    # continuità, Sentinel-5P NO2 dal maggio 2018.
+    "from": "2018-07-01",
+    # Mesi recenti da rileggere a ogni esecuzione anche se già chiesti: il mese in corso è incompleto e il
+    # servizio può aggiungere osservazioni ai mesi appena chiusi (Sentinel-5P OFFL arriva con alcuni giorni
+    # di ritardo). Scelta dichiarata, non misurata.
+    "refresh_months": 2,
+    # Dimensione massima di un pacchetto dei risultati scaricato: oltre, si rifiuta senza leggerlo.
+    "bundle_max_bytes": 50_000_000,
+}
+
 # Esecuzione pianificata (issue #10): una volta al mese, perché i dati di base cambiano lentamente.
 SCHEDULE = {"day": 1, "hour_utc": 3}
 
