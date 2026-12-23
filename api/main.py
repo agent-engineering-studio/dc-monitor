@@ -322,6 +322,32 @@ def verification_bundle(country: str = Country) -> JSONResponse:
     return JSONResponse(_load(f"verification_{country.upper()}.json"))
 
 
+_OBS_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def _observations(country: str) -> dict:
+    """Serie per sito di un paese, rilette solo quando il file cambia: la scheda le chiede a ogni apertura."""
+    path = DATA / f"observations_{country}.json"
+    if not path.is_file():
+        raise HTTPException(404, "Nessuna osservazione satellitare per questo paese: verifica non eseguita")
+    mtime = path.stat().st_mtime
+    hit = _OBS_CACHE.get(country)
+    if hit is None or hit[0] != mtime:
+        hit = (mtime, json.loads(path.read_text(encoding="utf-8")))
+        _OBS_CACHE[country] = hit
+    return hit[1]
+
+
+@app.get("/api/countries/{country}/sites/{osm_id}/observations")
+def site_observations(country: str = Country, osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$")) -> JSONResponse:
+    """Serie mensili di un sito per i grafici della scheda (issue #57): NDVI Sentinel-2 e rapporto NO2 sito/sfondo
+    Sentinel-5P, con le soglie e le finestre usate dalle regole. Sono osservazioni attorno al sito, non misure delle
+    emissioni. Un sito senza osservazioni risponde con serie vuote."""
+    obs = _observations(country.upper())
+    site = obs["sites"].get(osm_id) or {"ndvi": [], "no2_ratio": [], "last_month": None}
+    return JSONResponse({"country": obs["country"], "period": obs["period"], "osm_id": osm_id, **site})
+
+
 # I tile vettoriali: un solo file letto dalla pagina a pezzi, con richieste HTTP Range.
 app.mount("/tiles", StaticFiles(directory=TILES, check_dir=False), name="tiles")
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

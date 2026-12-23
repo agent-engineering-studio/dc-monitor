@@ -21,7 +21,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/store.py`, `db/migrations/` e `pipeline/scheduler.py`: archivio PostGIS con storico (asyncpg, senza ORM), esecuzione mensile; la connessione arriva solo da `DC_MONITOR_DATABASE_URL`.
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione.
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
-- `pipeline/verify.py`: regole dello stato di verifica (funzioni pure), registro delle osservazioni per mese e raccolta incrementale.
+- `pipeline/verify.py`: regole dello stato di verifica (funzioni pure), registro delle osservazioni per mese, raccolta incrementale e serie per i grafici della scheda (`site_chart`, issue #57).
 - `pipeline/verification_bundle.py`: pacchetto dei risultati della verifica per le installazioni senza credenziali Copernicus (issue #56): porta osservazioni, mai verdetti; si valida sempre prima di caricarlo.
 - `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
 - `pipeline/ai.py`: base per i passi assistiti da un modello: richiesta, validazione contro uno schema, citazioni controllate, provenienza, tetto di richieste.

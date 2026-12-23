@@ -361,3 +361,20 @@ body.doc { display: block; height: auto; }
   .article p, .article li { font-size: 11pt; }
   a { color: #000; }
 }
+/* grafici della scheda (issue #57): SVG senza librerie, colori dai token del tema */
+.card-charts h4 { margin: var(--s-3) 0 var(--s-1); font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
+.chart { margin: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart figcaption { font-size: var(--t-xs); color: var(--muted); margin-top: var(--s-1); }
+.ch-frame { fill: var(--surface-2); stroke: none; }
+.ch-band { fill: var(--link); opacity: 0.12; }
+.ch-area { fill: var(--accent); opacity: 0.18; }
+.ch-rule { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.ch-event { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.ch-tick { stroke: var(--control); stroke-width: 1; }
+.ch-line { fill: none; stroke: var(--link); stroke-width: 1.6; stroke-linejoin: round; }
+.ch-dot { fill: var(--link); }
+.ch-dot.weak { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+.ch-axis { font-size: 10px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.ch-label { font-size: 10px; fill: var(--muted); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; }
+.ch-label.strong { fill: var(--ink); font-weight: 600; }
