@@ -151,6 +151,11 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             Path(out_dir).mkdir(parents=True, exist_ok=True)
             (Path(out_dir) / f"verification_{country}.json").write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
             verification["published_sha256"] = bundle["sha256"]
+        # serie per i grafici della scheda del sito (issue #57), servite da /api/countries/XX/sites/ID/observations
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(out_dir) / f"observations_{country}.json").write_text(json.dumps(
+            {"country": country, "period": {"from": verify_from, "to": verify_to}, "last_month": verification["last_month"],
+             "sites": verify.site_charts(cache, features, rules)}, ensure_ascii=False), encoding="utf-8")
     else:
         features, summary = estimate(sites, ci, a, national_mw, declared=per_site)
 

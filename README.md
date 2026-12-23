@@ -501,7 +501,9 @@ Il clic su un cerchio apre la scheda del sito: accanto al pannello su schermo la
 - emissioni stimate e potenza IT, ciascuna con la forbice disegnata: la barra va dal valore basso al valore alto e la tacca segna il centrale, così si vede da che parte la forbice è più larga;
 - affidabilità della stima e stato di verifica come etichette, con lo stesso simbolo della legenda e una riga che dice che cosa significano;
 - consumo stimato, generazione in loco mappata in OSM e le relative avvertenze;
-- «Che cosa ha visto il satellite»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla gli ingredienti della stima, non misura le emissioni del sito;
+- «Che cosa ha visto il satellite»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla la superficie e l'aria attorno al sito, non misura le emissioni del data center;
+- sotto, i grafici delle serie mensili (issue #57). Il primo mostra l'NDVI Sentinel-2 dentro l'impronta, con le due soglie (vegetato 0,40, costruito o suolo nudo 0,25) e il mese in cui la vegetazione risulta rimossa. Il secondo mostra il rapporto NO2 sito/sfondo Sentinel-5P con le finestre prima e dopo l'avvio usate dal confronto e la linea «come i dintorni». I mesi che le regole non usano, perché nuvolosi o con meno di 5 giorni osservati, restano visibili come punti vuoti. Sotto i grafici compare l'ultimo mese con un dato satellitare. Ogni grafico ha una frase che ne riassume il contenuto, letta anche dai lettori di schermo. I grafici sono SVG disegnati dalla pagina, senza librerie, con i colori del tema chiaro e scuro. Le serie le scrive la pipeline con `--verify` in `data/observations_XX.json`, e la pagina le legge da `/api/countries/XX/sites/<id>/observations`. Senza verifica la sezione dice che non ci sono osservazioni;
+- «Come è cambiata la stima»: le emissioni stimate del sito nelle esecuzioni successive, con la forbice come area, dall'archivio PostGIS (`/api/sites/<id>/history`). Senza archivio la scheda dice che lo storico non è disponibile; con una sola esecuzione, che comparirà dalla prossima;
 - il link a OpenStreetMap, mostrato solo se ha la forma `https://www.openstreetmap.org/node|way|relation/<numero>`.
 
 Il sito scelto si scrive nell'indirizzo, per esempio `#paese=IT&sito=way/945724439`: il link si può condividere e riapre la scheda al caricamento, e il tasto Indietro del browser la chiude. Un identificativo che non esiste nei dati, o un paese diverso, non apre nulla e l'indirizzo viene ripulito.
@@ -575,7 +577,6 @@ I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la
 1. Collaudo su dati reali per l'Italia e confronto dei siti più grandi con le potenze dichiarate dagli operatori.
 2. Tabella di potenze dichiarate che sostituisce la stima geometrica dove esiste, con la fonte di ogni valore.
 3. Livello visivo NO2 sulla mappa tramite un'istanza WMS del Copernicus Data Space (issue #7).
-4. Verifica Copernicus mensile e incrementale, con un pacchetto dei risultati per chi installa l'applicazione senza credenziali (issue #56), e serie satellitari nella scheda del sito (issue #57).
 4. Taratura delle soglie di verifica su siti dalla storia nota, e ricerca dei tag OSM `power=generator` nel perimetro come secondo indizio di generazione in loco.
 5. Intensità oraria per zona con i dataset storici di Electricity Maps (ODbL).
 6. Estensione agli altri paesi, PostGIS al posto dei file, aggiornamento pianificato.

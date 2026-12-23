@@ -503,7 +503,9 @@ Clicking a circle opens the site card: next to the panel on wide screens, as a b
 - estimated emissions and IT power, each with its range drawn: the bar runs from the low to the high value and the tick marks the central one, so it shows on which side the range is wider;
 - reliability of the estimate and check status as labels, with the same symbol as the legend and a line saying what they mean;
 - estimated consumption, on-site generation mapped in OSM and the related warnings;
-- "What the satellite saw": outcome and reason of the two checks, and the fixed sentence that the satellite checks the ingredients of the estimate and does not measure the site's emissions;
+- "What the satellite saw": outcome and reason of the two checks, and the fixed sentence that the satellite checks the surface and the air around the site and does not measure the data center's emissions;
+- below, the charts of the monthly series (issue #57). The first shows the Sentinel-2 NDVI inside the footprint, with the two thresholds (vegetated 0.40, built or bare soil 0.25) and the month in which the vegetation appears removed. The second shows the Sentinel-5P site/background NO2 ratio with the before and after windows used by the comparison and the "same as surroundings" line. The months the rules do not use, because cloudy or with fewer than 5 observed days, stay visible as hollow points. Below the charts appears the latest month with satellite data. Every chart has a sentence summarising its content, read by screen readers too. The charts are SVG drawn by the page, without libraries, with the colours of the light and dark theme. The pipeline writes the series with `--verify` in `data/observations_XX.json`, and the page reads them from `/api/countries/XX/sites/<id>/observations`. Without a check the section says there are no observations;
+- "How the estimate changed": the site's estimated emissions over successive runs, with the range as an area, from the PostGIS archive (`/api/sites/<id>/history`). Without an archive the card says the history is not available; with only one run, that it will appear from the next one;
 - the link to OpenStreetMap, shown only if it has the form `https://www.openstreetmap.org/node|way|relation/<number>`.
 
 The chosen site is written into the address, for example `#paese=IT&sito=way/945724439`: the link can be shared and reopens the card on load, and the browser's Back button closes it. An identifier that does not exist in the data, or a different country, opens nothing and the address is cleaned.
@@ -577,7 +579,6 @@ The tile servers of openstreetmap.org are not suited to a site with traffic: in 
 1. Acceptance test on real data for Italy and comparison of the largest sites with the power declared by operators.
 2. Table of declared powers replacing the geometric estimate where it exists, with the source of every value.
 3. NO2 visual layer on the map through a WMS instance of the Copernicus Data Space (issue #7).
-4. Monthly, incremental Copernicus check, with a results package for those who install the application without credentials (issue #56), and satellite series in the site card (issue #57).
 4. Calibration of the check thresholds on sites with a known history, and search for OSM `power=generator` tags within the perimeter as a second hint of on-site generation.
 5. Hourly intensity per zone with the historical datasets of Electricity Maps (ODbL).
 6. Extension to other countries, PostGIS instead of files, scheduled updates.

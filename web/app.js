@@ -499,7 +499,14 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       sat.append(el("p", t("card.satelliteNone"), "note"));
     }
     sat.append(el("p", t("note.satellite"), "note strong"));
+    const charts = el("div", undefined, "card-charts");
+    sat.append(charts);
     body.append(sat);
+    // Storico della stima fra esecuzioni (issue #10): c'è solo con l'archivio PostGIS.
+    const hist = el("section", undefined, "card-block");
+    body.append(hist);
+    if (v) fillObservations(p.id, charts);
+    fillHistory(p.id, hist);
 
     // Link a OpenStreetMap solo se ha la forma attesa: l'indirizzo arriva dai dati.
     if (/^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(p.osm_url)) {
@@ -507,6 +514,160 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
       link.href = p.osm_url; link.target = "_blank"; link.rel = "noopener";
       const foot = el("p", undefined, "card-link"); foot.append(link); body.append(foot);
     }
+  }
+
+  // ---------- grafici della scheda (issue #57) ----------
+  // SVG disegnato qui, senza librerie. I colori stanno in style.css (classi ch-*), così valgono anche in tema scuro.
+  // Ogni grafico ha una frase che ne dice il contenuto: chi non vede il disegno legge la stessa informazione.
+  const midx = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1;   // mese AAAA-MM come numero
+
+  function svgEl(tag, attrs, cls) {
+    const e = document.createElementNS(SVG, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, String(v)));
+    if (cls) e.setAttribute("class", cls);
+    return e;
+  }
+
+  // points: [{x, y, ok}]; i punti con ok=false (mese poco osservato) restano visibili ma vuoti e fuori dalla linea.
+  // bands: [{x0, x1, text}], hlines: [{y, text}], vline: {x, text}, xTicks: [{x, text}].
+  function lineChart({ points, yMin, yMax, yFmt, bands = [], hlines = [], vline = null, xTicks = [], area = null, caption }) {
+    // misure vicine alla larghezza reale della scheda, così il testo resta leggibile anche senza ingrandire
+    const W = 250, H = 160, L = 30, R = 4, T = 10, B = 22;
+    const xs = points.map((p) => p.x).concat(bands.flatMap((b) => [b.x0, b.x1]), vline ? [vline.x] : []);
+    let x0 = Math.min(...xs), x1 = Math.max(...xs);
+    if (x1 === x0) { x0 -= 1; x1 += 1; }
+    const X = (x) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
+    const Y = (y) => T + (1 - (Math.min(yMax, Math.max(yMin, y)) - yMin) / (yMax - yMin)) * (H - T - B);
+    const fig = el("figure", undefined, "chart");
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": caption });
+    svg.append(svgEl("rect", { x: L, y: T, width: W - L - R, height: H - T - B }, "ch-frame"));
+    const labels = svgEl("g");   // etichette sopra i dati, aggiunte per ultime
+    bands.forEach((b) => {
+      const g = svgEl("rect", { x: X(b.x0), y: T, width: Math.max(1, X(b.x1) - X(b.x0)), height: H - T - B }, "ch-band");
+      svg.append(g);
+      const tx = svgEl("text", { x: (X(b.x0) + X(b.x1)) / 2, y: T + 11, "text-anchor": "middle" }, "ch-label");
+      tx.textContent = b.text; labels.append(tx);
+    });
+    if (area) {   // forbice della stima: area fra basso e alto
+      const up = area.map((a) => `${X(a.x)},${Y(a.high)}`), down = area.slice().reverse().map((a) => `${X(a.x)},${Y(a.low)}`);
+      svg.append(svgEl("polygon", { points: up.concat(down).join(" ") }, "ch-area"));
+    }
+    [yMin, yMax].forEach((y) => {
+      const tx = svgEl("text", { x: L - 4, y: Y(y) + 4, "text-anchor": "end" }, "ch-axis");
+      tx.textContent = yFmt(y); svg.append(tx);
+    });
+    hlines.forEach((h) => {
+      svg.append(svgEl("line", { x1: L, x2: W - R, y1: Y(h.y), y2: Y(h.y) }, "ch-rule"));
+      const tx = svgEl("text", { x: W - R - 2, y: Y(h.y) + (h.below ? 11 : -3), "text-anchor": "end" }, "ch-label");
+      tx.textContent = h.text; labels.append(tx);
+      const ty = svgEl("text", { x: L - 4, y: Y(h.y) + 4, "text-anchor": "end" }, "ch-axis");
+      ty.textContent = yFmt(h.y); svg.append(ty);
+    });
+    xTicks.forEach((k) => {
+      svg.append(svgEl("line", { x1: X(k.x), x2: X(k.x), y1: H - B, y2: H - B + 4 }, "ch-tick"));
+      const tx = svgEl("text", { x: X(k.x), y: H - 6, "text-anchor": k.anchor || "middle" }, "ch-axis");
+      tx.textContent = k.text; svg.append(tx);
+    });
+    if (vline) {
+      svg.append(svgEl("line", { x1: X(vline.x), x2: X(vline.x), y1: T, y2: H - B }, "ch-event"));
+      const right = X(vline.x) < W / 2;
+      const tx = svgEl("text", { x: X(vline.x) + (right ? 4 : -4), y: H - B - 6, "text-anchor": right ? "start" : "end" }, "ch-label strong");
+      tx.textContent = vline.text; labels.append(tx);
+    }
+    const good = points.filter((p) => p.ok);
+    if (good.length > 1) svg.append(svgEl("polyline", { points: good.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ") }, "ch-line"));
+    points.forEach((p) => svg.append(svgEl("circle", { cx: X(p.x), cy: Y(p.y), r: p.ok ? 2.2 : 2 }, p.ok ? "ch-dot" : "ch-dot weak")));
+    svg.append(labels);
+    fig.append(svg, el("figcaption", caption));
+    return fig;
+  }
+
+  // Etichette degli anni sull'asse: una ogni anno, o ogni due se il periodo è lungo.
+  function yearTicks(m0, m1) {
+    const y0 = Math.ceil(m0 / 12), y1 = Math.floor(m1 / 12), step = y1 - y0 > 6 ? 2 : 1, out = [];
+    for (let y = y0; y <= y1; y += step) out.push({ x: y * 12, text: String(y) });
+    return out;
+  }
+
+  function ndviChart(o) {
+    const pts = o.ndvi.map((p) => ({ x: midx(p.month), y: p.ndvi, ok: p.ok }));
+    const th = o.ndvi_thresholds, m0 = pts[0].x, m1 = pts[pts.length - 1].x;
+    const caption = t("chart.ndviCaption", {
+      n: pts.filter((p) => p.ok).length, from: monthName(o.ndvi[0].month), to: monthName(o.ndvi[o.ndvi.length - 1].month),
+    }) + " " + (o.built_since ? t("chart.ndviSince", { month: monthName(o.built_since) }) : t("chart.ndviNoChange"));
+    return lineChart({
+      points: pts, yMin: Math.min(-0.1, ...pts.map((p) => p.y)), yMax: 1, yFmt: (y) => n2.format(y),
+      hlines: [{ y: th.vegetated, text: t("chart.vegetated") }, { y: th.built, text: t("chart.built"), below: true }],
+      vline: o.built_since ? { x: midx(o.built_since), text: t("chart.works") } : null,
+      xTicks: yearTicks(m0, m1), caption,
+    });
+  }
+
+  function no2Chart(o) {
+    const pts = o.no2_ratio.map((p) => ({ x: midx(p.month), y: p.ratio, ok: p.ok }));
+    const ys = pts.map((p) => p.y), w = o.no2_windows;
+    const bands = w ? [{ x0: midx(w.before[0]), x1: midx(w.before[1]) + 1, text: t("chart.before") },
+      { x0: midx(w.after[0]), x1: midx(w.after[1]) + 1, text: t("chart.after") }] : [];
+    const caption = o.no2_change != null
+      ? t("chart.no2Caption", { change: (o.no2_change >= 1 ? "+" : "") + n0.format((o.no2_change - 1) * 100), threshold: n0.format((o.no2_increase - 1) * 100) })
+      : t("chart.no2NoChange");
+    return lineChart({
+      points: pts, yMin: Math.min(0.5, ...ys), yMax: Math.max(1.5, ...ys), yFmt: (y) => n1.format(y),
+      hlines: [{ y: 1, text: t("chart.background") }], bands,
+      vline: o.built_since ? { x: midx(o.built_since), text: t("chart.works") } : null,
+      xTicks: yearTicks(Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))), caption,
+    });
+  }
+
+  async function fillObservations(id, box) {
+    const c = current && current.summary.country;
+    if (!c) return;
+    box.append(el("p", t("chart.loading"), "note"));
+    let o;
+    try {
+      o = await getJson("/api/countries/" + encodeURIComponent(c) + "/sites/" + encodeURIComponent(id) + "/observations");
+    } catch (e) {
+      o = null;
+    }
+    if (selected !== id) return;   // nel frattempo è stata aperta un'altra scheda
+    box.replaceChildren();
+    if (!o || (!o.ndvi.length && !o.no2_ratio.length)) { box.append(el("p", t("chart.none"), "note")); return; }
+    if (o.ndvi.length) box.append(el("h4", t("chart.ndviTitle")), ndviChart(o));
+    if (o.no2_ratio.length) box.append(el("h4", t("chart.no2Title")), no2Chart(o));
+    if (o.ndvi.some((p) => !p.ok) || o.no2_ratio.some((p) => !p.ok)) box.append(el("p", t("chart.weak"), "note"));
+    if (o.last_month) box.append(el("p", t("chart.lastMonth", { month: monthName(o.last_month) }), "note"));
+  }
+
+  let historyOff = false;   // senza archivio l'API risponde 404: non si richiede a ogni scheda
+  async function fillHistory(id, box) {
+    let rows = null;
+    if (!historyOff) {
+      try {
+        const r = await fetch("/api/sites/" + encodeURIComponent(id) + "/history");
+        if (r.ok) rows = await r.json();
+        // 404 per un sito sconosciuto è normale; 404 per archivio assente vale per tutti i siti
+        else if (r.status === 404) historyOff = (await r.json().catch(() => ({}))).detail !== "Sito sconosciuto";
+      } catch (e) {
+        rows = null;
+      }
+    }
+    if (selected !== id) return;
+    box.replaceChildren(el("h3", t("history.title")));
+    if (!rows) { box.append(el("p", t("history.none"), "note")); return; }
+    if (rows.length < 2) { box.append(el("p", t("history.single"), "note")); return; }
+    const pts = rows.map((r) => ({ x: Date.parse(r.generated_at), y: r.tco2_y.central, ok: true }));
+    const hi = Math.max(...rows.map((r) => r.tco2_y.high));
+    const first = rows[0], last = rows[rows.length - 1];
+    box.append(lineChart({
+      // forma compatta sull'asse (es. «410.000» → «410K»): i valori completi stanno nella frase sotto il grafico
+      points: pts, yMin: 0, yMax: hi * 1.05 || 1,
+      yFmt: (y) => new Intl.NumberFormat(locale(), { notation: "compact", maximumFractionDigits: 0 }).format(y),
+      area: rows.map((r) => ({ x: Date.parse(r.generated_at), low: r.tco2_y.low, high: r.tco2_y.high })),
+      xTicks: [{ x: pts[0].x, text: day(first.generated_at), anchor: "start" },
+        { x: pts[pts.length - 1].x, text: day(last.generated_at), anchor: "end" }],
+      caption: t("history.caption", { n: rows.length, from: day(first.generated_at), to: day(last.generated_at),
+        a: n0.format(first.tco2_y.central), b: n0.format(last.tco2_y.central) }),
+    }));
   }
 
   // Indirizzo condivisibile: #paese=IT&sito=way/123. Gli id senza tipo OSM restano come sono.

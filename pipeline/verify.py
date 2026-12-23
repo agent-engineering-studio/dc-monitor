@@ -348,3 +348,53 @@ def last_observed_month(cache, osm_ids: list[str]) -> str | None:
         return None
     months = [m for i in osm_ids for sensor in SENSORS for m in cache.get_months(i, sensor)[1]]
     return max(months) if months else None
+
+
+# ---------- serie per la scheda del sito (issue #57) ----------
+
+def site_chart(ndvi: list[dict], no2: list[dict], building: dict, no2_result: dict, rules: Rules) -> dict:
+    """Serie mensili pronte per i grafici della scheda, con le soglie e le finestre che le regole hanno usato.
+
+    Funzione pura: non decide nulla, riporta i mesi letti e segna quali contano per le regole («ok»). Le serie sono
+    osservazioni della superficie e dell'aria attorno al sito, non misure delle emissioni.
+    """
+    nd = [{"month": m["month"], "ndvi": round(m["ndvi"], 3),
+           "ok": m.get("valid_fraction", 1.0) >= rules.s2_min_valid_fraction}
+          for m in sorted(ndvi, key=lambda m: m["month"]) if m.get("ndvi") is not None]
+    ratio = [{"month": m["month"], "ratio": round(m["no2_mol_m2"] / m["background_mol_m2"], 3),
+              "ok": m.get("days", rules.no2_min_days) >= rules.no2_min_days}
+             for m in sorted(no2, key=lambda m: m["month"])
+             if m.get("background_mol_m2") and m.get("no2_mol_m2") is not None]
+    opened = building.get("built_since")
+    windows = None
+    if opened and ratio:
+        o = opened + "-01"
+        after_start = _add_months(o, rules.no2_after_gap_months)
+        windows = {"before": [_add_months(o, -rules.no2_before_months)[:7], _add_months(o, -1)[:7]],
+                   "after": [after_start[:7], _add_months(after_start, rules.no2_after_months - 1)[:7]]}
+    months = [p["month"] for p in nd] + [p["month"] for p in ratio]
+    return {
+        "ndvi": nd,
+        "ndvi_thresholds": {"vegetated": rules.ndvi_vegetated, "built": rules.ndvi_built},
+        "built_since": opened,
+        "no2_ratio": ratio,
+        "no2_windows": windows,
+        "no2_change": no2_result.get("change"),
+        "no2_increase": rules.no2_increase,
+        "last_month": max(months) if months else None,
+    }
+
+
+def site_charts(cache, features: list[dict], rules: Rules) -> dict[str, dict]:
+    """Serie per sito dal registro, solo per i siti con almeno un'osservazione."""
+    out = {}
+    if cache is None:
+        return out
+    for f in features:
+        p = f["properties"]
+        v = p.get("verification") or {}
+        nd = list(cache.get_months(p["id"], "ndvi")[1].values())
+        n2 = list(cache.get_months(p["id"], "no2")[1].values())
+        if nd or n2:
+            out[p["id"]] = site_chart(nd, n2, v.get("building", {}), v.get("no2", {}), rules)
+    return out
