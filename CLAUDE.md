@@ -21,7 +21,8 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/store.py`, `db/migrations/` e `pipeline/scheduler.py`: archivio PostGIS con storico (asyncpg, senza ORM), esecuzione mensile; la connessione arriva solo da `DC_MONITOR_DATABASE_URL`.
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione.
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
-- `pipeline/verify.py`: regole dello stato di verifica (funzioni pure) e raccolta delle osservazioni.
+- `pipeline/verify.py`: regole dello stato di verifica (funzioni pure), registro delle osservazioni per mese e raccolta incrementale.
+- `pipeline/verification_bundle.py`: pacchetto dei risultati della verifica per le installazioni senza credenziali Copernicus (issue #56): porta osservazioni, mai verdetti; si valida sempre prima di caricarlo.
 - `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
 - `pipeline/ai.py`: base per i passi assistiti da un modello: richiesta, validazione contro uno schema, citazioni controllate, provenienza, tetto di richieste.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
@@ -37,7 +38,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
     python -m pipeline.run_all --countries IT,FR,DE --osm-dir estratti/
     uvicorn api.main:app --reload
 
-I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS in contenitore. La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente. I passi assistiti da un modello richiedono `ANTHROPIC_API_KEY`; senza, si saltano. Non scrivere mai credenziali in file tracciati.
+I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS in contenitore. La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente, oppure un pacchetto dei risultati (`DC_MONITOR_VERIFICATION_URL` o `--verification-bundle`). I passi assistiti da un modello richiedono `ANTHROPIC_API_KEY`; senza, si saltano. Non scrivere mai credenziali in file tracciati.
 
 ## Regole di lavoro
 

@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
 
 from . import ai, analysis, carbon, coverage, declared, national, osm, s5p, store, verify
+from . import verification_bundle as verification_bundle_mod
 from .config import COMBUSTION_SOURCES, COVERAGE, DATA_LICENSE, DECLARED, ONSITE_MAX_DISTANCE_M, RENEWABLE_SOURCES, SOURCES, Assumptions
 from .estimate import estimate
 
@@ -24,9 +26,37 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
 
 
+BUNDLE_URL_ENV = "DC_MONITOR_VERIFICATION_URL"
+
+
+def cdse_credentials_present(env=None) -> bool:
+    env = os.environ if env is None else env
+    return bool(env.get("CDSE_CLIENT_ID", "").strip() and env.get("CDSE_CLIENT_SECRET", "").strip())
+
+
+def load_bundle(country: str, cache, source: str | None, own: bool, env=None) -> dict | None:
+    """Carica nel registro il pacchetto indicato oppure, senza credenziali, quello di DC_MONITOR_VERIFICATION_URL.
+
+    Con le credenziali il pacchetto si carica solo se indicato esplicitamente: i mesi che contiene non si
+    richiedono più al servizio.
+    """
+    env = os.environ if env is None else env
+    if not source and not own and env.get(BUNDLE_URL_ENV, "").strip():
+        source = verification_bundle_mod.url_for(env[BUNDLE_URL_ENV].strip(), country)
+    if not source:
+        return None
+    if source.startswith("https://"):
+        raw = verification_bundle_mod.fetch(source)
+    else:
+        raw = json.loads(Path(source).read_text(encoding="utf-8"))
+    bundle = verification_bundle_mod.validate(raw, country)
+    verification_bundle_mod.load_into(bundle, cache)
+    return verification_bundle_mod.info(bundle, source if source.startswith("https://") else None)
+
+
 def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: Path | None = None,
         with_verify: bool = False, verify_from: str | None = None, verify_to: str | None = None,
-        no2_top: int = 25, rules: verify.Rules | None = None,
+        no2_top: int = 25, rules: verify.Rules | None = None, verification_bundle: str | None = None,
         osm_geojson: Path | None = None, osm_date: str | None = None,
         declared_file: Path | None = DECLARED_FILE, known_file: Path | None = coverage.KNOWN_FILE,
         generic_json: Path | None = None, db=None, export_files: bool = False) -> dict:
@@ -37,13 +67,14 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
         db = store.Store(store.dsn_from_env())
     try:
         return _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules,
+                    verification_bundle,
                     osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files)
     finally:
         if own_db:
             db.close()
 
 
-def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules,
+def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules, verification_bundle,
          osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files) -> dict:
     country = country.upper()
     if not osm.ISO2_RE.match(country):
@@ -78,18 +109,28 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
 
     verification, refuted = {"performed": False}, set()
     if with_verify:
-        if not (verify_from and verify_to):
-            raise SystemExit("--verify richiede --verify-from e --verify-to (AAAA-MM-GG)")
-        token = s5p.TokenSource()
         # Serie già lette: nell'archivio PostGIS se c'è, altrimenti su disco, così una riesecuzione non riconsuma quota.
         cache = db or verify.FileCache(Path(out_dir) / "cache" / "cdse")
+        # Due modalità (issue #56): con le credenziali si chiede al servizio ciò che manca; senza, si usa un pacchetto
+        # pubblicato da chi le ha, e si lavora solo sul registro.
+        own = cdse_credentials_present()
+        bundle_meta = load_bundle(country, cache, verification_bundle, own)
+        if not own and bundle_meta is None:
+            raise SystemExit("--verify richiede le credenziali CDSE oppure un pacchetto dei risultati "
+                             "(--verification-bundle o DC_MONITOR_VERIFICATION_URL)")
+        if not own:
+            verify_from = verify_from or bundle_meta["period"]["from"]
+            verify_to = verify_to or bundle_meta["period"]["to"]
+        if not (verify_from and verify_to):
+            raise SystemExit("--verify richiede --verify-from e --verify-to (AAAA-MM-GG)")
+        token, offline = (s5p.TokenSource(), False) if own else (None, True)
         # 1. Sentinel-2 prima della stima: un sito smentito non deve ricevere potenza.
-        buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=cache)
+        buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=cache, offline=offline)
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
         features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
-                               buildings, verify_from, verify_to, rules, top=no2_top, cache=cache)
+                               buildings, verify_from, verify_to, rules, top=no2_top, cache=cache, offline=offline)
         for f in features:
             b = buildings[f["properties"]["id"]]
             n = no2.get(f["properties"]["id"], {"result": "non_verificabile", "reason": "sito smentito", "reason_en": "site refuted"})
@@ -98,9 +139,18 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             f["properties"]["verification"] = {"status": st, "building": b, "no2": n, "note": verify.onsite_note(st, og),
                                                "note_en": verify.onsite_note(st, og, lang="en")}
         counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
+        ids = [f["properties"]["id"] for f in features]
         verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict(),
+                        "mode": "cdse" if own else "bundle", "bundle": bundle_meta,
+                        "last_month": verify.last_observed_month(cache, ids),
                         # consumo della quota Copernicus in questa esecuzione (le serie in cache non costano)
-                        "cdse_usage": token.usage()}
+                        "cdse_usage": token.usage() if token else None}
+        if own:
+            # chi verifica in proprio pubblica il pacchetto, servito dall'API a chi non ha credenziali
+            bundle = verification_bundle_mod.build(country, ids, cache, {"from": verify_from, "to": verify_to})
+            Path(out_dir).mkdir(parents=True, exist_ok=True)
+            (Path(out_dir) / f"verification_{country}.json").write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+            verification["published_sha256"] = bundle["sha256"]
     else:
         features, summary = estimate(sites, ci, a, national_mw, declared=per_site)
 
@@ -240,11 +290,12 @@ def main() -> None:
                    help="con il database (DC_MONITOR_DATABASE_URL) scrive anche sites_XX.geojson e summary_XX.json")
     p.add_argument("--coverage-generic-json", type=Path, help="Risposta Overpass degli oggetti vicini ai siti noti, senza rete")
     p.add_argument("--no2-top", type=int, default=25, help="Numero massimo di siti osservati con Sentinel-5P")
+    p.add_argument("--verification-bundle", help="Pacchetto dei risultati della verifica (file o https://), per --verify senza credenziali")
     args = p.parse_args()
     if args.osm_date and not DATE_RE.match(args.osm_date):
         raise SystemExit("--osm-date va scritta AAAA-MM-GG")
     s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to,
-            args.no2_top, osm_geojson=args.osm_geojson, osm_date=args.osm_date,
+            args.no2_top, verification_bundle=args.verification_bundle, osm_geojson=args.osm_geojson, osm_date=args.osm_date,
             generic_json=args.coverage_generic_json, export_files=args.export_files)
     t = s["total_mtco2_y"]
     print(f'{s["country"]}: {s["sites"]} siti, {s["total_it_mw"]["central"]} MW IT, '

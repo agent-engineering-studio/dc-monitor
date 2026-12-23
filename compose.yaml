@@ -20,6 +20,7 @@ x-app: &app
     CDSE_CLIENT_ID: ${CDSE_CLIENT_ID:-}
     CDSE_CLIENT_SECRET: ${CDSE_CLIENT_SECRET:-}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    DC_MONITOR_VERIFICATION_URL: ${DC_MONITOR_VERIFICATION_URL:-}
   volumes:
     - ./data:/app/data
   restart: unless-stopped

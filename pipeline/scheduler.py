@@ -5,18 +5,25 @@
 
 I dati di base cambiano lentamente: un giro al mese basta. L'esito va nella tabella run_log del database, se
 c'è DC_MONITOR_DATABASE_URL, e sempre in data/run_log.jsonl, una riga per giro.
+
+Verifica satellitare (issue #56), scelta a ogni giro:
+- con CDSE_CLIENT_ID e CDSE_CLIENT_SECRET si verifica in proprio, chiedendo al servizio solo i mesi mancanti,
+  e si scrive il pacchetto verification_XX.json che l'API serve agli altri;
+- senza credenziali ma con DC_MONITOR_VERIFICATION_URL si scarica il pacchetto pubblicato e lo si usa;
+- senza nessuno dei due la verifica si salta, e il registro dell'esito lo dice.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import run_all, store
-from .config import SCHEDULE
+from . import run, run_all, store
+from .config import SCHEDULE, VERIFY_UPDATE
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -37,18 +44,33 @@ def outcome(world: dict) -> str:
     return "parziale" if world["failed"] else "ok"
 
 
-def once(countries: list[str], out_dir: Path, osm_dir: Path | None, runner=run_all.run_all, now=lambda: datetime.now(UTC)) -> dict:
+def verification_plan(today: datetime, env: dict) -> tuple[str, dict | None]:
+    """Modalità della verifica per un giro: ("cdse" | "bundle" | "nessuna", periodo o None).
+
+    Il periodo finisce al primo giorno del mese in corso, escluso: il mese in corso è incompleto.
+    """
+    period = {"from": VERIFY_UPDATE["from"], "to": today.strftime("%Y-%m-01")}
+    if run.cdse_credentials_present(env):
+        return "cdse", period
+    if env.get(run.BUNDLE_URL_ENV, "").strip():
+        return "bundle", period
+    return "nessuna", None
+
+
+def once(countries: list[str], out_dir: Path, osm_dir: Path | None, runner=run_all.run_all, now=lambda: datetime.now(UTC),
+         env=None) -> dict:
     started = now()
+    mode, period = verification_plan(started, os.environ if env is None else env)
     dsn = store.dsn_from_env()
     db = store.Store(dsn) if dsn else None
     log_id = db.log_start(countries, started) if db else None
     try:
-        world = runner(countries, out_dir, osm_dir, restart=True)
+        world = runner(countries, out_dir, osm_dir, restart=True, verify=period)
         res, msg = outcome(world), "; ".join(f"{f['country']}: {f['message']}" for f in world["failed"])
     except (Exception, SystemExit) as e:
         res, msg = "errore", f"{type(e).__name__}: {str(e)[:500]}"
     entry = {"started_at": started.isoformat(timespec="seconds"), "finished_at": now().isoformat(timespec="seconds"),
-             "countries": countries, "outcome": res, "message": msg}
+             "countries": countries, "outcome": res, "message": msg, "verification": mode}
     if db:
         db.log_end(log_id, now(), res, msg)
         db.close()

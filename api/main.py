@@ -312,6 +312,16 @@ def download(country: str = Country) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="dc-monitor_{c}.zip"'})
 
 
+@app.get("/api/countries/{country}/verification")
+def verification_bundle(country: str = Country) -> JSONResponse:
+    """Pacchetto dei risultati della verifica Copernicus (issue #56), scritto da chi ha eseguito la verifica in proprio.
+
+    Le installazioni senza credenziali lo leggono indicando DC_MONITOR_VERIFICATION_URL, per esempio
+    https://questo-sito/api/countries/{country}/verification. Contiene osservazioni, non verdetti.
+    """
+    return JSONResponse(_load(f"verification_{country.upper()}.json"))
+
+
 # I tile vettoriali: un solo file letto dalla pagina a pezzi, con richieste HTTP Range.
 app.mount("/tiles", StaticFiles(directory=TILES, check_dir=False), name="tiles")
 app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

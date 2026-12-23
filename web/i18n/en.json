@@ -36,6 +36,8 @@
   "legend.status.non verificabile": "Not checkable from satellite",
   "verification.done": "Satellite check run on observations from {from} to {to}. The satellite can refute an estimate or flag it as incomplete; it cannot confirm its value.",
   "verification.none": "Satellite check not yet run: circles show only the reliability of the estimate.",
+  "verification.lastMonth": "Latest month with satellite observations: {month}.",
+  "verification.bundle": "The observations come from a package published on {date} (fingerprint {sha}…): the classification is redone here with the project's rules.",
   "method.title": "What is estimated and what is not",
   "calibration.title": "How the total is calibrated",
   "calibration.text": "The total is calibrated on {ref} MW of IT capacity installed in the country: OSM geometry alone would give {raw} (correction factor {k}). Values for individual sites are shares of that total, not measurements.",

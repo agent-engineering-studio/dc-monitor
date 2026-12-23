@@ -16,6 +16,15 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     n2 = new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   const day = (d) => new Date(d).toLocaleDateString(locale());
+  // mese AAAA-MM in forma leggibile, es. «novembre 2026»; a mezzogiorno UTC per non cambiare mese col fuso orario
+  const monthName = (m) => new Date(m + "-01T12:00:00Z").toLocaleDateString(locale(), { month: "long", year: "numeric" });
+  // Riga sulla verifica: periodo, ultimo mese osservato e, se le osservazioni vengono da un pacchetto, da quale (issue #56).
+  const verificationText = (v) => {
+    const parts = [t("verification.done", { from: day(v.from), to: day(v.to) })];
+    if (v.last_month) parts.push(t("verification.lastMonth", { month: monthName(v.last_month) }));
+    if (v.mode === "bundle" && v.bundle) parts.push(t("verification.bundle", { date: day(v.bundle.created_at), sha: String(v.bundle.sha256 || "").slice(0, 12) }));
+    return parts.join(" ");
+  };
   // Campo dei dati nella lingua scelta: in inglese la versione "_en" se la pipeline l'ha scritta.
   const pick = (o, field) => (o && currentLang() === "en" && o[field + "_en"]) || (o ? o[field] : "");
   const SVG = "http://www.w3.org/2000/svg";
@@ -829,7 +838,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
     const v = s.verification || { performed: false };
     if (!colorbyTouched) $("colorby").value = v.performed ? "verification" : "confidence";
     $("colorby-box").hidden = !v.performed;
-    $("verification").textContent = v.performed ? t("verification.done", { from: day(v.from), to: day(v.to) }) : t("verification.none");
+    $("verification").textContent = v.performed ? verificationText(v) : t("verification.none");
     $("updated").textContent = s.osm_timestamp
       ? t("updated.withOsm", { date: day(s.generated_at), osm: day(s.osm_timestamp) })
       : t("updated.text", { date: day(s.generated_at) });

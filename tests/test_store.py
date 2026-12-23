@@ -33,6 +33,31 @@ def test_next_monthly_run(now, expected):
     assert scheduler.next_run(now) == expected
 
 
+def test_verification_plan_chooses_mode_and_closed_period():
+    today = datetime(2026, 12, 23, 3, 0, tzinfo=UTC)
+    creds = {"CDSE_CLIENT_ID": "a", "CDSE_CLIENT_SECRET": "b"}
+    url = {"DC_MONITOR_VERIFICATION_URL": "https://esempio.org/api/countries/{country}/verification"}
+    assert scheduler.verification_plan(today, creds) == ("cdse", {"from": "2018-07-01", "to": "2026-12-01"})
+    assert scheduler.verification_plan(today, {**creds, **url})[0] == "cdse"          # in proprio, se si può
+    assert scheduler.verification_plan(today, url)[0] == "bundle"
+    assert scheduler.verification_plan(today, {"CDSE_CLIENT_ID": "a"}) == ("nessuna", None)
+
+
+def test_scheduled_run_passes_verification_period(tmp_path, monkeypatch):
+    monkeypatch.delenv("DC_MONITOR_DATABASE_URL", raising=False)
+    seen = {}
+
+    def fake(countries, out, osm, restart, verify=None):
+        seen["verify"] = verify
+        return {"countries_done": 1, "failed": []}
+
+    entry = scheduler.once(["IT"], tmp_path, None, runner=fake, env={"DC_MONITOR_VERIFICATION_URL": "https://x/{country}"},
+                           now=lambda: datetime(2026, 12, 1, 3, 0, tzinfo=UTC))
+    assert seen["verify"] == {"from": "2018-07-01", "to": "2026-12-01"} and entry["verification"] == "bundle"
+    entry = scheduler.once(["IT"], tmp_path, None, runner=fake, env={})
+    assert seen["verify"] is None and entry["verification"] == "nessuna"
+
+
 def test_outcome():
     assert scheduler.outcome({"countries_done": 3, "failed": []}) == "ok"
     assert scheduler.outcome({"countries_done": 3, "failed": [{"country": "DE"}]}) == "parziale"
@@ -62,30 +87,59 @@ def test_connection_string_only_from_environment():
     assert store.dsn_from_env({"DC_MONITOR_DATABASE_URL": "postgresql://h/db"}) == "postgresql://h/db"
 
 
-class FakeCache:
-    def __init__(self):
-        self.data = {}
+def test_series_are_not_downloaded_twice_and_only_missing_months_are_asked(tmp_path):
+    """Registro per mese (issue #56): la seconda volta nessuna richiesta; il mese dopo solo i mesi nuovi e quelli da rileggere."""
+    cache, calls = verify.FileCache(tmp_path), []
 
-    def get_series(self, osm_id, sensor, a, b):
-        return self.data.get((osm_id, sensor, a, b))
+    def get(a, b):
+        calls.append((a, b))
+        return [{"month": m, "ndvi": 0.2} for m in verify.months_between(a, b) if m != "2020-02"]   # febbraio nuvoloso
 
-    def put_series(self, osm_id, sensor, a, b, series):
-        self.data[(osm_id, sensor, a, b)] = series
+    first = verify.cached_series(cache, "w1", "ndvi", "2020-01-01", "2020-07-01", get, today="2026-12-22")
+    assert [m["month"] for m in first] == ["2020-01", "2020-03", "2020-04", "2020-05", "2020-06"]
+    assert first[0]["read_at"] == "2026-12-22"
+    assert calls == [("2020-01-01", "2020-07-01")]
+    verify.cached_series(cache, "w1", "ndvi", "2020-01-01", "2020-07-01", get, today="2026-12-22")
+    assert len(calls) == 1                                       # febbraio vuoto è già stato chiesto: non si richiede
+    verify.cached_series(cache, "w1", "ndvi", "2020-01-01", "2020-09-01", get, today="2026-12-22")
+    assert calls[-1] == ("2020-07-01", "2020-09-01")             # solo i due mesi nuovi
+    calls.clear()
+    verify.cached_series(cache, "w1", "ndvi", "2026-09-01", "2026-12-01", get, today="2026-11-20")
+    verify.cached_series(cache, "w1", "ndvi", "2026-09-01", "2026-12-01", get, today="2026-11-28")
+    assert calls == [("2026-09-01", "2026-12-01")]               # stesso mese: nessuna rilettura
+    verify.cached_series(cache, "w1", "ndvi", "2026-09-01", "2027-01-01", get, today="2026-12-01")
+    assert calls[-1] == ("2026-11-01", "2027-01-01")             # il mese dopo: novembre si rilegge, dicembre è nuovo
+    verify.cached_series(None, "w1", "ndvi", "2020-01-01", "2020-07-01", get)       # senza registro: sempre
+    assert calls[-1] == ("2020-01-01", "2020-07-01")
 
 
-def test_series_are_not_downloaded_twice_for_the_same_period():
-    cache, calls = FakeCache(), []
+def test_offline_uses_only_the_register(tmp_path):
+    cache = verify.FileCache(tmp_path)
+    cache.put_months("w1", "ndvi", ["2020-01", "2020-02"], [{"month": "2020-01", "ndvi": 0.3}], "2026-12-22")
 
-    def get():
-        calls.append(1)
-        return [{"month": "2020-01", "ndvi": 0.2}]
-    for _ in range(2):
-        assert verify.cached_series(cache, "w1", "ndvi", "2018-07-01", "2026-12-01", get) == [{"month": "2020-01", "ndvi": 0.2}]
-    assert len(calls) == 1
-    verify.cached_series(cache, "w1", "ndvi", "2019-01-01", "2026-12-01", get)       # periodo diverso: si scarica
-    assert len(calls) == 2
-    verify.cached_series(None, "w1", "ndvi", "2018-07-01", "2026-12-01", get)        # senza archivio: sempre
-    assert len(calls) == 3
+    def get(a, b):
+        raise AssertionError("in modalità senza credenziali non si chiede nulla al servizio")
+
+    assert verify.cached_series(cache, "w1", "ndvi", "2019-01-01", "2026-12-01", get, offline=True) == [{"month": "2020-01", "ndvi": 0.3}]
+
+
+def test_month_helpers():
+    assert verify.months_between("2018-07-01", "2018-10-01") == ["2018-07", "2018-08", "2018-09"]
+    assert verify.months_between("2018-07-01", "2018-09-15") == ["2018-07", "2018-08", "2018-09"]
+    assert verify.missing_ranges(["2024-01", "2024-02", "2024-03", "2024-05"], {"2024-02": "2026-12-01"}, None) == [
+        ("2024-01-01", "2024-02-01"), ("2024-03-01", "2024-04-01"), ("2024-05-01", "2024-06-01")]
+    read = {"2024-11": "2024-12-02", "2024-12": "2024-12-02"}
+    assert verify.missing_ranges(["2024-11", "2024-12"], read, "2024-12", "2024-12-20") == []          # letti questo mese
+    assert verify.missing_ranges(["2024-11", "2024-12"], read, "2024-12", "2025-01-02") == [("2024-12-01", "2025-01-01")]
+    assert verify.refresh_from_month("2026-12-22", 2) == "2026-11"
+    assert verify.refresh_from_month("2026-01-05", 3) == "2025-11"
+
+
+def test_rerequested_empty_month_drops_old_value(tmp_path):
+    cache = verify.FileCache(tmp_path)
+    cache.put_months("w1", "no2", ["2026-11"], [{"month": "2026-11", "no2_mol_m2": 1e-4, "days": 2}], "2026-12-01")
+    cache.put_months("w1", "no2", ["2026-11"], [], "2027-01-01")
+    assert cache.get_months("w1", "no2") == ({"2026-11": "2027-01-01"}, {})
 
 
 @pytest.fixture
@@ -203,25 +257,29 @@ def test_migrations_are_applied_once(db_url):
         finally:
             await conn.close()
     assert asyncio.run(go()) == []
-    assert [r["version"] for r in query(db_url, "SELECT version FROM schema_migrations")] == ["001_schema"]
+    assert [r["version"] for r in query(db_url, "SELECT version FROM schema_migrations")] == ["001_schema", "002_observation_month"]
 
 
 @needs_db
 def test_series_cache_in_database(db_url):
+    """Stesso comportamento della cache su disco; i campi accessori di NDVI non vanno persi."""
     with store.Store(db_url) as st:
-        assert st.get_series("w1", "no2", "2018-07-01", "2026-12-01") is None
-        series = [{"month": "2020-01", "no2_mol_m2": 4e-5, "background_mol_m2": 3e-5}, {"month": "2020-02", "no2_mol_m2": None,
-                                                                                       "background_mol_m2": None}]
-        st.put_series("w1", "no2", "2018-07-01", "2026-12-01", series)
-        assert st.get_series("w1", "no2", "2018-07-01", "2026-12-01") == series
-        assert st.get_series("w1", "no2", "2019-01-01", "2026-12-01") is None
+        assert st.get_months("w1", "no2") == ({}, {})
+        no2 = [{"month": "2020-01", "no2_mol_m2": 4e-5, "background_mol_m2": 3e-5, "days": 12, "read_at": "2026-12-22"}]
+        st.put_months("w1", "no2", ["2020-01", "2020-02"], no2, "2026-12-22")
+        assert st.get_months("w1", "no2") == ({"2020-01": "2026-12-22", "2020-02": "2026-12-22"}, {"2020-01": no2[0]})
+        ndvi = [{"month": "2020-01", "ndvi": 0.2, "valid_fraction": 0.006}]
+        st.put_months("w1", "ndvi", ["2020-01"], ndvi)
+        assert st.get_months("w1", "ndvi")[1]["2020-01"]["valid_fraction"] == 0.006
+        st.put_months("w1", "no2", ["2020-01"], [], "2027-01-02")   # rilettura senza dati: il valore vecchio sparisce
+        assert st.get_months("w1", "no2") == ({"2020-01": "2027-01-02", "2020-02": "2026-12-22"}, {})
 
 
 @needs_db
 def test_scheduled_run_is_logged(db_url, tmp_path, monkeypatch):
     monkeypatch.setenv("DC_MONITOR_DATABASE_URL", db_url)
-    fake = lambda countries, out, osm, restart: {"countries_done": 1, "failed": [{"country": "DE", "message": "x"}]}  # noqa: E731
-    entry = scheduler.once(["IT", "DE"], tmp_path, None, runner=fake)
+    fake = lambda countries, out, osm, restart, verify=None: {"countries_done": 1, "failed": [{"country": "DE", "message": "x"}]}  # noqa: E731
+    entry = scheduler.once(["IT", "DE"], tmp_path, None, runner=fake, env={})
     assert entry["outcome"] == "parziale" and "DE" in entry["message"]
     rows = query(db_url, "SELECT outcome, countries, finished_at FROM run_log ORDER BY id DESC LIMIT 1")
     assert rows[0]["outcome"] == "parziale" and list(rows[0]["countries"]) == ["IT", "DE"] and rows[0]["finished_at"]
