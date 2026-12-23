@@ -21,9 +21,11 @@ on:
 permissions:
   contents: read
 
+# Su main un'esecuzione non si annulla: la pipeline Copernicus dura minuti e un push successivo la interromperebbe
+# sempre, senza salvare il registro. La nuova esecuzione aspetta in coda; nelle pull request si annulla la vecchia.
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   BASEMAP_TAG: basemap-20261212-z10
