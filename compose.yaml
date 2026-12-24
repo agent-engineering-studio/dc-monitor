@@ -1,4 +1,4 @@
-# dc-monitor in esercizio (issue #13): applicazione, PostGIS, proxy con HTTPS e worker.
+# dc-monitor in esercizio (issue #13): applicazione, PostGIS, proxy con HTTPS, worker e server MCP locale.
 #
 #   cp .env.example .env     # e scegliere almeno DC_MONITOR_DB_PASSWORD
 #   docker compose up -d
@@ -65,6 +65,7 @@ services:
       POSTGRES_PASSWORD: ${DC_MONITOR_DB_PASSWORD:?imposta DC_MONITOR_DB_PASSWORD in .env}
     volumes:
       - dbdata:/var/lib/postgresql/data
+    networks: [default, mcp]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dcmonitor -d dcmonitor"]
       interval: 5s
@@ -105,6 +106,38 @@ services:
       web:
         condition: service_healthy
 
+  # Server MCP locale (issue #90): un assistente sulla stessa macchina legge le stime, accoda lavori e prepara
+  # l'istantanea. Non ha autenticazione: la porta resta legata a 127.0.0.1, con l'indirizzo fisso, e il proxy
+  # non lo raggiunge (rete a parte, condivisa solo con la base di dati).
+  mcp:
+    <<: *app
+    container_name: dc-monitor-mcp
+    entrypoint: ["python", "-m", "pipeline.mcp_server"]
+    command: ["--host", "0.0.0.0"]        # dentro il contenitore; fuori vale l'indirizzo della porta qui sotto
+    environment:
+      <<: *app-env
+      DC_MONITOR_VERSION: ${DC_MONITOR_VERSION:-}
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8765}:8765"
+    networks: [mcp]
+    volumes:
+      - type: bind
+        source: ${DATA_ROOT:-./data}${DATA_ROOT:+/dc-monitor}
+        target: /app/data
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./pages/data:/app/pages/data     # l'istantanea preparata, che una persona rilegge
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Strumenti: test (senza rete) e pipeline a mano. Si avviano con --profile tools.
   test:
     image: dc-monitor-test
@@ -130,3 +163,7 @@ volumes:
   dbdata:
   caddydata:
   caddyconfig:
+
+networks:
+  default:
+  mcp:

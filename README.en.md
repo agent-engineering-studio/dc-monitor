@@ -198,6 +198,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.
 - Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
 - Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
+- MCP server (`MCP`, issue #90): a list of sites has 50 rows unless more are asked for, at most 200; at most 50 jobs, 60 runs in the history and 15 operators in the summary; the comparison between two runs reports changed sites with the same threshold as the analysis (25%).
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ## First result: the Italian total
@@ -389,6 +390,16 @@ The queue works without any language model, and the report draft written by the 
 
 Without a database there is still `python -m pipeline.scheduler --countries IT,FR`: one round a month, on the first day at 3 UTC (`SCHEDULE` in `pipeline/config.py`), with the outcome in `data/run_log.jsonl`. With `--once` it does a single round, for example from cron.
 
+## Local MCP server (issue #90)
+
+The `mcp` service in Docker Compose (`pipeline/mcp_server.py`) lets an assistant such as Claude use the project data, through the MCP protocol. It starts with `make run` and answers on `http://127.0.0.1:8765/mcp` (port `MCP_PORT`). Installation, connecting Claude and example questions are in the [guide](https://agentengineering.it/dc-monitor/en/guida/).
+
+- It reads the PostGIS database and the files `analysis_XX.json` and `observations_XX.json`. It never reads `personal/`: what a tool returns reaches the model provider, and only public data may go to the provider.
+- The read tools give countries, summaries, sites, critical issues, history, comparison between runs and job states. Every answer about the data says that estimates are not measurements.
+- Two tools write: one queues a job for the worker, the other prepares the snapshot in `pages/data/` with `pipeline/publish.py`, never accepting differences above threshold.
+- No tool approves, accepts differences, changes assumptions or cancels jobs.
+- There is no authentication. The port stays bound to 127.0.0.1 and the proxy does not route to it. On a server, use an SSH tunnel.
+
 ## Country report
 
 The report is a per-country document to read, print and cite (issue #23):
@@ -428,6 +439,7 @@ The common base is in `pipeline/ai.py` and serves the issues that read sources a
 - Every accepted result carries its provenance: model, prompt version, date, source read with its read date, verbatim quote. It remains a proposal to be approved.
 - The summary reports in the `ai` field whether the assisted steps were active, the requests made, input and output tokens, discarded responses and steps skipped because of the cap.
 - Calls start only from the pipeline: the page and the Content-Security-Policy do not change.
+- The local MCP server (issue #90) goes the other way: an assistant such as Claude queries the project. The server calls no model, what it returns reaches the model provider, and no tool approves anything.
 
 What is sent to the provider: only public data, that is the OpenStreetMap tags of a site and the public documents to read (press releases, permits, sustainability reports). No personal data and no credentials.
 
@@ -438,7 +450,7 @@ Tests use no network: a fake client returns responses in `tests/fixtures/ai_*.js
 The simplest way is with containers. Docker is required; the full procedure for a server is in "Deployment".
 
     cp .env.example .env    # choose at least DC_MONITOR_DB_PASSWORD
-    make run        # application, PostGIS, HTTPS proxy and worker; the site answers on https://localhost and on http://127.0.0.1:8000
+    make run        # application, PostGIS, HTTPS proxy, worker and MCP server; the site answers on https://localhost and on http://127.0.0.1:8000
     make test       # tests in a container without network, without .env or database
     make pipeline COUNTRY=IT NATIONAL_MW=609     # regenerates the data of a country
     make down       # stops everything; data stay in the volumes
@@ -491,9 +503,10 @@ All keys go in the `.env` file, created from `.env.example` with `cp .env.exampl
 
 **Database and server:**
 
-- `DC_MONITOR_DB_PASSWORD`: a long random password for PostGIS, for example the output of `openssl rand -base64 32`. No registration needed.
+- `DC_MONITOR_DB_PASSWORD`: a long random password for PostGIS, for example the output of `openssl rand -hex 32`: digits and letters only, because a character such as `/` breaks the connection address. No registration needed.
 - `DC_MONITOR_DOMAIN`: the server's public name; `localhost` on your own computer.
 - `WEB_PORT`, `WEB_BIND`, `HTTP_PORT`, `HTTPS_PORT`: the ports. The values in `.env.example` are fine on your own computer.
+- `MCP_PORT`: the port of the local MCP server, 8765 if unset, always on 127.0.0.1.
 
 **Optional:**
 
@@ -541,11 +554,11 @@ Not yet tried on a real Geofabrik extract: the commands are checked on the synth
 
 ## Deployment
 
-The package for a server is in `compose.yaml` (issue #13): application, PostGIS, Caddy proxy with automatic certificate and compression, a worker that runs the scheduled jobs. All configuration comes from environment variables; `.env.example` lists the names without real values, and `.env` must never go into the repository or the images.
+The package for a server is in `compose.yaml` (issue #13): application, PostGIS, Caddy proxy with automatic certificate and compression, a worker that runs the scheduled jobs, a local MCP server. All configuration comes from environment variables; `.env.example` lists the names without real values, and `.env` must never go into the repository or the images.
 
 - The application image starts from `python:3.13-slim`, contains only the runtime dependencies (`requirements.txt`; the test ones are in `requirements-dev.txt` and in the `test` target), runs as user `app` and has a health check on `/api/health`.
-- No container runs as administrator: the application and the worker as `app`, PostGIS as `postgres`, Caddy as an unprivileged user on 8080 and 8443, published on the host's 80 and 443.
-- Every container has a fixed, unique name: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-worker`, plus `dc-monitor-test` and `dc-monitor-pipeline` for the tools. These are the names to use with `docker logs` or `docker exec`. Two copies of the project on the same machine must therefore be started one at a time. Runs with `docker compose run` (for example `make pipeline`) get a name of their own each time.
+- No container runs as administrator: the application, the worker and the MCP server as `app`, PostGIS as `postgres`, Caddy as an unprivileged user on 8080 and 8443, published on the host's 80 and 443.
+- Every container has a fixed, unique name: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-worker`, `dc-monitor-mcp`, plus `dc-monitor-test` and `dc-monitor-pipeline` for the tools. These are the names to use with `docker logs` or `docker exec`. Two copies of the project on the same machine must therefore be started one at a time. Runs with `docker compose run` (for example `make pipeline`) get a name of their own each time.
 - The map and the API also answer directly, without proxy or HTTPS, on `http://127.0.0.1:8000`. The port is changed with `WEB_PORT`. It stays bound to 127.0.0.1 (`WEB_BIND`): the API trusts the `X-Forwarded-For` header for the rate limit, and a port open to the network would let anyone get around it. From outside, traffic goes through the proxy.
 - The database has no published ports: only the services of Compose's internal network reach it. The official `postgis/postgis` image exists only for amd64; on ARM processors it runs under emulation.
 - `/api/health` reports the date of the latest run and the number of countries; it answers 503 if the database cannot be reached.
@@ -576,7 +589,7 @@ Database backup and restore:
     make backup                                        # backup/dcmonitor-YYYYMMDD-HHMM.dump (pg_dump, custom format)
     make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump
 
-The restore stops the application and the worker, replaces the content with `pg_restore --clean` and restarts them. The `backup/` folder is excluded from the repository: copies must be taken off the server. The files in `data/` (analysis, candidates, reports) are saved by copying the folder.
+The restore stops the application, the worker and the MCP server, replaces the content with `pg_restore --clean` and restarts them. The `backup/` folder is excluded from the repository: copies must be taken off the server. The files in `data/` (analysis, candidates, reports) are saved by copying the folder.
 
 **Data on an external disk (issue #88).** `DATA_ROOT` names a root shared between projects; this project's data are in `$DATA_ROOT/dc-monitor`: OSM extracts (`osm/`), caches and the Copernicus register (`cache/`), the background (`tiles/`), NO2 images (`no2/`), results and database copies (`backup/`). Without `DATA_ROOT` everything stays in `data/`, and copies in `backup/`. PostGIS always stays in the `dbdata` Docker volume. For first use, with the disk connected, write the absolute path in `.env` (`~` is not expanded) and then:
 

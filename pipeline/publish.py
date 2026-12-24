@@ -17,6 +17,7 @@ Nessuna chiamata di rete.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -226,8 +227,35 @@ def check_files(country: str, files: dict[str, bytes], env: dict) -> list[str]:
     return errs + secret_errors(files, env)
 
 
+@contextlib.contextmanager
+def _exclusive(dest: Path):
+    """Una preparazione alla volta nella cartella, anche fra processi (riga di comando, server MCP HTTP e stdio).
+
+    Il blocco è sulla cartella stessa, senza file in più, e cade da solo se il processo muore. Dove fcntl non esiste
+    (Windows) o la cartella manca ancora, non c'è blocco.
+    """
+    try:
+        import fcntl
+    except ImportError:
+        fcntl = None
+    if fcntl is None or not dest.is_dir():
+        yield
+        return
+    fd = os.open(dest, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
 def publish(country: str, src: Path, dest: Path, accept_changes: bool = False, env: dict | None = None) -> dict:
     """Prepara l'istantanea. Solleva SystemExit, senza scrivere nulla, se un controllo non passa."""
+    with _exclusive(dest):
+        return _publish(country, src, dest, accept_changes, env)
+
+
+def _publish(country, src, dest, accept_changes, env) -> dict:
     env = dict(os.environ) if env is None else env
     if not COUNTRY_RE.match(country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")

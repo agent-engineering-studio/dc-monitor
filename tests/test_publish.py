@@ -194,6 +194,24 @@ def test_report_leaves_only_when_approved_and_untouched(data, tmp_path, monkeypa
     assert res["notes"] and not (dest / "report_IT.json").exists() and not (dest / "report_IT.en.json").exists()
 
 
+def test_preparations_wait_for_each_other(data, tmp_path):
+    """Riga di comando, server MCP HTTP e stdio sono processi diversi sulla stessa cartella."""
+    import fcntl
+    import os
+    import threading
+    dest = tmp_path / "pages"
+    dest.mkdir()
+    fd = os.open(dest, os.O_RDONLY)
+    fcntl.flock(fd, fcntl.LOCK_EX)
+    t = threading.Thread(target=pub.publish, args=("IT", data, dest), kwargs={"env": {}})
+    t.start()
+    t.join(0.3)
+    assert t.is_alive() and not names(dest)
+    os.close(fd)
+    t.join(20)
+    assert pub.check_snapshot("IT", dest, {}) == []
+
+
 def test_static_map_skips_a_draft_report(data, tmp_path, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     report_mod.main(["--country", "IT", "--data", str(data)])

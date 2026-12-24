@@ -25,10 +25,11 @@ Ogni sito riceve uno di quattro stati: coerente, sottostimato, smentito, non ver
 
 ## La mappa di questo sito
 
-La [mappa](https://agentengineering.it/dc-monitor/mappa/) è in sola lettura: mostra i risultati per l'Italia, presi dall'ultima istantanea approvata da una persona, con la verifica Copernicus e il livello NO2 di Sentinel-5P. La data di ogni fonte è nel piè di pagina della mappa. La versione completa esegue i calcoli e si installa con Docker [sul proprio computer](readme.md#come-si-esegue) o [su un server](readme.md#messa-in-esercizio): aggiunge altri paesi, lo storico di ogni esecuzione e l'intensità oraria della rete con un token ENTSO-E personale. Il dialogo con Claude tramite MCP è [in preparazione](https://github.com/agent-engineering-studio/dc-monitor/issues/90).
+La [mappa](https://agentengineering.it/dc-monitor/mappa/) è in sola lettura: mostra i risultati per l'Italia, presi dall'ultima istantanea approvata da una persona, con la verifica Copernicus e il livello NO2 di Sentinel-5P. La data di ogni fonte è nel piè di pagina della mappa. La versione completa esegue i calcoli e si installa con Docker [sul proprio computer](readme.md#come-si-esegue) o [su un server](readme.md#messa-in-esercizio): aggiunge altri paesi, lo storico di ogni esecuzione, l'intensità oraria della rete con un token ENTSO-E personale e il dialogo con Claude sui dati, tramite un server MCP locale. La [guida](guida.md) accompagna passo per passo.
 
 ## Per approfondire
 
+- [Guida](guida.md): installare la versione completa, fare il primo calcolo, collegare Claude.
 - [Documentazione tecnica](readme.md): modello, fonti, verifica Copernicus, limiti, installazione.
 - [Manifesto](manifesto.md): gli impegni del progetto.
 - [Licenza dei dati](licenza-dati.md): attribuzioni richieste da ogni fonte.
