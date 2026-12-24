@@ -25,7 +25,7 @@ Ogni sito riceve uno di quattro stati: coerente, sottostimato, smentito, non ver
 
 ## La mappa di questo sito
 
-La [mappa](https://agentengineering.it/dc-monitor/mappa/) è in sola lettura: mostra i risultati per l'Italia, presi dall'ultima istantanea approvata da una persona, con la verifica Copernicus e il livello NO2 di Sentinel-5P. La data di ogni fonte è nel piè di pagina della mappa. La versione completa esegue i calcoli e si installa con Docker [sul proprio computer](readme.md#come-si-esegue) o [su un server](readme.md#messa-in-esercizio): aggiunge altri paesi, lo storico di ogni esecuzione e l'intensità oraria della rete con un token ENTSO-E personale e il dialogo con Claude sui dati, tramite un server MCP locale. La [guida](guida.md) accompagna passo per passo.
+La [mappa](https://agentengineering.it/dc-monitor/mappa/) è in sola lettura: mostra i risultati per l'Italia, presi dall'ultima istantanea approvata da una persona, con la verifica Copernicus e il livello NO2 di Sentinel-5P. La data di ogni fonte è nel piè di pagina della mappa. La versione completa esegue i calcoli e si installa con Docker [sul proprio computer](readme.md#come-si-esegue) o [su un server](readme.md#messa-in-esercizio): aggiunge altri paesi, lo storico di ogni esecuzione, l'intensità oraria della rete con un token ENTSO-E personale e il dialogo con Claude sui dati, tramite un server MCP locale. La [guida](guida.md) accompagna passo per passo.
 
 ## Per approfondire
 

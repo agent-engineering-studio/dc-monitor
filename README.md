@@ -501,7 +501,7 @@ Tutte le chiavi vanno nel file `.env`, creato da `.env.example` con `cp .env.exa
 
 **Base di dati e server:**
 
-- `DC_MONITOR_DB_PASSWORD`: una password lunga e casuale per PostGIS, per esempio il risultato di `openssl rand -base64 32`. Non serve registrarsi da nessuna parte.
+- `DC_MONITOR_DB_PASSWORD`: una password lunga e casuale per PostGIS, per esempio il risultato di `openssl rand -hex 32`: solo cifre e lettere, perché un carattere come `/` rompe l'indirizzo di connessione. Non serve registrarsi da nessuna parte.
 - `DC_MONITOR_DOMAIN`: il nome pubblico del server; `localhost` sul proprio computer.
 - `WEB_PORT`, `WEB_BIND`, `HTTP_PORT`, `HTTPS_PORT`: le porte. I valori di `.env.example` vanno bene sul proprio computer.
 - `MCP_PORT`: la porta del server MCP locale, 8765 se non impostata, sempre su 127.0.0.1.

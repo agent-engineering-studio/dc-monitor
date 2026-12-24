@@ -25,7 +25,7 @@ Each site gets one of four states: consistent, underestimated, contradicted, not
 
 ## The map on this site
 
-The [map](https://agentengineering.it/dc-monitor/mappa/?lang=en) is read-only: it shows the results for Italy, taken from the latest snapshot approved by a person, with the Copernicus check and the Sentinel-5P NO2 layer. The date of each source is in the map footer. The full version runs the calculations and installs with Docker [on your computer](readme.md#how-to-run-it) or [on a server](readme.md#deployment): it adds other countries, the history of every run and hourly grid intensity with a personal ENTSO-E token and talking to Claude about the data, through a local MCP server. The [guide](guida.md) walks you through it.
+The [map](https://agentengineering.it/dc-monitor/mappa/?lang=en) is read-only: it shows the results for Italy, taken from the latest snapshot approved by a person, with the Copernicus check and the Sentinel-5P NO2 layer. The date of each source is in the map footer. The full version runs the calculations and installs with Docker [on your computer](readme.md#how-to-run-it) or [on a server](readme.md#deployment): it adds other countries, the history of every run, hourly grid intensity with a personal ENTSO-E token and talking to Claude about the data, through a local MCP server. The [guide](guida.md) walks you through it.
 
 ## Read more
 

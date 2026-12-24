@@ -52,7 +52,7 @@ I passi sono gli stessi. In più:
 
         make smoke
 
-Su Linux la cartella dei dati deve essere scrivibile dall'utente 1000.
+Su Linux la cartella dei dati e `pages/data/` devono essere scrivibili dall'utente 1000.
 
 ### Dati su un disco esterno (facoltativo)
 
@@ -138,7 +138,10 @@ Se la porta 8765 è occupata, cambiala con `MCP_PORT` in `.env` e usa il nuovo n
 
 ### Claude Code
 
-    claude mcp add --transport http dc-monitor http://127.0.0.1:8765/mcp
+    claude mcp add --transport http --scope user dc-monitor http://127.0.0.1:8765/mcp
+    claude mcp list
+
+Il secondo comando controlla il collegamento. Con `--scope user` il server è disponibile in tutte le tue cartelle.
 
 ### Client che avviano un comando (stdio)
 
@@ -146,7 +149,29 @@ Alcuni client non usano un indirizzo: avviano un comando e gli parlano. Il coman
 
     docker exec -i dc-monitor-mcp python -m pipeline.mcp_server --stdio
 
-<!-- LEAD: Claude Desktop -->
+### Claude Desktop
+
+I connettori personalizzati di Claude Desktop passano dal cloud di Anthropic e non raggiungono `127.0.0.1`. Si usa quindi il comando.
+
+1. Apri il file di configurazione: su Mac `~/Library/Application Support/Claude/claude_desktop_config.json`, su Windows `%APPDATA%\Claude\claude_desktop_config.json`.
+2. Aggiungi il server. Se il file contiene già `mcpServers`, aggiungi solo la voce `dc-monitor`:
+
+        {
+          "mcpServers": {
+            "dc-monitor": {
+              "command": "docker",
+              "args": ["exec", "-i", "dc-monitor-mcp", "python", "-m", "pipeline.mcp_server", "--stdio"]
+            }
+          }
+        }
+
+3. Chiudi del tutto Claude Desktop e riaprilo.
+
+Se il programma non trova `docker`, scrivi in `command` il percorso completo, che si ottiene con `which docker`.
+
+### claude.ai
+
+Il sito e l'applicazione per telefono si collegano dal cloud: non raggiungono un server su `127.0.0.1`.
 
 ## 5. Se dc-monitor è su un server
 
