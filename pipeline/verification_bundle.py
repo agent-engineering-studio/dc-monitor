@@ -25,7 +25,7 @@ from pathlib import Path
 
 import requests
 
-from . import store, verify
+from . import paths, store, verify
 from .config import SOURCES, VERIFY_UPDATE
 
 FORMAT, VERSION = "dc-monitor-verification", 1
@@ -200,9 +200,10 @@ def compare(a: dict, b: dict, rel_tol: float = 0.05) -> dict:
             "only_b": len(set(ib) - set(ia)), "rel_tol": rel_tol}
 
 
-def _open_cache(out_dir: Path):
+def _open_cache(out_dir: Path | None):
+    """Registro delle osservazioni: la base di dati se c'è, altrimenti i file nella cartella dei dati."""
     dsn = store.dsn_from_env()
-    return store.Store(dsn) if dsn else verify.FileCache(out_dir / "cache" / "cdse")
+    return store.Store(dsn) if dsn else verify.FileCache((out_dir or paths.data_dir()) / "cache" / "cdse")
 
 
 def main(argv=None) -> int:
@@ -210,11 +211,11 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("export", help="scrive verification_XX.json dalle serie del registro")
     e.add_argument("--country", required=True)
-    e.add_argument("--out", type=Path, default=Path("data"))
+    e.add_argument("--out", type=Path)
     i = sub.add_parser("import", help="valida un pacchetto e lo carica nel registro")
     i.add_argument("source", help="file locale oppure indirizzo https://")
     i.add_argument("--country")
-    i.add_argument("--out", type=Path, default=Path("data"))
+    i.add_argument("--out", type=Path)
     c = sub.add_parser("compare", help="confronta due pacchetti dello stesso paese")
     c.add_argument("a", type=Path)
     c.add_argument("b", type=Path)
@@ -223,15 +224,16 @@ def main(argv=None) -> int:
     if a.cmd == "export":
         if not ISO2.match(a.country):
             raise SystemExit("codice paese non valido")
-        summary = json.loads((a.out / f"summary_{a.country}.json").read_text(encoding="utf-8"))
+        out = a.out or paths.data_dir()
+        summary = json.loads((out / f"summary_{a.country}.json").read_text(encoding="utf-8"))
         v = summary.get("verification") or {}
         if not v.get("performed"):
             raise SystemExit("per questo paese la verifica non è stata eseguita: niente da esportare")
-        sites = json.loads((a.out / f"sites_{a.country}.geojson").read_text(encoding="utf-8"))
+        sites = json.loads((out / f"sites_{a.country}.geojson").read_text(encoding="utf-8"))
         ids = [f["properties"]["id"] for f in sites["features"]]
-        cache = _open_cache(a.out)
+        cache = _open_cache(out)
         bundle = build(a.country, ids, cache, {"from": v["from"], "to": v["to"]})
-        path = a.out / f"verification_{a.country}.json"
+        path = out / f"verification_{a.country}.json"
         path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
         print(f"{path}: {len(bundle['series'])} serie, sha256 {bundle['sha256']}")
     elif a.cmd == "import":

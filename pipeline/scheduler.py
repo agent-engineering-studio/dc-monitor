@@ -22,10 +22,8 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import run, run_all, store
+from . import paths, run, run_all, store
 from .config import SCHEDULE, VERIFY_UPDATE
-
-ROOT = Path(__file__).resolve().parent.parent
 
 
 def next_run(now: datetime, day: int = SCHEDULE["day"], hour: int = SCHEDULE["hour_utc"]) -> datetime:
@@ -84,21 +82,22 @@ def once(countries: list[str], out_dir: Path, osm_dir: Path | None, runner=run_a
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Esecuzione mensile della pipeline con registro dell'esito.")
     ap.add_argument("--countries", required=True)
-    ap.add_argument("--out", type=Path, default=ROOT / "data")
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--osm-dir", type=Path)
     ap.add_argument("--once", action="store_true", help="un solo giro, subito")
     args = ap.parse_args(argv)
     countries = [c.strip().upper() for c in args.countries.split(",") if c.strip()]
     if any(not run_all.ISO2.match(c) for c in countries):
         raise SystemExit("codici paese non validi")
+    out = args.out or paths.data_dir()
     if args.once:
-        print(once(countries, args.out, args.osm_dir))
+        print(once(countries, out, args.osm_dir))
         return 0
     while True:
         nxt = next_run(datetime.now(UTC))
         print(f"Prossimo giro: {nxt.isoformat()}")
         time.sleep(max(0.0, (nxt - datetime.now(UTC)).total_seconds()))
-        print(once(countries, args.out, args.osm_dir))
+        print(once(countries, out, args.osm_dir))
         time.sleep(timedelta(minutes=1).total_seconds())
 
 
