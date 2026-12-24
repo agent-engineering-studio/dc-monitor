@@ -3,9 +3,12 @@ temporanei con un remoto locale; docker e gh sono finti, ma publish è quello ve
 import hashlib
 import json
 import os
+import shlex
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,7 +36,7 @@ def test_due_by_month_and_open_pr():
 
 
 def job(i, state, kind="paese", country="IT", message=""):
-    return {"id": i, "state": state, "kind": kind, "country": country, "period": "2026-12", "attempts": 1,
+    return {"id": i, "state": state, "kind": kind, "country": country, "period": "2026-12", "attempts": 0 if state == "in coda" else 1,
             "requested_at": "2026-12-24T10:00:00+00:00", "message": message}
 
 
@@ -110,16 +113,21 @@ if cmd[0] == "cat":
 elif cmd[2] == "pipeline.jobs":
     sys.stdout.write(open(os.environ["FAKE_JOBS"]).read())
 else:
-    sys.exit(subprocess.call([sys.executable, *cmd[1:]], cwd=os.environ["CODE"]))
+    sys.exit(subprocess.call([sys.executable, "-S", *cmd[1:]], cwd=os.environ["CODE"]))
 """
 
 GH = """
 import os, sys
 args = sys.argv[1:]
 open(os.environ["LOG"], "a").write("gh " + " ".join(args) + "\\n")
+made = os.environ["BODY"] + ".creata"
 if os.environ.get("FAKE_GH_FAIL") == args[1]:
+    if os.environ.get("FAKE_GH_CREATED"):
+        open(made, "w").write(args[args.index("--head") + 1])
     sys.exit("gh: errore di rete")
-if args[1] == "list":
+if args[1] == "list" and os.path.exists(made):
+    print('[{"number": 9, "headRefName": "%s", "url": "https://x/pull/9"}]' % open(made).read())
+elif args[1] == "list":
     print(os.environ.get("FAKE_PRS", "[]"))
 else:
     open(os.environ["BODY"], "w").write(open(args[args.index("--body-file") + 1]).read())
@@ -128,14 +136,25 @@ else:
 
 
 class World:
-    def __init__(self, base: Path, data_root: bool = False):
+    def paths(self, base: Path, data_root: bool):
         self.base = base
         self.repo, self.remote, self.tmp = base / "repo", base / "remote.git", base / "tmp"
         self.data = base / "disco" / "dc-monitor" if data_root else self.repo / "data"
+
+    def copy(self, base: Path) -> "World":
+        shutil.copytree(self.base, base, symlinks=True, dirs_exist_ok=True)
+        new = World.__new__(World)
+        new.paths(base, False)
+        new.env = {k: v.replace(str(self.base), str(base)) for k, v in self.env.items()}
+        new.git(new.repo, "remote", "set-url", "origin", str(new.remote))
+        return new
+
+    def __init__(self, base: Path, data_root: bool = False):
+        self.paths(base, data_root)
         for name, body in (("docker", DOCKER), ("gh", GH)):
             f = base / "bin" / name
             f.parent.mkdir(exist_ok=True)
-            f.write_text(f"#!{sys.executable}\n{body}")
+            f.write_text(f"#!{sys.executable} -S\n{body}")    # -S: avvio più rapido
             f.chmod(0o755)
         self.tmp.mkdir()
         keep = {k: v for k, v in os.environ.items()
@@ -177,7 +196,7 @@ class World:
         self.git(cwd, "commit", "--quiet", "-m", message)
 
     def run(self, *args, **env):
-        r = subprocess.run([sys.executable, str(self.repo / "scripts" / "site_update.py"), *args, "--country", "IT"],  # noqa: S603
+        r = subprocess.run([sys.executable, "-S", str(self.repo / "scripts" / "site_update.py"), *args, "--country", "IT"],  # noqa: S603
                            env={**self.env, **env}, capture_output=True, text=True, timeout=120)
         return r.returncode, r.stdout, r.stderr
 
@@ -205,11 +224,17 @@ class World:
         f.chmod(0o755)
 
 
-@pytest.fixture
-def world(tmp_path):
+@pytest.fixture(scope="session")
+def template(tmp_path_factory):
+    """Repository, remoto e prima istantanea si costruiscono una volta sola; ogni prova ne usa una copia."""
     if not shutil.which("git"):
         pytest.skip("serve git")
-    return World(tmp_path)
+    return World(tmp_path_factory.mktemp("modello"))
+
+
+@pytest.fixture
+def world(template, tmp_path):
+    return template.copy(tmp_path)
 
 
 def last(out):
@@ -244,9 +269,8 @@ def test_status(world):
     code, out, _ = world.run("status")
     assert (code, last(out)) == (0, "esito: pronto")
     jobs_file.write_text(jobs.line(job(6, "in corso")) + "\n")
-    code, out, _ = world.run("status", "--wait", "1")
+    code, out, _ = world.run("status")
     assert (code, last(out)) == (4, "esito: in-corso")
-    assert world.log().count("pipeline.jobs") >= 3
     dataset(world.data, "2026-11-05T00:00:00+00:00")
     jobs_file.write_text(jobs.line(job(7, "errore", message="Overpass non risponde")) + "\n")
     code, out, err = world.run("status", "--json")
@@ -290,10 +314,6 @@ def test_full_round_leaves_a_dirty_checkout_untouched(world):
     assert f"--base main --head {branch}" in world.log()
     world.assert_no_leftovers()
     assert world.checkout_state() == before
-
-    # il ramo esiste già in remoto: se ne usa un altro
-    code, out, _ = world.run("open-pr")
-    assert code == 0 and f"{branch}-2" in world.branches()
 
 
 def test_data_root(tmp_path):
@@ -343,7 +363,8 @@ def test_hostile_names_and_status_changes(world):
     diff = json.loads(out)["differenze"]
     assert code == 0 and [s["id"] for s in diff["siti_aggiunti"]] == ["n3"]
     assert [s["id"] for s in diff["siti_tolti"]] == ["n2"]
-    assert diff["cambi_di_stato"] == [{"id": "n1", "nome": "Uno", "prima": "coerente", "dopo": "smentito"}]
+    assert diff["cambi_di_stato"] == [{"id": "n1", "nome": "Uno", "affidabilita": "bassa", "prima": "coerente",
+                                       "dopo": "smentito"}]
     assert "\x1b" not in out + err and len(diff["siti_aggiunti"][0]["nome"]) == su.NAME_MAX
     assert world.run("open-pr", "--dry-run")[0] == 0
     _, out, _ = world.run("open-pr", "--json", "--dry-run")
@@ -454,3 +475,166 @@ def test_make_targets_pass_options_and_data_root(tmp_path):
 def test_a_pull_request_from_a_fork_does_not_block_updates():
     prs = [{"headRefName": "dati/IT-2026-12-01", "url": "u", "isCrossRepository": True}]
     assert su.data_prs(prs, "IT") == []
+
+
+# ---------- correzioni dopo la revisione ----------
+
+def queued(i, attempts, message="", kind="paese", country="IT"):
+    return {**job(i, "in coda", kind, country, message), "attempts": attempts}
+
+
+NEW, OLD = "2026-12-02T00:00:00+00:00", "2026-11-02T00:00:00+00:00"
+
+
+def test_a_job_waiting_for_a_retry_is_not_active():
+    failed = su.job_status([queued(12, 1, "ConnectError: Overpass")], NEW, "IT", NOW)
+    assert not failed["active"] and not failed["ready"] and failed["waiting_retry"][0]["id"] == 12
+    others = su.job_status([queued(13, 2, "errore", "ember", None), queued(14, 1, "errore", country="FR")], NEW, "IT", NOW)
+    assert others["ready"] and not others["active"] and len(others["waiting_retry"]) == 2
+    for j in (queued(1, 0), queued(2, 1, jobs.ORPHAN_QUEUED), queued(3, 0, jobs.RELEASED)):
+        assert su.job_status([j], NEW, "IT", NOW)["active"] and not su.job_status([j], NEW, "IT", NOW)["waiting_retry"]
+
+
+def test_status_explains_the_retry(world):
+    jobs_file = Path(world.env["FAKE_JOBS"])
+    jobs_file.write_text("\n".join(jobs.line(j) for j in (queued(7, 2, "errore", "ember", None),
+                                                          queued(6, 1, "Overpass non risponde"))) + "\n")
+    code, out, _ = world.run("status")
+    assert (code, last(out)) == (5, "esito: non-pronto"), out
+    assert "il lavoro 6 è fallito e aspetta un nuovo tentativo: Overpass non risponde" in out
+    assert "in attesa di un nuovo tentativo: 7 ember" in out and "lavori attivi: nessuno" in out
+
+
+def test_status_shows_period_and_date_of_the_last_job(world):
+    row = {**job(3, "errore"), "period": "2026-11", "requested_at": "2026-11-03T10:00:00+00:00"}
+    Path(world.env["FAKE_JOBS"]).write_text(jobs.line(row) + "\n")
+    _, out, _ = world.run("status")
+    assert "ultimo lavoro paese IT: 3, errore (periodo 2026-11, chiesto 2026-11-03T10:00)" in out
+    assert "lavoro paese di questo mese: no" in out
+
+
+def test_job_of_this_month():
+    def month(**kw):
+        return su.job_status([{**job(1, "ok"), **kw}], NEW, "IT", NOW)["job_this_month"]
+
+    assert month(period="2026-12", requested_at="2026-11-30T23:00")
+    assert not month(period="2026-11", requested_at="2026-12-01T00:00")
+    assert month(period=None, requested_at="2026-12-01T00:00")
+    assert not month(period=None, requested_at="2026-11-01T00:00")
+    assert not month(state="annullato") and not month(country="FR")
+
+
+def test_wait_ends_when_the_jobs_finish(monkeypatch, tmp_path):
+    clock, replies = [0.0], [[job(1, "in corso")], [job(1, "in corso")], [job(1, "ok")]]
+    monkeypatch.setattr(su, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(su, "list_jobs", lambda: replies.pop(0))
+    monkeypatch.setattr(su, "summary_date", lambda *_: datetime.now(UTC).isoformat())
+    monkeypatch.setattr(su.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(su.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    args = su.parser().parse_args(["status", "--country", "IT", "--wait", "540"])
+    assert su.cmd_status(args, lambda _: None)[0] == "pronto" and clock[0] == 2 * su.POLL and not replies
+    # tempo finito con il lavoro ancora in corso
+    replies[:] = [[job(1, "in corso")]] * 3
+    clock[0], args.wait = 0.0, 15
+    assert su.cmd_status(args, lambda _: None)[0] == "in-corso" and clock[0] == 15
+
+
+def test_git_variables_of_the_caller_are_ignored(world):
+    assert world.run("prepare")[0] == 0
+    before = world.checkout_state()
+    code, out, _ = world.run("open-pr", GIT_DIR=str(world.repo / ".git"), GIT_WORK_TREE=str(world.repo),
+                             GIT_INDEX_FILE=str(world.repo / ".git" / "index"))
+    assert (code, last(out)) == (0, "esito: aperta"), out
+    assert world.checkout_state() == before
+
+
+@pytest.mark.parametrize("hook", ["printf '\\n' >> pages/data/summary_IT.json", "echo x > pages/data/in-piu.json"])
+def test_hook_changing_the_data_stops_everything(world, hook):
+    assert world.run("prepare")[0] == 0
+    world.hook("pre-commit", hook + " && git add pages/data")
+    code, out, _ = world.run("open-pr")
+    assert (code, last(out)) == (6, "esito: fermo"), out
+    assert world.branches() == ["main"]
+    world.assert_no_leftovers()
+
+
+@pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGHUP])
+def test_signal_removes_the_temporary_worktree(world, sig):
+    assert world.run("prepare")[0] == 0
+    mark = world.base / "nel-gancio"
+    world.hook("pre-commit", f"touch '{mark}'; sleep 3")
+    p = subprocess.Popen([sys.executable, "-S", str(world.repo / "scripts" / "site_update.py"), "open-pr", "--country", "IT"],  # noqa: S603
+                         env=world.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for _ in range(300):
+        if mark.exists():
+            break
+        time.sleep(0.02)
+    p.send_signal(sig)
+    out, _ = p.communicate(timeout=30)
+    assert (p.returncode, last(out)) == (1, "esito: errore"), out
+    world.assert_no_leftovers()
+
+
+@pytest.mark.parametrize("command", ["prepare", "open-pr"])
+def test_one_preparation_at_a_time(world, command):
+    fcntl = pytest.importorskip("fcntl")
+    assert world.run("prepare")[0] == 0
+    lock = world.data / su.LOCK
+    with lock.open("a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        code, out, _ = world.run(command)
+    assert (code, last(out)) == (1, "esito: errore") and "in corso" in out
+    assert (world.data / su.STAGING / su.SNAPSHOT / "summary_IT.json").is_file()   # non toccata
+    assert not publish.owned(su.LOCK, "IT") and world.run(command, *(["--dry-run"] if command == "open-pr" else []))[0] == 0
+
+
+def test_open_pr_checks_that_the_container_sees_the_same_folder(world):
+    assert world.run("prepare")[0] == 0
+    other = world.base / "altrove"
+    shutil.copytree(world.data, other)
+    (other / su.STAGING / su.STATE).write_text("{}")
+    code, out, _ = world.run("open-pr", FAKE_DATA=str(other))
+    assert (code, last(out)) == (1, "esito: errore") and "DATA_ROOT" in out
+    assert "--check" not in world.log() and world.branches() == ["main"]
+
+
+def test_pr_created_despite_the_error(world):
+    assert world.run("prepare")[0] == 0
+    code, out, _ = world.run("open-pr", FAKE_GH_FAIL="create", FAKE_GH_CREATED="1")
+    assert (code, last(out)) == (0, "esito: aperta") and "pull/9" in out
+
+
+def test_failed_pr_can_be_completed_and_the_branch_is_reused(world):
+    assert world.run("prepare")[0] == 0
+    code, out, _ = world.run("open-pr", FAKE_GH_FAIL="create")
+    assert (code, last(out)) == (1, "esito: errore")
+    branch = next(b for b in world.branches() if b != "main")
+    command = shlex.split(next(x for x in out.splitlines() if x.startswith("gh pr create")))
+    assert command[command.index("--head") + 1] == branch
+    body = Path(command[command.index("--body-file") + 1])
+    assert "stimate, non misurate" in body.read_text()
+    tip = world.git(world.remote, "rev-parse", branch)
+    # un'altra data di commit: il nuovo commit ha un altro SHA, ma stesso albero e stesso genitore
+    code, out, _ = world.run("open-pr", GIT_COMMITTER_DATE="2030-01-01T00:00:00Z")
+    assert (code, last(out)) == (0, "esito: aperta"), out
+    assert world.branches() == ["dati/" + branch.split("/", 1)[1], "main"] and world.git(world.remote, "rev-parse", branch) == tip
+
+
+def test_a_branch_with_other_content_is_not_reused(world):
+    assert world.run("prepare")[0] == 0
+    assert world.run("open-pr", FAKE_GH_FAIL="create")[0] == 1
+    dataset(world.data, world.today(), total=1.01)
+    assert world.run("prepare")[0] == 0
+    assert world.run("open-pr")[0] == 0
+    first = next(b for b in world.branches() if b != "main")
+    assert world.branches() == sorted([first, f"{first}-2", "main"])     # il ramo c'è già: se ne usa un altro
+
+
+def test_listed_sites_carry_their_confidence_and_totals_are_estimates(world):
+    dataset(world.data, world.today(), sites=(("n1", "Uno"), ("n3", "Tre")), status="smentito")
+    code, out, _ = world.run("prepare", "--accept-changes")
+    assert code == 0 and "stime con forbice" in out
+    assert "«Tre» («n3», affidabilità «bassa»)" in out and "«Due» («n2», affidabilità «bassa»)" in out
+    assert "«Uno» («n1», affidabilità «bassa») da «coerente» a «smentito»" in out
+    _, out, _ = world.run("open-pr", "--dry-run")
+    assert "stime con forbice" in out and "affidabilità `bassa`" in out

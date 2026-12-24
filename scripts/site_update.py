@@ -15,13 +15,16 @@ forzato. Solo libreria standard, Python 3.9 o successivo.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import io
 import json
 import os
 import re
 import secrets
+import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -38,6 +41,11 @@ from pipeline import paths  # noqa: E402  (solo libreria standard)
 STAGING = "site_update"            # sottocartella dei dati per la preparazione
 SNAPSHOT = "pages-data"            # l'istantanea preparata, dentro STAGING
 STATE = "stato.json"               # accanto all'istantanea, mai dentro
+BODY = "pr-body.md"                # corpo della pull request da completare a mano
+LOCK = ".site_update.lock"         # accanto a STAGING, che prepare cancella e ricrea
+# variabili con cui chi chiama potrebbe spostare git su un altro repository o indice
+GIT_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR",
+            "GIT_NAMESPACE", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX")
 CONTAINER_DATA = "/app/data"       # la cartella dei dati vista dai contenitori (compose.yaml)
 WORKER = "dc-monitor-worker"
 MCP = "dc-monitor-mcp"
@@ -110,13 +118,34 @@ def parse_jobs(text: str) -> list:
     return jobs
 
 
+def waits_for_retry(job: dict) -> bool:
+    """In coda dopo un errore: il worker lo riprende dopo ore (config.WORKER), non ha senso aspettarlo.
+
+    Un lavoro interrotto da un arresto torna in coda con un messaggio che inizia con «interrotto» e riparte subito.
+    """
+    return job["state"] == "in coda" and job["attempts"] >= 1 and not job["message"].startswith("interrotto")
+
+
+def job_month(job: dict) -> str:
+    return (job.get("period") or job.get("requested_at") or "")[:7]
+
+
+def is_country_job(job: dict, country: str) -> bool:
+    return job["kind"] == "paese" and job["country"] == country
+
+
 def job_status(jobs: list, generated_at: str | None, country: str, now: datetime) -> dict:
-    active = [j for j in jobs if j["state"] in ACTIVE_STATES]
-    mine = [j for j in jobs if j["kind"] == "paese" and j["country"] == country]
+    waiting = [j for j in jobs if waits_for_retry(j)]
+    active = [j for j in jobs if j["state"] in ACTIVE_STATES and not waits_for_retry(j)]
+    mine = [j for j in jobs if is_country_job(j, country)]
     last = max(mine, key=lambda j: j["id"]) if mine else None
     current = generated_at is not None and same_or_later_month(generated_at, now)
-    return {"ready": not active and current, "active": active, "last_job": last, "generated_at": generated_at,
-            "current_month": current}
+    month = now.strftime("%Y-%m")
+    return {"ready": not active and current and not any(is_country_job(j, country) for j in waiting),
+            "active": active, "waiting_retry": waiting, "last_job": last, "generated_at": generated_at,
+            "current_month": current,
+            # un lavoro annullato non è mai partito
+            "job_this_month": any(j["state"] != "annullato" and job_month(j) == month for j in mine)}
 
 
 def clean_text(value, limit: int = NAME_MAX) -> str:
@@ -177,7 +206,8 @@ def differences(old: dict, new: dict, country: str, notes: list) -> dict:
         return clean_text((p.get("verification") or {}).get("status")) or None
 
     def site(sites, i):
-        return {"id": clean_text(i), "nome": clean_text(sites[i].get("name")) or "senza nome"}
+        return {"id": clean_text(i), "nome": clean_text(sites[i].get("name")) or "senza nome",
+                "affidabilita": clean_text(sites[i].get("confidence")) or None}
 
     by_status = {k: (s["summary"].get("verification") or {}).get("by_status") for k, s in (("prima", a), ("dopo", b))}
     return {
@@ -214,7 +244,8 @@ def difference_lines(d: dict, quote=lambda s: f"«{s}»") -> list:
     def present(x):
         return "presente" if x else "assente"
 
-    out = [f"Data dei dati: {arrow(d['data_dei_dati'])}",
+    out = ["I totali sono stime con forbice, non misure",
+           f"Data dei dati: {arrow(d['data_dei_dati'])}",
            f"Numero di siti: {arrow(d['siti'])}",
            f"Emissioni stimate, MtCO2/anno: {arrow(d['totale_mtco2_y'], total)}",
            f"Potenza IT stimata, MW: {arrow(d['totale_it_mw'], total)}",
@@ -230,7 +261,8 @@ def difference_lines(d: dict, quote=lambda s: f"«{s}»") -> list:
         out.append(f"{title} ({len(rows)}): " + "; ".join(items))
 
     def name(r):
-        return f"{quote(r['nome'])} ({quote(r['id'])})"
+        level = quote(r["affidabilita"]) if r["affidabilita"] else "non indicata"
+        return f"{quote(r['nome'])} ({quote(r['id'])}, affidabilità {level})"
 
     listed("Siti aggiunti", d["siti_aggiunti"], name)
     listed("Siti tolti", d["siti_tolti"], name)
@@ -260,8 +292,9 @@ def pr_text(country: str, d: dict, note: str | None) -> tuple[str, str]:
 
 def run(cmd: list, cwd: Path = REPO, timeout: int = 180, text: bool = True) -> subprocess.CompletedProcess:
     kw = {"encoding": "utf-8", "errors": "replace"} if text else {}
+    env = {k: v for k, v in os.environ.items() if k not in GIT_VARS}
     try:
-        return subprocess.run(cmd, cwd=str(cwd), capture_output=True, timeout=timeout, **kw)  # noqa: S603
+        return subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, timeout=timeout, **kw)  # noqa: S603
     except FileNotFoundError:
         raise Stop(f"comando non trovato: {cmd[0]}") from None
     except subprocess.TimeoutExpired:
@@ -323,6 +356,22 @@ def data_dir() -> Path:
     if not path.is_dir():
         raise Stop(f"cartella dei dati non trovata: {path}")
     return path
+
+
+@contextlib.contextmanager
+def only_one(folder: Path):
+    """Un solo prepare o open-pr alla volta. Senza fcntl (Windows) non c'è blocco."""
+    try:
+        import fcntl
+    except ImportError:
+        yield
+        return
+    with (folder / LOCK).open("a") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Stop(f"un altro prepare o open-pr è in corso su {folder}: attendere che finisca") from None
+        yield
 
 
 def read_tree(folder: Path) -> dict:
@@ -394,23 +443,39 @@ def cmd_status(a, say) -> tuple[str, dict]:
         if not status["active"] or left <= 0:
             break
         time.sleep(min(POLL, left))
+    for j in [*status["active"], *status["waiting_retry"]]:
+        j["message"] = clean_text(j["message"], 300)
     last = status["last_job"]
     if last:
         last["message"] = clean_text(last["message"], 300)
     say("lavori attivi: " + (", ".join(f"{j['id']} {j['kind']} ({j['state']})" for j in status["active"]) or "nessuno"))
-    say(f"ultimo lavoro paese {a.country}: " + (f"{last['id']}, {last['state']}" if last else "nessuno"))
+    others = []
+    for j in status["waiting_retry"]:
+        if is_country_job(j, a.country):
+            say(f"il lavoro {j['id']} è fallito e aspetta un nuovo tentativo: {j['message']}")
+        else:
+            others.append(" ".join(x for x in (str(j["id"]), j["kind"], j["country"]) if x))
+    if others:
+        say("in attesa di un nuovo tentativo: " + ", ".join(others))
+    say(f"ultimo lavoro paese {a.country}: " + (
+        f"{last['id']}, {last['state']} (periodo {clean_text(last['period']) or 'non indicato'}, "
+        f"chiesto {clean_text(last['requested_at'])})" if last else "nessuno"))
     if last and last["message"]:
         say(f"messaggio del lavoro: {last['message']}")
+    say(f"lavoro paese di questo mese: {'sì' if status['job_this_month'] else 'no'}")
     say(f"data dei dati: {status['generated_at'] or 'nessun dato'}"
         + ("" if status["current_month"] else " (non del mese corrente)"))
-    for j in status["active"]:
-        j["message"] = clean_text(j["message"], 300)
     outcome = "in-corso" if status["active"] else "pronto" if status["ready"] else "non-pronto"
     return outcome, status
 
 
 def cmd_prepare(a, say) -> tuple[str, dict]:
     folder = data_dir()
+    with only_one(folder):
+        return prepare(a, say, folder)
+
+
+def prepare(a, say, folder: Path) -> tuple[str, dict]:
     staging = folder / STAGING
     if staging.is_symlink() or staging.is_file():
         staging.unlink()
@@ -471,20 +536,62 @@ def commit_in_worktree(work: Path, sha: str, files: dict, title: str) -> None:
     checked(["git", "add", "-A"], cwd=work)
     checked(["git", "add", "-A", "-f", "--", TARGET], cwd=work)      # anche se un ignore globale li escluderebbe
     checked(["git", "commit", "--quiet", "-m", title, "-m", "Issue #92"], cwd=work)
-    changed = checked(["git", "diff", "--name-only", "--no-renames", "-z", sha, "HEAD"], cwd=work).split("\0")
+    head = checked(["git", "rev-parse", "HEAD"], cwd=work).strip()
+    changed = checked(["git", "diff", "--name-only", "--no-renames", "-z", sha, head], cwd=work).split("\0")
     extra = outside_target([n for n in changed if n])
     if extra:
         raise Stop(f"il commit tocca file fuori da {TARGET}: {', '.join(clean_text(n) for n in extra[:10])}", "fermo")
-    tree = checked(["git", "ls-tree", "-r", "--name-only", "-z", "HEAD", "--", TARGET], cwd=work).split("\0")
-    if {n for n in tree if n} != {f"{TARGET}/{n}" for n in files}:
-        raise Stop("il commit non contiene esattamente i file preparati", "fermo")
+    # un gancio di git può aver cambiato i dati: si confrontano nomi e contenuto, non ci si fida dei preparati
+    if published_files(head) != files:
+        raise Stop("il commit non contiene esattamente i file preparati (un gancio di git li ha cambiati?)", "fermo")
+    return head
+
+
+def reusable_branch(branches: dict, head: str, parent: str) -> str | None:
+    """Un ramo di dati già inviato e rimasto senza pull request, con lo stesso albero e lo stesso genitore."""
+    tree = checked(["git", "rev-parse", f"{head}^{{tree}}"]).strip()
+    for name, tip in sorted(branches.items()):
+        if run(["git", "cat-file", "-e", f"{tip}^{{commit}}"]).returncode:
+            checked(["git", "fetch", "--quiet", "--no-tags", "--refmap=", "origin", f"refs/heads/{name}"])
+        parents = checked(["git", "rev-list", "--parents", "-n", "1", tip]).split()[1:]
+        if parents == [parent] and checked(["git", "rev-parse", f"{tip}^{{tree}}"]).strip() == tree:
+            return name
+    return None
+
+
+def create_pr(branch: str, title: str, body: str, staging: Path) -> str:
+    """Apre la pull request; se gh fallisce controlla che non sia nata comunque."""
+    body_file = staging / BODY
+    body_file.write_text(body, encoding="utf-8")
+    command = ["gh", "pr", "create", "--base", BASE, "--head", branch, "--title", title, "--body-file", str(body_file)]
+    try:
+        g = run(command)
+        if not g.returncode and g.stdout.strip():
+            return g.stdout.strip().splitlines()[-1]
+        error = g.stderr.strip()[-600:]
+    except Stop as e:
+        error = str(e)
+    try:
+        for pr in data_prs(open_prs(), branch[len(BRANCH_PREFIX):].split("-")[0]):
+            if pr.get("headRefName") == branch:
+                return pr.get("url")
+    except (Stop, ValueError):
+        pass
+    raise Stop(f"il ramo {branch} è stato inviato ma la pull request non è stata aperta: {error}\n"
+               f"Per completarla, ripetere open-pr oppure eseguire:\n{shlex.join(command)}")
 
 
 def cmd_open_pr(a, say) -> tuple[str, dict]:
+    folder = data_dir()
+    with only_one(folder):
+        return open_pr(a, say, folder)
+
+
+def open_pr(a, say, folder: Path) -> tuple[str, dict]:
     note = None
     if a.note_file:
         note = Path(a.note_file).read_text(encoding="utf-8", errors="replace")
-    staging = data_dir() / STAGING
+    staging = folder / STAGING
     state, files = prepared(staging, a.country)
     sha = fetch_main()
     if sha != state["sha"]:
@@ -499,33 +606,31 @@ def cmd_open_pr(a, say) -> tuple[str, dict]:
     diff = differences(published_files(sha), files, a.country, state.get("notes", []))
     title, body = pr_text(a.country, diff, note)
     heads = checked(["git", "ls-remote", "--heads", "origin", f"refs/heads/{BRANCH_PREFIX}{a.country}-*"])
-    taken = {line.split("\t")[1][len("refs/heads/"):] for line in heads.splitlines() if "\t" in line}
-    branch = free_branch(a.country, now_utc().date().isoformat(), taken)
-    result = {"titolo": title, "corpo": body, "ramo": branch, "url": None}
+    remote = {ref[len("refs/heads/"):]: tip for tip, ref in (line.split("\t") for line in heads.splitlines() if "\t" in line)}
 
     temp = Path(tempfile.mkdtemp(prefix="dc-monitor-dati-"))
     work = temp / "w"
     try:
         checked(["git", "worktree", "add", "--quiet", "--detach", str(work), sha])     # nessun ramo locale
-        commit_in_worktree(work, sha, files, title)
+        head = commit_in_worktree(work, sha, files, title)
+        reused = reusable_branch(remote, head, sha)
+        branch = reused or free_branch(a.country, now_utc().date().isoformat(), set(remote))
+        result = {"titolo": title, "corpo": body, "ramo": branch, "url": None}
         if a.dry_run:
             say("prova: nessun push e nessuna pull request")
             say(f"ramo: {branch}")
             say(f"titolo: {title}")
             say("corpo:\n" + body)
             return "pronto", result
-        checked(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], cwd=work, timeout=600)
-        (temp / "body.md").write_text(body, encoding="utf-8")
-        g = run(["gh", "pr", "create", "--base", BASE, "--head", branch, "--title", title,
-                 "--body-file", str(temp / "body.md")])
-        if g.returncode:
-            raise Stop(f"il ramo {branch} è stato inviato ma la pull request non è stata aperta: "
-                       f"{g.stderr.strip()[-600:]}")
-        result["url"] = g.stdout.strip().splitlines()[-1] if g.stdout.strip() else None
+        if reused:
+            say(f"il ramo {branch} è già in remoto con questi dati, senza pull request: si riusa")
+        else:
+            checked(["git", "push", "origin", f"{head}:refs/heads/{branch}"], cwd=work, timeout=600)
+        result["url"] = create_pr(branch, title, body, staging)
         say(f"pull request aperta: {result['url']}")
         return "aperta", result
     finally:
-        run(["git", "worktree", "remove", "--force", str(work)])
+        run(["git", "worktree", "remove", "--force", "--force", str(work)])    # anche se l'aggiunta è rimasta a metà
         shutil.rmtree(temp, ignore_errors=True)
 
 
@@ -558,6 +663,23 @@ def parser() -> argparse.ArgumentParser:
 COMMANDS = {"due": cmd_due, "status": cmd_status, "prepare": cmd_prepare, "open-pr": cmd_open_pr}
 
 
+class Interrupted(BaseException):
+    """SIGTERM o SIGHUP. Non è un Exception: nessun «except» intermedio la trattiene, e i «finally» puliscono."""
+
+
+def stop_on_signals() -> None:
+    caught = [s for s in (signal.SIGTERM, getattr(signal, "SIGHUP", None))
+              if s is not None and signal.getsignal(s) != signal.SIG_IGN]     # con nohup SIGHUP resta ignorato
+
+    def handler(number, _frame):
+        for s in caught:
+            signal.signal(s, signal.SIG_IGN)        # un secondo segnale non deve fermare la pulizia
+        raise Interrupted(f"interrotto dal segnale {signal.Signals(number).name}")
+
+    for s in caught:
+        signal.signal(s, handler)
+
+
 def main(argv=None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -570,10 +692,14 @@ def main(argv=None) -> int:
 
     a.country = a.country.upper()
     result: dict = {}
+    stop_on_signals()
     try:
         if not COUNTRY_RE.match(a.country):
             raise Stop("--country richiede un codice ISO a due lettere, es. IT")
         outcome, result = COMMANDS[a.command](a, say)
+    except Interrupted as e:
+        outcome, result = "errore", {"messaggio": str(e)}
+        say(str(e))
     except Stop as e:
         outcome, result = e.outcome, {"messaggio": str(e)}
         say(str(e))
