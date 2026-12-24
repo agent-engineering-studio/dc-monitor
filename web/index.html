@@ -62,6 +62,19 @@
         <div id="f-ci-row"><dt data-i18n="facts.ci">Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
       </dl>
 
+      <!-- Solo nella versione statica (issue #87): dove trovare le istruzioni per installare quella completa. -->
+      <section id="full-version" class="block full-version" aria-labelledby="full-title" hidden>
+        <h2 id="full-title" data-i18n="full.title">Questa è la versione dimostrativa</h2>
+        <p id="full-updated" class="strong"></p>
+        <p data-i18n="full.text">Mostra dati già calcolati. La versione completa si installa su un server o su un Mac ed esegue i calcoli: altri paesi, storico di ogni esecuzione, intensità oraria della rete.</p>
+        <ul>
+          <li><a href="https://github.com/agent-engineering-studio/dc-monitor/blob/main/README.md#come-si-esegue" rel="noopener" target="_blank" data-i18n="full.run" data-i18n-href="full.runHref">Installarla sul proprio computer</a></li>
+          <li><a href="https://github.com/agent-engineering-studio/dc-monitor/blob/main/README.md#messa-in-esercizio" rel="noopener" target="_blank" data-i18n="full.server" data-i18n-href="full.serverHref">Installarla su un server</a></li>
+          <li><a href="https://github.com/agent-engineering-studio/dc-monitor/issues/90" rel="noopener" target="_blank" data-i18n="full.mcp">Dialogare con Claude sui dati, tramite MCP</a> <span data-i18n="full.mcpSoon">(in preparazione)</span></li>
+          <li><a href="https://github.com/agent-engineering-studio/dc-monitor" rel="noopener" target="_blank" data-i18n="full.code">Il progetto su GitHub</a></li>
+        </ul>
+      </section>
+
       <section class="block">
         <h2 data-i18n="legend.title">Come leggere la mappa</h2>
         <div id="colorby-box" class="field" hidden>
@@ -154,7 +167,7 @@
       </details>
 
       <footer class="panel-foot">
-        <p class="links"><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a> · <a href="dati-aperti.html" data-i18n="links.openData" data-i18n-href="links.openDataHref">Dati aperti: che cosa manca e come aiutare</a> · <span id="download-wrap"><a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></span></p>
+        <p class="links"><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a> · <a href="dati-aperti.html" data-i18n="links.openData" data-i18n-href="links.openDataHref">Dati aperti: che cosa manca e come aiutare</a> · <span id="download-wrap"><a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></span><span id="report-wrap" hidden> · <a id="report-link" href="report.html" data-i18n="links.report">Report del paese</a></span></p>
         <p id="updated"></p>
         <details class="disclosure small">
           <summary data-i18n="sources.title">Fonti e attribuzioni</summary>

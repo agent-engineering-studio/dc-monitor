@@ -25,7 +25,7 @@ Ogni sito riceve uno di quattro stati: coerente, sottostimato, smentito, non ver
 
 ## La mappa di questo sito
 
-La [mappa](https://agentengineering.it/dc-monitor/mappa/) è in sola lettura: mostra i risultati per l'Italia, ricalcolati dalla pipeline a ogni aggiornamento del sito e una volta al mese, con la verifica Copernicus e il livello NO2 di Sentinel-5P. La data di ogni fonte è nel piè di pagina della mappa. Lo storico delle esecuzioni e il report per paese richiedono l'applicazione completa, che si installa con Docker: le istruzioni sono nella [documentazione tecnica](readme.md#come-si-esegue).
+La [mappa](https://agentengineering.it/dc-monitor/mappa/) è in sola lettura: mostra i risultati per l'Italia, ricalcolati dalla pipeline a ogni aggiornamento del sito e una volta al mese, con la verifica Copernicus e il livello NO2 di Sentinel-5P. La data di ogni fonte è nel piè di pagina della mappa. La versione completa esegue i calcoli e si installa con Docker [sul proprio computer](readme.md#come-si-esegue) o [su un server](readme.md#messa-in-esercizio): aggiunge altri paesi, lo storico di ogni esecuzione e l'intensità oraria della rete. Il dialogo con Claude tramite MCP è [in preparazione](https://github.com/agent-engineering-studio/dc-monitor/issues/90).
 
 ## Per approfondire
 

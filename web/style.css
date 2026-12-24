@@ -151,6 +151,12 @@ select:disabled { opacity: 0.6; }
 
 .block { margin-top: var(--s-5); }
 .hint { font-size: var(--t-sm); color: var(--muted); }
+.full-version { padding: var(--s-3); border: 1px solid var(--line); border-radius: 8px; font-size: var(--t-sm); }
+.full-version h2 { margin-top: 0; }
+.full-version p { margin: var(--s-2) 0; }
+.full-version .strong { font-weight: 600; }
+.full-version ul { margin: 0; padding-left: 1.2em; }
+.full-version li { margin: var(--s-2) 0; }
 .hint:empty { display: none; }
 #colorby-box { margin-bottom: var(--s-3); }
 [hidden] { display: none !important; }

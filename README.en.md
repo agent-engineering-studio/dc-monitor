@@ -370,7 +370,7 @@ With `ANTHROPIC_API_KEY` a model receives those texts and writes a commentary pa
 
 A paragraph that fails is discarded and the fixed text takes its place. The model's paragraphs are marked with the model name and date. Without a key the report comes out complete with the fixed texts only, and the numbers are the same.
 
-The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve`, which records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The page is not linked from the map yet. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
+The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve`, which records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The map links to it in the footer only once approved. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
 
 ## Licences, methodology and corrections
 
@@ -574,7 +574,7 @@ The background is an extract of Italy up to zoom 10 (about 116 MB), cut from the
 
 **Data computed by the workflow.** If the repository has the `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET` secrets (Settings → Secrets and variables → Actions), the workflow does not use the snapshot: it runs the pipeline for Italy, with OpenStreetMap read live, the Copernicus check from July 2018 to the current month and the NO2 layer for the last twelve months. It does so on every push to `main` and on the 2nd of each month at 04:00 UTC. The observation register and the NO2 images stay in the Actions cache, so a run only asks for new months: about 130 processing units for the check and 37 for the NO2 layer the first time, then a few units a month, against a free quota of 10,000. Pull requests do not receive secrets and always use the snapshot. If the pipeline fails, for example because Overpass does not answer, the site is built from the snapshot. Either way the results package is not published (#72): the site carries the outcomes, the chart series and the NO2 images, with the attribution "Contains modified Copernicus Sentinel data".
 
-Built from the snapshot, the static version has the history of publications, which the card draws from two entries on. It does not have it when the workflow computes the data, until issue #86 makes it always start from the snapshot. The report appears only if a person has approved it. The page treats whatever is missing as absent.
+Built from the snapshot, the static version has the history of publications, which the card draws from two entries on. It does not have it when the workflow computes the data, until issue #86 makes it always start from the snapshot. The report appears only if a person has approved it, linked from the map footer. A box, in the static version only (issue #87), gives the data date and points to the instructions for installing the full version. The page treats whatever is missing as absent.
 
 ## State of the checks
 
