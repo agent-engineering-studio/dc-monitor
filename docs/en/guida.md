@@ -326,7 +326,7 @@ Claude checks whether it is needed, turns dc-monitor on, waits for the calculati
     make -s site-weekly-plist > ~/Library/LaunchAgents/dc-monitor.weekly.plist
     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dc-monitor.weekly.plist
 
-Every Monday at 9 the Mac checks whether the published data are from an earlier month. If not, it ends at once without turning anything on. Otherwise Claude does the round and a notification tells you whether there is a pull request to read. The disk must be connected, and the project must be on the `main` branch without changes. The log is in `~/Library/Logs/dc-monitor-weekly.log`. If the Mac asks for access to the external disk, allow it.
+Every Monday at 9 the Mac checks whether the published data are from an earlier month. If not, it ends at once without turning anything on. Otherwise Claude does the round and a notification tells you whether there is a pull request to read. The disk must be connected, and the project must be on the `main` branch without changes: before calculating, the check updates it with `git pull`. The log is in `~/Library/Logs/dc-monitor-weekly.log`. If the Mac asks for access to the external disk, allow it.
 
 To try it now: `make site-weekly`. To remove it:
 

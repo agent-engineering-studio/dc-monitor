@@ -9,7 +9,7 @@ Guida l'applicazione locale con i comandi `make` del repository. Lavora dalla ca
 
 ## Regole che valgono sempre
 
-- Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stima o segnalarla incompleta, non confermarla. Ogni numero va dato con la sua forbice.
+- Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stima o segnalarla incompleta, non confermarla. Ogni numero va dato con la sua forbice e, per un sito, con la sua etichetta di affidabilità.
 - Una persona approva. Non fare mai il merge di una pull request, non approvare un report (`--approve`) e non ricavare i suoi codici.
 - Le differenze oltre soglia si accettano (`ACCEPT=1`) solo dopo averle mostrate all'utente e aver avuto il suo sì in questa conversazione.
 - Non leggere e non mostrare `.env`, né la cartella `personal/` dei dati. Non copiare file a mano in `pages/data/`.
@@ -25,15 +25,17 @@ Prima di cominciare guarda `git status`: se il progetto non è su `main` aggiorn
 1. **Serve?** `make site-due COUNTRY=IT`
    - `niente-da-fare`: dillo, con il motivo, e finisci. Non accendere nulla. Se l'utente vuole comunque un ricalcolo, prosegui; se c'è già una pull request di dati aperta, va prima unita o chiusa da una persona.
    - `dovuto`: prosegui.
-2. **Accendi.** Guarda se l'applicazione è già attiva, per sapere se spegnerla alla fine.
-   - Con Colima (`make mac-status` risponde): se la macchina è spenta, `make mac-start`.
-   - Altrimenti `make run`, con Docker già avviato dall'utente.
-   - Se il disco non è collegato, chiedi all'utente di collegarlo e fermati.
+2. **Accendi.** `make mac-status` dice quale ambiente c'è, e se andrà spento alla fine.
+   - `macchina: spenta`: `make mac-start`, e alla fine spegnerai.
+   - `macchina: accesa`: `make mac-start` lo stesso, se fra i contenitori manca `dc-monitor-worker`. Alla fine non spegnere.
+   - `accesa, ma Docker non risponde`: `make mac-stop`, poi `make mac-start`.
+   - Un messaggio che chiede `DC_MONITOR_COLIMA=1` non è un guasto: qui si usa il Docker già attivo. Esegui `make run`. Se Docker è spento, chiedi all'utente di avviarlo.
+   - Cartella dei dati non trovata: chiedi all'utente di collegare il disco e fermati.
 3. **Calcola.** All'avvio il worker accoda da solo i lavori scaduti del mese. Controlla con `make site-status COUNTRY=IT`.
-   - `in-corso`: ripeti con `make site-status COUNTRY=IT WAIT=540`. Con la verifica Copernicus possono servire venti minuti o più: avvisa l'utente e continua ad attendere.
-   - `non-pronto` senza un lavoro del mese: `make job KIND=paese COUNTRY=IT`, una volta sola. Prima avvisa che la bozza del report viene riscritta e che un report approvato andrà riapprovato.
-   - `non-pronto` dopo un lavoro fallito: riporta il messaggio e fermati.
-   - `pronto`: prosegui. Se l'utente ha chiesto un ricalcolo con i dati già di questo mese, accoda prima il lavoro come sopra.
+   - `pronto`: prosegui. Se l'utente ha chiesto un ricalcolo con i dati già di questo mese, accoda prima il lavoro, come sotto.
+   - `in-corso`: ripeti con `make site-status COUNTRY=IT WAIT=540`. Con la verifica Copernicus possono servire venti minuti o più: avvisa l'utente. Dopo un'ora chiedigli se attendere ancora.
+   - `non-pronto` con «lavoro paese di questo mese: no»: aspetta un minuto e ricontrolla; se è ancora così, `make job KIND=paese COUNTRY=IT`, una volta sola. Prima avvisa che la bozza del report viene riscritta e che un report approvato andrà riapprovato.
+   - `non-pronto` con «lavoro paese di questo mese: sì»: il calcolo è fallito, e forse riproverà fra ore. Riporta il messaggio, non attendere e vai al passo 7.
 4. **Prepara.** `make site-prepare COUNTRY=IT` confronta con i dati pubblicati e non tocca i file dell'utente.
    - `fermo`: mostra le differenze e spiega che cosa potrebbe averle causate, distinguendo i fatti dalle ipotesi. Chiedi se accettarle; solo con un sì, `make site-prepare COUNTRY=IT ACCEPT=1`. Gli errori diversi dalle soglie non si accettano: si corregge il dato.
    - `niente-da-fare`: dati identici, niente pull request. Vai al passo 7.
@@ -42,18 +44,18 @@ Prima di cominciare guarda `git status`: se il progetto non è su `main` aggiorn
    - Scrivi in un file temporaneo una nota breve con ciò che hai osservato, senza dati personali.
    - `make site-pr COUNTRY=IT NOTE=/percorso/nota.md`. Con `DRY=1` mostra il testo senza inviare nulla.
    - Dai l'indirizzo della pull request e di' che il sito si aggiorna quando una persona la unisce.
-7. **Spegni** solo ciò che hai acceso tu: `make mac-stop` con Colima, `make down` altrimenti. Se l'utente deve ancora leggere il report o fare domande, chiedi prima.
+7. **Spegni** solo ciò che hai acceso tu, anche se ti sei fermato prima: `make mac-stop` con Colima, `make down` altrimenti. Se l'utente deve ancora leggere il report o fare domande, chiedi prima.
 
 ### Esecuzione pianificata
 
-Se la richiesta dice che è pianificata, nessuno può rispondere:
+Se la richiesta dice che è pianificata, nessuno può rispondere. Lo script che ti ha avviato ha già controllato, acceso e calcolato, e spegnerà lui. Fai solo questo:
 
-- salta il controllo di git, già fatto, e fermati a `niente-da-fare` senza accendere nulla;
-- non usare mai `ACCEPT=1`, non accodare altri paesi e non scrivere commenti al report;
-- apri la pull request, senza nota, solo se la preparazione è riuscita senza differenze oltre soglia;
-- non spegnere: lo fa lo script che ti ha avviato;
-- se un comando ti viene negato, non cercarne un altro: riportalo;
-- chiudi con un resoconto di poche righe: che cosa è successo e che cosa deve fare una persona.
+1. `make site-prepare COUNTRY=IT`, con il paese indicato nella richiesta. Se l'esito non è `pronto`, spiega il motivo e fermati: mai `ACCEPT=1`.
+2. Leggi le differenze come al passo 5.
+3. `make site-pr COUNTRY=IT`, senza nota. Se qualcosa ti sembra sbagliato, e non solo insolito, non aprirla e di' perché.
+4. Chiudi con poche righe: che cosa è cambiato, che cosa è insolito, che cosa deve fare una persona.
+
+Se un comando ti viene negato, non cercarne un altro: riportalo.
 
 ## Domande, proposte e commenti
 
