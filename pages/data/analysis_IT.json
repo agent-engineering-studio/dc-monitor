@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-23T19:02:42+00:00",
+  "generated_at": "2026-12-24T14:36:17+00:00",
   "calibrated": true,
   "total": {
     "it_mw": {
@@ -1197,19 +1197,8 @@
     }
   ],
   "compared_with_previous": {
-    "new": [
-      "n13977247791",
-      "n14001114873",
-      "n14197434950",
-      "n14316041443",
-      "n14495602490",
-      "w1463774167",
-      "w1470359930"
-    ],
-    "gone": [
-      "n9884991527",
-      "w185576073"
-    ],
+    "new": [],
+    "gone": [],
     "changed": [],
     "min_change": 0.25
   },
@@ -1232,7 +1221,7 @@
       "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright",
-      "read_at": "2026-12-23"
+      "read_at": "2026-12-24"
     },
     {
       "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
@@ -1241,7 +1230,7 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Ember (2025); Our World in Data",
       "url": "https://github.com/owid/energy-data",
-      "read_at": "2026-12-23"
+      "read_at": "2026-12-24"
     },
     {
       "name": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025)",
@@ -1262,7 +1251,7 @@
       "attribution": "Contiene dati Copernicus Sentinel modificati (2018-2026)",
       "attribution_en": "Contains modified Copernicus Sentinel data (2018-2026)",
       "url": "https://dataspace.copernicus.eu/",
-      "read_at": "2026-12-23"
+      "read_at": "2026-12-24"
     },
     {
       "name": "Date di entrata in esercizio documentate, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
@@ -1295,6 +1284,18 @@
       "attribution_en": "ISPRA (2026), Settore elettrico: emissioni di CO2 e altri impatti. Edizione 2026. Rapporti n. 430/26",
       "url": "https://emissioni.sina.isprambiente.it/emissioni-co2-settore-elettrico/",
       "read_at": "2026-12-23"
+    },
+    {
+      "name": "Medie annue e mensili dell'intensità per zona di mercato, calcolate da dc-monitor da dati ENTSO-E (Terna)",
+      "name_en": "Annual and monthly intensity means per bidding zone, computed by dc-monitor from ENTSO-E (Terna) data",
+      "license": "solo cifre aggregate calcolate da noi; i dati di produzione non sono ripubblicati e non sono nello ZIP",
+      "license_en": "aggregate figures computed by us only; generation data are not republished and not in the ZIP",
+      "license_url": "https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961",
+      "url": "https://transparency.entsoe.eu",
+      "read_at": "2026-12-23",
+      "attribution": "Fonte: ENTSO-E Transparency Platform, produzione effettiva per tipo (dati Terna); elaborazione dc-monitor con i fattori ISPRA (Rapporti 430/2026, tabella 1.8)",
+      "attribution_en": "Source: ENTSO-E Transparency Platform, actual generation per type (Terna data); processed by dc-monitor with ISPRA factors (Rapporti 430/2026, table 1.8)",
+      "year": 2025
     },
     {
       "name": "Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv)",

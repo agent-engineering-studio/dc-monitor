@@ -217,6 +217,18 @@ def test_fetch_skips_a_server_with_an_old_copy_of_osm():
         osm.fetch("IT", servers=["vecchio"], retries=1, backoff_s=0, post=post)
 
 
+@pytest.mark.parametrize(("stamp", "ok"), [
+    ("2026-12-22T12:00:00Z", True), ("2026-12-21T12:00:00Z", False), ("2026-12-24T10:00:00", True), ("2026-07-28", False), (None, True)])
+def test_check_age_limit_and_formats(stamp, ok):
+    from datetime import UTC, datetime
+    now = datetime(2026, 12, 24, 12, tzinfo=UTC)
+    if ok:
+        osm.check_age({"osm3s": {"timestamp_osm_base": stamp}}, "u", now)
+    else:
+        with pytest.raises(osm.OverpassError, match="fermi al"):
+            osm.check_age({"osm3s": {"timestamp_osm_base": stamp}}, "u", now)
+
+
 def test_fetch_does_not_mistake_refusals_for_empty_results(overpass):
     """Casi osservati dal vivo: rifiuto con HTTP 200 + JSON di errore, ed errore del server in XML con HTTP 200."""
     from datetime import UTC, datetime

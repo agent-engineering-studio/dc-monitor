@@ -195,6 +195,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Declared value types that act as a ceiling on a site's estimate: project target, full build-out, authorised. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
+- Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.
 - Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
 
 ## First result: the Italian total
@@ -749,7 +750,7 @@ Power density varies by an order of magnitude between a colocation hall and an A
 
 The grid factor is a national annual average. It does not distinguish market zones, hours of the day, or who buys renewable energy.
 
-Public Overpass instances are meant for light use. A reply with OpenStreetMap data more than 2 days old (`OVERPASS_MAX_AGE_DAYS`) is refused and the next server is tried: on 24 December 2026 a fallback server returned a copy frozen at 28 July. Recurring worldwide coverage needs its own instance or an extract processed with osmium and read with `--osm-geojson`.
+Public Overpass instances are meant for light use. A reply with OpenStreetMap data more than 2 days old (`OVERPASS_MAX_AGE_DAYS`) is refused and the next server is tried; if the date is missing it is accepted with a warning: on 24 December 2026 a fallback server returned a copy frozen at 28 July. Recurring worldwide coverage needs its own instance or an extract processed with osmium and read with `--osm-geojson`.
 
 The tile servers of openstreetmap.org are not suited to a site with traffic: in production the map uses self-hosted vector tiles (see "Map background").
 

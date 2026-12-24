@@ -115,6 +115,7 @@ def test_pages_workflow_builds_only_from_the_snapshot():
         pytest.skip("flusso non presente")
     flow = path.read_text(encoding="utf-8")
     assert "secrets." not in flow and "pipeline.run" not in flow and "schedule:" not in flow
+    assert "--check pages/data\n" in flow and "||" not in flow and "continue-on-error" not in flow   # il controllo ferma
     assert flow.index("pipeline.publish") < flow.index("build_pages map --data pages/data")   # prima il controllo
 
 

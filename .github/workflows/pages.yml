@@ -10,7 +10,7 @@ on:
     branches: [main]
   pull_request:
     paths: ["docs/**", "pages/**", "web/**", "api/**", "pipeline/**", "scripts/build_pages.py", "zensical.toml",
-            "requirements-docs.txt", "README*.md", "MANIFESTO*.md", "LICENZA_DATI*.md", ".github/workflows/pages.yml"]
+            "requirements.txt", "requirements-docs.txt", "README*.md", "MANIFESTO*.md", "LICENZA_DATI*.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -37,9 +37,9 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-docs.txt httpx==0.29.0
       - name: Controllo dell'istantanea
         run: |
-          for m in pages/data/manifest_*.json; do
-            cc=$(basename "$m" .json)
-            python -m pipeline.publish --country "${cc#manifest_}" --check pages/data
+          for f in pages/data/summary_*.json; do      # un paese senza manifesto deve fallire, non sfuggire
+            cc=$(basename "$f" .json)
+            python -m pipeline.publish --country "${cc#summary_}" --check pages/data
           done
       - name: Documentazione
         run: |

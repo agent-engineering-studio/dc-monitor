@@ -95,10 +95,12 @@ def check_age(payload: dict, url: str, now: datetime) -> None:
     riserva ha risposto regolarmente con dati fermi al 28/07/2026, e cinque siti italiani risultavano spariti."""
     stamp = (payload.get("osm3s") or {}).get("timestamp_osm_base")
     if not stamp:
+        print(f"ATTENZIONE: {url} non dichiara la data dei dati OSM: impossibile dire se sono aggiornati.")
         return
-    age = now - datetime.fromisoformat(stamp)
+    read = datetime.fromisoformat(str(stamp))         # illeggibile: ValueError, e si passa al server successivo
+    age = now - (read if read.tzinfo else read.replace(tzinfo=UTC))
     if age > timedelta(days=OVERPASS_MAX_AGE_DAYS):
-        raise OverpassError(f"{url}: dati OSM fermi al {stamp[:10]}, più vecchi di {OVERPASS_MAX_AGE_DAYS} giorni")
+        raise OverpassError(f"{url}: dati OSM fermi al {read.date()}, più vecchi di {OVERPASS_MAX_AGE_DAYS} giorni")
 
 
 def fetch(iso2: str, servers: list[str] | None = None, retries: int = 3, backoff_s: float = 5, post=requests.post) -> dict:

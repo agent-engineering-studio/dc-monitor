@@ -193,6 +193,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Tipi di valore dichiarato che fanno da tetto alla stima di un sito: obiettivo di progetto, a regime, autorizzata. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
+- Età massima dei dati di OpenStreetMap letti da un server Overpass (`OVERPASS_MAX_AGE_DAYS`): 2 giorni.
 - Criticità (issue #82): aria già carica sopra 100 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco: ogni punto, e le impronte non verificabili da 5 MW di potenza stimata.
 
 ## Primo risultato: il totale italiano
@@ -747,7 +748,7 @@ La densità di potenza varia di un ordine di grandezza tra una sala di colocatio
 
 Il fattore di rete è una media annua nazionale. Non distingue le zone di mercato, le ore del giorno, né chi compra energia rinnovabile.
 
-Le istanze Overpass pubbliche sono pensate per uso leggero. Una risposta con dati di OpenStreetMap più vecchi di 2 giorni (`OVERPASS_MAX_AGE_DAYS`) si rifiuta e si passa al server successivo: il 24 dicembre 2026 un server di riserva ha restituito una copia ferma al 28 luglio. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto elaborato con osmium e letto con `--osm-geojson`.
+Le istanze Overpass pubbliche sono pensate per uso leggero. Una risposta con dati di OpenStreetMap più vecchi di 2 giorni (`OVERPASS_MAX_AGE_DAYS`) si rifiuta e si passa al server successivo; se la data manca si accetta con un avviso: il 24 dicembre 2026 un server di riserva ha restituito una copia ferma al 28 luglio. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto elaborato con osmium e letto con `--osm-geojson`.
 
 I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la mappa usa in produzione tile vettoriali serviti in proprio (vedi «Sfondo della mappa»).
 
