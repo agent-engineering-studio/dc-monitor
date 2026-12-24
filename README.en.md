@@ -66,8 +66,8 @@ An ineligible figure replaces nothing: the site stays an exploratory estimate, n
 
 Today the file holds two figures, neither of which is an installed power.
 
-- **Noviglio** (way 945724439). Compass's press release of 8 August 2022, read again on 24 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023". It is a target for the whole campus, and the "+" makes it a minimum: it neither replaces nor limits the estimate. The power installed at the end of 2025 is not documented.
-- **Eni Green Data Center** in Ferrera Erbognone. The press release of 29 October 2013, read again on 24 December 2026, describes it with "5.200 mq utili, fino a 30MW di potenza IT" (5,200 m² of usable floor, up to 30 MW of IT power). It is a design maximum, not the installed power, and it limits the estimate. OSM polygon w1361440709, an unnamed building, lies inside OSM relation 18908415 "Eni Data Center": the maximum of the whole centre also holds for a part of it. As for the configuration, in 2024 Eni installed HPC6 "at the Green Data Center" with no mention of an extension, and no source read describes one by 2025. This is an absence of contrary evidence, not a confirmation by the operator: if an extension comes to light, removing `verificato` from the row is enough.
+- **Noviglio** (way 945724439). Compass's press release of 8 August 2022, read again on 24 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023". It is a target for the whole campus, and the "+" makes it a minimum: it neither replaces nor limits the estimate. The power installed at the end of 2025 is not documented, and the data center has only been in service since September 2026, after the scenario date: the MW that calibration assigns to it come from the area drawn in OSM and may be too many. The EIA documents for the extension (procedure 13383, 10 of 161 read) give the thermal power of the emergency generators, about 113 MW for the first building and 226 MW with the second: they are not IT power.
+- **Eni Green Data Center** in Ferrera Erbognone. The press release of 29 October 2013, read again on 24 December 2026, describes it with "5.200 mq utili, fino a 30MW di potenza IT" (5,200 m² of usable floor, up to 30 MW of IT power). It is a design maximum, not the installed power, and it limits the estimate. OSM polygon w1361440709, an unnamed building, lies inside OSM relation 18908415 "Eni Data Center": the maximum of the whole centre also holds for a part of it. The configuration has changed, though: in January 2024 Eni announced an upgrade with HPC6, in a dedicated area of the centre with new liquid cooling and a maximum draw of 10.17 MVA. The press release gives no new maximum for the centre, and no source read reports one above 30 MW. This is an absence of contrary evidence, not a confirmation by the operator: anyone who finds it insufficient removes `verificato` from the row, and the building goes back to the calibrated estimate, about 52 MW.
 
 No installed power of the largest Italian sites is documented yet with perimeter and date; sources can be read with the help of a model (below), and each row goes in only after a person has checked it.
 
@@ -267,10 +267,10 @@ The thresholds are in `ANALYSIS` in `pipeline/config.py`:
 
 On the Overpass data of 13 December 2026, calibrated on 609 MW:
 
-- Lombardy holds 32 of the 71 sites and 70% of the estimated emissions, followed by Emilia-Romagna (10%) and Piedmont (6%); no site falls outside the regions;
-- the top ten sites make up 62% of the total;
-- the 31 sites without an operator in OSM carry 48% of the power: the aggregate by operator says little until that information is there;
-- with calibration, density, campus coverage and point power do not change the total but the breakdown: the share of the top ten ranges from 56% to 64% with density and from 52% to 65% with point power. Load factor and PUE move the total from 0.91 to 1.82 Mt and from 1.09 to 1.64 Mt;
+- Lombardy holds 32 of the 71 sites and 69% of the estimated emissions, followed by Emilia-Romagna (11%) and Piedmont (6%); no site falls outside the regions;
+- the top ten sites make up 61% of the total;
+- the 31 sites without an operator in OSM carry 46% of the power: the aggregate by operator says little until that information is there;
+- with calibration, density, campus coverage and point power do not change the total but the breakdown: the share of the top ten ranges from 56% to 63% with density and from 52% to 64% with point power. Load factor and PUE move the total from 0.90 to 1.81 Mt and from 1.08 to 1.63 Mt;
 - without calibration density is the assumption that weighs most: the total ranges from 0.17 to 0.74 Mt;
 - the checks flag a 14.5-hectare footprint, the already known Noviglio campus, and two groups of buildings 3-23 m from each other, to be verified in OSM.
 

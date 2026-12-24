@@ -164,6 +164,8 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     residual = national_it_mw - declared_mw if national_it_mw else None
     k = residual / raw_others if national_it_mw and not incoherent and raw_others > 0 else 1.0
     powers, breakdown, left = allocate(raw, fixed, k, declared, max_factor, assumed)
+    if not national_it_mw:      # nessun totale da ripartire: ciò che un limite toglie era solo una stima troppo alta
+        left = dict.fromkeys(left, 0.0)
     unattributed = sum(left.values())
     features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, declared.get(s.osm_id), breakdown.get(s.osm_id))
                 for s in sites]

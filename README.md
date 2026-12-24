@@ -64,8 +64,8 @@ Un dato non idoneo non sostituisce nulla: il sito resta una stima esplorativa, m
 
 Il file contiene oggi due dati, nessuno dei quali è una potenza installata.
 
-- **Noviglio** (way 945724439). Il comunicato di Compass dell'8 agosto 2022, riletto il 24 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023». È un obiettivo per l'intero campus, e il «+» ne fa un minimo: non sostituisce la stima e non la limita. La potenza installata a fine 2025 non è documentata.
-- **Eni Green Data Center** di Ferrera Erbognone. Il comunicato del 29 ottobre 2013, riletto il 24 dicembre 2026, lo descrive con «5.200 mq utili, fino a 30MW di potenza IT». È un massimo di progetto, non la potenza installata, e limita la stima. Il poligono OSM w1361440709, un edificio senza nome, sta dentro la relazione OSM 18908415 «Eni Data Center»: il massimo del centro intero vale anche per una sua parte. Per la configurazione, nel 2024 Eni ha installato HPC6 «presso il Green Data Center» senza parlare di ampliamenti, e nessuna fonte letta ne descrive uno entro il 2025. È un'assenza di prove contrarie, non una conferma dell'operatore: se emerge un ampliamento, basta togliere `verificato` dalla riga.
+- **Noviglio** (way 945724439). Il comunicato di Compass dell'8 agosto 2022, riletto il 24 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023». È un obiettivo per l'intero campus, e il «+» ne fa un minimo: non sostituisce la stima e non la limita. La potenza installata a fine 2025 non è documentata, e il data center è in esercizio solo da settembre 2026, dopo la data dello scenario: i MW che la calibrazione gli assegna vengono dall'area disegnata in OSM e possono essere troppi. I documenti della VIA per l'ampliamento (procedura 13383, letti 10 su 161) riportano le potenze termiche dei gruppi di emergenza, circa 113 MW per il primo edificio e 226 MW con il secondo: non sono potenza IT.
+- **Eni Green Data Center** di Ferrera Erbognone. Il comunicato del 29 ottobre 2013, riletto il 24 dicembre 2026, lo descrive con «5.200 mq utili, fino a 30MW di potenza IT». È un massimo di progetto, non la potenza installata, e limita la stima. Il poligono OSM w1361440709, un edificio senza nome, sta dentro la relazione OSM 18908415 «Eni Data Center»: il massimo del centro intero vale anche per una sua parte. La configurazione però è cambiata: nel gennaio 2024 Eni ha annunciato il «potenziamento» con HPC6, in un'area dedicata del centro con un nuovo raffreddamento a liquido e un assorbimento massimo di 10,17 MVA. Il comunicato non dà un nuovo massimo per il centro, e nessuna fonte letta ne riporta uno sopra 30 MW. È un'assenza di prove contrarie, non una conferma dell'operatore: chi non la ritiene sufficiente toglie `verificato` dalla riga, e l'edificio torna alla stima calibrata, circa 52 MW.
 
 Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
 
@@ -265,10 +265,10 @@ Le soglie stanno in `ANALYSIS` in `pipeline/config.py`:
 
 Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
 
-- la Lombardia raccoglie 32 siti su 71 e il 70% delle emissioni stimate, poi Emilia-Romagna (10%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
-- i primi dieci siti fanno il 62% del totale;
-- i 31 siti senza operatore in OSM portano il 48% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
-- con la calibrazione densità, copertura del campus e potenza dei punti non cambiano il totale ma la ripartizione: la quota dei primi dieci va dal 56% al 64% con la densità e dal 52% al 65% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,91 a 1,82 Mt e da 1,09 a 1,64 Mt;
+- la Lombardia raccoglie 32 siti su 71 e il 69% delle emissioni stimate, poi Emilia-Romagna (11%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
+- i primi dieci siti fanno il 61% del totale;
+- i 31 siti senza operatore in OSM portano il 46% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
+- con la calibrazione densità, copertura del campus e potenza dei punti non cambiano il totale ma la ripartizione: la quota dei primi dieci va dal 56% al 63% con la densità e dal 52% al 64% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,90 a 1,81 Mt e da 1,08 a 1,63 Mt;
 - senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,17 a 0,74 Mt;
 - i controlli segnalano un'impronta di 14,5 ettari, il campus di Noviglio già noto, e due gruppi di edifici a 3-23 m l'uno dall'altro, da verificare in OSM.
 

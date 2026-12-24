@@ -207,6 +207,8 @@ def scenarios(defs, sites: list[Site], features: list[dict], summary: dict, ci: 
     """
     from .criticality import signals
 
+    if not national_mw:      # l'ipotesi riguarda la ripartizione di un totale nazionale
+        return []
     base = {f["properties"]["id"]: f["properties"] for f in features}
     out = []
     for d in defs:

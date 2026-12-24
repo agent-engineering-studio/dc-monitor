@@ -284,7 +284,7 @@ Per approvare:
 
 1. Apri `proposals/proposed_power.csv`, nella cartella dei dati.
 2. Apri la fonte e controlla ogni riga.
-3. Copia le righe corrette in `data_reference/declared_power.csv`, con le colonne di quel file, e apri una pull request.
+3. Copia le righe corrette in `data_reference/declared_power.csv`, con le colonne di quel file, e apri una pull request. Le ultime cinque le compili tu: `bound_kind` dice se il valore è un minimo, un massimo o un punto, le colonne `scope_` se vale per il sito e perché. Se restano vuote il dato non limita la stima.
 4. Dopo il merge aggiorna l'applicazione e ricalcola:
 
         git pull

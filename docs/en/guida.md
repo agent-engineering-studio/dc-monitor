@@ -286,7 +286,7 @@ To approve:
 
 1. Open `proposals/proposed_power.csv`, inside the data folder.
 2. Open the source and check every row.
-3. Copy the correct rows into `data_reference/declared_power.csv`, with the columns of that file, and open a pull request.
+3. Copy the correct rows into `data_reference/declared_power.csv`, with the columns of that file, and open a pull request. You fill in the last five yourself: `bound_kind` says whether the value is a minimum, a maximum or a point, the `scope_` columns whether it holds for the site and why. If they stay empty, the figure does not limit the estimate.
 4. After the merge, update the application and recalculate:
 
         git pull

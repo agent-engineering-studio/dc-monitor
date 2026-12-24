@@ -15,6 +15,8 @@ COLUMNS = [
     "consumo_mwh_anno_basso", "consumo_mwh_anno_centrale", "consumo_mwh_anno_alto",
     "emissioni_tco2_anno_basse", "emissioni_tco2_anno_centrali", "emissioni_tco2_anno_alte",
     "affidabilita_stima", "stato_verifica", "generazione_in_loco", "osm_url",
+    # in coda, per chi legge già le colonne precedenti (issue #103)
+    "potenza_dichiarata_mw", "potenza_dichiarata_tipo", "potenza_dichiarata_limite", "potenza_dichiarata_uso",
 ]
 # Un valore che inizia con uno di questi caratteri un foglio di calcolo lo esegue come formula.
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
@@ -37,6 +39,17 @@ def _onsite(p: dict) -> str:
     return ", ".join(parts)
 
 
+def _declared(p: dict) -> tuple:
+    """Valore dichiarato, tipo, minimo o massimo, e uso nella stima: sostituisce, limita o nessuno."""
+    d = p.get("declared")
+    if not d:
+        return "", "", "", ""
+    c = p.get("calibration") or {}
+    limits = c.get("capped_at_mw") is not None or c.get("range_limit_mw") is not None
+    return (d["it_mw"], d["value_type"], d.get("bound_kind") or "non_noto",
+            "sostituisce" if d["status"] == "used" else "limita" if limits else "nessuno")
+
+
 def sites_csv(collection: dict) -> str:
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
@@ -49,7 +62,7 @@ def sites_csv(collection: dict) -> str:
             p["it_mw"]["low"], p["it_mw"]["central"], p["it_mw"]["high"],
             p["mwh_y"]["low"], p["mwh_y"]["central"], p["mwh_y"]["high"],
             p["tco2_y"]["low"], p["tco2_y"]["central"], p["tco2_y"]["high"],
-            p["confidence"], v.get("status", "non eseguita"), _onsite(p), p["osm_url"],
+            p["confidence"], v.get("status", "non eseguita"), _onsite(p), p["osm_url"], *_declared(p),
         ]
         w.writerow([safe_cell(x) for x in row])
     return out.getvalue()

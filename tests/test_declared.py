@@ -213,11 +213,20 @@ def test_baseline_and_scenario_reconcile_with_the_national_total():
 
 def test_a_scenario_without_effect_is_not_published():
     st = reconciliation_sites()
-    f, s = estimate(st, CI, A, None)                                          # senza calibrazione
-    small = [{**SCENARIOS["IT"][0], "it_mw": 500.0}]
-    assert analysis.scenarios(small, st, f, s, CI, A, None) == []
-    assert analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, None, excluded=frozenset({NOVIGLIO})) == []
-    assert analysis.scenarios(SCENARIOS["IT"], st[1:], f[1:], s, CI, A, None) == []
+    f, s = estimate(st, CI, A, 609.0)
+    above = [{**SCENARIOS["IT"][0], "it_mw": 500.0}]
+    assert analysis.scenarios(above, st, f, s, CI, A, 609.0) == []
+    assert analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, 609.0, excluded=frozenset({NOVIGLIO})) == []
+    assert analysis.scenarios(SCENARIOS["IT"], st[1:], f[1:], s, CI, A, 609.0) == []
+    assert analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, None) == []         # senza un totale da ripartire
+
+
+def test_without_a_national_total_a_maximum_only_lowers_the_estimate():
+    st = reconciliation_sites()[1:2]                                                 # 52 MW dalla geometria
+    dec, _ = declared.attach({ENI: "building"}, [{**cap_row(30.0), "osm_id": ENI}], SCEN, AGE)
+    f, s = estimate(st, CI, A, None, declared=dec)
+    assert s["unattributed_it_mw"] == 0 and s["unattributed_by_reason"] == {}
+    assert s["total_it_mw"] == {"low": 19.5, "central": 30.0, "high": 30.0} == by_id(f)[ENI]["it_mw"]
 
 
 def test_old_rows_without_semantics_never_limit():
