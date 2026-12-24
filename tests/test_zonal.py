@@ -153,19 +153,36 @@ def test_download_package_and_api_keep_personal_data_private(tmp_path, monkeypat
         assert c.get("/api/countries/IT/personal/zonal").status_code == 404     # un'istanza pubblica non li serve
 
 
-def test_real_response_from_entsoe():
-    """Risposta reale dell'API ENTSO-E (23/12/2026): zona NORD, 1 gennaio 2025, documento A75. Il servizio usa
-    intervalli di 15 minuti, a volte più Period per la stessa fonte, e serie di consumo (outBiddingZone) per pompaggio
-    e accumuli; la prima richiesta ha avuto risposta 527 (interruzione del gateway), la seconda 200."""
-    x = (FIX / "entsoe_a75_nord_2025-01-01_2026-12-23.xml").read_text(encoding="utf-8")
-    assert "securityToken" not in x
+def test_response_structure_observed_from_entsoe():
+    """Struttura di una risposta reale (23/12/2026, zona NORD, un giorno) con quantità sintetiche: intervalli di 15
+    minuti, curva A03, a volte più Period per la stessa fonte, e serie di consumo (outBiddingZone) per pompaggio e accumuli."""
+    x = (FIX / "entsoe_a75_sintetico.xml").read_text(encoding="utf-8")
+    assert "securityToken" not in x and "quantità sintetiche" in x
     gen = zonal.parse(x)
     assert len(gen) == 24 and min(gen) == "2025-01-01T00" and max(gen) == "2025-01-01T23"
-    assert {"B04", "B16", "B11", "B20"} <= set(gen["2025-01-01T12"])
-    h = zonal.hourly_intensity(gen, ZONAL["factors_g_kwh"])
-    s = zonal.summarize(h)
-    assert s["hours"] == 24 and s["mean_g_kwh"] == pytest.approx(282.0, abs=0.1)
-    assert s["min_g_kwh"] == pytest.approx(229.1, abs=0.1) and s["max_g_kwh"] == pytest.approx(313.4, abs=0.1)
+    # una fonte con un solo punto (B05) copre tutto il giorno; senza ricostruzione starebbe solo nella prima ora
+    assert all({"B01", "B03", "B04", "B05", "B11", "B12", "B16", "B19", "B20"} <= set(by) for by in gen.values())
+    assert len({by["B05"] for by in gen.values()}) == 1
+
+
+def test_a03_blocks_last_until_the_next_point():
+    """Un valore ripetuto manca nella risposta: vale fino al punto dopo, l'ultimo fino alla fine del Period."""
+    def block(psr, points, curve):
+        pts = "".join(f"<Point><position>{p}</position><quantity>{v}</quantity></Point>" for p, v in points)
+        return (f"<TimeSeries><inBiddingZone_Domain.mRID>z</inBiddingZone_Domain.mRID>{curve}<MktPSRType><psrType>{psr}</psrType>"
+                f"</MktPSRType><Period><timeInterval><start>2025-01-01T00:00Z</start><end>2025-01-01T03:00Z</end></timeInterval>"
+                f"<resolution>PT30M</resolution>{pts}</Period></TimeSeries>")
+
+    def doc(curve):
+        return (f"<GL_MarketDocument xmlns='{NS}'>" + block("B04", [(1, 100), (4, 300)], curve) + block("B16", [(1, 50)], curve)
+                + "</GL_MarketDocument>")
+
+    gen = zonal.parse(doc("<curveType>A03</curveType>"))
+    assert gen == {"2025-01-01T00": {"B04": 100.0, "B16": 50.0}, "2025-01-01T01": {"B04": 200.0, "B16": 50.0},
+                   "2025-01-01T02": {"B04": 300.0, "B16": 50.0}}
+    # con punti a intervallo fisso (A01) una posizione assente è un dato mancante, non un valore ripetuto
+    assert zonal.parse(doc("<curveType>A01</curveType>")) == {"2025-01-01T00": {"B04": 100.0, "B16": 50.0},
+                                                              "2025-01-01T01": {"B04": 300.0}}
 
 
 def test_coal_derived_gas_uses_the_syngas_factor():

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Struttura di una risposta A75 del servizio (23/12/2026), quantità sintetiche: i dati di produzione Terna non si ripubblicano -->
 <GL_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-6:generationloaddocument:3:0">
-  <mRID>f6e9ef1bb38d4a979d0870ccc3dce398</mRID>
+  <mRID>valori-sintetici</mRID>
   <revisionNumber>1</revisionNumber>
   <type>A75</type>
   <process.processType>A16</process.processType>
@@ -31,67 +32,67 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>56</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>95</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>94</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>95</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>94</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>96</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>95</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>255</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>284</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>226</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>16</position>
-                <quantity>189</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>17</position>
-                <quantity>188</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>191</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>20</position>
-                <quantity>189</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>183</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>7</quantity>
+                <quantity>350</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -113,7 +114,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>350</quantity>
               </Point>
           </Period>
           <Period>
@@ -124,7 +125,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>600</quantity>
               </Point>
           </Period>
           <Period>
@@ -135,7 +136,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>100</quantity>
               </Point>
           </Period>
           <Period>
@@ -146,11 +147,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>650</quantity>
               </Point>
           </Period>
           <Period>
@@ -161,7 +162,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>475</quantity>
               </Point>
           </Period>
           <Period>
@@ -172,7 +173,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>150</quantity>
               </Point>
           </Period>
           <Period>
@@ -183,7 +184,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>775</quantity>
               </Point>
           </Period>
           <Period>
@@ -194,7 +195,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>650</quantity>
               </Point>
           </Period>
           <Period>
@@ -205,67 +206,67 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>1</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>72</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>60</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>2</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>58</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>1</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>3</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>16</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>3</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>1</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>12</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>11</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>12</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>18</position>
-                <quantity>2</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>1</quantity>
+                <quantity>850</quantity>
               </Point>
           </Period>
           <Period>
@@ -276,7 +277,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>600</quantity>
               </Point>
           </Period>
           <Period>
@@ -287,11 +288,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>625</quantity>
               </Point>
           </Period>
           <Period>
@@ -302,15 +303,15 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>199</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>7</quantity>
+                <quantity>700</quantity>
               </Point>
           </Period>
           <Period>
@@ -321,19 +322,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>18</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>14</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>10</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>15</quantity>
+                <quantity>975</quantity>
               </Point>
           </Period>
           <Period>
@@ -344,7 +345,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>47</quantity>
+                <quantity>800</quantity>
               </Point>
           </Period>
           <Period>
@@ -355,7 +356,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>850</quantity>
               </Point>
           </Period>
           <Period>
@@ -366,11 +367,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>675</quantity>
               </Point>
           </Period>
           <Period>
@@ -381,7 +382,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>129</quantity>
+                <quantity>100</quantity>
               </Point>
           </Period>
           <Period>
@@ -392,7 +393,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>175</quantity>
               </Point>
           </Period>
           <Period>
@@ -403,7 +404,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>25</quantity>
               </Point>
           </Period>
           <Period>
@@ -414,11 +415,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>1</quantity>
+                <quantity>175</quantity>
               </Point>
           </Period>
           <Period>
@@ -429,19 +430,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>24</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>30</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>32</quantity>
+                <quantity>875</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -463,7 +464,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>25</quantity>
               </Point>
           </Period>
           <Period>
@@ -474,7 +475,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>875</quantity>
               </Point>
           </Period>
           <Period>
@@ -485,7 +486,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>100</quantity>
               </Point>
           </Period>
           <Period>
@@ -496,11 +497,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>550</quantity>
               </Point>
           </Period>
           <Period>
@@ -511,7 +512,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>750</quantity>
               </Point>
           </Period>
           <Period>
@@ -522,7 +523,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>400</quantity>
               </Point>
           </Period>
           <Period>
@@ -533,7 +534,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>725</quantity>
               </Point>
           </Period>
           <Period>
@@ -544,7 +545,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>100</quantity>
               </Point>
           </Period>
           <Period>
@@ -555,67 +556,67 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>1</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>72</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>60</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>2</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>58</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>1</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>3</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>16</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>3</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>1</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>12</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>11</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>12</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>18</position>
-                <quantity>2</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>1</quantity>
+                <quantity>500</quantity>
               </Point>
           </Period>
           <Period>
@@ -626,7 +627,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>950</quantity>
               </Point>
           </Period>
           <Period>
@@ -637,11 +638,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>525</quantity>
               </Point>
           </Period>
           <Period>
@@ -652,15 +653,15 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>199</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>7</quantity>
+                <quantity>425</quantity>
               </Point>
           </Period>
           <Period>
@@ -671,19 +672,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>18</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>14</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>10</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>15</quantity>
+                <quantity>750</quantity>
               </Point>
           </Period>
           <Period>
@@ -694,7 +695,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>47</quantity>
+                <quantity>475</quantity>
               </Point>
           </Period>
           <Period>
@@ -705,7 +706,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>950</quantity>
               </Point>
           </Period>
           <Period>
@@ -716,11 +717,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>900</quantity>
               </Point>
           </Period>
           <Period>
@@ -731,7 +732,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>129</quantity>
+                <quantity>700</quantity>
               </Point>
           </Period>
           <Period>
@@ -742,7 +743,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>750</quantity>
               </Point>
           </Period>
           <Period>
@@ -753,7 +754,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>550</quantity>
               </Point>
           </Period>
           <Period>
@@ -764,11 +765,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>1</quantity>
+                <quantity>75</quantity>
               </Point>
           </Period>
           <Period>
@@ -779,19 +780,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>24</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>30</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>32</quantity>
+                <quantity>125</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -813,287 +814,287 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>152</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>149</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>150</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>151</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>153</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>152</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>151</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>152</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>150</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>151</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>152</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>153</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>152</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>17</position>
-                <quantity>150</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>18</position>
-                <quantity>152</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>150</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>20</position>
-                <quantity>151</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>152</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>149</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>24</position>
-                <quantity>150</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>25</position>
-                <quantity>151</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>28</position>
-                <quantity>152</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>29</position>
-                <quantity>151</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>31</position>
-                <quantity>152</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>32</position>
-                <quantity>153</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>152</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>151</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>36</position>
-                <quantity>152</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>37</position>
-                <quantity>151</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>38</position>
-                <quantity>152</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>40</position>
-                <quantity>151</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>41</position>
-                <quantity>150</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>42</position>
-                <quantity>149</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>43</position>
-                <quantity>151</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>44</position>
-                <quantity>149</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>45</position>
-                <quantity>151</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>46</position>
-                <quantity>150</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>47</position>
-                <quantity>148</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>48</position>
-                <quantity>150</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>49</position>
-                <quantity>151</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>50</position>
-                <quantity>150</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>52</position>
-                <quantity>148</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>53</position>
-                <quantity>149</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>54</position>
-                <quantity>148</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>55</position>
-                <quantity>149</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>58</position>
-                <quantity>150</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>60</position>
-                <quantity>149</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>61</position>
-                <quantity>148</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>62</position>
-                <quantity>149</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>63</position>
-                <quantity>150</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>64</position>
-                <quantity>151</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>65</position>
-                <quantity>150</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>66</position>
-                <quantity>148</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>68</position>
-                <quantity>149</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>69</position>
-                <quantity>152</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>70</position>
-                <quantity>151</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>72</position>
-                <quantity>150</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>73</position>
-                <quantity>151</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>74</position>
-                <quantity>150</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>78</position>
-                <quantity>151</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>79</position>
-                <quantity>152</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>80</position>
-                <quantity>151</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>83</position>
-                <quantity>152</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>84</position>
-                <quantity>151</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>85</position>
-                <quantity>152</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>86</position>
-                <quantity>141</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>87</position>
-                <quantity>126</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>91</position>
-                <quantity>130</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>92</position>
-                <quantity>135</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>93</position>
-                <quantity>139</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>95</position>
-                <quantity>141</quantity>
+                <quantity>975</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -1115,79 +1116,79 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>9</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>11</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>12</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>23</position>
-                <quantity>11</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>24</position>
-                <quantity>12</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>26</position>
-                <quantity>11</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>12</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>11</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>35</position>
-                <quantity>12</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>37</position>
-                <quantity>11</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>48</position>
-                <quantity>12</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>60</position>
-                <quantity>11</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>64</position>
-                <quantity>12</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>66</position>
-                <quantity>11</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>67</position>
-                <quantity>10</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>68</position>
-                <quantity>11</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>69</position>
-                <quantity>12</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>87</position>
-                <quantity>11</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>88</position>
-                <quantity>12</quantity>
+                <quantity>800</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -1209,387 +1210,387 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>6422</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>6791</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>6977</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>6761</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>6774</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>6577</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>6612</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>6414</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>6476</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>6333</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>6148</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>5981</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>6120</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>6075</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>5981</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>16</position>
-                <quantity>5956</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>17</position>
-                <quantity>6028</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>18</position>
-                <quantity>6086</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>6139</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>20</position>
-                <quantity>6246</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>6244</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>6483</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>23</position>
-                <quantity>6652</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>24</position>
-                <quantity>6726</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>25</position>
-                <quantity>6153</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>26</position>
-                <quantity>6023</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>27</position>
-                <quantity>6040</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>28</position>
-                <quantity>5925</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>29</position>
-                <quantity>6279</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>30</position>
-                <quantity>6028</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>31</position>
-                <quantity>5659</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>32</position>
-                <quantity>5345</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>5225</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>5165</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>35</position>
-                <quantity>4864</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>36</position>
-                <quantity>4527</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>37</position>
-                <quantity>4843</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>38</position>
-                <quantity>4829</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>39</position>
-                <quantity>4548</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>40</position>
-                <quantity>4516</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>41</position>
-                <quantity>4628</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>42</position>
-                <quantity>4536</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>43</position>
-                <quantity>4463</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>44</position>
-                <quantity>4587</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>45</position>
-                <quantity>5000</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>46</position>
-                <quantity>5210</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>47</position>
-                <quantity>5037</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>48</position>
-                <quantity>4727</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>49</position>
-                <quantity>4384</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>50</position>
-                <quantity>4451</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>51</position>
-                <quantity>4584</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>52</position>
-                <quantity>4575</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>53</position>
-                <quantity>4915</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>54</position>
-                <quantity>5172</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>55</position>
-                <quantity>5418</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>56</position>
-                <quantity>5644</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>57</position>
-                <quantity>5839</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>58</position>
-                <quantity>6270</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>59</position>
-                <quantity>6725</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>60</position>
-                <quantity>7178</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>61</position>
-                <quantity>7447</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>62</position>
-                <quantity>7680</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>63</position>
-                <quantity>7618</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>64</position>
-                <quantity>7854</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>65</position>
-                <quantity>7811</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>66</position>
-                <quantity>8037</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>67</position>
-                <quantity>8045</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>68</position>
-                <quantity>7821</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>69</position>
-                <quantity>7748</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>70</position>
-                <quantity>7736</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>71</position>
-                <quantity>7838</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>72</position>
-                <quantity>7847</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>73</position>
-                <quantity>7617</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>74</position>
-                <quantity>7788</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>75</position>
-                <quantity>7814</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>76</position>
-                <quantity>7771</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>77</position>
-                <quantity>8049</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>78</position>
-                <quantity>8006</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>79</position>
-                <quantity>7909</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>80</position>
-                <quantity>7795</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>81</position>
-                <quantity>8018</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>82</position>
-                <quantity>8004</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>83</position>
-                <quantity>7804</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>84</position>
-                <quantity>7691</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>85</position>
-                <quantity>7552</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>86</position>
-                <quantity>7303</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>87</position>
-                <quantity>7174</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>88</position>
-                <quantity>6974</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>89</position>
-                <quantity>6842</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>90</position>
-                <quantity>6866</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>91</position>
-                <quantity>6762</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>92</position>
-                <quantity>6578</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>93</position>
-                <quantity>5897</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>94</position>
-                <quantity>5534</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>95</position>
-                <quantity>5345</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>96</position>
-                <quantity>4947</quantity>
+                <quantity>675</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -1611,7 +1612,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>725</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -1633,7 +1634,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>75</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -1655,7 +1656,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>775</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -1677,79 +1678,79 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>374</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>243</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>111</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>110</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>114</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>110</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>32</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>9</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>12</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>10</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>9</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>11</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>10</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>9</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>11</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>23</position>
-                <quantity>10</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>26</position>
-                <quantity>9</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>28</position>
-                <quantity>10</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>30</position>
-                <quantity>9</quantity>
+                <quantity>300</quantity>
               </Point>
           </Period>
           <Period>
@@ -1760,135 +1761,135 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>9</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>11</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>31</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>487</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>494</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>493</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>494</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>654</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>653</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>679</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>1256</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>1266</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>1256</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>16</position>
-                <quantity>1279</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>17</position>
-                <quantity>672</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>18</position>
-                <quantity>653</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>598</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>20</position>
-                <quantity>686</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>48</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>38</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>23</position>
-                <quantity>12</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>24</position>
-                <quantity>11</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>25</position>
-                <quantity>13</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>26</position>
-                <quantity>9</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>28</position>
-                <quantity>10</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>29</position>
-                <quantity>14</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>30</position>
-                <quantity>9</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>31</position>
-                <quantity>10</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>32</position>
-                <quantity>8</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>22</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>9</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>35</position>
-                <quantity>10</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>36</position>
-                <quantity>9</quantity>
+                <quantity>400</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -1910,379 +1911,379 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1242</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1231</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>1220</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>1233</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>1189</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>1163</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>1140</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>1134</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>1162</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>1158</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>1138</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>1126</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>1088</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>1071</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>1059</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>16</position>
-                <quantity>1065</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>17</position>
-                <quantity>1084</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>18</position>
-                <quantity>1085</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>1098</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>1087</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>1089</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>23</position>
-                <quantity>1096</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>24</position>
-                <quantity>1109</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>25</position>
-                <quantity>1290</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>26</position>
-                <quantity>1321</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>27</position>
-                <quantity>1323</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>28</position>
-                <quantity>1345</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>29</position>
-                <quantity>1350</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>30</position>
-                <quantity>1332</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>31</position>
-                <quantity>1342</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>32</position>
-                <quantity>1348</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>1255</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>1247</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>35</position>
-                <quantity>1240</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>36</position>
-                <quantity>1241</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>37</position>
-                <quantity>1150</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>38</position>
-                <quantity>1119</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>39</position>
-                <quantity>1129</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>40</position>
-                <quantity>1118</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>41</position>
-                <quantity>1087</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>42</position>
-                <quantity>1091</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>43</position>
-                <quantity>1097</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>44</position>
-                <quantity>1102</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>46</position>
-                <quantity>1083</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>47</position>
-                <quantity>1088</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>48</position>
-                <quantity>1076</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>49</position>
-                <quantity>1053</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>50</position>
-                <quantity>1047</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>51</position>
-                <quantity>1039</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>52</position>
-                <quantity>1030</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>53</position>
-                <quantity>1059</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>54</position>
-                <quantity>1074</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>55</position>
-                <quantity>1082</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>56</position>
-                <quantity>1084</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>57</position>
-                <quantity>1117</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>58</position>
-                <quantity>1139</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>59</position>
-                <quantity>1133</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>60</position>
-                <quantity>1156</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>61</position>
-                <quantity>1392</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>62</position>
-                <quantity>1438</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>63</position>
-                <quantity>1447</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>64</position>
-                <quantity>1486</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>65</position>
-                <quantity>1717</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>66</position>
-                <quantity>1770</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>67</position>
-                <quantity>1822</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>68</position>
-                <quantity>1877</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>69</position>
-                <quantity>2110</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>70</position>
-                <quantity>2148</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>71</position>
-                <quantity>2154</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>72</position>
-                <quantity>2160</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>73</position>
-                <quantity>2028</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>74</position>
-                <quantity>2009</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>75</position>
-                <quantity>2027</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>76</position>
-                <quantity>2035</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>77</position>
-                <quantity>1949</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>78</position>
-                <quantity>1912</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>79</position>
-                <quantity>1898</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>80</position>
-                <quantity>1899</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>81</position>
-                <quantity>1800</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>82</position>
-                <quantity>1750</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>83</position>
-                <quantity>1741</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>84</position>
-                <quantity>1731</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>85</position>
-                <quantity>1438</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>86</position>
-                <quantity>1416</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>87</position>
-                <quantity>1424</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>88</position>
-                <quantity>1402</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>89</position>
-                <quantity>1284</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>90</position>
-                <quantity>1274</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>91</position>
-                <quantity>1268</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>92</position>
-                <quantity>1272</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>93</position>
-                <quantity>1275</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>94</position>
-                <quantity>1240</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>95</position>
-                <quantity>1216</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>96</position>
-                <quantity>1224</quantity>
+                <quantity>950</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -2304,367 +2305,367 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>296</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>288</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>266</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>272</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>245</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>223</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>216</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>226</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>253</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>254</quantity>
-              </Point>
-              <Point>
-                <position>11</position>
-                <quantity>248</quantity>
-              </Point>
-              <Point>
-                <position>12</position>
-                <quantity>222</quantity>
-              </Point>
-              <Point>
-                <position>13</position>
-                <quantity>243</quantity>
-              </Point>
-              <Point>
-                <position>14</position>
-                <quantity>228</quantity>
-              </Point>
-              <Point>
-                <position>15</position>
-                <quantity>188</quantity>
-              </Point>
-              <Point>
-                <position>16</position>
-                <quantity>195</quantity>
-              </Point>
-              <Point>
-                <position>17</position>
-                <quantity>233</quantity>
-              </Point>
-              <Point>
-                <position>18</position>
-                <quantity>249</quantity>
-              </Point>
-              <Point>
-                <position>19</position>
-                <quantity>273</quantity>
-              </Point>
-              <Point>
-                <position>20</position>
-                <quantity>286</quantity>
-              </Point>
-              <Point>
-                <position>21</position>
-                <quantity>238</quantity>
-              </Point>
-              <Point>
-                <position>22</position>
-                <quantity>236</quantity>
-              </Point>
-              <Point>
-                <position>23</position>
-                <quantity>235</quantity>
-              </Point>
-              <Point>
-                <position>24</position>
-                <quantity>236</quantity>
-              </Point>
-              <Point>
-                <position>25</position>
-                <quantity>283</quantity>
-              </Point>
-              <Point>
-                <position>26</position>
-                <quantity>348</quantity>
-              </Point>
-              <Point>
-                <position>27</position>
-                <quantity>363</quantity>
-              </Point>
-              <Point>
-                <position>28</position>
-                <quantity>366</quantity>
-              </Point>
-              <Point>
-                <position>29</position>
-                <quantity>290</quantity>
-              </Point>
-              <Point>
-                <position>30</position>
-                <quantity>285</quantity>
-              </Point>
-              <Point>
-                <position>31</position>
-                <quantity>297</quantity>
-              </Point>
-              <Point>
-                <position>32</position>
-                <quantity>295</quantity>
-              </Point>
-              <Point>
-                <position>33</position>
-                <quantity>241</quantity>
-              </Point>
-              <Point>
-                <position>34</position>
-                <quantity>236</quantity>
-              </Point>
-              <Point>
-                <position>35</position>
-                <quantity>237</quantity>
-              </Point>
-              <Point>
-                <position>36</position>
-                <quantity>234</quantity>
-              </Point>
-              <Point>
-                <position>37</position>
-                <quantity>225</quantity>
-              </Point>
-              <Point>
-                <position>38</position>
-                <quantity>222</quantity>
-              </Point>
-              <Point>
-                <position>39</position>
-                <quantity>227</quantity>
-              </Point>
-              <Point>
-                <position>40</position>
-                <quantity>226</quantity>
-              </Point>
-              <Point>
-                <position>41</position>
-                <quantity>218</quantity>
-              </Point>
-              <Point>
-                <position>42</position>
-                <quantity>219</quantity>
-              </Point>
-              <Point>
-                <position>43</position>
-                <quantity>220</quantity>
-              </Point>
-              <Point>
-                <position>45</position>
-                <quantity>222</quantity>
-              </Point>
-              <Point>
-                <position>46</position>
-                <quantity>220</quantity>
-              </Point>
-              <Point>
-                <position>47</position>
-                <quantity>222</quantity>
-              </Point>
-              <Point>
-                <position>48</position>
-                <quantity>219</quantity>
-              </Point>
-              <Point>
-                <position>49</position>
-                <quantity>187</quantity>
-              </Point>
-              <Point>
-                <position>50</position>
-                <quantity>189</quantity>
-              </Point>
-              <Point>
-                <position>52</position>
-                <quantity>187</quantity>
-              </Point>
-              <Point>
-                <position>53</position>
-                <quantity>220</quantity>
-              </Point>
-              <Point>
-                <position>54</position>
-                <quantity>221</quantity>
-              </Point>
-              <Point>
-                <position>55</position>
-                <quantity>229</quantity>
-              </Point>
-              <Point>
-                <position>56</position>
-                <quantity>232</quantity>
-              </Point>
-              <Point>
-                <position>57</position>
-                <quantity>255</quantity>
-              </Point>
-              <Point>
-                <position>58</position>
-                <quantity>261</quantity>
-              </Point>
-              <Point>
-                <position>59</position>
-                <quantity>268</quantity>
-              </Point>
-              <Point>
-                <position>60</position>
-                <quantity>271</quantity>
-              </Point>
-              <Point>
-                <position>61</position>
-                <quantity>385</quantity>
-              </Point>
-              <Point>
-                <position>62</position>
-                <quantity>394</quantity>
-              </Point>
-              <Point>
-                <position>64</position>
                 <quantity>400</quantity>
               </Point>
               <Point>
+                <position>11</position>
+                <quantity>175</quantity>
+              </Point>
+              <Point>
+                <position>12</position>
+                <quantity>425</quantity>
+              </Point>
+              <Point>
+                <position>13</position>
+                <quantity>600</quantity>
+              </Point>
+              <Point>
+                <position>14</position>
+                <quantity>700</quantity>
+              </Point>
+              <Point>
+                <position>15</position>
+                <quantity>425</quantity>
+              </Point>
+              <Point>
+                <position>16</position>
+                <quantity>125</quantity>
+              </Point>
+              <Point>
+                <position>17</position>
+                <quantity>750</quantity>
+              </Point>
+              <Point>
+                <position>18</position>
+                <quantity>175</quantity>
+              </Point>
+              <Point>
+                <position>19</position>
+                <quantity>325</quantity>
+              </Point>
+              <Point>
+                <position>20</position>
+                <quantity>925</quantity>
+              </Point>
+              <Point>
+                <position>21</position>
+                <quantity>275</quantity>
+              </Point>
+              <Point>
+                <position>22</position>
+                <quantity>575</quantity>
+              </Point>
+              <Point>
+                <position>23</position>
+                <quantity>925</quantity>
+              </Point>
+              <Point>
+                <position>24</position>
+                <quantity>700</quantity>
+              </Point>
+              <Point>
+                <position>25</position>
+                <quantity>850</quantity>
+              </Point>
+              <Point>
+                <position>26</position>
+                <quantity>650</quantity>
+              </Point>
+              <Point>
+                <position>27</position>
+                <quantity>100</quantity>
+              </Point>
+              <Point>
+                <position>28</position>
+                <quantity>750</quantity>
+              </Point>
+              <Point>
+                <position>29</position>
+                <quantity>75</quantity>
+              </Point>
+              <Point>
+                <position>30</position>
+                <quantity>300</quantity>
+              </Point>
+              <Point>
+                <position>31</position>
+                <quantity>175</quantity>
+              </Point>
+              <Point>
+                <position>32</position>
+                <quantity>375</quantity>
+              </Point>
+              <Point>
+                <position>33</position>
+                <quantity>600</quantity>
+              </Point>
+              <Point>
+                <position>34</position>
+                <quantity>275</quantity>
+              </Point>
+              <Point>
+                <position>35</position>
+                <quantity>975</quantity>
+              </Point>
+              <Point>
+                <position>36</position>
+                <quantity>750</quantity>
+              </Point>
+              <Point>
+                <position>37</position>
+                <quantity>250</quantity>
+              </Point>
+              <Point>
+                <position>38</position>
+                <quantity>675</quantity>
+              </Point>
+              <Point>
+                <position>39</position>
+                <quantity>200</quantity>
+              </Point>
+              <Point>
+                <position>40</position>
+                <quantity>700</quantity>
+              </Point>
+              <Point>
+                <position>41</position>
+                <quantity>975</quantity>
+              </Point>
+              <Point>
+                <position>42</position>
+                <quantity>975</quantity>
+              </Point>
+              <Point>
+                <position>43</position>
+                <quantity>575</quantity>
+              </Point>
+              <Point>
+                <position>45</position>
+                <quantity>600</quantity>
+              </Point>
+              <Point>
+                <position>46</position>
+                <quantity>200</quantity>
+              </Point>
+              <Point>
+                <position>47</position>
+                <quantity>850</quantity>
+              </Point>
+              <Point>
+                <position>48</position>
+                <quantity>500</quantity>
+              </Point>
+              <Point>
+                <position>49</position>
+                <quantity>500</quantity>
+              </Point>
+              <Point>
+                <position>50</position>
+                <quantity>950</quantity>
+              </Point>
+              <Point>
+                <position>52</position>
+                <quantity>550</quantity>
+              </Point>
+              <Point>
+                <position>53</position>
+                <quantity>250</quantity>
+              </Point>
+              <Point>
+                <position>54</position>
+                <quantity>750</quantity>
+              </Point>
+              <Point>
+                <position>55</position>
+                <quantity>300</quantity>
+              </Point>
+              <Point>
+                <position>56</position>
+                <quantity>875</quantity>
+              </Point>
+              <Point>
+                <position>57</position>
+                <quantity>750</quantity>
+              </Point>
+              <Point>
+                <position>58</position>
+                <quantity>625</quantity>
+              </Point>
+              <Point>
+                <position>59</position>
+                <quantity>300</quantity>
+              </Point>
+              <Point>
+                <position>60</position>
+                <quantity>125</quantity>
+              </Point>
+              <Point>
+                <position>61</position>
+                <quantity>875</quantity>
+              </Point>
+              <Point>
+                <position>62</position>
+                <quantity>525</quantity>
+              </Point>
+              <Point>
+                <position>64</position>
+                <quantity>350</quantity>
+              </Point>
+              <Point>
                 <position>65</position>
-                <quantity>432</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>66</position>
-                <quantity>437</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>68</position>
-                <quantity>445</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>69</position>
-                <quantity>578</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>70</position>
-                <quantity>736</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>71</position>
-                <quantity>805</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>72</position>
-                <quantity>852</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>73</position>
-                <quantity>599</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>74</position>
-                <quantity>596</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>75</position>
-                <quantity>589</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>76</position>
-                <quantity>594</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>77</position>
-                <quantity>560</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>78</position>
-                <quantity>522</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>79</position>
-                <quantity>490</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>80</position>
-                <quantity>467</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>81</position>
-                <quantity>460</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>82</position>
-                <quantity>445</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>83</position>
-                <quantity>453</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>84</position>
-                <quantity>455</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>85</position>
-                <quantity>295</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>86</position>
-                <quantity>283</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>87</position>
-                <quantity>284</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>88</position>
-                <quantity>280</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>89</position>
-                <quantity>224</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>90</position>
-                <quantity>217</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>91</position>
-                <quantity>219</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>93</position>
-                <quantity>291</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>94</position>
-                <quantity>288</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>95</position>
-                <quantity>293</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>96</position>
-                <quantity>303</quantity>
+                <quantity>375</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -2686,11 +2687,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>5</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>0</quantity>
+                <quantity>50</quantity>
               </Point>
           </Period>
           <Period>
@@ -2701,7 +2702,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>6</quantity>
+                <quantity>375</quantity>
               </Point>
           </Period>
           <Period>
@@ -2712,7 +2713,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>175</quantity>
               </Point>
           </Period>
           <Period>
@@ -2723,11 +2724,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>5</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>0</quantity>
+                <quantity>925</quantity>
               </Point>
           </Period>
           <Period>
@@ -2738,7 +2739,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>475</quantity>
               </Point>
           </Period>
           <Period>
@@ -2749,7 +2750,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>525</quantity>
               </Point>
           </Period>
           <Period>
@@ -2760,11 +2761,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>50</quantity>
               </Point>
           </Period>
           <Period>
@@ -2775,11 +2776,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>375</quantity>
               </Point>
           </Period>
           <Period>
@@ -2790,7 +2791,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>700</quantity>
               </Point>
           </Period>
           <Period>
@@ -2801,7 +2802,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>575</quantity>
               </Point>
           </Period>
           <Period>
@@ -2812,7 +2813,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>50</quantity>
               </Point>
           </Period>
           <Period>
@@ -2823,7 +2824,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>125</quantity>
               </Point>
           </Period>
           <Period>
@@ -2834,11 +2835,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>775</quantity>
               </Point>
           </Period>
           <Period>
@@ -2849,7 +2850,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>8</quantity>
+                <quantity>425</quantity>
               </Point>
           </Period>
           <Period>
@@ -2860,11 +2861,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>13</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>12</quantity>
+                <quantity>250</quantity>
               </Point>
           </Period>
           <Period>
@@ -2875,11 +2876,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>100</quantity>
               </Point>
           </Period>
           <Period>
@@ -2890,23 +2891,23 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>196</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>197</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>192</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>184</quantity>
+                <quantity>275</quantity>
               </Point>
           </Period>
           <Period>
@@ -2917,19 +2918,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>99</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>81</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>152</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>4</quantity>
+                <quantity>400</quantity>
               </Point>
           </Period>
           <Period>
@@ -2940,7 +2941,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>350</quantity>
               </Point>
           </Period>
           <Period>
@@ -2951,7 +2952,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>175</quantity>
               </Point>
           </Period>
           <Period>
@@ -2962,19 +2963,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>91</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>93</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>129</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>182</quantity>
+                <quantity>975</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -2996,159 +2997,159 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>28</position>
-                <quantity>1</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>29</position>
-                <quantity>47</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>30</position>
-                <quantity>150</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>31</position>
-                <quantity>270</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>32</position>
-                <quantity>430</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>626</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>815</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>35</position>
-                <quantity>1037</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>36</position>
-                <quantity>1222</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>37</position>
-                <quantity>1354</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>38</position>
-                <quantity>1516</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>39</position>
-                <quantity>1681</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>40</position>
-                <quantity>1854</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>41</position>
-                <quantity>2066</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>42</position>
-                <quantity>2259</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>43</position>
-                <quantity>2377</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>44</position>
-                <quantity>2439</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>45</position>
-                <quantity>2454</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>46</position>
-                <quantity>2477</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>47</position>
-                <quantity>2510</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>48</position>
-                <quantity>2489</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>49</position>
-                <quantity>2437</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>50</position>
-                <quantity>2346</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>51</position>
-                <quantity>2216</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>52</position>
-                <quantity>1954</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>53</position>
-                <quantity>1699</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>54</position>
-                <quantity>1545</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>55</position>
-                <quantity>1403</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>56</position>
-                <quantity>1205</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>57</position>
-                <quantity>998</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>58</position>
-                <quantity>766</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>59</position>
-                <quantity>541</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>60</position>
-                <quantity>364</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>61</position>
-                <quantity>218</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>62</position>
-                <quantity>97</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>63</position>
-                <quantity>20</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>64</position>
-                <quantity>1</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>65</position>
-                <quantity>0</quantity>
+                <quantity>975</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -3170,351 +3171,351 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>61</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>60</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>63</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>65</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>64</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>59</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>62</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>58</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>10</position>
-                <quantity>52</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>57</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>63</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>68</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>15</position>
-                <quantity>67</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>16</position>
-                <quantity>60</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>17</position>
-                <quantity>67</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>18</position>
-                <quantity>69</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>61</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>20</position>
-                <quantity>56</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>49</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>46</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>24</position>
-                <quantity>49</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>25</position>
-                <quantity>48</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>26</position>
-                <quantity>57</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>27</position>
-                <quantity>66</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>28</position>
-                <quantity>58</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>29</position>
-                <quantity>56</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>30</position>
-                <quantity>47</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>31</position>
-                <quantity>56</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>32</position>
-                <quantity>57</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>51</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>53</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>35</position>
-                <quantity>56</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>36</position>
-                <quantity>65</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>37</position>
-                <quantity>55</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>38</position>
-                <quantity>63</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>39</position>
-                <quantity>66</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>40</position>
-                <quantity>59</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>41</position>
-                <quantity>62</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>42</position>
-                <quantity>61</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>44</position>
-                <quantity>55</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>45</position>
-                <quantity>57</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>46</position>
-                <quantity>59</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>47</position>
-                <quantity>68</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>48</position>
-                <quantity>74</quantity>
+                <quantity>350</quantity>
               </Point>
               <Point>
                 <position>49</position>
-                <quantity>82</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>50</position>
-                <quantity>86</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>51</position>
-                <quantity>92</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>52</position>
-                <quantity>98</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>53</position>
-                <quantity>102</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>55</position>
-                <quantity>104</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>56</position>
-                <quantity>109</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>57</position>
-                <quantity>105</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>58</position>
-                <quantity>103</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>59</position>
-                <quantity>102</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>60</position>
-                <quantity>103</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>62</position>
-                <quantity>99</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>63</position>
-                <quantity>89</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>64</position>
-                <quantity>90</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>65</position>
-                <quantity>101</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>66</position>
-                <quantity>103</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>67</position>
-                <quantity>96</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>68</position>
-                <quantity>101</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>71</position>
-                <quantity>104</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>72</position>
-                <quantity>99</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>73</position>
-                <quantity>97</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>74</position>
-                <quantity>98</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>75</position>
-                <quantity>95</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>77</position>
-                <quantity>93</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>78</position>
-                <quantity>86</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>79</position>
-                <quantity>79</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>80</position>
-                <quantity>82</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>81</position>
-                <quantity>79</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>82</position>
-                <quantity>66</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>83</position>
-                <quantity>69</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>84</position>
-                <quantity>72</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>85</position>
-                <quantity>74</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>86</position>
-                <quantity>81</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>87</position>
-                <quantity>82</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>88</position>
-                <quantity>79</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>89</position>
-                <quantity>83</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>90</position>
-                <quantity>95</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>91</position>
-                <quantity>93</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>92</position>
-                <quantity>91</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>93</position>
-                <quantity>92</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>94</position>
-                <quantity>94</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>95</position>
-                <quantity>98</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>96</position>
-                <quantity>97</quantity>
+                <quantity>950</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -3536,331 +3537,331 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1394</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1396</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>1392</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>1391</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>1395</quantity>
+                <quantity>725</quantity>
               </Point>
               <Point>
                 <position>6</position>
-                <quantity>1393</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>7</position>
-                <quantity>1392</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>8</position>
-                <quantity>1393</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>9</position>
-                <quantity>1395</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>11</position>
-                <quantity>1386</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>12</position>
-                <quantity>1387</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>13</position>
-                <quantity>1393</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>14</position>
-                <quantity>1390</quantity>
+                <quantity>950</quantity>
               </Point>
               <Point>
                 <position>16</position>
-                <quantity>1391</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>17</position>
-                <quantity>1393</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>19</position>
-                <quantity>1384</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>20</position>
-                <quantity>1380</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>21</position>
-                <quantity>1384</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>22</position>
-                <quantity>1381</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>23</position>
-                <quantity>1378</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>24</position>
-                <quantity>1379</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>25</position>
-                <quantity>1384</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>26</position>
-                <quantity>1385</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>29</position>
-                <quantity>1389</quantity>
+                <quantity>400</quantity>
               </Point>
               <Point>
                 <position>30</position>
-                <quantity>1392</quantity>
+                <quantity>250</quantity>
               </Point>
               <Point>
                 <position>31</position>
-                <quantity>1394</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>32</position>
-                <quantity>1390</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>33</position>
-                <quantity>1401</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>34</position>
-                <quantity>1399</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>35</position>
-                <quantity>1402</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>36</position>
-                <quantity>1401</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>37</position>
-                <quantity>1406</quantity>
+                <quantity>75</quantity>
               </Point>
               <Point>
                 <position>38</position>
-                <quantity>1401</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>39</position>
-                <quantity>1402</quantity>
+                <quantity>1000</quantity>
               </Point>
               <Point>
                 <position>41</position>
-                <quantity>1411</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>42</position>
-                <quantity>1414</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>43</position>
-                <quantity>1412</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>44</position>
-                <quantity>1416</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>45</position>
-                <quantity>1411</quantity>
+                <quantity>525</quantity>
               </Point>
               <Point>
                 <position>46</position>
-                <quantity>1413</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>47</position>
-                <quantity>1409</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>48</position>
-                <quantity>1408</quantity>
+                <quantity>100</quantity>
               </Point>
               <Point>
                 <position>49</position>
-                <quantity>1415</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>50</position>
-                <quantity>1414</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>51</position>
-                <quantity>1415</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>53</position>
-                <quantity>1419</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>54</position>
-                <quantity>1414</quantity>
+                <quantity>775</quantity>
               </Point>
               <Point>
                 <position>55</position>
-                <quantity>1419</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>56</position>
-                <quantity>1418</quantity>
+                <quantity>575</quantity>
               </Point>
               <Point>
                 <position>57</position>
-                <quantity>1422</quantity>
+                <quantity>925</quantity>
               </Point>
               <Point>
                 <position>58</position>
-                <quantity>1417</quantity>
+                <quantity>300</quantity>
               </Point>
               <Point>
                 <position>59</position>
-                <quantity>1423</quantity>
+                <quantity>750</quantity>
               </Point>
               <Point>
                 <position>60</position>
-                <quantity>1422</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>61</position>
-                <quantity>1424</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>63</position>
-                <quantity>1419</quantity>
+                <quantity>425</quantity>
               </Point>
               <Point>
                 <position>64</position>
-                <quantity>1418</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>65</position>
-                <quantity>1424</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>66</position>
-                <quantity>1427</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>67</position>
-                <quantity>1425</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>69</position>
-                <quantity>1428</quantity>
+                <quantity>25</quantity>
               </Point>
               <Point>
                 <position>70</position>
-                <quantity>1424</quantity>
+                <quantity>150</quantity>
               </Point>
               <Point>
                 <position>71</position>
-                <quantity>1423</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>73</position>
-                <quantity>1426</quantity>
+                <quantity>500</quantity>
               </Point>
               <Point>
                 <position>74</position>
-                <quantity>1428</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>75</position>
-                <quantity>1426</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>76</position>
-                <quantity>1430</quantity>
+                <quantity>850</quantity>
               </Point>
               <Point>
                 <position>77</position>
-                <quantity>1419</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>78</position>
-                <quantity>1418</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>80</position>
-                <quantity>1426</quantity>
+                <quantity>900</quantity>
               </Point>
               <Point>
                 <position>81</position>
-                <quantity>1406</quantity>
+                <quantity>50</quantity>
               </Point>
               <Point>
                 <position>82</position>
-                <quantity>1410</quantity>
+                <quantity>625</quantity>
               </Point>
               <Point>
                 <position>83</position>
-                <quantity>1414</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>84</position>
-                <quantity>1421</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>85</position>
-                <quantity>1415</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>86</position>
-                <quantity>1424</quantity>
+                <quantity>550</quantity>
               </Point>
               <Point>
                 <position>88</position>
-                <quantity>1434</quantity>
+                <quantity>475</quantity>
               </Point>
               <Point>
                 <position>89</position>
-                <quantity>1421</quantity>
+                <quantity>600</quantity>
               </Point>
               <Point>
                 <position>90</position>
-                <quantity>1415</quantity>
+                <quantity>650</quantity>
               </Point>
               <Point>
                 <position>91</position>
-                <quantity>1412</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>93</position>
-                <quantity>1441</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>94</position>
-                <quantity>1442</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>95</position>
-                <quantity>1446</quantity>
+                <quantity>725</quantity>
               </Point>
           </Period>
       </TimeSeries>
@@ -3882,11 +3883,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>5</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>0</quantity>
+                <quantity>175</quantity>
               </Point>
           </Period>
           <Period>
@@ -3897,7 +3898,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>6</quantity>
+                <quantity>475</quantity>
               </Point>
           </Period>
           <Period>
@@ -3908,7 +3909,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>75</quantity>
               </Point>
           </Period>
           <Period>
@@ -3919,11 +3920,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>5</quantity>
+                <quantity>275</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>0</quantity>
+                <quantity>325</quantity>
               </Point>
           </Period>
           <Period>
@@ -3934,7 +3935,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>800</quantity>
               </Point>
           </Period>
           <Period>
@@ -3945,7 +3946,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>300</quantity>
               </Point>
           </Period>
           <Period>
@@ -3956,11 +3957,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>375</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>375</quantity>
               </Point>
           </Period>
           <Period>
@@ -3971,11 +3972,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>600</quantity>
               </Point>
           </Period>
           <Period>
@@ -3986,7 +3987,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>750</quantity>
               </Point>
           </Period>
           <Period>
@@ -3997,7 +3998,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>625</quantity>
               </Point>
           </Period>
           <Period>
@@ -4008,7 +4009,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>175</quantity>
               </Point>
           </Period>
           <Period>
@@ -4019,7 +4020,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>1</quantity>
+                <quantity>325</quantity>
               </Point>
           </Period>
           <Period>
@@ -4030,11 +4031,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>200</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>2</quantity>
+                <quantity>675</quantity>
               </Point>
           </Period>
           <Period>
@@ -4045,7 +4046,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>8</quantity>
+                <quantity>475</quantity>
               </Point>
           </Period>
           <Period>
@@ -4056,11 +4057,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>13</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>12</quantity>
+                <quantity>425</quantity>
               </Point>
           </Period>
           <Period>
@@ -4071,11 +4072,11 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>800</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>1</quantity>
+                <quantity>325</quantity>
               </Point>
           </Period>
           <Period>
@@ -4086,23 +4087,23 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>3</quantity>
+                <quantity>225</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>196</quantity>
+                <quantity>325</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>197</quantity>
+                <quantity>825</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>192</quantity>
+                <quantity>175</quantity>
               </Point>
               <Point>
                 <position>5</position>
-                <quantity>184</quantity>
+                <quantity>375</quantity>
               </Point>
           </Period>
           <Period>
@@ -4113,19 +4114,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>99</quantity>
+                <quantity>875</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>81</quantity>
+                <quantity>975</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>152</quantity>
+                <quantity>450</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>4</quantity>
+                <quantity>600</quantity>
               </Point>
           </Period>
           <Period>
@@ -4136,7 +4137,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>0</quantity>
+                <quantity>775</quantity>
               </Point>
           </Period>
           <Period>
@@ -4147,7 +4148,7 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>2</quantity>
+                <quantity>100</quantity>
               </Point>
           </Period>
           <Period>
@@ -4158,19 +4159,19 @@
             <resolution>PT15M</resolution>
               <Point>
                 <position>1</position>
-                <quantity>91</quantity>
+                <quantity>675</quantity>
               </Point>
               <Point>
                 <position>2</position>
-                <quantity>93</quantity>
+                <quantity>700</quantity>
               </Point>
               <Point>
                 <position>3</position>
-                <quantity>129</quantity>
+                <quantity>125</quantity>
               </Point>
               <Point>
                 <position>4</position>
-                <quantity>182</quantity>
+                <quantity>750</quantity>
               </Point>
           </Period>
       </TimeSeries>
