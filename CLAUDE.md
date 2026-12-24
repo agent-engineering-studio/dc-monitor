@@ -59,6 +59,26 @@ I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS
 - Interfaccia e documentazione sono in italiano e in inglese (issue #38). I testi della pagina stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi: un testo nuovo va aggiunto in entrambi. I testi prodotti dalla pipeline e mostrati nella pagina hanno il campo `_en` accanto a quello italiano. Ogni documento ha la sua versione `.en.md` (la pagina di metodologia: `methodology.html`) e una modifica a un documento va riportata nell'altra lingua nella stessa pull request. I commenti del codice restano in italiano. Nel README e nei testi niente tabelle: prosa ed elenchi.
 - Se un servizio reale risponde in modo diverso da quanto il codice si aspetta, correggi il codice e aggiungi un test con la risposta osservata.
 
+## Organizzazione del lavoro
+
+Queste regole valgono solo per la sessione principale, che fa da tech lead (previsto Opus 5.6). Un agente che esegue un incarico segue l'incarico e non ne lancia altri.
+
+Il lead legge la issue, decide interfacce e ipotesi numeriche, scrive gli incarichi, integra e apre la pull request. Il merge spetta a una persona. Gli agenti stanno in `.claude/agents/`:
+
+- `sviluppatore` (Sonnet): un pezzo circoscritto di codice con i suoi test.
+- `documentazione` (Sonnet): README, `docs/` e testi dell'interfaccia nelle due lingue.
+- `controllore` (Haiku): controlli meccanici in sola lettura.
+- `revisore` (Opus): rilettura del diff completo a contesto pulito, prima della pull request.
+
+Come si delega:
+
+- Le modifiche piccole le fa il lead: si delega quando il lavoro è indipendente e abbastanza grande da ripagare l'incarico.
+- Prima si fissa il contratto, poi partono gli agenti. L'incarico dice obiettivo, file assegnati, firme e formati, criterio di accettazione e commit di partenza.
+- Un file ha un solo agente alla volta, in particolare `web/app.js`, i due README, `web/i18n/` e `compose.yaml`.
+- Al massimo tre agenti insieme; chi scrive in parallelo lavora in un worktree separato.
+- Il lead legge il diff ed esegue i test di persona prima della pull request: il resoconto di un agente non è una prova.
+- Dopo due tentativi falliti di un agente, il lavoro torna al lead.
+
 ## Stato al 22 dicembre 2026
 
 Verificato su dati reali: la lettura di OpenStreetMap da Overpass (13 e 16 dicembre 2026, 71 e poi 72 siti per l'Italia, risposte registrate in `tests/fixtures/`), il dataset di Ember, Wikidata, il primo avvio completo con Docker Compose, il ripristino della base di dati da una copia e la verifica Copernicus (22 dicembre 2026, issue #3: Sentinel-2 e Sentinel-5P sull'Italia, risposte in `tests/fixtures/cdse_*.json`, costi e comportamenti osservati nel README; `scripts/probe_cdse.py` ripete la prova). Non ancora eseguiti contro il servizio reale: i passi assistiti da un modello (la chiave è configurata in locale dal 22 dicembre, ma nessun passo è ancora stato eseguito; le risposte in `tests/fixtures/ai_*.json` e `potenza_*.json` sono costruite sul formato documentato, non registrate). Le soglie NDVI di `verify.Rules` sono tarate su 14 siti noti e 12 controlli negativi (issue #4, `scripts/calibrate_rules.py`); quelle NO2 restano ipotesi: rumore misurato ±8%, nessun caso di combustione in loco per provarle. Lo stato di ogni issue, le decisioni aperte e l'ordine di lavoro sono nella issue #15 (Roadmap), fissata in cima all'elenco.
