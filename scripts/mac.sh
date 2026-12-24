@@ -20,7 +20,7 @@ stop() { echo "$*" >&2; exit 1; }
 
 [ "${DC_MONITOR_COLIMA:-}" = 1 ] || stop "in .env serve DC_MONITOR_COLIMA=1 (vedi la guida, «Mac con Colima»)"
 [ -n "${DATA_ROOT:-}" ] || stop "in .env serve DATA_ROOT, il percorso del disco esterno"
-: "${COLIMA_HOME:?}" "${DOCKER_HOST:?}"          # le imposta il Makefile, uguali per tutti i comandi make
+: "${COLIMA_HOME:?}" "${COLIMA_CACHE_HOME:?}" "${DOCKER_HOST:?}"          # le imposta il Makefile, uguali per tutti i comandi make
 DATA_DIR="$DATA_ROOT/dc-monitor"
 
 check() {
@@ -34,7 +34,10 @@ check() {
     stop "il disco di $DATA_ROOT non è APFS: la macchina virtuale non ci può stare. Non lo formatto."
 }
 
-running() { colima status "$PROFILE" >/dev/null 2>&1; }
+# Senza la sua cartella Colima userebbe ~/.colima, che non è nostra: in quel caso non la si interroga nemmeno.
+# «Accesa» è la macchina virtuale, «pronta» quella con Docker che risponde: dopo un avvio interrotto è accesa e basta.
+powered() { [ -d "$COLIMA_HOME" ] && colima list 2>/dev/null | awk -v p="$PROFILE" '$1 == p && $2 == "Running" { f = 1 } END { exit !f }'; }
+ready() { powered && colima status "$PROFILE" >/dev/null 2>&1 && docker ps -q >/dev/null 2>&1; }
 
 # Una macchina accesa da un'altra copia del progetto non vede questa cartella: l'istantanea finirebbe al suo interno.
 sees_repo() {
@@ -45,8 +48,9 @@ sees_repo() {
 case "${1:-}" in
   start)
     check
-    if running; then sees_repo; echo "macchina già accesa"; exit 0; fi
-    mkdir -p "$COLIMA_HOME"
+    if ready; then sees_repo; echo "macchina già accesa"; exit 0; fi
+    ! powered || stop "la macchina è accesa ma Docker non risponde, forse per un avvio interrotto: make mac-stop, poi ripeti"
+    mkdir -p "$COLIMA_HOME" "$COLIMA_CACHE_HOME"
     # la macchina vede solo i dati e la cartella dell'istantanea pubblica
     colima start "$PROFILE" --activate=false --ssh-config=false --vm-type vz --mount-type virtiofs \
       --mount "$DATA_DIR:w" --mount "$REPO/pages/data:w" \
@@ -54,25 +58,30 @@ case "${1:-}" in
     ;;
   stop)
     check
-    if running; then
-      # i contenitori si fermano con ordine: il worker rimette in coda il lavoro, PostGIS chiude i file
-      docker ps -q | xargs docker stop >/dev/null
-      colima stop "$PROFILE"
+    if powered; then
+      # i contenitori si fermano con ordine: il worker rimette in coda il lavoro, PostGIS chiude i file. Se Docker non
+      # risponde si spegne comunque
+      { docker ps -q | xargs docker stop >/dev/null; } || echo "Docker non risponde: spengo comunque la macchina" >&2
+      colima stop "$PROFILE" || colima stop --force "$PROFILE" || true
+      ! powered || stop "la macchina è ancora accesa: NON espellere il disco. Riprova con make mac-stop"
     fi
     echo "dc-monitor è fermo: dati e base di dati restano su $DATA_ROOT"
     ;;
   status)
     check
-    if running; then
+    if ready; then
       echo "macchina: accesa"
       docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+    elif powered; then
+      echo "macchina: accesa, ma Docker non risponde (make mac-stop, poi make mac-start)"
     else
       echo "macchina: spenta"
     fi
     df -h "$DATA_DIR"
     ;;
   env)
-    printf 'export %s=%q\n' DATA_ROOT "$DATA_ROOT" COLIMA_HOME "$COLIMA_HOME" DOCKER_HOST "$DOCKER_HOST" \
+    printf 'export %s=%q\n' DATA_ROOT "$DATA_ROOT" COLIMA_HOME "$COLIMA_HOME" \
+      COLIMA_CACHE_HOME "$COLIMA_CACHE_HOME" DOCKER_HOST "$DOCKER_HOST" \
       DC_MONITOR_DB_IMAGE "$DC_MONITOR_DB_IMAGE" DC_MONITOR_DB_PLATFORM "$DC_MONITOR_DB_PLATFORM"
     ;;
   *) stop "uso: make mac-start, mac-stop, mac-status oppure mac-env" ;;

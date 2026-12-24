@@ -594,13 +594,13 @@ Copia di sicurezza e ripristino della base di dati:
 
 Il ripristino ferma applicazione, worker e server MCP, sostituisce il contenuto con `pg_restore --clean` e li riavvia. La cartella `backup/` è esclusa dal repository: le copie vanno portate fuori dal server. I file in `data/` (analisi, candidati, report) si salvano copiando la cartella.
 
-**Dati su un disco esterno (issue #88).** `DATA_ROOT` indica una radice condivisa fra progetti; i dati di questo stanno in `$DATA_ROOT/dc-monitor`: estratti OSM (`osm/`), cache e registro Copernicus (`cache/`), sfondo (`tiles/`), immagini NO2 (`no2/`), risultati e copie della base di dati (`backup/`). Senza `DATA_ROOT` tutto resta in `data/`, e le copie in `backup/`. PostGIS resta sempre nel volume Docker `dbdata`. Al primo uso, con il disco collegato, si scrive in `.env` il percorso assoluto (`~` non viene espansa) e poi:
+**Dati su un disco esterno (issue #88).** `DATA_ROOT` indica una radice condivisa fra progetti; i dati di questo stanno in `$DATA_ROOT/dc-monitor`: estratti OSM (`osm/`), cache e registro Copernicus (`cache/`), sfondo (`tiles/`), immagini NO2 (`no2/`), risultati e copie della base di dati (`backup/`). Senza `DATA_ROOT` tutto resta in `data/`, e le copie in `backup/`. PostGIS resta nel volume Docker `dbdata`, che con Colima sta anch'esso sul disco esterno. Al primo uso, con il disco collegato, si scrive in `.env` il percorso assoluto (`~` non viene espansa) e poi:
 
     make data-init     # crea dc-monitor sotto DATA_ROOT, che deve già esistere
     make data-move     # copia ./data, compreso il registro Copernicus; non sovrascrive e non cancella nulla
     make run
 
-- Se il disco non è collegato, `make` lo dice e si ferma, e Docker rifiuta di avviare i contenitori dell'applicazione invece di creare una cartella vuota. La base di dati non dipende dal disco.
+- Se il disco non è collegato, `make` lo dice e si ferma, e Docker rifiuta di avviare i contenitori dell'applicazione invece di creare una cartella vuota. La base di dati non dipende dal disco, tranne che con Colima.
 - Con PostGIS i contenitori leggono il registro Copernicus dalla base di dati, non da `cache/cdse`. Un registro raccolto su file si carica dal pacchetto dei risultati, altrimenti i mesi si richiedono di nuovo: `docker compose run --rm --entrypoint python pipeline -m pipeline.verification_bundle import data/verification_IT.json --country IT`.
 - Con `DATA_ROOT` il ripristino legge da lì: `make restore FILE="$DATA_ROOT/dc-monitor/backup/dcmonitor-AAAAMMGG-HHMM.dump"`, con la variabile esportata nella shell.
 - I comandi Python lanciati a mano non leggono `.env`: `DATA_ROOT` va esportata. `DC_MONITOR_DATA`, se impostata, indica direttamente la cartella e prevale.
