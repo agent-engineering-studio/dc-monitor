@@ -100,7 +100,7 @@ Gli altri comandi `make` funzionano come prima e parlano con questa macchina. Pe
 
 I calcoli del mese partono solo a macchina accesa: all'avvio il worker recupera quelli scaduti.
 
-**Hai già una base di dati in Docker Desktop?** Colima parte con una base di dati vuota. Per portare lo storico, prima del passo 2 crea una copia con `make backup` e ferma tutto con `make down`. Dopo il passo 4 ripristinala con `make restore FILE=backup/dcmonitor-AAAAMMGG-HHMM.dump`, con la data della tua copia. Il volume di Docker Desktop resta dov'è.
+**Hai già una base di dati in Docker Desktop?** Colima parte con una base di dati vuota. Per portare lo storico, prima del passo 2 crea una copia con `make backup` e ferma tutto con `make down`. Dopo il passo 4 ripristinala con `make restore FILE=backup/dcmonitor-AAAAMMGG-HHMM.dump`, con la data della tua copia. Se avevi già `DATA_ROOT`, la copia sta in `$DATA_ROOT/dc-monitor/backup/`: scrivi il percorso completo. Il volume di Docker Desktop resta dov'è.
 
 Chi può leggere il disco può leggere anche la base di dati e le chiavi passate ai contenitori: se lo porti in giro, cifralo.
 

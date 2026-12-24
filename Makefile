@@ -59,6 +59,8 @@ $(error DC_MONITOR_COLIMA=1 richiede DATA_ROOT in .env, il percorso del disco es
 endif
 export DATA_ROOT DC_MONITOR_COLIMA
 export COLIMA_HOME := $(DATA_ROOT)/dc-monitor-colima
+export COLIMA_CACHE_HOME := $(COLIMA_HOME)/cache
+unexport LIMA_HOME
 export DOCKER_HOST := unix://$(COLIMA_HOME)/dc-monitor/docker.sock
 export DC_MONITOR_DB_IMAGE := imresamu/postgis:17-3.5
 export DC_MONITOR_DB_PLATFORM := linux/arm64

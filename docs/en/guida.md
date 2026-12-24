@@ -100,7 +100,7 @@ The other `make` commands work as before and talk to this machine. To use `docke
 
 The monthly calculations start only while the machine is on: at startup the worker catches up with those due.
 
-**Do you already have a database in Docker Desktop?** Colima starts with an empty database. To bring the history over, before step 2 make a copy with `make backup` and stop everything with `make down`. After step 4 restore it with `make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump`, with the date of your copy. The Docker Desktop volume stays where it is.
+**Do you already have a database in Docker Desktop?** Colima starts with an empty database. To bring the history over, before step 2 make a copy with `make backup` and stop everything with `make down`. After step 4 restore it with `make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump`, with the date of your copy. If you already had `DATA_ROOT`, the copy is in `$DATA_ROOT/dc-monitor/backup/`: write the full path. The Docker Desktop volume stays where it is.
 
 Anyone who can read the disk can also read the database and the keys passed to the containers: if you carry it around, encrypt it.
 
