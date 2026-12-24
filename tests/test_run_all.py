@@ -26,7 +26,6 @@ def world(tmp_path, monkeypatch):
         return CI[iso2], 2025
     monkeypatch.setattr(carbon, "carbon_intensity", ci)
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     osm_dir = tmp_path / "estratti"
     osm_dir.mkdir()
     for c in ("IT", "FR", "ES", "NL", "PL", "DE", "IE"):

@@ -238,7 +238,7 @@ def test_deployment_files_hold_no_secrets():
     root = WEB.parent
     env = (root / ".env.example").read_text(encoding="utf-8")
     values = [ln.split("=", 1)[1] for ln in env.splitlines() if "=" in ln and not ln.startswith("#")]
-    secret_names = ("DC_MONITOR_DB_PASSWORD", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET", "ANTHROPIC_API_KEY")
+    secret_names = ("DC_MONITOR_DB_PASSWORD", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET", "ENTSOE_API_TOKEN")
     assert all(f"{n}=\n" in env + "\n" for n in secret_names)                  # nomi senza valori
     assert all(len(v) < 20 for v in values)
     compose = (root / "compose.yaml").read_text(encoding="utf-8")

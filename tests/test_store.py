@@ -152,7 +152,6 @@ def files_api(tmp_path, monkeypatch):
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
     monkeypatch.delenv("DC_MONITOR_DATABASE_URL", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     run_mod.run("IT", 609, tmp_path, overpass_json=FIXTURES / "overpass_IT_2026-12-13.json", known_file=None)
     monkeypatch.setattr(api_main, "DATA", tmp_path)
     monkeypatch.setattr(api_main, "AUTOLOAD", "")
@@ -210,7 +209,6 @@ def pipeline_env(monkeypatch):
     from pipeline import carbon
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
 
 
 @needs_db

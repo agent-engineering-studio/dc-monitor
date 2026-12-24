@@ -1,11 +1,10 @@
 """Copertura di OSM (issue #21): confronto con i data center noti. Risposte reali in fixture, nessuna rete."""
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-from pipeline import ai, coverage
+from pipeline import coverage
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -81,7 +80,6 @@ def test_run_writes_candidates_and_coverage_without_touching_the_estimate(tmp_pa
     from pipeline import run as run_mod
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     dump = FIXTURES / "overpass_IT_2026-12-13.json"
     without = run_mod.run("IT", 609, tmp_path / "a", overpass_json=dump, known_file=None)
     s = run_mod.run("IT", 609, tmp_path / "b", overpass_json=dump,
@@ -99,16 +97,13 @@ def test_run_writes_candidates_and_coverage_without_touching_the_estimate(tmp_pa
     assert [m["id"] for m in cand["mislabeled_nearby"]] == ["w149066801"]
 
 
-# ---------- proposte del modello ----------
+# ---------- documento per le proposte di un modello ----------
 
-def test_name_match_proposal_carries_provenance_and_changes_no_group():
-    reply = SimpleNamespace(model="claude-opus-5-5", stop_reason="end_turn", usage=SimpleNamespace(input_tokens=200, output_tokens=30),
-                            content=[SimpleNamespace(type="text", text=json.dumps(
-                                {"same_site": True, "reason": "stesso gruppo", "quote": "operatore «Gamma Group»"}))])
-    client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: reply)))
+def test_match_candidates_are_only_the_sites_to_check():
     k = [ref("Campus Nord", "Gamma Holding")]
     sites = [site("w1", "Server Farm", "Gamma Group", lat=45.0 + 400 * DLAT)]       # parole in comune: 1 su 3
     rows = [coverage.classify(k[0], sites, None)]
-    (p,) = coverage.propose_matches(k, rows, sites, ai.Budget(), call_fn=lambda req: ai.call(req, client))
-    assert p["same_site"] is True and p["provenance"]["source_url"] == "https://example.org"
-    assert rows[0]["group"] == "assente"          # la proposta non cambia il gruppo: decide una persona
+    (c,) = coverage.match_candidates(k, rows, sites)
+    assert (c["ref_id"], c["osm_id"], c["source_url"]) == (k[0]["ref_id"], "w1", "https://example.org")
+    assert "operatore «Gamma Group»" in c["document"] and "Campus Nord" in c["document"]
+    assert coverage.match_candidates(k, [{"group": "presente"}], sites) == []

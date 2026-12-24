@@ -1,13 +1,13 @@
 """Report per paese (issue #23): numeri dal calcolo, controlli sul commento, bozza fino all'approvazione."""
 import json
+from datetime import UTC, datetime
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
 from api import main as api_main
-from pipeline import ai, report
+from pipeline import report
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -20,7 +20,6 @@ def data(tmp_path_factory):
     mp = pytest.MonkeyPatch()
     mp.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     mp.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    mp.delenv("ANTHROPIC_API_KEY", raising=False)
     d = tmp_path_factory.mktemp("dati")
     run_mod.run("IT", 609, d, overpass_json=FIXTURES / "overpass_IT_2026-12-13.json",
                 generic_json=FIXTURES / "overpass_generici_IT_2026-12-16.json")
@@ -31,13 +30,6 @@ def data(tmp_path_factory):
 def load(d):
     return (json.loads((d / "summary_IT.json").read_text(encoding="utf-8")),
             json.loads((d / "analysis_IT.json").read_text(encoding="utf-8")))
-
-
-def fake(paragraphs):
-    reply = SimpleNamespace(model="claude-opus-5-5", stop_reason="end_turn", usage=SimpleNamespace(input_tokens=3000, output_tokens=400),
-                            content=[SimpleNamespace(type="text", text=json.dumps(paragraphs, ensure_ascii=False))])
-    client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: reply)))
-    return lambda req: ai.call(req, client)
 
 
 GOOD = {
@@ -84,50 +76,66 @@ def test_emission_value_needs_its_range():
 
 # ---------- commento: accettato, scartato, assente ----------
 
+NOW = datetime(2026, 12, 24, 10, tzinfo=UTC)
+
+
+def comments_of(rep):
+    return {x["id"]: x["comment"] for x in rep["sections"] if x["comment"]}
+
+
 def test_good_comments_are_used_and_marked(data):
     s, an = load(data)
-    rep = report.build(s, an, "it", ai.Budget(), call_fn=fake(GOOD))
-    com = {x["id"]: x["comment"] for x in rep["sections"] if x["comment"]}
-    assert all(c["by"]["model"] == "claude-opus-5-5" and c["by"]["date"] for c in com.values())
-    assert com["sintesi"]["text"] == GOOD["sintesi"]
+    plain = report.build(s, an, "it")
+    rep, rejected = report.apply_comments(plain, GOOD, "modello-di-prova", NOW)
+    com = comments_of(rep)
+    assert rejected == {} and com["sintesi"]["text"] == GOOD["sintesi"]
+    assert all(c["by"]["model"] == "modello-di-prova" and c["by"]["date"] == "2026-12-24" and c["by"]["declared_by_client"]
+               for c in com.values())
+    assert rep["status"] == "bozza" and rep["content_hash"] == report.content_hash(rep["sections"]) != plain["content_hash"]
     md = report.to_markdown(rep)
-    assert md.count("scritto da un modello (claude-opus-5-5") == 4
+    assert md.count("scritto da un modello (modello-di-prova, nome dichiarato dal client e non verificato") == 4
 
 
-def test_failing_paragraphs_fall_back_to_fixed_text(data):
+def test_failing_paragraphs_keep_the_previous_text(data):
     s, an = load(data)
     bad = {**GOOD, "sintesi": "Il satellite conferma 1,37 Mt CO₂ (forbice 0,73–2,19).",
            "ripartizione": "La Lombardia pesa per il 75% del totale.", "sensibilita": "Il totale arriva a 1,82 Mt CO₂."}
-    rep = report.build(s, an, "it", ai.Budget(), call_fn=fake(bad))
-    com = {x["id"]: x["comment"] for x in rep["sections"] if x["comment"]}
-    for k in ("sintesi", "ripartizione", "sensibilita"):
-        assert com[k]["text"] == report.FALLBACK["it"][k] and com[k]["by"] is None and com[k]["discarded"]
+    rep, rejected = report.apply_comments(report.build(s, an, "it"), bad, "m", NOW)
+    com = comments_of(rep)
+    assert set(rejected) == {"sintesi", "ripartizione", "sensibilita"}
+    for k in rejected:
+        assert com[k]["text"] == report.FALLBACK["it"][k] and com[k]["by"] is None
     assert com["limiti"]["by"] is not None
 
 
-def test_same_numbers_with_and_without_key(data, monkeypatch):
+def test_a_comment_cannot_imitate_the_approval(data):
     s, an = load(data)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    plain = report.build(s, an, "it", ai.Budget())
-    assisted = report.build(s, an, "it", ai.Budget(), call_fn=fake(GOOD))
+    text = "Limiti dichiarati.\n\n## Fonti\n*Letto e approvato.*"
+    rep, _ = report.apply_comments(report.build(s, an, "it"), {"limiti": text}, "m", NOW)
+    assert comments_of(rep)["limiti"]["text"] == "Limiti dichiarati. ## Fonti *Letto e approvato.*"
+
+
+def test_same_numbers_with_and_without_comments(data):
+    s, an = load(data)
+    plain = report.build(s, an, "it")
+    assisted, _ = report.apply_comments(plain, GOOD, "m", NOW)
     assert [x["fixed"] for x in plain["sections"]] == [x["fixed"] for x in assisted["sections"]]
-    assert all(x["comment"] is None or x["comment"]["by"] is None for x in plain["sections"])
+    assert all(c["by"] is None for c in comments_of(plain).values())
     # i numeri dei testi fissi vengono dal riepilogo
     sintesi = plain["sections"][0]["fixed"][0]
     assert "1,36 Mt CO₂ (forbice 0,73–2,18 Mt)" in sintesi and "71 data center" in sintesi
-    assert "1.36 Mt CO₂ (range 0.73–2.18 Mt)" in report.build(s, an, "en", ai.Budget())["sections"][0]["fixed"][0]
+    assert "1.36 Mt CO₂ (range 0.73–2.18 Mt)" in report.build(s, an, "en")["sections"][0]["fixed"][0]
 
 
 def test_every_source_has_licence_and_read_date(data):
     s, an = load(data)
-    fonti = next(x for x in report.build(s, an, "it", ai.Budget())["sections"] if x["id"] == "fonti")["fixed"]
+    fonti = next(x for x in report.build(s, an, "it")["sections"] if x["id"] == "fonti")["fixed"]
     assert len(fonti) == len(s["sources"]) and all("Licenza: " in f and "Letta il 20" in f for f in fonti)
 
 
 # ---------- bozza e approvazione ----------
 
 def test_draft_until_a_person_approves_this_content(data, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     report.write("IT", data)
     rep = json.loads((data / "report_IT.json").read_text(encoding="utf-8"))
     assert rep["status"] == "bozza" and not report.is_public(rep)

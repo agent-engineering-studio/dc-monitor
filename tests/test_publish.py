@@ -178,7 +178,6 @@ def test_history_grows_with_each_snapshot_and_reaches_the_static_map(data, tmp_p
 
 
 def test_report_leaves_only_when_approved_and_untouched(data, tmp_path, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     report_mod.main(["--country", "IT", "--data", str(data)])
     dest = tmp_path / "pub"
     res = pub.publish("IT", data, dest, env={})
@@ -213,7 +212,6 @@ def test_preparations_wait_for_each_other(data, tmp_path):
 
 
 def test_static_map_skips_a_draft_report(data, tmp_path, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     report_mod.main(["--country", "IT", "--data", str(data)])
     bp.build_map(data, tmp_path / "mappa")
     assert not (tmp_path / "mappa/api/countries/IT/report.json").exists()

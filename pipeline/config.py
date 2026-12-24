@@ -233,20 +233,19 @@ MCP = {
     "min_change": ANALYSIS["change_min"],
 }
 
-# Modello linguistico per i passi assistiti (issue #19). Il modello propone, una persona approva:
-# nessun valore che produce entra nella stima senza fonte citata e approvazione. La chiave si legge
-# da ANTHROPIC_API_KEY nell'ambiente, mai da file tracciati.
-AI = {
-    "provider": "anthropic",
-    "model": "claude-opus-5-5",
-    # Richieste massime per esecuzione: oltre, i passi assistiti restanti si saltano.
-    "max_requests": 50,
-    # Token massimi di una risposta.
-    "max_tokens": 16000,
-    # Profondità del ragionamento: leggere una fonte e citarla alla lettera richiede attenzione.
-    "effort": "high",
-    # Se il modello principale rifiuta, il servizio riprova su un modello di riserva nella stessa chiamata.
-    "fallback_beta": "server-side-fallback-2026-07-01",
+# Passi assistiti (issues #19 e #91): il modello è quello del client MCP, il progetto non ne chiama nessuno. Qui i
+# limiti alla lettura di una fonte indicata dall'utente. Sono scelte prudenti, non misure.
+ASSISTED = {
+    # Byte massimi di un documento, da rete o da file: oltre, si rifiuta.
+    "source_max_bytes": 5_000_000,
+    # Caratteri di testo per risposta: il resto si chiede con offset.
+    "source_chars": 60_000,
+    # Reindirizzamenti seguiti al massimo, ognuno con gli stessi controlli del primo indirizzo.
+    "source_redirects": 3,
+    # Secondi in tutto per leggere una fonte, reindirizzamenti compresi.
+    "source_timeout_s": 60,
+    # Documenti tenuti in memoria, perché chi propone controlli lo stesso testo che ha letto.
+    "source_cache": 8,
 }
 
 # Copertura di OSM (issue #21): confronto fra i data center noti da fonti pubbliche e i siti OSM.

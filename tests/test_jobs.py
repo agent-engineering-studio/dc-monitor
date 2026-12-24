@@ -14,7 +14,7 @@ NOW = datetime(2026, 12, 24, 10, 0, tzinfo=UTC)
 
 
 def test_clean_removes_secrets_and_truncates():
-    env = {"ANTHROPIC_API_KEY": "sk-segretissima", "CDSE_CLIENT_SECRET": "segreto-cdse",
+    env = {"ENTSOE_API_TOKEN": "sk-segretissima", "CDSE_CLIENT_SECRET": "segreto-cdse",
            "DC_MONITOR_DATABASE_URL": "postgresql://u:parola%40lunga@db:5432/x"}
     out = jobs.clean("sk-segretissima segreto-cdse parola@lunga parola%40lunga ?securityToken=abc123&x=1 \x00", env)
     assert out == "[redatto] [redatto] [redatto] [redatto] ?securityToken=[redatto]&x=1 "

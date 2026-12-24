@@ -106,7 +106,6 @@ def run_it(out, monkeypatch, personal):
     from pipeline import run as run_mod
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     if personal:
         monkeypatch.delenv("GITHUB_ACTIONS", raising=False)            # i test girano anche in GitHub Actions
         monkeypatch.delenv("DC_MONITOR_PUBLIC_INSTANCE", raising=False)

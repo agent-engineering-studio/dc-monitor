@@ -8,11 +8,10 @@ import sys
 import threading
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-from pipeline import ai, carbon, jobs, report, run_all, store, worker, zonal
+from pipeline import carbon, jobs, report, run_all, store, worker, zonal
 from tests.test_jobs import with_conn
 from tests.test_store import db_url, needs_db, query  # noqa: F401  fixture condivisa
 
@@ -101,7 +100,7 @@ def test_entsoe_writes_only_aggregates_as_a_proposal(tmp_path):
 def test_country_jobs_keep_the_other_countries_and_draft_the_report_without_models(tmp_path, monkeypatch):
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    for name in ("DC_MONITOR_DATABASE_URL", "ANTHROPIC_API_KEY", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET",
+    for name in ("DC_MONITOR_DATABASE_URL", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET",
                  "DC_MONITOR_VERIFICATION_URL", "DC_MONITOR_PERSONAL_DATA"):
         monkeypatch.delenv(name, raising=False)
     osm_dir = tmp_path / "estratti"
@@ -120,32 +119,16 @@ def test_country_jobs_keep_the_other_countries_and_draft_the_report_without_mode
     assert set(world) == {"IT", "FR"}
     assert json.loads((out / "summary_WORLD.json").read_text())["countries_done"] == 2
 
-    # con la chiave presente la bozza esce comunque senza chiamare alcun modello. Il livello più basso è il client
-    # del fornitore: al suo posto un modulo finto, così nemmeno senza protezione si arriverebbe alla rete.
-    def forbidden(*a, **k):
-        raise AssertionError("nessun modello")
-
-    clients, passed, real_write = [], [], report.write
-
-    def client(*a, **k):
-        clients.append(1)
-        raise AssertionError("client del modello creato")
-
-    def spy(country, data_dir, budget=None, call_fn=ai.call):
-        passed.append((budget.max_requests if budget else None, call_fn))
-        return real_write(country, data_dir, budget, call_fn)
-
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "chiave-di-prova")
-    monkeypatch.setitem(sys.modules, "anthropic", SimpleNamespace(Anthropic=client))
-    monkeypatch.setattr(report, "write", spy)
+    # la bozza esce con i soli testi fissi
     drafts = worker.write_draft("IT", out)
-    assert passed == [(0, worker._no_model)] and clients == []
     for p in drafts:
         if p.suffix == ".json":
             rep = json.loads(p.read_text())
             assert rep["status"] == "bozza" and rep["approval"] is None
             assert all(s["comment"]["by"] is None for s in rep["sections"] if s["comment"])
-    monkeypatch.delenv("ANTHROPIC_API_KEY")
+
+    def forbidden(*a, **k):
+        raise AssertionError("nessuna rete")
 
     # un paese che fallisce è 'errore' anche se gli altri nel riepilogo stanno bene; uno saltato non si riprova
     monkeypatch.setattr(carbon, "carbon_intensity", forbidden)
@@ -311,7 +294,7 @@ def test_country_job_end_to_end_with_the_database(db_url, tmp_path, monkeypatch)
     reset(db_url)
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    for name in ("ANTHROPIC_API_KEY", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET", "DC_MONITOR_VERIFICATION_URL",
+    for name in ("CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET", "DC_MONITOR_VERIFICATION_URL",
                  "DC_MONITOR_PERSONAL_DATA"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("DC_MONITOR_DATABASE_URL", db_url)
@@ -343,7 +326,7 @@ def approved_pair(out):
 def files_only(tmp_path, monkeypatch):
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
-    for name in ("DC_MONITOR_DATABASE_URL", "ANTHROPIC_API_KEY", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET",
+    for name in ("DC_MONITOR_DATABASE_URL", "CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET",
                  "DC_MONITOR_VERIFICATION_URL", "DC_MONITOR_PERSONAL_DATA"):
         monkeypatch.delenv(name, raising=False)
     (tmp_path / "dc_IT.geojson").write_text((FIXTURES / "osmium_sintetico.geojson").read_text())

@@ -1,0 +1,26 @@
+{
+  "figures": [
+    {
+      "value": 80,
+      "unit": "MW",
+      "power_kind": "elettrica",
+      "value_type": "non_indicato",
+      "perimeter": "campus",
+      "reference_date": null,
+      "pue": null,
+      "pue_quote": null,
+      "quote": "La sottostazione elettrica del sito avrà una capacità di 80 MW."
+    },
+    {
+      "value": 100,
+      "unit": "MVA",
+      "power_kind": "non_indicata",
+      "value_type": "autorizzata",
+      "perimeter": "campus",
+      "reference_date": null,
+      "pue": null,
+      "pue_quote": null,
+      "quote": "Il gestore di rete ha approvato un allacciamento da 100 MVA."
+    }
+  ]
+}

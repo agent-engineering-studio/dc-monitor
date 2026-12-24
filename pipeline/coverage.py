@@ -10,8 +10,8 @@ Il confronto con OSM è deterministico (funzioni pure) e divide i siti noti in t
 - «presente»: un sito OSM con tag da data center vicino, e con un nome compatibile se non è vicinissimo;
 - «generico»: nessun data center in OSM, ma un edificio o un'area senza quei tag nel punto indicato;
 - «assente»: nulla in OSM, oppure solo un data center con un nome diverso (da verificare).
-Il modello entra solo dove la regola non basta: dire se due nomi diversi indicano lo stesso sito. La sua
-risposta resta una proposta con provenienza e non cambia i gruppi.
+Un modello entra solo dove la regola non basta: dire se due nomi diversi indicano lo stesso sito. Lo fa il
+client MCP (pipeline/mcp_server.py, issue #91); la sua risposta resta una proposta e non cambia i gruppi.
 
 I candidati non entrano nella stima. La correzione si fa in OpenStreetMap, a mano, da una persona che
 ha verificato il sito: nessuna modifica automatica, nessun dato copiato in OSM da fonti incompatibili.
@@ -28,7 +28,6 @@ import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai
 from .config import COVERAGE
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -145,7 +144,7 @@ def parse_generic(overpass_json: dict) -> list[dict]:
     return out
 
 
-# ---------- proposte del modello per i nomi diversi ----------
+# ---------- proposte di un modello per i nomi diversi ----------
 
 MATCH_PROMPT = "stesso-sito-v1"
 MATCH_SCHEMA = {
@@ -169,24 +168,6 @@ def match_document(ref: dict, site: dict, distance: int) -> str:
             f"operatore «{site.get('operator', '')}». Distanza: {distance} m.")
 
 
-def propose_matches(known: list[dict], rows: list[dict], sites: list[dict], budget: ai.Budget, call_fn=ai.call) -> list[dict]:
-    """Per i siti noti con un data center OSM vicino ma un nome diverso, chiede al modello una proposta."""
-    by_id = {s["id"]: s for s in sites}
-    out = []
-    for ref, row in zip(known, rows, strict=True):
-        tc = row.get("to_check")
-        if not tc:
-            continue
-        doc = match_document(ref, by_id[tc["osm_id"]], tc["distance_m"])
-        res = ai.ask("stesso sito", MATCH_PROMPT, MATCH_INSTRUCTIONS, doc, MATCH_SCHEMA, ref["source_url"],
-                     ref["read_at"], budget, call_fn=call_fn)
-        out.append({"ref_id": ref["ref_id"], "osm_id": tc["osm_id"], "status": res["status"],
-                    "same_site": res["data"]["same_site"] if res["status"] == "ok" else None,
-                    "reason": res["data"]["reason"] if res["status"] == "ok" else "; ".join(res.get("errors") or []),
-                    "provenance": res.get("provenance")})
-    return out
-
-
 def assess(known: list[dict], features: list[dict], generic: list[dict] | None) -> list[dict]:
     sites = [{"id": f["properties"]["id"], "name": f["properties"].get("name", ""),
               "operator": f["properties"].get("operator", ""),
@@ -194,6 +175,19 @@ def assess(known: list[dict], features: list[dict], generic: list[dict] | None) 
     rows = [{"ref_id": k["ref_id"], "name": k["name"], "operator": k["operator"], "lat": k["lat"], "lon": k["lon"],
              "source_name": k["source_name"], "source_url": k["source_url"], **classify(k, sites, generic)} for k in known]
     return rows
+
+
+def match_candidates(known: list[dict], rows: list[dict], sites: list[dict]) -> list[dict]:
+    """Siti noti con un data center OSM vicino ma un nome diverso (`to_check`), con il documento da far leggere."""
+    by_id = {s["id"]: s for s in sites}
+    out = []
+    for ref, row in zip(known, rows, strict=True):
+        tc = row.get("to_check")
+        if tc:
+            out.append({"ref_id": ref["ref_id"], "osm_id": tc["osm_id"], "source_url": ref["source_url"],
+                        "read_at": ref["read_at"],
+                        "document": match_document(ref, by_id[tc["osm_id"]], tc["distance_m"])})
+    return out
 
 
 # ---------- Wikidata ----------
