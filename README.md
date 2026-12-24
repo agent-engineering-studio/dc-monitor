@@ -194,7 +194,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
 - Criticità (issue #82): aria già carica sopra 100 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco: ogni punto, e le impronte non verificabili da 5 MW di potenza stimata.
-- Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 3 tentativi per lavoro, con 1 e poi 6 ore di attesa; lavori annuali dal 1° ottobre.
+- Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 5 tentativi per lavoro, con 1, 6, 24 e 48 ore di attesa; lavori annuali dal 1° ottobre.
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ## Primo risultato: il totale italiano
@@ -325,7 +325,7 @@ Decisione del 23 dicembre 2026: il progetto è d'uso personale, quindi nessuna i
 
 Con un database PostGIS la pipeline conserva ogni esecuzione invece di sovrascrivere i file (issue #10). La stringa di connessione arriva solo dall'ambiente, nella variabile `DC_MONITOR_DATABASE_URL`; senza, tutto funziona sui file come prima.
 
-    DC_MONITOR_DB_PASSWORD=... docker compose --profile db up -d db
+    DC_MONITOR_DB_PASSWORD=... docker compose up -d db
     export DC_MONITOR_DATABASE_URL=postgresql://postgres:...@127.0.0.1:5432/dcmonitor
     python -m pipeline.run --country IT --national-mw 609                  # scrive sul database
     python -m pipeline.run --country IT --national-mw 609 --export-files   # e anche sites_IT.geojson e summary_IT.json
@@ -362,11 +362,13 @@ I tipi di lavoro:
 - `riferimenti`, ogni anno dal 1° ottobre: controlla se `data_reference/regional_ci_IT.csv` (fattori ISPRA) e le medie ENTSO-E per zona coprono l'ultimo anno intero, e dice che cosa aggiornare. Non modifica nulla;
 - `entsoe`, ogni anno dal 1° ottobre e solo nella modalità personale: calcola le medie dell'ultimo anno intero e le scrive come proposta in `<dati>/proposals/zonal_IT_<anno>.json`. Se una zona non si legge, non propone nulla.
 
-Il worker non approva mai un report e non scrive in `data_reference/`: le medie proposte le porta lì una persona dopo averle controllate, e i fattori ISPRA si aggiornano a mano, insieme a `REGIONAL_CI` in `pipeline/config.py`. Ogni lavoro `paese` che arriva a scrivere la bozza sostituisce il report dei dati precedenti, anche se era approvato: va riletto e riapprovato.
+Il worker non approva mai un report e non scrive in `data_reference/`: le medie proposte le porta lì una persona dopo averle controllate, e i fattori ISPRA si aggiornano a mano, insieme a `REGIONAL_CI` in `pipeline/config.py`. Ogni lavoro `paese` che arriva a scrivere la bozza sostituisce il report dei dati precedenti, che va riletto e riapprovato. Se era approvato, il worker ne conserva prima una copia in `<dati>/reports_approved/`; il comando `python -m pipeline.report` lanciato a mano invece non lo fa.
 
 Se il giorno previsto la macchina è spenta, il lavoro parte alla riaccensione, finché dura il periodo: il mese per `paese`, l'anno per i lavori annuali. I periodi già chiusi non si recuperano. Lo stesso periodo non si pianifica due volte, qualunque sia stato l'esito.
 
-Gli stati sono `in coda`, `in corso`, `ok`, `parziale`, `errore` e `annullato`, con un messaggio e il risultato. `parziale` indica per esempio un paese saltato o dati aggiornati senza la bozza del report. Si riprova solo dopo un `errore`: fino a 3 tentativi, con 1 ora e poi 6 ore di attesa. Un lavoro interrotto da un arresto torna in coda al riavvio, e l'interruzione conta fra i tentativi.
+Gli stati sono `in coda`, `in corso`, `ok`, `parziale`, `errore` e `annullato`, con un messaggio e il risultato. `parziale` indica per esempio un paese saltato o dati aggiornati senza la bozza del report. Si riprova solo dopo un `errore`: fino a 5 tentativi, con 1, 6, 24 e 48 ore di attesa. Con un arresto ordinato il lavoro in corso torna in coda e il tentativo non conta; conta solo un'interruzione brusca.
+
+Sullo stesso paese gira una pipeline alla volta: il caricamento iniziale del sito, `make pipeline` e il worker si aspettano a vicenda.
 
 Con Compose avviato la coda si usa così:
 

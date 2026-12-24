@@ -476,3 +476,9 @@ def test_one_pipeline_at_a_time_per_country(db_url, files_only, monkeypatch, cap
             holder.lock_country("IT")
             holder.unlock_country("IT")
     assert "aspetto" not in capsys.readouterr().out
+
+
+def test_compose_empty_autoload_loads_nothing():
+    """DC_MONITOR_AUTOLOAD vuota significa «nessun caricamento»: con ':-' Compose la sostituirebbe con IT."""
+    compose = (Path(__file__).resolve().parent.parent / "compose.yaml").read_text(encoding="utf-8")
+    assert "${DC_MONITOR_AUTOLOAD-IT}" in compose

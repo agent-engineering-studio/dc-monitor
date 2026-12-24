@@ -196,7 +196,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 - Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
-- Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 3 attempts per job, waiting 1 and then 6 hours; yearly jobs from 1 October.
+- Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ## First result: the Italian total
@@ -327,7 +327,7 @@ Decision of 23 December 2026: the project is for personal use, so no instance pu
 
 With a PostGIS database the pipeline keeps every run instead of overwriting the files (issue #10). The connection string comes only from the environment, in the `DC_MONITOR_DATABASE_URL` variable; without it, everything works on files as before.
 
-    DC_MONITOR_DB_PASSWORD=... docker compose --profile db up -d db
+    DC_MONITOR_DB_PASSWORD=... docker compose up -d db
     export DC_MONITOR_DATABASE_URL=postgresql://postgres:...@127.0.0.1:5432/dcmonitor
     python -m pipeline.run --country IT --national-mw 609                  # writes to the database
     python -m pipeline.run --country IT --national-mw 609 --export-files   # and also sites_IT.geojson and summary_IT.json
@@ -364,11 +364,13 @@ The kinds of job (names as in the code):
 - `riferimenti`, every year from 1 October: checks whether `data_reference/regional_ci_IT.csv` (ISPRA factors) and the ENTSO-E means by zone cover the last full year, and says what to update. It changes nothing;
 - `entsoe`, every year from 1 October and only in personal mode: computes the means of the last full year and writes them as a proposal in `<data>/proposals/zonal_IT_<year>.json`. If a zone cannot be read, it proposes nothing.
 
-The worker never approves a report and never writes to `data_reference/`: a person checks the proposed means and takes them there, and the ISPRA factors are updated by hand, together with `REGIONAL_CI` in `pipeline/config.py`. Every `paese` job that gets as far as writing the draft replaces the report on the previous data, even if it had been approved: it must be read and approved again.
+The worker never approves a report and never writes to `data_reference/`: a person checks the proposed means and takes them there, and the ISPRA factors are updated by hand, together with `REGIONAL_CI` in `pipeline/config.py`. Every `paese` job that gets as far as writing the draft replaces the report on the previous data, which must be read and approved again. If it had been approved, the worker first keeps a copy in `<data>/reports_approved/`; the `python -m pipeline.report` command run by hand does not.
 
 If the machine is off on the planned day, the job starts when it is switched on again, as long as the period lasts: the month for `paese`, the year for the yearly jobs. Periods already closed are not recovered. The same period is not scheduled twice, whatever the outcome was.
 
-The states, as the code writes them, are `in coda` (queued), `in corso` (running), `ok`, `parziale` (partial), `errore` (error) and `annullato` (cancelled), with a message and the result. `parziale` means for example a skipped country, or updated data without the report draft. Only an `errore` is retried: up to 3 attempts, waiting 1 hour and then 6 hours. A job interrupted by a stop goes back to the queue on restart, and the interruption counts as an attempt.
+The states, as the code writes them, are `in coda` (queued), `in corso` (running), `ok`, `parziale` (partial), `errore` (error) and `annullato` (cancelled), with a message and the result. `parziale` means for example a skipped country, or updated data without the report draft. Only an `errore` is retried: up to 5 attempts, waiting 1, 6, 24 and 48 hours. On an orderly stop the running job goes back to the queue and the attempt does not count; only an abrupt interruption counts.
+
+Only one pipeline at a time runs on a country: the site's first load, `make pipeline` and the worker wait for each other.
 
 With Compose running, the queue is used like this:
 

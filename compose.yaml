@@ -41,7 +41,7 @@ services:
     container_name: dc-monitor-web
     environment:
       <<: *app-env
-      DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD:-IT}
+      DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD-IT}
       DC_MONITOR_API_DOCS: ${DC_MONITOR_API_DOCS:-0}
       DC_MONITOR_RATE_LIMIT: ${DC_MONITOR_RATE_LIMIT:-300}
       FORWARDED_ALLOW_IPS: "*"           # fidato perché la porta diretta ascolta solo su 127.0.0.1 (WEB_BIND)
