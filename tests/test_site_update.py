@@ -449,3 +449,8 @@ def test_make_targets_pass_options_and_data_root(tmp_path):
     assert make("site-prepare", "ACCEPT=1", "COUNTRY=FR") == f"{base} prepare --country FR --accept-changes | /disco/prova"
     assert make("site-prepare", "ACCEPT=0") == f"{base} prepare --country IT | /disco/prova"
     assert make("site-pr", "NOTE=n.md", "DRY=1") == f"{base} open-pr --country IT --note-file n.md --dry-run | /disco/prova"
+
+
+def test_a_pull_request_from_a_fork_does_not_block_updates():
+    prs = [{"headRefName": "dati/IT-2026-12-01", "url": "u", "isCrossRepository": True}]
+    assert su.data_prs(prs, "IT") == []

@@ -80,7 +80,8 @@ def same_or_later_month(generated_at: str, now: datetime) -> bool:
 
 def data_prs(prs: list, country: str) -> list:
     """Le pull request aperte di soli dati per il paese."""
-    return [p for p in prs if str(p.get("headRefName", "")).startswith(f"{BRANCH_PREFIX}{country}-")]
+    return [p for p in prs if not p.get("isCrossRepository")       # un fork non deve poter bloccare gli aggiornamenti
+            and str(p.get("headRefName", "")).startswith(f"{BRANCH_PREFIX}{country}-")]
 
 
 def decide_due(generated_at: str | None, prs: list, country: str, now: datetime) -> tuple[bool, str]:
@@ -306,7 +307,7 @@ def published_files(sha: str) -> dict:
 
 
 def open_prs() -> list:
-    out = checked(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json", "number,headRefName,url"])
+    out = checked(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json", "number,headRefName,url,isCrossRepository"])
     return json.loads(out)
 
 

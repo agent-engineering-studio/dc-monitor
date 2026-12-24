@@ -23,6 +23,8 @@
 #   make site-status  lavori del worker e data dei dati, es. make site-status WAIT=540
 #   make site-prepare prepara l'istantanea e mostra le differenze da origin/main (ACCEPT=1 se già lette)
 #   make site-pr    apre la pull request di soli dati (NOTE=file per una nota, DRY=1 per provare senza inviare)
+#   make site-weekly  il controllo settimanale con Claude; finisce subito se non c'è nulla da aggiornare
+#   make site-weekly-plist  stampa l'attività pianificata per macOS (lunedì alle 9)
 
 COMPOSE     ?= docker compose
 COUNTRY     ?= IT
@@ -76,7 +78,8 @@ endif
 
 .DEFAULT_GOAL := help
 .PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move \
-	mac-start mac-stop mac-status mac-env site-due site-status site-prepare site-pr
+	mac-start mac-stop mac-status mac-env site-due site-status site-prepare site-pr site-weekly \
+	site-weekly-plist
 
 help:
 	@sed -n 's/^#   //p' $(MAKEFILE_LIST)
@@ -178,6 +181,12 @@ site-prepare:
 
 site-pr:
 	@$(SITE_UPDATE) open-pr --country $(COUNTRY) $(if $(NOTE),--note-file "$(NOTE)") $(if $(filter 1,$(DRY)),--dry-run)
+
+site-weekly:
+	@scripts/weekly.sh run $(COUNTRY)
+
+site-weekly-plist:
+	@scripts/weekly.sh plist $(COUNTRY)
 
 # Controllo rapido che il sito risponda tramite il proxy e sulla porta diretta: pagina e salute dell'API.
 smoke:
