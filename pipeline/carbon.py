@@ -7,6 +7,7 @@ d'origine o autoproduzione del singolo operatore.
 from __future__ import annotations
 
 import csv
+import os
 from pathlib import Path
 
 import pycountry
@@ -30,6 +31,27 @@ def ensure_dataset(cache_dir: Path) -> Path:
         r = requests.get(OWID_URL, timeout=120)
         r.raise_for_status()
         path.write_bytes(r.content)
+    return path
+
+
+def refresh_dataset(cache_dir: Path, get=requests.get) -> Path:
+    """Riscarica il dataset (issue #89). Il file nuovo si scrive accanto e sostituisce il vecchio solo se ha le
+    colonne attese e almeno un valore: se qualcosa fallisce resta quello di prima."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    path = cache_dir / "owid-energy-data.csv"
+    new = path.with_name(path.name + ".nuovo")
+    try:
+        r = get(OWID_URL, timeout=120)
+        r.raise_for_status()
+        new.write_bytes(r.content)
+        with new.open(newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            missing = {"iso_code", "year", COLUMN} - set(reader.fieldnames or [])
+            if missing or not any(row.get(COLUMN) for row in reader):
+                raise ValueError(f"dataset scaricato senza i dati attesi ({', '.join(sorted(missing)) or COLUMN}): resta il precedente")
+        os.replace(new, path)
+    finally:
+        new.unlink(missing_ok=True)
     return path
 
 

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -24,6 +25,7 @@ from .config import (
     DECLARED,
     NO2_LAYER,
     ONSITE_MAX_DISTANCE_M,
+    REGIONAL_CI,
     RENEWABLE_SOURCES,
     SOURCES,
     ZONAL,
@@ -79,11 +81,19 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     own_db = db is None and store.dsn_from_env() is not None
     if own_db:
         db = store.Store(store.dsn_from_env())
+    locked = None
     try:
+        if db is not None:
+            # web al primo avvio, comando a mano e worker: sullo stesso paese uno alla volta (issue #89)
+            db.lock_country(country.upper())
+            locked = country.upper()
         return _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules,
                     verification_bundle,
                     osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files, no2_layer)
     finally:
+        if locked:
+            with contextlib.suppress(Exception):      # a connessione caduta il blocco è già libero
+                db.unlock_country(locked)
         if own_db:
             db.close()
 
@@ -145,7 +155,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     regional_ci = {"performed": bool(site_ci), "sites": len(site_ci), "outside_regions": len(site_regions) - len(site_ci),
                    "method": "nazionale Ember × fattore ISPRA della regione / fattore ISPRA nazionale",
                    "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",
-                   "reference_year": 2024, "ratios": ratios} if ratios else {"performed": False}
+                   "reference_year": REGIONAL_CI["year"], "ratios": ratios} if ratios else {"performed": False}
 
     # Potenze dichiarate (issue #5): solo i dati idonei sostituiscono la stima, gli altri restano con il motivo.
     rows = declared.parse(declared_file.read_text(encoding="utf-8")) if declared_file and declared_file.is_file() else []

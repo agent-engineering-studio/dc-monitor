@@ -197,6 +197,8 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 - Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.
 - Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
+- Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
+- Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ## First result: the Italian total
 
@@ -326,7 +328,7 @@ Decision of 23 December 2026: the project is for personal use, so no instance pu
 
 With a PostGIS database the pipeline keeps every run instead of overwriting the files (issue #10). The connection string comes only from the environment, in the `DC_MONITOR_DATABASE_URL` variable; without it, everything works on files as before.
 
-    DC_MONITOR_DB_PASSWORD=... docker compose --profile db up -d db
+    DC_MONITOR_DB_PASSWORD=... docker compose up -d db
     export DC_MONITOR_DATABASE_URL=postgresql://postgres:...@127.0.0.1:5432/dcmonitor
     python -m pipeline.run --country IT --national-mw 609                  # writes to the database
     python -m pipeline.run --country IT --national-mw 609 --export-files   # and also sites_IT.geojson and summary_IT.json
@@ -346,13 +348,46 @@ The access layer is `pipeline/store.py`, with `asyncpg`, no ORM and always param
 - `/api/sites/{id}/history`: a site's estimate with range, reliability and check status at every run;
 - `/api/sites?bbox=west,south,east,north`: the sites of each country's latest run inside a box, for the world map. It works without a database too, reading the files.
 
-The scheduled run is `python -m pipeline.scheduler --countries IT,FR`: one round a month, on the first day at 3 UTC (`SCHEDULE` in `pipeline/config.py`), with the outcome in the `run_log` table and in `data/run_log.jsonl`. With `--once` it does a single round, for example from cron. In Docker Compose it is the `scheduler` service of the `db` profile.
-
 The map shows the change since the previous run, taken from the database or from the previous sites file: a panel row counts new sites, check status changes and sites gone from OSM; changed sites have a blue ring; a list filter isolates them and the card says what changed. On the first run no site is "new".
 
 The archive tests run against a PostGIS started in a container, never against a remote service: they start only with `DC_MONITOR_TEST_DATABASE_URL`, create a database with a random name and drop it at the end. In continuous integration PostGIS is a service of the test job. Locally, on a Mac with an ARM processor, the official `postgis/postgis` image must be started with `--platform linux/amd64`.
 
 The issue asked to wait for the model to stabilise on real data, including the Copernicus acceptance test of issue #3, which is not done yet: the schema may need to change with a new migration.
+
+## Worker and job queue (issue #89)
+
+With the database, rounds are scheduled and run by `pipeline/worker.py`: in Docker Compose it is the `worker` service, which replaces `scheduler`. Jobs are kept in a queue in PostGIS (table `job`, migration `004_job`) and one runs at a time: a PostgreSQL advisory lock stops a second worker from working on the same database.
+
+The kinds of job (names as in the code):
+
+- `paese`, every month from day 1 at 3 UTC, one for each country in `SCHEDULE_COUNTRIES`: OpenStreetMap, Copernicus check (by credentials or package, as above), NO2 images (only with credentials), analysis and report draft. The outcome also goes into the `run_log` table and into `run_log.jsonl`, in the data folder;
+- `ember`, every year from 1 October: downloads the carbon intensity dataset again; if the new file lacks the expected data, the previous one stays;
+- `riferimenti`, every year from 1 October: checks whether `data_reference/regional_ci_IT.csv` (ISPRA factors) and the ENTSO-E means by zone cover the last full year, and says what to update. It changes nothing;
+- `entsoe`, every year from 1 October and only in personal mode: computes the means of the last full year and writes them as a proposal in `<data>/proposals/zonal_IT_<year>.json`. If a zone cannot be read, it proposes nothing.
+
+The worker never approves a report and never writes to `data_reference/`: a person checks the proposed means and takes them there, and the ISPRA factors are updated by hand, together with `REGIONAL_CI` in `pipeline/config.py`. Every `paese` job that gets as far as writing the draft replaces the report on the previous data, which must be read and approved again. If it had been approved, the worker first keeps a copy in `<data>/reports_approved/`; the `python -m pipeline.report` command run by hand does not.
+
+If the machine is off on the planned day, the job starts when it is switched on again, as long as the period lasts: the month for `paese`, the year for the yearly jobs. Periods already closed are not recovered. The same period is not scheduled twice, whatever the outcome was.
+
+The states, as the code writes them, are `in coda` (queued), `in corso` (running), `ok`, `parziale` (partial), `errore` (error) and `annullato` (cancelled), with a message and the result. `parziale` means for example a skipped country, or updated data without the report draft. Only an `errore` is retried: up to 5 attempts, waiting 1, 6, 24 and 48 hours. On an orderly stop the running job goes back to the queue and the attempt does not count; only an abrupt interruption counts.
+
+Only one pipeline at a time runs on a country: the site's first load, `make pipeline` and the worker wait for each other.
+
+With Compose running, the queue is used like this:
+
+    make jobs                              # the latest jobs
+    make job KIND=paese COUNTRY=IT         # queues a job (KIND: paese, ember, riferimenti, entsoe)
+
+With `DC_MONITOR_DATABASE_URL` set, the module is used directly:
+
+    python -m pipeline.jobs add --kind paese --country IT
+    python -m pipeline.jobs list
+    python -m pipeline.jobs show 12        # detail, with message and result
+    python -m pipeline.jobs cancel 12      # only while still queued
+
+The queue works without any language model, and the report draft written by the worker uses only the fixed texts. With `ANTHROPIC_API_KEY` set, however, the pipeline can still call a model to match names in the coverage step (`pipeline/run.py`), until issue #91.
+
+Without a database there is still `python -m pipeline.scheduler --countries IT,FR`: one round a month, on the first day at 3 UTC (`SCHEDULE` in `pipeline/config.py`), with the outcome in `data/run_log.jsonl`. With `--once` it does a single round, for example from cron.
 
 ## Country report
 
@@ -385,7 +420,7 @@ Anyone who finds an error reports it with the form `.github/ISSUE_TEMPLATE/segna
 
 The rule is that the model proposes and a person approves. A language model can produce a plausible and wrong number, so it decides nothing: the estimation engine in `pipeline/estimate.py` stays deterministic and no value produced by a model enters it without a cited source and a person's approval.
 
-The common base is in `pipeline/ai.py` and serves the issues that read sources and write texts (#20, #21, #23). The power proposals command uses it (see "Proposals read by a model"); the estimation pipeline does not.
+The common base is in `pipeline/ai.py` and serves the issues that read sources and write texts (#20, #21, #23). The power proposals command uses it (see "Proposals read by a model"). The estimate does not use it; with the key set, the pipeline can call it to match names in the coverage step.
 
 - Provider and model are in `AI` in `pipeline/config.py`: Claude through the Anthropic API, model `claude-opus-5-5`, with a cap of 50 requests per run. If the main model declines a request, the service retries it on a fallback model within the same call (the `fallbacks` parameter); the model that actually answered is recorded in the provenance.
 - The key is read from `ANTHROPIC_API_KEY` in the environment and must never be written in tracked files. Without a key the assisted steps are skipped with a message and the pipeline produces the same files: a test compares the sites file with and without a key.
@@ -403,7 +438,7 @@ Tests use no network: a fake client returns responses in `tests/fixtures/ai_*.js
 The simplest way is with containers. Docker is required; the full procedure for a server is in "Deployment".
 
     cp .env.example .env    # choose at least DC_MONITOR_DB_PASSWORD
-    make run        # application, PostGIS, HTTPS proxy and scheduling; the site answers on https://localhost and on http://127.0.0.1:8000
+    make run        # application, PostGIS, HTTPS proxy and worker; the site answers on https://localhost and on http://127.0.0.1:8000
     make test       # tests in a container without network, without .env or database
     make pipeline COUNTRY=IT NATIONAL_MW=609     # regenerates the data of a country
     make down       # stops everything; data stay in the volumes
@@ -506,11 +541,11 @@ Not yet tried on a real Geofabrik extract: the commands are checked on the synth
 
 ## Deployment
 
-The package for a server is in `compose.yaml` (issue #13): application, PostGIS, Caddy proxy with automatic certificate and compression, monthly pipeline run. All configuration comes from environment variables; `.env.example` lists the names without real values, and `.env` must never go into the repository or the images.
+The package for a server is in `compose.yaml` (issue #13): application, PostGIS, Caddy proxy with automatic certificate and compression, a worker that runs the scheduled jobs. All configuration comes from environment variables; `.env.example` lists the names without real values, and `.env` must never go into the repository or the images.
 
 - The application image starts from `python:3.13-slim`, contains only the runtime dependencies (`requirements.txt`; the test ones are in `requirements-dev.txt` and in the `test` target), runs as user `app` and has a health check on `/api/health`.
-- No container runs as administrator: the application and the scheduler as `app`, PostGIS as `postgres`, Caddy as an unprivileged user on 8080 and 8443, published on the host's 80 and 443.
-- Every container has a fixed, unique name: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-scheduler`, plus `dc-monitor-test` and `dc-monitor-pipeline` for the tools. These are the names to use with `docker logs` or `docker exec`. Two copies of the project on the same machine must therefore be started one at a time. Runs with `docker compose run` (for example `make pipeline`) get a name of their own each time.
+- No container runs as administrator: the application and the worker as `app`, PostGIS as `postgres`, Caddy as an unprivileged user on 8080 and 8443, published on the host's 80 and 443.
+- Every container has a fixed, unique name: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-worker`, plus `dc-monitor-test` and `dc-monitor-pipeline` for the tools. These are the names to use with `docker logs` or `docker exec`. Two copies of the project on the same machine must therefore be started one at a time. Runs with `docker compose run` (for example `make pipeline`) get a name of their own each time.
 - The map and the API also answer directly, without proxy or HTTPS, on `http://127.0.0.1:8000`. The port is changed with `WEB_PORT`. It stays bound to 127.0.0.1 (`WEB_BIND`): the API trusts the `X-Forwarded-For` header for the rate limit, and a port open to the network would let anyone get around it. From outside, traffic goes through the proxy.
 - The database has no published ports: only the services of Compose's internal network reach it. The official `postgis/postgis` image exists only for amd64; on ARM processors it runs under emulation.
 - `/api/health` reports the date of the latest run and the number of countries; it answers 503 if the database cannot be reached.
@@ -530,7 +565,9 @@ With a public name pointing at the server, Caddy obtains the certificate from Le
 Update:
 
     git pull
-    docker compose up -d --build
+    docker compose up -d --build --remove-orphans     # or make run
+
+Coming from a version with the `scheduler` service, `--remove-orphans` (included in `make run`) is needed: without it the old container stays on. On the first start of the worker, the current month's jobs and the yearly ones already due start at once.
 
 Schema migrations apply by themselves when the API starts.
 
@@ -539,7 +576,7 @@ Database backup and restore:
     make backup                                        # backup/dcmonitor-YYYYMMDD-HHMM.dump (pg_dump, custom format)
     make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump
 
-The restore stops the application and the scheduler, replaces the content with `pg_restore --clean` and restarts them. The `backup/` folder is excluded from the repository: copies must be taken off the server. The files in `data/` (analysis, candidates, reports) are saved by copying the folder.
+The restore stops the application and the worker, replaces the content with `pg_restore --clean` and restarts them. The `backup/` folder is excluded from the repository: copies must be taken off the server. The files in `data/` (analysis, candidates, reports) are saved by copying the folder.
 
 **Data on an external disk (issue #88).** `DATA_ROOT` names a root shared between projects; this project's data are in `$DATA_ROOT/dc-monitor`: OSM extracts (`osm/`), caches and the Copernicus register (`cache/`), the background (`tiles/`), NO2 images (`no2/`), results and database copies (`backup/`). Without `DATA_ROOT` everything stays in `data/`, and copies in `backup/`. PostGIS always stays in the `dbdata` Docker volume. For first use, with the disk connected, write the absolute path in `.env` (`~` is not expanded) and then:
 
@@ -553,7 +590,7 @@ The restore stops the application and the scheduler, replaces the content with `
 - Python commands run by hand do not read `.env`: `DATA_ROOT` must be exported. `DC_MONITOR_DATA`, if set, names the folder directly and takes precedence.
 - On Linux the folder must be writable by user 1000; with Docker Desktop the path must be among the shared ones.
 
-Logs: `make logs` for all services, `docker compose logs -f web` for the API, `docker compose logs -f scheduler` for scheduling. The outcome of each monthly run is also in the `run_log` table and in `data/run_log.jsonl`.
+Logs: `make logs` for all services, `docker compose logs -f web` for the API, `docker compose logs -f worker` for the worker. State and outcome of the jobs are read with `make jobs`; the outcome of each monthly run is also in the `run_log` table and in `data/run_log.jsonl`.
 
 Tried on 16 December 2026 on a clean copy of the repository, with only `.env`:
 

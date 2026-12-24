@@ -1,4 +1,4 @@
-# dc-monitor in esercizio (issue #13): applicazione, PostGIS, proxy con HTTPS ed esecuzione pianificata.
+# dc-monitor in esercizio (issue #13): applicazione, PostGIS, proxy con HTTPS e worker.
 #
 #   cp .env.example .env     # e scegliere almeno DC_MONITOR_DB_PASSWORD
 #   docker compose up -d
@@ -41,7 +41,7 @@ services:
     container_name: dc-monitor-web
     environment:
       <<: *app-env
-      DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD:-IT}
+      DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD-IT}
       DC_MONITOR_API_DOCS: ${DC_MONITOR_API_DOCS:-0}
       DC_MONITOR_RATE_LIMIT: ${DC_MONITOR_RATE_LIMIT:-300}
       FORWARDED_ALLOW_IPS: "*"           # fidato perché la porta diretta ascolta solo su 127.0.0.1 (WEB_BIND)
@@ -88,16 +88,21 @@ services:
     depends_on: [web]
     restart: unless-stopped
 
-  # Esecuzione mensile della pipeline con registro dell'esito (issue #10).
-  scheduler:
+  # Worker (issue #89): pianifica ed esegue i lavori della coda in PostGIS, con registro dell'esito (issue #10).
+  worker:
     <<: *app
-    container_name: dc-monitor-scheduler
-    entrypoint: ["python", "-m", "pipeline.scheduler"]
+    container_name: dc-monitor-worker
+    entrypoint: ["python", "-m", "pipeline.worker"]
     command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
+    # Allo stop il lavoro in corso si interrompe subito e torna in coda: basta il tempo di chiudere.
+    stop_grace_period: 30s
     healthcheck:
       disable: true
     depends_on:
       db:
+        condition: service_healthy
+      # al primo avvio il caricamento veloce del web prende per primo il blocco del paese
+      web:
         condition: service_healthy
 
   # Strumenti: test (senza rete) e pipeline a mano. Si avviano con --profile tools.

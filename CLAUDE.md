@@ -18,7 +18,9 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/coverage.py` e `data_reference/known_sites.csv`: copertura di OSM rispetto ai data center noti da fonti con licenza compatibile; i candidati non entrano nella stima.
 - `pipeline/report.py` e `web/report.html`: report per paese con numeri dal calcolo, commento assistito controllato, bozza fino all'approvazione di una persona.
 - `pipeline/run_all.py` e `pipeline/national.py`: esecuzione su più paesi con ripresa, riepilogo mondiale, totali nazionali con fonte in `data_reference/national_it_mw.csv`.
-- `pipeline/store.py`, `db/migrations/` e `pipeline/scheduler.py`: archivio PostGIS con storico (asyncpg, senza ORM), esecuzione mensile; la connessione arriva solo da `DC_MONITOR_DATABASE_URL`.
+- `pipeline/store.py` e `db/migrations/`: archivio PostGIS con storico (asyncpg, senza ORM); la connessione arriva solo da `DC_MONITOR_DATABASE_URL`.
+- `pipeline/jobs.py` e `pipeline/worker.py`: coda dei lavori in PostGIS ed esecuzione, un solo worker (issue #89): ogni mese un lavoro per paese con bozza del report, ogni anno Ember, controllo dei file di riferimento e, in modalità personale, medie ENTSO-E come proposta; non approva report e non scrive in `data_reference/`.
+- `pipeline/scheduler.py`: esecuzione mensile senza base di dati, e il singolo giro che il worker riusa.
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione, con i tetti dichiarati e la potenza non attribuita (`allocate`).
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
 - `pipeline/calibration.py`, `scripts/calibrate_rules.py` e `data_reference/calibration_sites.csv`: taratura delle soglie su siti dalla storia nota e controlli negativi (issue #4); le date di esercizio documentate entrano nel confronto NO2.
@@ -45,6 +47,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
     python -m pipeline.run --country IT --national-mw 609
     python -m pipeline.run_all --countries IT,FR,DE --osm-dir estratti/
     uvicorn api.main:app --reload
+    python -m pipeline.jobs list    # coda del worker, richiede DC_MONITOR_DATABASE_URL
 
 I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS in contenitore. La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente, oppure un pacchetto dei risultati (`DC_MONITOR_VERIFICATION_URL` o `--verification-bundle`). I passi assistiti da un modello richiedono `ANTHROPIC_API_KEY`; senza, si saltano. Non scrivere mai credenziali in file tracciati.
 
