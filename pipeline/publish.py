@@ -120,6 +120,14 @@ def change_errors(old: dict | None, new: dict, cfg: dict = PUBLISH) -> list[str]
     return out
 
 
+def osm_age_error(old: dict, new: dict) -> str | None:
+    """Un'esecuzione recente può aver letto una copia di OSM più vecchia di quella già pubblicata: non è un aggiornamento."""
+    a, b = old.get("osm_timestamp"), new.get("osm_timestamp")
+    if a and b and datetime.fromisoformat(b[:10]) < datetime.fromisoformat(a[:10]):
+        return f"i dati OpenStreetMap sono del {b[:10]}, più vecchi di quelli pubblicati ({a[:10]})"
+    return None
+
+
 def secret_errors(files: dict[str, bytes], env: dict) -> list[str]:
     """Nome del segreto e del file, mai il valore."""
     values = {k: env[k].strip().encode() for k in SECRET_ENV if len(env.get(k, "").strip()) >= 8}
@@ -231,6 +239,8 @@ def publish(country: str, src: Path, dest: Path, accept_changes: bool = False, e
     old = _json(dest / f"summary_{country}.json")
     if old and datetime.fromisoformat(old["generated_at"]) > datetime.fromisoformat(summary["generated_at"]):
         errs.append(f"i dati ({summary['generated_at']}) sono più vecchi di quelli pubblicati ({old['generated_at']})")
+    if old and (e := osm_age_error(old, summary)):
+        errs.append(e)
     if errs:
         raise SystemExit("Istantanea non scritta:\n- " + "\n- ".join(errs[:20]))
     changes = change_errors(old, summary)

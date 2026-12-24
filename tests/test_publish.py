@@ -143,6 +143,18 @@ def test_older_data_never_replace_newer(data, tmp_path):
         pub.publish("IT", data, dest, accept_changes=True, env={})
 
 
+def test_older_osm_data_never_replace_newer(data, tmp_path):
+    """Un'esecuzione più recente può aver letto una copia di OSM più vecchia: accettare le differenze non basta."""
+    dest = tmp_path / "pub"
+    edit(data / "summary_IT.json", lambda d: d.update(osm_timestamp="2026-12-23T18:55:20Z"))
+    pub.publish("IT", data, dest, env={})
+    before = (dest / "summary_IT.json").read_bytes()
+    edit(data / "summary_IT.json", lambda d: d.update(osm_timestamp="2026-07-28T02:16:18Z"))
+    with pytest.raises(SystemExit, match="OpenStreetMap sono del 2026-07-28"):
+        pub.publish("IT", data, dest, accept_changes=True, env={})
+    assert (dest / "summary_IT.json").read_bytes() == before
+
+
 def test_history_grows_with_each_snapshot_and_reaches_the_static_map(data, tmp_path, monkeypatch):
     dest = tmp_path / "pub"
     pub.publish("IT", data, dest, env={})

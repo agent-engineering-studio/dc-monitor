@@ -77,7 +77,7 @@
   "links.report": "Report del paese",
   "full.title": "Questa è la versione dimostrativa",
   "full.updated": "Dati aggiornati al {date}.",
-  "full.text": "Mostra dati già calcolati. La versione completa si installa su un server o su un Mac ed esegue i calcoli: altri paesi, storico di ogni esecuzione, intensità oraria della rete.",
+  "full.text": "Mostra dati già calcolati. La versione completa si installa su un server o su un Mac ed esegue i calcoli: altri paesi, storico di ogni esecuzione, intensità oraria della rete con un token ENTSO-E personale.",
   "full.run": "Installarla sul proprio computer",
   "full.runHref": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/README.md#come-si-esegue",
   "full.server": "Installarla su un server",

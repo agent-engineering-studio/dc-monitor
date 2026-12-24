@@ -330,6 +330,10 @@ PUBLISH = {
     "max_total_change": 0.15,      # variazione relativa del totale centrale delle emissioni
 }
 
+# Età massima, in giorni, dei dati di OpenStreetMap restituiti da un server Overpass: oltre, si passa al server
+# successivo. I server in ordine sono indietro di minuti; due giorni tollerano un ritardo, non una copia ferma da mesi.
+OVERPASS_MAX_AGE_DAYS = 2
+
 # Licenze di ciò che questo progetto pubblica. Il file dei siti deriva da OpenStreetMap: per la
 # clausola share-alike della ODbL va rilasciato sotto ODbL.
 DATA_LICENSE = {

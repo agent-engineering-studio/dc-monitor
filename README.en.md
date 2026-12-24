@@ -195,6 +195,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Declared value types that act as a ceiling on a site's estimate: project target, full build-out, authorised. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
+- Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.
 - Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
 
 ## First result: the Italian total
@@ -570,15 +571,15 @@ The project site is https://agentengineering.it/dc-monitor/ (issue #69). It has 
 - **Documentation**, built with Zensical (`zensical.toml`, dependency in `requirements-docs.txt`). The landing pages live in `docs/`, in Italian and English. The README, manifesto and data licence are not rewritten: `python -m scripts.build_pages docs` copies them into `build/docs` and points links to other repository files at GitHub.
 - **Read-only map**, under `/dc-monitor/mappa/`. It is the `web/` pages plus the API responses saved as files. `python -m scripts.build_pages map` asks the real API, in memory, for every response on the snapshot data: the figures are the pipeline's, with no second piece of code copying them. The static page carries `<meta name="dc-monitor-static">` and reads the files instead of the API (`web/api.js`). The Content-Security-Policy, which Pages cannot send as a header, sits in a `<meta>`.
 
-The map data is the snapshot in `pages/data/`: sites, summary, analysis and the Copernicus series behind the site card charts for Italy, with read dates in the summary. The results package is not published (decision of 23 December 2026, above): the script skips it even if it is in the folder. Without secrets the workflow calls neither Overpass nor Copernicus. To refresh it, run the pipeline with the check and then the command that prepares the snapshot:
+The map data is the snapshot in `pages/data/`: sites, summary, analysis, NO2 layer and the Copernicus series behind the site card charts for Italy, with read dates in the summary. The results package is not published (decision of 23 December 2026, above): the script skips it even if it is in the folder. To refresh it, run the pipeline with the check and the NO2 layer, then the command that prepares the snapshot:
 
-    python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to YYYY-MM-01
+    python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to YYYY-MM-01 --no2-layer
     python -m pipeline.publish --country IT --from /tmp/dc --to pages/data
 
 **Exit check (issue #85).** `pipeline/publish.py` is the only passage between whoever computes the data and the site. It copies only from a closed list: sites, summary, analysis, chart series, candidates, the NO2 layer with the images its index cites, and the report approved in both languages. Everything else stays out, including `data/personal/` and the check results package. If a check fails it writes nothing:
 
 - every site and every total has its ordered range, and every site its reliability label;
-- summary, analysis and sites come from the same run, and are not older than the published data;
+- summary, analysis and sites come from the same run, and are not older than the published data, including the date of the OpenStreetMap data;
 - no file contains the value of a secret present in the environment;
 - compared with the published snapshot, sites do not change by more than 10% or the total by more than 15%, and neither the check nor the NO2 layer disappears. Otherwise a person reads the differences and repeats the command with `--accept-changes`. The thresholds are in `PUBLISH` in `pipeline/config.py`.
 
@@ -586,9 +587,9 @@ The command also writes `manifest_IT.json`, with the data date, the code version
 
 The background is an extract of Italy up to zoom 10 (about 116 MB), cut from the `make tiles` file with `pmtiles extract --maxzoom=10` and published as an asset of the `basemap-20261212-z10` release. The 585 MB file does not fit on Pages. Beyond zoom 10 the map enlarges the same tiles, with less detail.
 
-**Data computed by the workflow.** If the repository has the `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET` secrets (Settings → Secrets and variables → Actions), the workflow does not use the snapshot: it runs the pipeline for Italy, with OpenStreetMap read live, the Copernicus check from July 2018 to the current month and the NO2 layer for the last twelve months. It does so on every push to `main` and on the 2nd of each month at 04:00 UTC. The observation register and the NO2 images stay in the Actions cache, so a run only asks for new months: about 130 processing units for the check and 37 for the NO2 layer the first time, then a few units a month, against a free quota of 10,000. Pull requests do not receive secrets and always use the snapshot. If the pipeline fails, for example because Overpass does not answer, the site is built from the snapshot. Either way the results package is not published (#72): the site carries the outcomes, the chart series and the NO2 images, with the attribution "Contains modified Copernicus Sentinel data".
+**No computation in the workflow (issue #86).** The workflow builds the site from the snapshot only: it calls neither Copernicus nor OpenStreetMap, has no secrets and no scheduled run. Before building it checks the snapshot with `--check` and stops if it is not in order: the previous site stays online. The data are updated when a person merges a pull request with a new snapshot. The results package is not published (#72): the site carries the outcomes, the chart series and the NO2 images, with the attribution "Contains modified Copernicus Sentinel data".
 
-Built from the snapshot, the static version has the history of publications, which the card draws from two entries on. It does not have it when the workflow computes the data, until issue #86 makes it always start from the snapshot. The report appears only if a person has approved it, linked from the map footer. A box, in the static version only (issue #87), gives the data date and points to the instructions for installing the full version. The page treats whatever is missing as absent.
+The static version has the history of publications, which the card draws from two entries on. The report appears only if a person has approved it, linked from the map footer. A box, in the static version only (issue #87), gives the data date and points to the instructions for installing the full version. The page treats whatever is missing as absent.
 
 ## State of the checks
 
@@ -749,7 +750,7 @@ Power density varies by an order of magnitude between a colocation hall and an A
 
 The grid factor is a national annual average. It does not distinguish market zones, hours of the day, or who buys renewable energy.
 
-Public Overpass instances are meant for light use. Recurring worldwide coverage needs its own instance or an extract processed with osmium and read with `--osm-geojson`.
+Public Overpass instances are meant for light use. A reply with OpenStreetMap data more than 2 days old (`OVERPASS_MAX_AGE_DAYS`) is refused and the next server is tried; if the date is missing it is accepted with a warning: on 24 December 2026 a fallback server returned a copy frozen at 28 July. Recurring worldwide coverage needs its own instance or an extract processed with osmium and read with `--osm-geojson`.
 
 The tile servers of openstreetmap.org are not suited to a site with traffic: in production the map uses self-hosted vector tiles (see "Map background").
 
