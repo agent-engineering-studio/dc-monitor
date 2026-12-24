@@ -48,9 +48,9 @@ La mappa risponde su https://localhost e su http://127.0.0.1:8000. Sui Mac con p
 I passi sono gli stessi. In più:
 
 1. In `.env` scrivi in `DC_MONITOR_DOMAIN` il nome pubblico del server. Il certificato HTTPS viene richiesto da solo.
-2. Dopo `make run`, controlla che il sito risponda:
+2. Dopo `make run`, controlla che il sito risponda, con il nome del tuo server:
 
-        make smoke
+        curl -f https://nome-del-server/api/health
 
 Su Linux la cartella dei dati e `pages/data/` devono essere scrivibili dall'utente 1000.
 
@@ -239,6 +239,13 @@ L'istantanea è l'insieme dei file da cui si costruisce il sito pubblico. Sta in
 
 Il sito si aggiorna quando una persona unisce la pull request.
 
+I controlli confrontano i nuovi dati con quelli che sono nella cartella in quel momento. Prima di preparare un'altra istantanea registra la precedente, oppure scartala:
+
+    git restore pages/data
+    git clean -f pages/data
+
+Altrimenti molte differenze piccole si sommano senza superare mai la soglia.
+
 Il report entra nell'istantanea solo se è approvato. Altrimenti resta fuori, e un report pubblicato in precedenza viene tolto dalla cartella. Per approvare, dopo averlo letto:
 
     docker compose exec worker python -m pipeline.report --country IT --approve "Nome"
@@ -276,7 +283,7 @@ Quando Claude usa uno strumento, la risposta arriva al fornitore del modello, in
     La risposta 503 indica che la base di dati non risponde. Controlla anche l'indirizzo: deve essere `127.0.0.1`, `localhost` o `[::1]`.
 
 - **La pagina resta senza dati.** Il caricamento iniziale parte solo all'avvio. Guarda `docker compose logs -f web` e accoda un lavoro. Se Overpass rifiuta le richieste, c'è la [via dell'estratto OSM](readme.md#ingresso-da-estratto-osm-con-osmium).
-- **Un lavoro è in `errore`.** Il worker riprova da solo, fino a 5 tentativi. Il messaggio si legge con `make jobs`.
+- **Un lavoro è in `errore`.** I tentativi, 5 al massimo, sono finiti: il worker non riprova più. Leggi il messaggio intero con `docker compose exec worker python -m pipeline.jobs show NUMERO`, poi accoda un nuovo lavoro. Finché un lavoro è `in coda`, il worker lo riprova da solo.
 - **Un lavoro è `parziale`.** Per esempio il paese è stato saltato, o la bozza del report non è stata scritta. Il messaggio dice perché.
 - **Nel riepilogo mancano le ripartizioni.** L'analisi è di un'altra esecuzione. Avvia un nuovo calcolo del paese.
 - **Due copie del progetto sulla stessa macchina.** I contenitori hanno nomi fissi: avviane una alla volta.

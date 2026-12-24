@@ -141,7 +141,7 @@ class FakeBase:
 
     async def site_history(self, conn, osm_id):
         self.queries += 1
-        return [{"run": r[0], "tco2_y": f["properties"]["tco2_y"], "confidence": f["properties"]["confidence"]}
+        return [{"run": r[0], "it_mw": 7, "tco2_y": f["properties"]["tco2_y"], "confidence": f["properties"]["confidence"]}
                 for r in self.runs for f in r[3] if f["properties"]["id"] == osm_id]
 
     async def country_history(self, conn, country):
@@ -240,7 +240,7 @@ def test_reading_tools(base, dirs):
     base.add("IT", "2026-12-01T03:00:00+00:00", [site("w1", 10, name="Uno", signals=("aria",)), site("w3", 40)])
     server = server_for(base, dirs)
     (dirs[0] / "observations_IT.json").write_text(json.dumps(
-        {"period": {"from": "a"}, "last_month": "2026-11", "sites": {"w1": {"ndvi": [1]}}}))
+        {"period": {"from": "a"}, "last_month": "2026-11", "sites": {"w0": {"ndvi": [0]}, "w1": {"ndvi": [1]}}}))
     r = calls(server, ("list_countries", {}), ("get_summary", {"country": "it"}), ("list_sites", {"country": "IT", "limit": 1}),
               ("get_site", {"osm_id": "w1", "series": True}), ("get_site", {"osm_id": "w2"}), ("get_history", {"country": "IT"}),
               ("get_criticality", {"country": "IT"}), ("compare_runs", {"country": "IT"}))
@@ -253,6 +253,7 @@ def test_reading_tools(base, dirs):
     assert summary["run_id"] == 2 and "analysis_omitted" in summary and "sensitivity" not in summary
     assert listed["total"] == 2 and [s["id"] for s in listed["sites"]] == ["w3"]
     assert one["present"] and one["site"]["lat"] == 45.4 and len(one["history"]) == 2 and one["series"]["ndvi"] == [1]
+    assert "it_mw" not in one["history"][0]                                 # niente numeri senza forbice
     assert not gone["present"] and gone["name"] == "Due" and len(gone["history"]) == 1 and "site" not in gone
     assert history["total"] == 2 and [x["run"] for x in history["runs"]] == [1, 2]
     assert critical["total"] == 1 and critical["sites"][0]["signals"] == ["aria"]
@@ -295,7 +296,8 @@ def test_compare_refuses_runs_of_another_country(base, dirs):
               ("compare_runs", {"country": "IT", "run_b": it2}), ("get_summary", {"country": "DE"}),
               ("get_site", {"osm_id": "w404"}))
     assert [error for error, _ in r] == [True, True, True, True, False, True, True]
-    assert "non esiste fra quelle di IT" in r[0][1] and "precedente" in r[3][1] and r[4][1]["before"]["run"]["id"] == 1
+    assert all("non esiste fra quelle di IT" in r[i][1] for i in (0, 1, 2))
+    assert "precedente" in r[3][1] and r[4][1]["before"]["run"]["id"] == 1
 
 
 def test_jobs(base, dirs):
@@ -482,6 +484,27 @@ def test_main_needs_the_database(monkeypatch):
     monkeypatch.delenv("DC_MONITOR_DATABASE_URL", raising=False)
     with pytest.raises(SystemExit, match="DC_MONITOR_DATABASE_URL"):
         mcp_server.main([])
+
+
+def test_main_keeps_the_protection_on_every_transport(monkeypatch):
+    monkeypatch.setenv("DC_MONITOR_DATABASE_URL", "postgresql://finta")
+    seen = []
+    monkeypatch.setattr(mcp_server.MCPServer, "run", lambda self, transport="stdio", **kw: seen.append((transport, kw)))
+    mcp_server.main([])
+    mcp_server.main(["--host", "0.0.0.0", "--port", "9000"])  # noqa: S104  (come in Compose)
+    mcp_server.main(["--stdio"])
+    assert seen[0] == ("streamable-http", {"host": "127.0.0.1", "port": 8765, **mcp_server.HTTP})
+    assert seen[1][1]["transport_security"] is mcp_server.SECURITY and seen[2] == ("stdio", {})
+    assert mcp_server.SECURITY.enable_dns_rebinding_protection and mcp_server.SECURITY.allowed_origins == []
+
+
+def test_the_last_two_runs_and_the_report_warning(base, dirs):
+    for month in ("10", "11", "12"):
+        base.add("IT", f"2026-{month}-01T03:00:00+00:00", [site("w1")])
+    r = calls(server_for(base, dirs), ("compare_runs", {"country": "IT"}), ("start_job", {"kind": "paese", "country": "IT"}),
+              ("start_job", {"kind": "ember"}))
+    assert [r[0][1][k]["run"]["id"] for k in ("before", "after")] == [2, 3]
+    assert "riapprovato" in r[1][1]["note"] and "riapprovato" not in r[2][1]["note"]
 
 
 # ---------- Compose ----------

@@ -48,9 +48,9 @@ The map answers on https://localhost and on http://127.0.0.1:8000. On Macs with 
 The steps are the same, plus these:
 
 1. In `.env` set `DC_MONITOR_DOMAIN` to the public name of the server. The HTTPS certificate is requested automatically.
-2. After `make run`, check that the site answers:
+2. After `make run`, check that the site answers, using the name of your server:
 
-        make smoke
+        curl -f https://server-name/api/health
 
 On Linux the data folder and `pages/data/` must be writable by user 1000.
 
@@ -241,6 +241,13 @@ The snapshot is the set of files the public site is built from. It lives in `pag
 
 The site is updated when a person merges the pull request.
 
+The checks compare the new data with what is in the folder at that moment. Before preparing another snapshot, commit the previous one or discard it:
+
+    git restore pages/data
+    git clean -f pages/data
+
+Otherwise many small differences can add up without ever crossing the threshold.
+
 The report enters the snapshot only if it is approved. Otherwise it stays out, and a previously published report is removed from the folder. To approve it, after reading it:
 
     docker compose exec worker python -m pipeline.report --country IT --approve "Name"
@@ -278,7 +285,7 @@ When Claude uses a tool, the answer goes to the model provider, together with wh
     A 503 answer means the database is not responding. Also check the address: it must be `127.0.0.1`, `localhost` or `[::1]`.
 
 - **The page stays without data.** The initial load runs only at start. Look at `docker compose logs -f web` and queue a job. If Overpass rejects the requests, there is the [OSM extract route](readme.md#input-from-an-osm-extract-with-osmium).
-- **A job is in `errore`.** The worker retries by itself, up to 5 attempts. Read the message with `make jobs`.
+- **A job is in `errore`.** The attempts, at most 5, are used up: the worker will not try again. Read the full message with `docker compose exec worker python -m pipeline.jobs show NUMBER`, then queue a new job. While a job is `in coda` (queued), the worker retries it by itself.
 - **A job is `parziale`.** For example the country was skipped, or the report draft was not written. The message says why.
 - **The summary has no breakdowns.** The analysis belongs to another run. Start a new calculation for the country.
 - **Two copies of the project on the same machine.** Containers have fixed names: start one at a time.

@@ -226,7 +226,6 @@ def guard(fn):
 
 def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factory=open_pool) -> MCPServer:
     state: dict = {}
-    publishing = asyncio.Lock()
 
     @contextlib.asynccontextmanager
     async def lifespan(_server):
@@ -307,7 +306,8 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
                     break
         present = rid == run_id and feature is not None
         out = {**envelope(run_id, s), "country": country, "id": osm_id, "present": present,
-               "history": history[-MCP["history_max"]:]}
+               # la potenza dello storico è il solo valore centrale: senza forbice non esce
+               "history": [{k: v for k, v in h.items() if k != "it_mw"} for h in history[-MCP["history_max"]:]]}
         if present:
             lon, lat = feature["geometry"]["coordinates"]
             out["site"] = {**feature["properties"], "lat": lat, "lon": lon}
@@ -344,6 +344,8 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
                 if run_b is None and ids:
                     run_b = ids[-1]
                 if run_a is None:
+                    if run_b is not None:
+                        await run_of(conn, run_b, country)          # inesistente o di un altro paese: lo si dice
                     position = ids.index(run_b) if run_b in ids else 0
                     if position == 0:
                         raise ToolError(f"non c'è un'esecuzione di {country} precedente con cui confrontare")
@@ -386,7 +388,8 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
     @tool(WRITE)
     async def start_job(kind: str, country: str | None = None) -> dict[str, Any]:
         """Accoda un lavoro per il worker, solo se l'utente lo chiede. kind: paese (ricalcola un paese, serve
-        country), ember, riferimenti, entsoe (questi tre senza country)."""
+        country), ember, riferimenti, entsoe (questi tre senza country). Un lavoro paese riscrive il report in
+        bozza: se era approvato, una persona deve rileggerlo e approvarlo di nuovo. Avvisa l'utente."""
         if country is not None:
             country = country_code(country)
         try:
@@ -397,9 +400,10 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
             raise ToolError(f"{country} non è il codice ISO di un paese")
         async with db() as conn:
             job = await jobs.enqueue(conn, kind, country, requested_by="mcp")
+        redo = " Il report del paese torna in bozza e va riapprovato da una persona." if kind == "paese" else ""
         return {"created": job.pop("created"), "job": job,
                 "note": "Il lavoro lo esegue il worker: può durare da pochi minuti a un'ora. Se è ancora in coda, una "
-                        f"persona può annullarlo con: docker compose exec mcp python -m pipeline.jobs cancel {job['id']}"}
+                        f"persona può annullarlo con: docker compose exec mcp python -m pipeline.jobs cancel {job['id']}.{redo}"}
 
     @tool(WRITE)
     async def prepare_snapshot(country: str) -> dict[str, Any]:
@@ -409,15 +413,12 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
         if not pages_dir.is_dir():
             raise ToolError(f"cartella dell'istantanea non trovata: {pages_dir}")
 
-        async def one_at_a_time():
-            async with publishing:
-                return await asyncio.to_thread(prepare, country, data_dir, pages_dir)
-
-        # shield: se il client annulla la richiesta il thread continua, e il blocco deve restare fino alla fine
-        result = await asyncio.shield(one_at_a_time())
+        # se il client annulla la richiesta il thread finisce comunque; una alla volta le tiene publish, con un blocco
+        result = await asyncio.to_thread(prepare, country, data_dir, pages_dir)
         return {"files": len(result["files"]), "notes": result["notes"],
                 "data_generated_at": result["manifest"]["generated_at"],
-                "next": "Una persona rilegge le differenze in pages/data e apre la pull request."}
+                "next": "Una persona rilegge le differenze in pages/data rispetto all'ultima versione registrata (git diff) e "
+                        "apre la pull request. Prima di prepararne un'altra, questa va registrata o scartata."}
 
     return server
 
