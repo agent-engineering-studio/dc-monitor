@@ -234,7 +234,7 @@ You choose the source. Ask, for example:
 Claude reads the document and sends back the values with the sentence copied verbatim. The server reads the document again and answers row by row:
 
 - **proposta** (proposed): IT power with its quote;
-- **ambigua** (ambiguous): the document does not say it is IT power, or the unit is not converted; the row has no MW value;
+- **ambigua** (ambiguous): the sentence does not say it is IT power, or the unit is missing or not converted; the row has no MW value;
 - **scartata** (discarded): the quote is not in the document, or the number is not in the quote.
 
 Only HTML pages and text are read. For a PDF:
@@ -266,9 +266,9 @@ Claude compares the record from the public list with the one from OpenStreetMap.
 1. Ask: "Write the comments for the report on Italy, in Italian and in English." The draft is written by the `paese` job.
 2. The server checks every paragraph: numbers present in the data, no confirmation or measurement attributed to the satellite, a range next to every emission figure. A rejected paragraph comes back with the reason.
 3. Read the draft, in both languages: http://127.0.0.1:8000/report.html?paese=IT
-4. If it is fine, approve it. The command covers both languages:
+4. If it is fine, approve it. At the top of each draft there is a 12-character code: copy the Italian one and the English one. If the text changes after you read it, the code is no longer valid:
 
-        docker compose exec worker python -m pipeline.report --country IT --approve "Name"
+        docker compose exec worker python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN
 
 An approved report cannot be commented any more. A new `paese` job rewrites the draft without the comments.
 
@@ -303,7 +303,7 @@ Otherwise many small differences can add up without ever crossing the threshold.
 
 The report enters the snapshot only if it is approved. Otherwise it stays out, and a previously published report is removed from the folder. To approve it, after reading it:
 
-    docker compose exec worker python -m pipeline.report --country IT --approve "Name"
+    docker compose exec worker python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN
 
 ### If the preparation stops
 
