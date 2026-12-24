@@ -107,3 +107,16 @@ def test_pages_ask_the_api_only_through_the_helper():
         text = js.read_text(encoding="utf-8")
         assert not re.search(r'fetch\("/api', text), js.name
         assert not re.search(r'\.href = "/api', text), js.name
+
+
+def test_full_version_box_is_only_for_the_static_page_and_its_links_exist():
+    """Issue #87: il riquadro parte nascosto, e i collegamenti al README puntano a titoli che esistono."""
+    root = WEB.parent
+    assert re.search(r'<section id="full-version"[^>]* hidden>', (WEB / "index.html").read_text(encoding="utf-8"))
+    assert '$("full-version").hidden = !isStatic' in (WEB / "app.js").read_text(encoding="utf-8")
+    for lang in ("it", "en"):
+        texts = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        for key in ("full.runHref", "full.serverHref"):
+            name, anchor = texts[key].removeprefix(bp.REPO + "/blob/main/").split("#")
+            titles = re.findall(r"^## (.+)$", (root / name).read_text(encoding="utf-8"), re.M)
+            assert anchor in {t.lower().replace(" ", "-") for t in titles}, (key, anchor)

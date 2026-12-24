@@ -5,7 +5,7 @@
    Nemmeno i testi: stanno in i18n/it.json e i18n/en.json (vedi i18n.js). */
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
-import { api, asset } from "./api.js";
+import { api, asset, isStatic } from "./api.js";
 
 (function () {
   "use strict";
@@ -1176,6 +1176,18 @@ import { api, asset } from "./api.js";
       ul.append(li);
     });
     $("download").href = api("/api/countries/" + encodeURIComponent(s.country) + "/download", ".zip");
+    $("report-link").href = "report.html?paese=" + encodeURIComponent(s.country) + "&lang=" + currentLang();
+    // versione statica (issue #87): i dati sono un'istantanea, la data si dice in evidenza
+    $("full-version").hidden = !isStatic;
+    $("full-updated").textContent = t("full.updated", { date: day(s.generated_at) });
+  }
+
+  // Il report si collega solo se una persona lo ha approvato (issue #23): una bozza non si propone a chi legge.
+  function loadReportLink(country) {
+    $("report-wrap").hidden = true;
+    getJson("/api/countries/" + encodeURIComponent(country) + "/report?lang=" + currentLang())
+      .then((rep) => { if (current && current.summary.country === country) $("report-wrap").hidden = !rep.public; })
+      .catch(() => { /* nessun report per questo paese */ });
   }
 
   // Stati della pagina: "loading", "empty", "error", oppure null quando i dati sono mostrati.
@@ -1212,6 +1224,7 @@ import { api, asset } from "./api.js";
         .catch(() => { personalZonal = null; });
       mode = "country"; setPanel(); if (map) setLayers();
       loadNo2(country);
+      loadReportLink(country);
       shownCache = null; listLimit = PAGE;
       const h = readHash();
       view = !h.country || h.country === country ? h.view : { ...VIEW0 };

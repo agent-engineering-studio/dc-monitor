@@ -368,7 +368,7 @@ Con `ANTHROPIC_API_KEY` un modello riceve quei testi e scrive un paragrafo di co
 
 Un paragrafo che non passa si scarta e al suo posto va il testo fisso. I paragrafi del modello sono segnalati con il nome del modello e la data. Senza chiave il report esce completo con i soli testi fissi, e i numeri sono gli stessi.
 
-Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve`, che registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La pagina non è ancora collegata dalla mappa. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
+Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve`, che registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La mappa lo collega nel piè di pagina solo quando è approvato. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
 
 ## Licenze, metodologia e segnalazioni
 
@@ -572,7 +572,7 @@ Lo sfondo è un estratto dell'Italia fino allo zoom 10 (circa 116 MB), ricavato 
 
 **Dati calcolati dal flusso.** Se il repository ha i segreti `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` (Settings → Secrets and variables → Actions), il flusso non usa l'istantanea: esegue la pipeline per l'Italia, con OpenStreetMap letto dal vivo, la verifica Copernicus dal luglio 2018 al mese in corso e il livello NO2 degli ultimi dodici mesi. Lo fa a ogni push su `main` e il 2 di ogni mese alle 4 UTC. Il registro delle osservazioni e le immagini NO2 restano nella cache delle azioni, quindi un'esecuzione chiede solo i mesi nuovi: alla prima circa 130 unità di elaborazione per la verifica e 37 per il livello NO2, poi poche unità al mese, contro una quota gratuita di 10.000. Le pull request non ricevono i segreti e usano sempre l'istantanea. Se la pipeline fallisce, per esempio perché Overpass non risponde, il sito si costruisce dall'istantanea. In ogni caso il pacchetto dei risultati non si pubblica (#72): sul sito vanno gli esiti, le serie dei grafici e le immagini NO2, con l'attribuzione «Contains modified Copernicus Sentinel data».
 
-Costruita dall'istantanea, la versione statica ha lo storico delle pubblicazioni, che la scheda disegna da due voci in poi. Non ce l'ha quando i dati li calcola il flusso, finché la issue #86 non lo farà partire sempre dall'istantanea. Il report compare solo se approvato da una persona. Ciò che manca la pagina lo tratta come assente.
+Costruita dall'istantanea, la versione statica ha lo storico delle pubblicazioni, che la scheda disegna da due voci in poi. Non ce l'ha quando i dati li calcola il flusso, finché la issue #86 non lo farà partire sempre dall'istantanea. Il report compare solo se approvato da una persona, con un collegamento nel piè di pagina della mappa. Un riquadro, solo nella versione statica (issue #87), dice la data dei dati e rimanda alle istruzioni per installare la versione completa. Ciò che manca la pagina lo tratta come assente.
 
 ## Stato delle verifiche
 
