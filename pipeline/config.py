@@ -155,8 +155,9 @@ VERIFY_UPDATE = {
     "from": "2018-07-01",
     # Mesi recenti da rileggere a ogni esecuzione anche se già chiesti: il mese in corso è incompleto e il
     # servizio può aggiungere osservazioni ai mesi appena chiusi (Sentinel-5P OFFL arriva con alcuni giorni
-    # di ritardo). Scelta dichiarata, non misurata.
-    "refresh_months": 2,
+    # di ritardo). Tre e non due: l'esecuzione mensile del giorno 1 legge il mese appena chiuso quando i suoi ultimi
+    # giorni possono mancare, e deve poterlo rileggere il mese dopo. Scelta dichiarata, non misurata.
+    "refresh_months": 3,
     # Dimensione massima di un pacchetto dei risultati scaricato: oltre, si rifiuta senza leggerlo.
     "bundle_max_bytes": 50_000_000,
 }

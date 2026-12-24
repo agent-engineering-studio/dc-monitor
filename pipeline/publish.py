@@ -24,7 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from . import paths
@@ -123,9 +123,14 @@ def change_errors(old: dict | None, new: dict, cfg: dict = PUBLISH) -> list[str]
 def osm_age_error(old: dict, new: dict) -> str | None:
     """Un'esecuzione recente può aver letto una copia di OSM più vecchia di quella già pubblicata: non è un aggiornamento."""
     a, b = old.get("osm_timestamp"), new.get("osm_timestamp")
-    if a and b and datetime.fromisoformat(b[:10]) < datetime.fromisoformat(a[:10]):
-        return f"i dati OpenStreetMap sono del {b[:10]}, più vecchi di quelli pubblicati ({a[:10]})"
-    return None
+    if not (a and b):
+        return None
+    if len(a) == 10 or len(b) == 10:             # un estratto porta solo il giorno: si confrontano i giorni
+        older = b[:10] < a[:10]
+    else:
+        old_at, new_at = (d if d.tzinfo else d.replace(tzinfo=UTC) for d in map(datetime.fromisoformat, (a, b)))
+        older = new_at < old_at
+    return f"i dati OpenStreetMap sono del {b}, più vecchi di quelli pubblicati ({a})" if older else None
 
 
 def secret_errors(files: dict[str, bytes], env: dict) -> list[str]:

@@ -2,15 +2,17 @@
 from pipeline import criticality
 from pipeline.config import CRITICALITY
 
+MIN_M2 = 1000
 
-def site(status="coerente", building="compatibile", no2="non_verificabile", mw=1.0, combustion=False, sid="w1"):
-    return {"id": sid, "it_mw": {"low": mw / 2, "central": mw, "high": mw * 2},
+
+def site(status="coerente", building="compatibile", no2="non_verificabile", mw=1.0, combustion=False, sid="w1", m2=500):
+    return {"id": sid, "footprint_m2": m2, "it_mw": {"low": mw / 2, "central": mw, "high": mw * 2},
             "onsite_generation": {"combustion": combustion} if combustion else None,
             "verification": {"status": status, "building": {"result": building}, "no2": {"result": no2}}}
 
 
 def codes(p, air=None, no2_min_mw=20):
-    return [s["code"] for s in criticality.signals(p, air, no2_min_mw)]
+    return [s["code"] for s in criticality.signals(p, air, no2_min_mw, MIN_M2)]
 
 
 def test_esiti_del_satellite():
@@ -24,7 +26,7 @@ def test_coerente_piccolo_senza_segnali():
 
 def test_combustione_senza_verifica():
     # generatori mappati e nessun confronto NO2
-    s = criticality.signals(site(combustion=True), None, 20)
+    s = criticality.signals(site(combustion=True), None, 20, MIN_M2)
     assert s == [{"code": "combustione", "mapped": True, "it_mw": 1.0}]
     # nessun generatore mappato ma potenza sopra la soglia NO2, confronto non riuscito
     assert codes(site(mw=25)) == ["combustione"]
@@ -36,7 +38,7 @@ def test_combustione_senza_verifica():
 
 def test_aria_gia_carica_sopra_soglia():
     soglia = CRITICALITY["air_loaded_mol_m2"]
-    s = criticality.signals(site(), {"no2_mol_m2": soglia * 1.2, "months": 12}, 20)
+    s = criticality.signals(site(), {"no2_mol_m2": soglia * 1.2, "months": 12}, 20, MIN_M2)
     assert [x["code"] for x in s] == ["aria"] and s[0]["months"] == 12
     assert codes(site(), {"no2_mol_m2": soglia * 0.8, "months": 12}) == []
 
@@ -45,9 +47,11 @@ def test_punto_cieco():
     big = CRITICALITY["blind_min_mw"]
     assert codes(site("non verificabile", building="non_verificabile", mw=big)) == ["cieco"]
     assert codes(site("non verificabile", building="non_verificabile", mw=big - 0.1)) == []
+    # un'impronta osservabile senza esito (nubi, superficie mista, servizio fermo) non è un limite fisico
+    assert codes(site("non verificabile", building="non_verificabile", mw=big, m2=MIN_M2)) == []
     # un punto è sempre cieco: la sua potenza è l'ipotesi uguale per tutti, la dimensione vera non si conosce
     pt = {**site("non verificabile", building="non_verificabile", mw=1.7), "kind": "point"}
-    assert criticality.signals(pt, None, 20) == [{"code": "cieco", "it_mw": 1.7, "point": True}]
+    assert criticality.signals(pt, None, 20, MIN_M2) == [{"code": "cieco", "it_mw": 1.7, "point": True}]
 
 
 def test_ordine_di_priorita():
@@ -70,7 +74,7 @@ def test_air_window_dodici_mesi_interi():
 
 def test_assess_scrive_il_sito_e_il_riepilogo():
     feats = [{"properties": site(sid="a", mw=25)}, {"properties": site(sid="b")}]
-    out = criticality.assess(feats, {"a": {"no2_mol_m2": 1.1e-4, "months": 12}}, 20)
+    out = criticality.assess(feats, {"a": {"no2_mol_m2": 1.1e-4, "months": 12}}, 20, MIN_M2)
     assert feats[0]["properties"]["criticality"] == {
         "signals": [{"code": "combustione", "mapped": False, "it_mw": 25.0},
                     {"code": "aria", "umol_m2": 110.0, "months": 12}],

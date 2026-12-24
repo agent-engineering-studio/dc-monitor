@@ -32,6 +32,7 @@ from .config import (
     ZONAL,
     Assumptions,
 )
+from .declared import refute
 from .estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -185,6 +186,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         # 1. Sentinel-2 prima della stima: un sito smentito non deve ricevere potenza.
         buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=cache, offline=offline)
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
+        per_site = refute(per_site, refuted)
         features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site, site_ci=site_ci)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         openings = calibration.declared_openings(OPENINGS_FILE.read_text(encoding="utf-8")) if OPENINGS_FILE.is_file() else {}
@@ -201,11 +203,11 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         counts = {st: sum(1 for f in features if f["properties"]["verification"]["status"] == st) for st in STATUSES}
         # Criticità (issue #82): segnali per la mappa, più l'NO2 dell'aria attorno ai siti. Non toccano la stima.
         airs = criticality.air_levels(token, features, verify_to, cache, rules.no2_min_days, offline=offline)
-        criticality_summary = criticality.assess(features, airs, rules.no2_min_it_mw)
+        criticality_summary = criticality.assess(features, airs, rules.no2_min_it_mw, rules.min_footprint_m2)
         ids = [f["properties"]["id"] for f in features]
         verification = {"performed": True, "from": verify_from, "to": verify_to, "by_status": counts, "rules": rules.to_dict(),
                         "mode": "cdse" if own else "bundle", "bundle": bundle_meta,
-                        "last_month": verify.last_observed_month(cache, ids),
+                        "last_month": verify.last_observed_month(cache, ids, verify_from, verify_to),
                         # siti il cui confronto NO2 usa la data di esercizio documentata (issue #4)
                         "openings_used": sorted(i for i, n in no2.items() if n.get("opened_source") == "dichiarata"),
                         "openings_read_at": calibration.reference_read_at(OPENINGS_FILE.read_text(encoding="utf-8"))
@@ -222,7 +224,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         Path(out_dir).mkdir(parents=True, exist_ok=True)
         (Path(out_dir) / f"observations_{country}.json").write_text(json.dumps(
             {"country": country, "period": {"from": verify_from, "to": verify_to}, "last_month": verification["last_month"],
-             "sites": verify.site_charts(cache, features, rules)}, ensure_ascii=False), encoding="utf-8")
+             "sites": verify.site_charts(cache, features, rules, verify_from, verify_to)}, ensure_ascii=False), encoding="utf-8")
     else:
         features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci)
 
@@ -235,7 +237,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
 
     # Scenari di sensibilità (issue #103): ipotesi separate, la stima principale resta quella calcolata sopra.
     scenario_rows = analysis.scenarios(SCENARIOS.get(country, ()), sites, features, summary, ci, a, national_mw,
-                                       frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw)
+                                       frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw, rules.min_footprint_m2)
 
     # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
     no2_summary = {"performed": False}

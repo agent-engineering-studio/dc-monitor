@@ -58,7 +58,7 @@ def test_groups_add_up_to_the_total_and_keep_unattributed(calibrated):
 @pytest.mark.parametrize("raw, key", [
     ("Aruba S.p.A.", "aruba"), ("aruba spa", "aruba"), ("ARUBA s.r.l", "aruba"),
     ("Équinix, Inc.", "equinix"), ("Data4 Italia", "data4 italia"), ("e-shelter", "e shelter"),
-    ("Telco", "telco"), ("", ""), (None, ""),
+    ("Telco", "telco"), ("", ""), (None, ""), ("中国电信", "中国电信"), ("中国联通", "中国联通"), ("Теле2®", "теле2"),
 ])
 def test_normalize_operator(raw, key):
     assert analysis.normalize_operator(raw) == key

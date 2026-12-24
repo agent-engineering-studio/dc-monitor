@@ -57,9 +57,19 @@ def test_site_charts_reads_register_and_skips_sites_without_data(tmp_path):
     cache.put_months("w1", "ndvi", ["2023-09", "2023-10", "2023-11", "2023-12"], ndvi_points(), "2026-12-22")
     feats = [{"properties": {"id": "w1", "verification": {"building": {"built_since": "2023-11"}, "no2": {}}}},
              {"properties": {"id": "w2", "verification": {"building": {}, "no2": {}}}}]
-    out = verify.site_charts(cache, feats, RULES)
+    out = verify.site_charts(cache, feats, RULES, "2023-01-01", "2024-01-01")
     assert list(out) == ["w1"] and out["w1"]["built_since"] == "2023-11" and len(out["w1"]["ndvi"]) == 3
-    assert verify.site_charts(None, feats, RULES) == {}
+    assert verify.site_charts(None, feats, RULES, "2023-01-01", "2024-01-01") == {}
+
+
+def test_charts_and_last_month_stay_in_the_verified_period(tmp_path):
+    cache = verify.FileCache(tmp_path)
+    cache.put_months("w1", "ndvi", ["2023-09", "2023-10", "2023-11", "2023-12"], ndvi_points(), "2026-12-22")
+    feats = [{"properties": {"id": "w1"}}]
+    (chart,) = verify.site_charts(cache, feats, RULES, "2023-01-01", "2023-11-01").values()
+    assert chart["last_month"] == verify.last_observed_month(cache, ["w1"], "2023-01-01", "2023-11-01") <= "2023-10"
+    assert verify.site_charts(cache, feats, RULES, "2020-01-01", "2021-01-01") == {}
+    assert verify.last_observed_month(cache, ["w1"], "2020-01-01", "2021-01-01") is None
 
 
 def test_api_serves_one_site_series(tmp_path, monkeypatch):

@@ -61,6 +61,7 @@ def resealed(b):
 @pytest.mark.parametrize("change, message", [
     (lambda b: b["series"][0]["points"][0].__setitem__("ndvi", 7.0), "valore non ammesso"),
     (lambda b: b["series"][0]["points"][0].__setitem__("ndvi", float("nan")), "valore non ammesso"),
+    (lambda b: b["series"][0]["points"][0].__setitem__("valid_fraction", None), "valore non ammesso"),
     (lambda b: b["series"][0]["points"][0].__setitem__("note", "<script>"), "campi non ammessi"),
     (lambda b: b["series"][0].__setitem__("osm_id", "../../etc"), "identificativo"),
     (lambda b: b["series"][0]["points"][0].__setitem__("month", "2031-01"), "mese assente"),

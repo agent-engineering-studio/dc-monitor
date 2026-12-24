@@ -313,6 +313,11 @@ def too_recent(opened: str, date_to: str, rules: Rules) -> bool:
     return _add_months(opened + "-01", rules.no2_after_gap_months + rules.min_months) > date_to
 
 
+def too_old(opened: str, date_from: str, rules: Rules) -> bool:
+    """Prima dell'apertura servono almeno min_months mesi osservati: con un'apertura troppo vecchia non si chiede nulla."""
+    return _add_months(opened + "-01", -rules.min_months) < max(date_from, s5p.S5P_FIRST_DAY)[:7] + "-01"
+
+
 def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from: str, date_to: str,
               rules: Rules, top: int = 25, fetch=None, cache=None, workers: int = 4, offline: bool = False,
               today: str | None = None, opened_dates: dict[str, str] | None = None) -> dict[str, dict]:
@@ -334,6 +339,10 @@ def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from
             out[p["id"]] = {"result": "non_verificabile", "opened": opened, "opened_source": source,
                             "reason": f"entrata in esercizio {opened}: mancano ancora i mesi da confrontare dopo l'avvio",
                             "reason_en": f"in service since {opened}: the months to compare after start-up are not there yet"}
+        elif too_old(opened, date_from, rules):          # prima del tetto: non deve togliere il posto a un sito osservabile
+            out[p["id"]] = {"result": "non_verificabile", "opened": opened, "opened_source": source,
+                            "reason": f"entrata in esercizio {opened}: mancano i mesi osservati prima dell'avvio",
+                            "reason_en": f"in service since {opened}: there are no observed months before start-up"}
         elif len(todo) >= top:
             out[p["id"]] = {"result": "non_verificabile", "reason": f"fuori dai {top} siti più grandi osservati",
                             "reason_en": f"outside the {top} largest sites observed"}
@@ -370,11 +379,12 @@ def check_no2(token, features: list[dict], buildings: dict[str, dict], date_from
     return out
 
 
-def last_observed_month(cache, osm_ids: list[str]) -> str | None:
-    """Mese più recente con un'osservazione valida fra i siti indicati, per la pagina."""
+def last_observed_month(cache, osm_ids: list[str], date_from: str, date_to: str) -> str | None:
+    """Mese più recente con un'osservazione valida fra i siti indicati, dentro il periodo verificato."""
     if cache is None:
         return None
-    months = [m for i in osm_ids for sensor in SENSORS for m in cache.get_months(i, sensor)[1]]
+    period = set(months_between(date_from, date_to))
+    months = [m for i in osm_ids for sensor in SENSORS for m in cache.get_months(i, sensor)[1] if m in period]
     return max(months) if months else None
 
 
@@ -417,16 +427,17 @@ def site_chart(ndvi: list[dict], no2: list[dict], building: dict, no2_result: di
     }
 
 
-def site_charts(cache, features: list[dict], rules: Rules) -> dict[str, dict]:
-    """Serie per sito dal registro, solo per i siti con almeno un'osservazione."""
+def site_charts(cache, features: list[dict], rules: Rules, date_from: str, date_to: str) -> dict[str, dict]:
+    """Serie per sito dal registro, solo per i siti con almeno un'osservazione nel periodo verificato: il registro può
+    contenere mesi di altre esecuzioni, che le regole non hanno usato."""
     out = {}
     if cache is None:
         return out
+    period = set(months_between(date_from, date_to))
     for f in features:
         p = f["properties"]
         v = p.get("verification") or {}
-        nd = list(cache.get_months(p["id"], "ndvi")[1].values())
-        n2 = list(cache.get_months(p["id"], "no2")[1].values())
+        nd, n2 = ([pt for m, pt in cache.get_months(p["id"], sensor)[1].items() if m in period] for sensor in SENSORS)
         if nd or n2:
             out[p["id"]] = site_chart(nd, n2, v.get("building", {}), v.get("no2", {}), rules)
     return out

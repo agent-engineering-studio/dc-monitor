@@ -292,13 +292,20 @@ async def serve(dsn: str, run_job, countries: list[str], *, once: bool = False, 
                         pending = None
                     for job in await jobs.requeue_orphans(conn, clock()):
                         log(f"lavoro {job['id']} rimasto in corso: ora {job['state']}")
-                if not (once and planned):
+                job = await jobs.claim(conn, clock()) if once and planned else None
+                if job is None:
+                    # con --once si ripianifica a coda vuota: un lavoro rimasto dal periodo prima, finché è aperto,
+                    # impedisce di accodare quello del periodo corrente
+                    created = 0
                     for item in due(clock(), countries, personal):
-                        job = await jobs.enqueue(conn, **item, requested_by="pianificazione", now=clock())
-                        if job["created"]:
-                            log(f"pianificato: {jobs.line(job)}")
+                        new = await jobs.enqueue(conn, **item, requested_by="pianificazione", now=clock())
+                        if new["created"]:
+                            created += 1
+                            log(f"pianificato: {jobs.line(new)}")
+                    if once and planned and not created:
+                        return 0
                     planned = True
-                job = await jobs.claim(conn, clock())
+                    job = await jobs.claim(conn, clock())
                 if job is None:
                     if once:
                         return 0

@@ -206,6 +206,15 @@ def test_same_numbers_with_and_without_comments(data):
     assert "1.35 Mt CO₂ (range 0.72–2.17 Mt)" in report.build(s, an, "en")["sections"][0]["fixed"][0]
 
 
+@pytest.mark.parametrize("regional", [True, False])
+def test_limits_describe_the_grid_intensity_actually_used(data, regional):
+    s, an = load(data)
+    s = {**s, "carbon_intensity_regional": {"performed": regional}}
+    for lang, word in (("it", "corretta per regione"), ("en", "adjusted by region")):
+        limits = next(x for x in report.build(s, an, lang)["sections"] if x["id"] == "limiti")["fixed"]
+        assert any(word in x for x in limits) is regional
+
+
 def test_every_source_has_licence_and_read_date(data):
     s, an = load(data)
     fonti = next(x for x in report.build(s, an, "it")["sections"] if x["id"] == "fonti")["fixed"]
@@ -223,6 +232,8 @@ def test_draft_until_a_person_approves_this_content(data, monkeypatch):
     assert report.is_public(ok)
     changed = {**ok, "content_hash": "altro"}                 # contenuto rigenerato: l'approvazione non vale più
     assert not report.is_public(changed)
+    edited = {**ok, "sections": [{**ok["sections"][0], "fixed": ["Testo cambiato a mano."]}, *ok["sections"][1:]]}
+    assert not report.is_public(edited)                       # impronte copiate ma testo diverso: torna una bozza
     with pytest.raises(ValueError):
         report.approve(rep, "  ")
 

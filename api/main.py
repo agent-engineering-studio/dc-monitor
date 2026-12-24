@@ -127,6 +127,8 @@ def cache_control(path: str) -> str:
         return "public, max-age=86400"
     if path.startswith("/api/health") or path.startswith("/api/status"):
         return "no-store"
+    if path == "/api/countries":     # durante il primo caricamento è vuoto: la pagina lo rilegge appena finisce
+        return "no-cache"
     if path.startswith("/api/"):
         return "public, max-age=300"
     return "no-cache"

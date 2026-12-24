@@ -5,6 +5,8 @@ industrial=data_centre, in entrambe le grafie.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import re
 import time
@@ -304,12 +306,13 @@ OSM_REF_RE = re.compile(r"^[nwr]\d+$")
 AREA_REF_RE = re.compile(r"^a(\d+)$")
 
 
-def _feature_osm_id(f: dict, index: int) -> str:
+def _feature_osm_id(f: dict) -> str:
     """Identificativo OSM di una feature osmium, nella forma "w123".
 
     Osservato con osmium 1.19.1: con `-a type,id` le proprietà portano "@type" e "@id" originali;
     con `--add-unique-id=type_id` le aree hanno id "a<n>", dove n è il doppio dell'id della way,
-    più uno per le relazioni. Senza nessuno dei due si usa "x<indice>" e il link verso OSM si omette.
+    più uno per le relazioni. Senza nessuno dei due si usa "x<numero>", ricavato dal contenuto e non dalla posizione
+    nel file, perché due estratti diversi non diano lo stesso identificativo a siti diversi; il link verso OSM si omette.
     """
     props = f.get("properties") or {}
     t, i = props.get("@type"), props.get("@id")
@@ -322,7 +325,8 @@ def _feature_osm_id(f: dict, index: int) -> str:
     if m:
         n = int(m.group(1))
         return f"w{n // 2}" if n % 2 == 0 else f"r{(n - 1) // 2}"
-    return f"x{index}"
+    body = json.dumps([f.get("geometry"), props], sort_keys=True, ensure_ascii=False).encode()
+    return f"x{int(hashlib.sha256(body).hexdigest()[:12], 16)}"
 
 
 def _ring(coords: list) -> list[dict]:
@@ -339,13 +343,13 @@ def _polygons(geometry: dict) -> list[list]:
     return []
 
 
-def _feature_to_site(f: dict, index: int) -> Site | None:
+def _feature_to_site(f: dict) -> Site | None:
     props = f.get("properties") or {}
     tags = {k: v for k, v in props.items() if not str(k).startswith("@")}
     g = f.get("geometry") or {}
     if not _is_dc(tags):
         return None
-    osm_id = _feature_osm_id(f, index)
+    osm_id = _feature_osm_id(f)
     if g.get("type") == "Point":
         lon, lat = g["coordinates"][:2]
         return _make_site(osm_id, tags, point=(float(lat), float(lon)))
@@ -362,10 +366,11 @@ def parse_geojson(feature_collection: dict) -> tuple[list[Site], dict]:
     quell'opzione scrive ogni way chiusa due volte, come linea e come area.
     """
     features = [f for f in feature_collection.get("features") or [] if isinstance(f, dict)]
-    dc = [(i, f) for i, f in enumerate(features)
+    dc = [f for f in features
           if _is_dc({k: v for k, v in (f.get("properties") or {}).items() if not str(k).startswith("@")})]
-    candidates = [_feature_to_site(f, i) for i, f in dc]
-    kept, dropped = dedupe([s for s in candidates if s])
+    candidates = [_feature_to_site(f) for f in dc]
+    # lo stesso oggetto scritto due volte nel file ha lo stesso identificativo: si tiene una volta
+    kept, dropped = dedupe(list({s.osm_id: s for s in candidates if s}.values()))
     meta = {
         "osm_input": "osmium",
         "osm_elements": len(dc),
@@ -380,19 +385,20 @@ def parse_geojson(feature_collection: dict) -> tuple[list[Site], dict]:
 def parse_generators_geojson(feature_collection: dict) -> list[dict]:
     """Generatori e impianti presenti nel GeoJSON, nello stesso formato di parse_generators."""
     out = []
-    for i, f in enumerate(feature_collection.get("features") or []):
+    for f in feature_collection.get("features") or []:
         tags = {k: v for k, v in (f.get("properties") or {}).items() if not str(k).startswith("@")}
         if tags.get("power") not in ("generator", "plant") or _is_dc(tags):
             continue
         g = f.get("geometry") or {}
         if g.get("type") == "Point":
-            pts = _ring([g["coordinates"]])
+            shape = [_ring([g["coordinates"]])]
         else:
-            pts = [p for poly in _polygons(g) if poly for p in _ring(poly[0])]
+            shape = [_ring(poly[0]) for poly in _polygons(g) if poly]
+        pts = [p for line in shape for p in line]
         if not pts:
             continue
-        out.append(_generator(_feature_osm_id(f, i), tags,
-                              sum(p["lat"] for p in pts) / len(pts), sum(p["lon"] for p in pts) / len(pts), None))
+        out.append(_generator(_feature_osm_id(f), tags,
+                              sum(p["lat"] for p in pts) / len(pts), sum(p["lon"] for p in pts) / len(pts), shape))
     return out
 
 
@@ -410,32 +416,51 @@ def _dist_point_segment(p, a, b) -> float:
     return math.hypot(px - ax - t * dx, py - ay - t * dy)
 
 
-def distance_to_site_m(site: Site, lat: float, lon: float) -> float:
-    """Distanza dal perimetro del sito (zero se il punto è dentro), o dal punto se il sito è un punto."""
-    if not site.rings:
-        return math.hypot(*(a - b for a, b in zip(_xy(lat, lon, lat), _xy(site.lat, site.lon, lat), strict=True)))
-    if any(_contains(r, lat, lon) for r in site.rings):
+def _cross(p, q, a, b) -> bool:
+    """I segmenti pq e ab si incrociano (gli estremi che si toccano li copre già la distanza punto-segmento)."""
+    def side(o, u, v) -> float:
+        return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
+    return side(p, q, a) * side(p, q, b) < 0 and side(a, b, p) * side(a, b, q) < 0
+
+
+def distance_between_m(shapes: list[list[dict]], others: list[list[dict]]) -> float:
+    """Distanza minima fra due insiemi di linee o contorni: zero se si toccano, si incrociano o uno contiene l'altro."""
+    if any(_contains(r, o[0]["lat"], o[0]["lon"]) for r in shapes for o in others) \
+            or any(_contains(o, r[0]["lat"], r[0]["lon"]) for r in shapes for o in others):
         return 0.0
-    p = _xy(lat, lon, lat)
-    return min(_dist_point_segment(p, _xy(a["lat"], a["lon"], lat), _xy(b["lat"], b["lon"], lat))
-               for r in site.rings for a, b in zip(r, r[1:], strict=False))
+    lat0 = shapes[0][0]["lat"]
+
+    def segments(lines: list[list[dict]]) -> list[tuple]:
+        out = []
+        for line in lines:
+            pts = [_xy(p["lat"], p["lon"], lat0) for p in line]
+            out += list(zip(pts, pts[1:], strict=False)) or [(pts[0], pts[0])]
+        return out
+
+    best, theirs = math.inf, segments(others)
+    for p, q in segments(shapes):
+        for a, b in theirs:
+            if _cross(p, q, a, b):
+                return 0.0
+            best = min(best, _dist_point_segment(p, a, b), _dist_point_segment(q, a, b),
+                       _dist_point_segment(a, p, q), _dist_point_segment(b, p, q))
+    return best
 
 
-def distance_to_bbox_m(site: Site, b: dict) -> float:
-    """Distanza fra un sito e il riquadro di un oggetto di cui OSM ha dato solo i limiti."""
-    pts = [p for r in site.rings for p in r] or [{"lat": site.lat, "lon": site.lon}]
-
-    def one(p: dict) -> float:
-        lat = min(max(p["lat"], b["minlat"]), b["maxlat"])
-        lon = min(max(p["lon"], b["minlon"]), b["maxlon"])
-        (x1, y1), (x2, y2) = _xy(p["lat"], p["lon"], p["lat"]), _xy(lat, lon, p["lat"])
-        return math.hypot(x1 - x2, y1 - y2)
-
-    return min(map(one, pts))
+def _bounds(lines: list[list[dict]]) -> tuple[float, float, float, float]:
+    lats, lons = [p["lat"] for r in lines for p in r], [p["lon"] for r in lines for p in r]
+    return min(lats), min(lons), max(lats), max(lons)
 
 
-def _distance(site: Site, g: dict) -> float:
-    return distance_to_bbox_m(site, g["bbox"]) if g.get("bbox") else distance_to_site_m(site, g["lat"], g["lon"])
+def _gap_m(a: tuple, b: tuple) -> float:
+    """Distanza fra due riquadri: mai più della distanza vera, basta per scartare gli oggetti lontani."""
+    dlat, dlon = max(0.0, a[0] - b[2], b[0] - a[2]), max(0.0, a[1] - b[3], b[1] - a[3])
+    top = min(89.0, max(abs(v) for v in (a[0], a[2], b[0], b[2])))
+    return math.hypot(EARTH_R * math.radians(dlat), EARTH_R * math.cos(math.radians(top)) * math.radians(dlon))
+
+
+def _site_shape(s: Site) -> list[list[dict]]:
+    return s.rings or [[{"lat": s.lat, "lon": s.lon}]]
 
 
 def parse_generators(overpass_json: dict) -> list[dict]:
@@ -445,24 +470,26 @@ def parse_generators(overpass_json: dict) -> list[dict]:
         if not _is_power(e) or _element_to_site(e):
             continue
         t = e.get("tags") or {}
-        bbox = None
         if e["type"] == "node":
             lat, lon = e["lat"], e["lon"]
+            shape = [[{"lat": lat, "lon": lon}]]
         else:
-            pts = e.get("geometry") or [p for m in e.get("members", []) for p in (m.get("geometry") or [])]
+            shape = [g for g in [e.get("geometry"), *(m.get("geometry") for m in e.get("members", []))] if g]
+            pts = [p for line in shape for p in line]
             b = e.get("bounds")
             if pts:
                 lat, lon = sum(p["lat"] for p in pts) / len(pts), sum(p["lon"] for p in pts) / len(pts)
             elif b:  # osservato: relazioni grandi restituite con il solo riquadro, senza membri
                 lat, lon = (b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2
-                bbox = b
+                shape = [[{"lat": y, "lon": x} for y, x in ((b["minlat"], b["minlon"]), (b["minlat"], b["maxlon"]),
+                          (b["maxlat"], b["maxlon"]), (b["maxlat"], b["minlon"]), (b["minlat"], b["minlon"]))]]
             else:
                 continue
-        out.append(_generator(f'{e["type"][0]}{e["id"]}', t, lat, lon, bbox))
+        out.append(_generator(f'{e["type"][0]}{e["id"]}', t, lat, lon, shape))
     return out
 
 
-def _generator(gid: str, t: dict, lat: float, lon: float, bbox: dict | None) -> dict:
+def _generator(gid: str, t: dict, lat: float, lon: float, shape: list[list[dict]]) -> dict:
     prefix = "generator" if t["power"] == "generator" else "plant"
     output = str(t.get(f"{prefix}:output:electricity", "")).strip()[:40]
     return {
@@ -472,7 +499,7 @@ def _generator(gid: str, t: dict, lat: float, lon: float, bbox: dict | None) -> 
         # Spesso il valore è "yes": conta solo se contiene un numero.
         "output": output if re.search(r"\d", output) else "",
         "output_mw": output_mw(output),
-        "bbox": bbox,
+        "shape": shape,      # linee o contorni con cui si misura la distanza dal sito
     }
 
 
@@ -500,8 +527,11 @@ def attach_generation(sites: list[Site], generators: list[dict], max_m: float,
                       combustion: frozenset[str], renewable: frozenset[str], grid_plant_min_mw: float = GRID_PLANT_MIN_MW) -> int:
     """Associa ogni generatore al sito che lo contiene o al più vicino entro max_m. Restituisce quanti ne associa."""
     attached = 0
+    shapes = [(s, _site_shape(s), _bounds(_site_shape(s))) for s in sites]
     for g in generators:
-        best = min(((_distance(s, g), s) for s in sites), default=None, key=lambda d: d[0])
+        box = _bounds(g["shape"])
+        near = [(distance_between_m(shape, g["shape"]), s) for s, shape, b in shapes if _gap_m(b, box) <= max_m]
+        best = min(near, default=None, key=lambda d: d[0])
         if best is None or best[0] > max_m:
             continue
         s = best[1]

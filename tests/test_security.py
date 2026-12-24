@@ -209,7 +209,8 @@ def test_health_reports_last_run_and_countries(client, tmp_path):
 
 @pytest.mark.parametrize("path, expected", [
     ("/vendor/maplibre/maplibre-gl.css", "public, max-age=604800"), ("/tiles/basemap.pmtiles", "public, max-age=86400"),
-    ("/api/countries", "public, max-age=300"), ("/api/status", "no-store"), ("/", "no-cache"), ("/app.js", "no-cache"),
+    ("/api/countries", "no-cache"), ("/api/countries/IT/summary", "public, max-age=300"),
+    ("/api/status", "no-store"), ("/", "no-cache"), ("/app.js", "no-cache"),
 ])
 def test_cache_headers(path, expected):
     assert api_main.cache_control(path) == expected

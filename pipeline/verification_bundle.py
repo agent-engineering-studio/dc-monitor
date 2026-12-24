@@ -44,6 +44,9 @@ FIELDS = {
 }
 
 
+REQUIRED_NUMBERS = ("days", "valid_fraction")
+
+
 class BundleError(ValueError):
     """Pacchetto non valido: formato, impronta o contenuto."""
 
@@ -123,7 +126,8 @@ def validate(bundle: object, country: str | None = None) -> dict:
             if extra:
                 raise BundleError(f"{where}: campi non ammessi {sorted(extra)}")
             for k, (lo, hi) in allowed.items():
-                if k in pt and pt[k] is not None:
+                # solo un valore osservato può mancare; giorni e quota valida servono alle regole come numeri
+                if k in pt and (pt[k] is not None or k in REQUIRED_NUMBERS):
                     _number(pt[k], lo, hi, f"{where} {pt['month']} {k}")
             if "read_at" in pt and not (isinstance(pt["read_at"], str) and DAY.match(pt["read_at"])):
                 raise BundleError(f"{where}: data di lettura non valida")

@@ -151,5 +151,11 @@ def attach(site_kinds: dict[str, str], rows: list[dict], scenario_date: str, max
     return per_site, unmatched
 
 
+def refute(per_site: dict, refuted: set[str] | frozenset[str]) -> dict:
+    """Un sito smentito dal satellite resta a zero: la sua potenza dichiarata non è usata e non limita nulla."""
+    off = {"status": "excluded", "reason": "sito_smentito", "cap": False, "cap_reason": None}
+    return {i: {**d, **off} if i in refuted else d for i, d in per_site.items()}
+
+
 def used(per_site: dict) -> dict:
     return {i: d for i, d in per_site.items() if d["status"] == "used"}

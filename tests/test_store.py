@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 
 from api import main as api_main
 from pipeline import analysis, scheduler, store, verify
+from pipeline.config import VERIFY_UPDATE
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TEST_DSN = os.environ.get("DC_MONITOR_TEST_DATABASE_URL", "").strip()
@@ -111,7 +112,7 @@ def test_series_are_not_downloaded_twice_and_only_missing_months_are_asked(tmp_p
     verify.cached_series(cache, "w1", "ndvi", "2026-09-01", "2026-12-01", get, today="2026-11-28")
     assert calls == [("2026-09-01", "2026-12-01")]               # stesso mese: nessuna rilettura
     verify.cached_series(cache, "w1", "ndvi", "2026-09-01", "2027-01-01", get, today="2026-12-01")
-    assert calls[-1] == ("2026-11-01", "2027-01-01")             # il mese dopo: novembre si rilegge, dicembre è nuovo
+    assert calls[-1] == ("2026-10-01", "2027-01-01")             # il mese dopo: ottobre e novembre si rileggono, dicembre è nuovo
     verify.cached_series(None, "w1", "ndvi", "2020-01-01", "2020-07-01", get)       # senza registro: sempre
     assert calls[-1] == ("2020-01-01", "2020-07-01")
 
@@ -136,6 +137,9 @@ def test_month_helpers():
     assert verify.missing_ranges(["2024-11", "2024-12"], read, "2024-12", "2025-01-02") == [("2024-12-01", "2025-01-01")]
     assert verify.refresh_from_month("2026-12-22", 2) == "2026-11"
     assert verify.refresh_from_month("2026-01-05", 3) == "2025-11"
+    # esecuzione mensile del giorno 1: novembre, letto il 1° dicembre appena chiuso, si rilegge il 1° gennaio
+    since = verify.refresh_from_month("2027-01-01", VERIFY_UPDATE["refresh_months"])
+    assert verify.missing_ranges(["2026-11"], {"2026-11": "2026-12-01"}, since, "2027-01-01") == [("2026-11-01", "2026-12-01")]
 
 
 def test_rerequested_empty_month_drops_old_value(tmp_path):
