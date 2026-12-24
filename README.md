@@ -563,7 +563,7 @@ Il pacchetto per un server è in `compose.yaml` (issue #13): applicazione, PostG
 - Nessun contenitore gira come amministratore: l'applicazione, il worker e il server MCP come `app`, PostGIS come `postgres`, Caddy come utente senza privilegi su 8080 e 8443, pubblicati su 80 e 443 dell'host.
 - Ogni contenitore ha un nome fisso e univoco: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-worker`, `dc-monitor-mcp`, e `dc-monitor-test` e `dc-monitor-pipeline` per gli strumenti. Sono i nomi da usare con `docker logs` o `docker exec`. Due copie del progetto sulla stessa macchina vanno quindi avviate una alla volta. Le esecuzioni con `docker compose run` (per esempio `make pipeline`) prendono un nome proprio a ogni esecuzione.
 - La mappa e l'API rispondono anche direttamente, senza proxy né HTTPS, su `http://127.0.0.1:8000`. La porta si cambia con `WEB_PORT`. Resta legata a 127.0.0.1 (`WEB_BIND`): l'API si fida dell'intestazione `X-Forwarded-For` per il limite di richieste, e una porta aperta verso la rete permetterebbe di aggirarlo. Dall'esterno si passa dal proxy.
-- La base di dati non ha porte pubblicate: la raggiungono solo i servizi della rete interna di Compose. L'immagine ufficiale `postgis/postgis` esiste solo per amd64; sui processori ARM gira in emulazione.
+- La base di dati non ha porte pubblicate: la raggiungono solo i servizi della rete interna di Compose. L'immagine ufficiale `postgis/postgis` esiste solo per amd64; sui processori ARM gira in emulazione, tranne sui Mac con Colima (vedi sotto).
 - `/api/health` riporta la data dell'ultima esecuzione e il numero di paesi; risponde 503 se la base di dati non è raggiungibile.
 - Intestazioni di cache: librerie in `vendor/` per una settimana, tile per un giorno, dati dell'API per cinque minuti, pagine e script sempre riconvalidati. Il proxy comprime le risposte con zstd o gzip, tranne i tile, e aggiunge HSTS.
 - La documentazione interattiva dell'API (`/api/docs`) è spenta; si accende solo con `DC_MONITOR_API_DOCS=1`, da non usare in produzione.
@@ -605,6 +605,18 @@ Il ripristino ferma applicazione, worker e server MCP, sostituisce il contenuto 
 - Con `DATA_ROOT` il ripristino legge da lì: `make restore FILE="$DATA_ROOT/dc-monitor/backup/dcmonitor-AAAAMMGG-HHMM.dump"`, con la variabile esportata nella shell.
 - I comandi Python lanciati a mano non leggono `.env`: `DATA_ROOT` va esportata. `DC_MONITOR_DATA`, se impostata, indica direttamente la cartella e prevale.
 - Su Linux la cartella deve essere scrivibile dall'utente 1000; con Docker Desktop il percorso deve essere fra quelli condivisi.
+
+**Mac con Colima (issue #101).** Con `DC_MONITOR_COLIMA=1` e `DATA_ROOT` in `.env`, tutti i comandi `make` usano una macchina virtuale Colima propria, accesa solo quando serve. I passi sono nella [guida](https://agentengineering.it/dc-monitor/guida/).
+
+    make mac-start     # accende la macchina, la crea la prima volta, e avvia l'applicazione
+    make mac-stop      # ferma tutto; da fare prima di espellere il disco
+    make mac-status    # macchina, contenitori e spazio
+    eval "$(make -s mac-env)"     # per usare docker a mano nella stessa finestra
+
+- La macchina e la base di dati stanno in `$DATA_ROOT/dc-monitor-colima`, fuori dalla cartella dei dati, che i contenitori vedono. Il disco deve essere APFS e il percorso della macchina non può superare 52 caratteri.
+- La macchina vede solo la cartella dei dati e `pages/data` del repository. Docker Desktop, il contesto Docker attivo e gli altri profili Colima non cambiano.
+- Misure scelte: 4 processori, 6 GB di memoria e un disco virtuale fino a 60 GB, che occupa solo ciò che usa. Si cambiano esportando `DC_MONITOR_MAC_CPU`, `DC_MONITOR_MAC_MEMORY_GB` e `DC_MONITOR_MAC_DISK_GB` prima di `make mac-start`. Il disco virtuale si può solo ingrandire.
+- Qui PostGIS è l'immagine `imresamu/postgis:17-3.5`, nativa per arm64. Non è quella ufficiale, che resta in uso altrove. Una base di dati si porta dall'una all'altra con `make backup` e `make restore`.
 
 Registri: `make logs` per tutti i servizi, `docker compose logs -f web` per l'API, `docker compose logs -f worker` per il worker. Stato ed esito dei lavori si leggono con `make jobs`; l'esito di ogni esecuzione mensile è anche nella tabella `run_log` e in `data/run_log.jsonl`.
 

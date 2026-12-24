@@ -37,6 +37,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `pipeline/publish.py`: istantanea pubblica in `pages/data/` (issue #85), unico passaggio verso GitHub Pages: elenco chiuso di file ammessi, controlli, storico delle pubblicazioni e manifesto; mai copiare file a mano in quella cartella.
 - `api/main.py`: API FastAPI di sola lettura e file statici, con salute, cache e limite di richieste.
 - `compose.yaml`, `Dockerfile`, `proxy/`, `.env.example`: messa in esercizio (issue #13); nessun segreto nei file tracciati.
+- `scripts/mac.sh` e i comandi `make mac-*`: macchina Colima propria su un disco esterno (issue #101), attiva con `DC_MONITOR_COLIMA=1`; non tocca Docker Desktop né gli altri profili Colima, per esempio quello di limen.
 - `web/dati-aperti.html` e `web/open-data.html`: pagina di civic hacking (issue #66) su fonti, lacune, a chi chiedere i dati e come contribuire su OpenStreetMap; ogni norma citata ha il link al testo ufficiale.
 - `docs/guida.md` e `docs/en/guida.md`: installazione, primo calcolo e collegamento di Claude (issue #90).
 - `scripts/build_pages.py`, `docs/`, `zensical.toml`, `pages/data/` e `.github/workflows/pages.yml`: sito GitHub Pages (issue #69), documentazione e mappa in sola lettura dalle risposte dell'API salvate come file; il flusso usa solo l'istantanea in `pages/data/`, senza Copernicus né segreti (issue #86); il pacchetto dei risultati non si pubblica.
