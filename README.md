@@ -108,7 +108,7 @@ Gli stati di verifica restano quattro. Se un sito ha combustione mappata e il co
 
 **L'assenza di generatori in OSM non prova l'assenza di generazione in loco.** È un dato di copertura incompleta.
 
-Il 13 dicembre 2026, attorno ai 71 siti italiani, OSM mappava 8 generatori fotovoltaici (7 associati a 6 siti) e la centrale di Ferrera Erbognone, nessun gruppo a combustione al servizio di un data center. Sei fotovoltaici su otto riportano `generator:output:electricity=yes` invece di una potenza: il valore viene ignorato. Overpass ha restituito la centrale, una relazione grande, con il solo riquadro e senza membri: in quel caso la distanza si misura dal riquadro.
+Il 13 dicembre 2026, attorno ai 71 siti italiani, OSM mappava 8 generatori fotovoltaici (tutti associati, a 7 siti) e la centrale di Ferrera Erbognone, nessun gruppo a combustione al servizio di un data center. Sei fotovoltaici su otto riportano `generator:output:electricity=yes` invece di una potenza: il valore viene ignorato. Overpass ha restituito la centrale, una relazione grande, con il solo riquadro e senza membri: in quel caso la distanza si misura dal riquadro.
 
 Le soglie (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) e gli elenchi delle fonti stanno in `pipeline/config.py`.
 
@@ -198,7 +198,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Istantanea pubblica: oltre il 10% di variazione nel numero di siti o il 15% nel totale delle emissioni, rispetto ai dati pubblicati, serve la lettura di una persona.
 - Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, opacità da 40/255 fino a piena da 120 µmol/m², dodici mesi per esecuzione.
 - Tipi di valore dichiarato che possono limitare la stima di un sito, se la fonte li dà come massimo e una persona ne ha verificato l'applicabilità: a regime, autorizzata. Scenario di sensibilità: Noviglio a 48 MW, fuori dalla stima principale. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
-- Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
+- Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 3, compreso quello in corso. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
 - Età massima dei dati di OpenStreetMap letti da un server Overpass (`OVERPASS_MAX_AGE_DAYS`): 2 giorni.
 - Criticità (issue #82): aria già carica sopra 100 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco: ogni punto, e le impronte sotto i 1000 m² da 5 MW di potenza stimata.

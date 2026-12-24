@@ -438,6 +438,20 @@ def test_generators_are_attached_by_their_perimeter_or_bounds():
     assert all(s.onsite["count"] == 1 for s in sites)
 
 
+def test_a_plant_outline_split_over_several_ways():
+    """Relazione con il contorno su più way: chiuso contiene il sito; aperto (a C) conta solo la distanza dalle linee."""
+    def relation(sides):
+        return {"type": "relation", "id": 60, "tags": {"power": "plant", "plant:source": "gas"},
+                "members": [{"type": "way", "ref": i, "role": "outer", "geometry": g} for i, g in enumerate(sides)]}
+
+    r = ring(-1000, -1000, 2100, 2100)
+    sides = [r[i:i + 2] for i in range(4)]
+    for members, attached in ((sides, 1), ([[r[1], r[0], r[3]], [r[3], r[2]]], 0)):
+        data = {"elements": [way(1, square(0, 0, 100), {"building": "data_center"}), relation(members)]}
+        sites, _ = osm.parse(data)
+        assert osm.attach_generation(sites, osm.parse_generators(data), 300, frozenset({"gas"}), frozenset()) == attached
+
+
 def test_onsite_note_only_for_combustion_not_already_flagged():
     gas, solar = {"combustion": True}, {"combustion": False}
     assert verify.onsite_note("coerente", gas)

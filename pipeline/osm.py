@@ -425,8 +425,9 @@ def _cross(p, q, a, b) -> bool:
 
 def distance_between_m(shapes: list[list[dict]], others: list[list[dict]]) -> float:
     """Distanza minima fra due insiemi di linee o contorni: zero se si toccano, si incrociano o uno contiene l'altro."""
-    if any(_contains(r, o[0]["lat"], o[0]["lon"]) for r in shapes for o in others) \
-            or any(_contains(o, r[0]["lat"], r[0]["lon"]) for r in shapes for o in others):
+    # solo un contorno chiuso può contenere qualcosa: una linea aperta no
+    if any(_closed(r) and _contains(r, o[0]["lat"], o[0]["lon"]) for r in shapes for o in others) \
+            or any(_closed(o) and _contains(o, r[0]["lat"], r[0]["lon"]) for r in shapes for o in others):
         return 0.0
     lat0 = shapes[0][0]["lat"]
 
@@ -476,6 +477,7 @@ def parse_generators(overpass_json: dict) -> list[dict]:
         else:
             shape = [g for g in [e.get("geometry"), *(m.get("geometry") for m in e.get("members", []))] if g]
             pts = [p for line in shape for p in line]
+            shape += _stitch([line for line in shape if not _closed(line)])      # contorno diviso su più way
             b = e.get("bounds")
             if pts:
                 lat, lon = sum(p["lat"] for p in pts) / len(pts), sum(p["lon"] for p in pts) / len(pts)

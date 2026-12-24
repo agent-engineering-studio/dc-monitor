@@ -158,6 +158,7 @@ def test_the_smoke_check_uses_the_ports_of_the_env_file(tmp_path):
         return subprocess.run(["make", "-n", "-C", str(tmp_path), "smoke"], env={**env, **more},  # noqa: S603, S607
                               capture_output=True, text=True).stdout
     assert "127.0.0.1:18000/" in smoke() and "localhost:443/" in smoke()
+    assert "127.0.0.1:8000/" in smoke(WEB_PORT="")
     assert "127.0.0.1:19000/" in smoke(WEB_PORT="19000")           # l'ambiente vince su .env, come in Compose
 
 

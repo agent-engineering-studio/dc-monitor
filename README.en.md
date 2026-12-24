@@ -110,7 +110,7 @@ There are still four check statuses. If a site has mapped combustion and the NO2
 
 **The absence of generators in OSM does not prove the absence of on-site generation.** It reflects incomplete coverage.
 
-On 13 December 2026, around the 71 Italian sites, OSM mapped 8 photovoltaic generators (7 attached to 6 sites) and the Ferrera Erbognone plant, and no combustion set serving a data center. Six of the eight photovoltaic generators carry `generator:output:electricity=yes` instead of a power figure: the value is ignored. Overpass returned the plant, a large relation, with its bounding box only and no members: in that case distance is measured from the box.
+On 13 December 2026, around the 71 Italian sites, OSM mapped 8 photovoltaic generators (all attached, to 7 sites) and the Ferrera Erbognone plant, and no combustion set serving a data center. Six of the eight photovoltaic generators carry `generator:output:electricity=yes` instead of a power figure: the value is ignored. Overpass returned the plant, a large relation, with its bounding box only and no members: in that case distance is measured from the box.
 
 The thresholds (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) and the lists of sources are in `pipeline/config.py`.
 
@@ -200,10 +200,10 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Public snapshot: beyond a 10% change in the number of sites or 15% in total emissions, compared with the published data, a person has to read it.
 - NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, opacity from 40/255 up to full from 120 µmol/m², twelve months per run.
 - Declared value types that can limit a site's estimate, if the source gives them as a maximum and a person has verified that they apply: full build-out, permitted. Sensitivity scenario: Noviglio at 48 MW, outside the main estimate. Maximum calibration factor per site: none, until a value is chosen.
-- Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
+- Recent months to re-read at every update of the check, if read in an earlier month: 3, the current one included. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 - Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.
-- Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
+- Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and footprints below 1000 m² from 5 MW of estimated power.
 - Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
 - MCP server (`MCP`, issue #90): a list of sites has 50 rows unless more are asked for, at most 200; at most 50 jobs, 60 runs in the history and 15 operators in the summary; the comparison between two runs reports changed sites with the same threshold as the analysis (25%).
 - Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".

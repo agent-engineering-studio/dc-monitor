@@ -30,7 +30,7 @@ from .config import SOURCES, VERIFY_UPDATE
 
 FORMAT, VERSION = "dc-monitor-verification", 1
 ISO2 = re.compile(r"^[A-Z]{2}$")
-OSM_ID = re.compile(r"^[nwr]\d{1,15}$")
+OSM_ID = re.compile(r"^[nwrx]\d{1,15}$")       # x: oggetto di un estratto senza identificativi OSM
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -44,7 +44,7 @@ FIELDS = {
 }
 
 
-REQUIRED_NUMBERS = ("days", "valid_fraction")
+REQUIRED_NUMBERS = ("ndvi", "days", "valid_fraction")
 
 
 class BundleError(ValueError):
@@ -126,7 +126,7 @@ def validate(bundle: object, country: str | None = None) -> dict:
             if extra:
                 raise BundleError(f"{where}: campi non ammessi {sorted(extra)}")
             for k, (lo, hi) in allowed.items():
-                # solo un valore osservato può mancare; giorni e quota valida servono alle regole come numeri
+                # solo l'NO2 può mancare (il sito o lo sfondo senza dati); gli altri servono alle regole come numeri
                 if k in pt and (pt[k] is not None or k in REQUIRED_NUMBERS):
                     _number(pt[k], lo, hi, f"{where} {pt['month']} {k}")
             if "read_at" in pt and not (isinstance(pt["read_at"], str) and DAY.match(pt["read_at"])):

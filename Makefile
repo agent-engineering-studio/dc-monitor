@@ -54,6 +54,9 @@ endif
 ifeq ($(origin WEB_PORT),undefined)
 WEB_PORT := $(or $(call env_value,WEB_PORT),8000)
 endif
+# una variabile presente ma vuota vale il valore predefinito, come in Compose
+HTTPS_PORT := $(or $(strip $(HTTPS_PORT)),443)
+WEB_PORT := $(or $(strip $(WEB_PORT)),8000)
 ifeq ($(origin DC_MONITOR_COLIMA),undefined)
 DC_MONITOR_COLIMA := $(call env_value,DC_MONITOR_COLIMA)
 endif
