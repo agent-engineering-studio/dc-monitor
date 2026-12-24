@@ -14,12 +14,14 @@ copyright = "Codice MIT · Dati ODbL 1.0 · Contains modified Copernicus Sentine
 nav = [
   { "Italiano" = [
     { "dc-monitor" = "index.md" },
+    { "Guida" = "guida.md" },
     { "Documentazione tecnica" = "readme.md" },
     { "Manifesto" = "manifesto.md" },
     { "Licenza dei dati" = "licenza-dati.md" },
   ] },
   { "English" = [
     { "dc-monitor" = "en/index.md" },
+    { "Guide" = "en/guida.md" },
     { "Technical documentation" = "en/readme.md" },
     { "Manifesto" = "en/manifesto.md" },
     { "Data licence" = "en/licenza-dati.md" },

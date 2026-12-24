@@ -83,7 +83,7 @@
   "full.server": "Installarla su un server",
   "full.serverHref": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/README.md#messa-in-esercizio",
   "full.mcp": "Dialogare con Claude sui dati, tramite MCP",
-  "full.mcpSoon": "(in preparazione)",
+  "full.mcpHref": "https://agentengineering.it/dc-monitor/guida/",
   "full.code": "Il progetto su GitHub",
   "updated.text": "Elaborato il {date}.",
   "updated.withOsm": "Elaborato il {date} su dati OSM del {osm}.",

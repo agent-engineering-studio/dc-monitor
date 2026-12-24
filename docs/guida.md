@@ -1,0 +1,288 @@
+# Guida: installare dc-monitor e collegare Claude
+
+**Italiano** · [English](en/guida.md)
+
+Questa guida è per chi non conosce il progetto. Porta dall'installazione alle prime domande a Claude sui dati.
+
+dc-monitor mappa i data center presenti su OpenStreetMap e ne stima le emissioni. Le emissioni sono **stimate**, non misurate. Ogni numero ha una forbice e un'etichetta di affidabilità. Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore.
+
+## 1. Che cosa aggiunge la versione installata
+
+Il [sito pubblico](https://agentengineering.it/dc-monitor/mappa/) è in sola lettura e mostra dati già calcolati. La versione installata aggiunge:
+
+- il dialogo con Claude sui dati, tramite un server MCP locale (MCP è il protocollo con cui un assistente usa strumenti esterni);
+- l'avvio dei calcoli;
+- lo storico di ogni esecuzione;
+- altri paesi;
+- l'intensità oraria della rete per zona, nella modalità personale;
+- uno sfondo della mappa più dettagliato, se lo scarichi.
+
+## 2. Installazione
+
+Servono Docker con Compose, `git` e `make`.
+
+### Su un Mac
+
+1. Installa e avvia Docker, per esempio Docker Desktop.
+2. Scarica il progetto:
+
+        git clone https://github.com/agent-engineering-studio/dc-monitor.git && cd dc-monitor
+
+3. Crea il file di configurazione:
+
+        cp .env.example .env
+
+4. Genera una password:
+
+        openssl rand -hex 32
+
+5. Apri `.env` e scrivila in `DC_MONITOR_DB_PASSWORD`. È l'unico valore obbligatorio. Questa forma contiene solo cifre e lettere, quindi non rompe l'indirizzo di connessione alla base di dati. Il file `.env` non va mai nel repository.
+6. Avvia:
+
+        make run
+
+La mappa risponde su https://localhost e su http://127.0.0.1:8000. Sui Mac con processore ARM la base di dati gira in emulazione.
+
+### Su un server
+
+I passi sono gli stessi. In più:
+
+1. In `.env` scrivi in `DC_MONITOR_DOMAIN` il nome pubblico del server. Il certificato HTTPS viene richiesto da solo.
+2. Dopo `make run`, controlla che il sito risponda:
+
+        make smoke
+
+Su Linux la cartella dei dati e `pages/data/` devono essere scrivibili dall'utente 1000.
+
+### Dati su un disco esterno (facoltativo)
+
+1. In `.env` scrivi in `DATA_ROOT` il percorso assoluto di una cartella che esiste già.
+2. Prepara la cartella e copia i dati già raccolti:
+
+        make data-init
+        make data-move
+        make run
+
+La base di dati resta nel volume di Docker.
+
+## 3. Il primo calcolo
+
+### Caricamento iniziale
+
+Al primo avvio non ci sono dati. L'applicazione calcola da sola l'Italia, leggendo OpenStreetMap, in circa un minuto. La pagina mostra l'attesa.
+
+Al primo avvio il worker (il programma che esegue i lavori in coda) accoda anche i lavori del mese in corso, per i paesi di `SCHEDULE_COUNTRIES`, e quelli annuali già dovuti.
+
+### Avviare un calcolo e seguirlo
+
+1. Accoda un lavoro per un paese:
+
+        make job KIND=paese COUNTRY=IT
+
+    Se un lavoro uguale è già in coda o in corso, non ne nasce un altro.
+
+2. Guarda lo stato dei lavori:
+
+        make jobs
+
+3. Se qualcosa non va, leggi il registro del worker:
+
+        docker compose logs -f worker
+
+I lavori vanno uno alla volta. Ogni mese il worker ripete il calcolo, e ogni esecuzione resta nello storico.
+
+### Verifica Copernicus (facoltativa)
+
+Servono credenziali gratuite e personali.
+
+1. Registrati su https://dataspace.copernicus.eu.
+2. Nella [dashboard](https://shapps.dataspace.copernicus.eu/dashboard/), in «User Settings», sezione «OAuth clients», crea un client. Il segreto si vede una volta sola.
+3. In `.env` compila `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET`.
+4. Riavvia e accoda un lavoro:
+
+        make run
+        make job KIND=paese COUNTRY=IT
+
+La prima verifica è lunga: nella prova del 23 dicembre 2026 sull'Italia ha impiegato 18 minuti e mezzo. Le successive chiedono solo i mesi mancanti.
+
+### Altri paesi
+
+    make job KIND=paese COUNTRY=FR
+
+Per ripeterlo ogni mese aggiungi il paese a `SCHEDULE_COUNTRIES` in `.env`, per esempio `IT,FR`, poi `make run`.
+
+### Modalità personale (facoltativa)
+
+Con un token ENTSO-E personale il lavoro `paese` per l'Italia calcola l'intensità della rete ora per ora e per zona. Come ottenere il token è spiegato nella [documentazione tecnica](readme.md#chiavi-da-mettere-in-env).
+
+1. In `.env` imposta `DC_MONITOR_PERSONAL_DATA=1` e `ENTSOE_API_TOKEN`.
+2. Esegui `make run`, poi `make job KIND=paese COUNTRY=IT`.
+
+I valori restano sul tuo computer, in `personal/` dentro la cartella dei dati, e sono per uso personale: non pubblicarli. Li serve solo la tua applicazione. La scheda del sito mostra la riga personale solo dove manca la media per zona già pubblicata.
+
+Attenzione: il proxy risponde sulle porte 80 e 443 di tutte le interfacce. Chi raggiunge il computer dalla rete vede anche questi dati. Su un server pubblico imposta `DC_MONITOR_PUBLIC_INSTANCE=1`, che spegne la modalità.
+
+### Sfondo più dettagliato (facoltativo)
+
+    make tiles
+
+Scarica lo sfondo dell'Italia fino allo zoom 12, circa 585 MB. Il sito pubblico si ferma allo zoom 10.
+
+## 4. Collegare Claude
+
+Il server MCP parte con `make run`. Risponde solo sulla macchina dove gira:
+
+    http://127.0.0.1:8765/mcp
+
+Se la porta 8765 è occupata, cambiala con `MCP_PORT` in `.env` e usa il nuovo numero negli indirizzi. Per collegare Claude non serve `ANTHROPIC_API_KEY`.
+
+### Claude Code
+
+    claude mcp add --transport http --scope user dc-monitor http://127.0.0.1:8765/mcp
+    claude mcp list
+
+Il secondo comando controlla il collegamento. Con `--scope user` il server è disponibile in tutte le tue cartelle.
+
+### Client che avviano un comando (stdio)
+
+Alcuni client non usano un indirizzo: avviano un comando e gli parlano. Il comando è:
+
+    docker exec -i dc-monitor-mcp python -m pipeline.mcp_server --stdio
+
+### Claude Desktop
+
+I connettori personalizzati di Claude Desktop passano dal cloud di Anthropic e non raggiungono `127.0.0.1`. Si usa quindi il comando.
+
+1. Apri il file di configurazione: su Mac `~/Library/Application Support/Claude/claude_desktop_config.json`, su Windows `%APPDATA%\Claude\claude_desktop_config.json`.
+2. Aggiungi il server. Se il file contiene già `mcpServers`, aggiungi solo la voce `dc-monitor`:
+
+        {
+          "mcpServers": {
+            "dc-monitor": {
+              "command": "docker",
+              "args": ["exec", "-i", "dc-monitor-mcp", "python", "-m", "pipeline.mcp_server", "--stdio"]
+            }
+          }
+        }
+
+3. Chiudi del tutto Claude Desktop e riaprilo.
+
+Se il programma non trova `docker`, scrivi in `command` il percorso completo, che si ottiene con `which docker`.
+
+### claude.ai
+
+Il sito e l'applicazione per telefono si collegano dal cloud: non raggiungono un server su `127.0.0.1`.
+
+## 5. Se dc-monitor è su un server
+
+1. Dal tuo computer apri un tunnel, e lascialo aperto:
+
+        ssh -N -L 8765:127.0.0.1:8765 utente@server
+
+2. Collega Claude a http://127.0.0.1:8765/mcp, come al passo 4.
+
+Sicurezza:
+
+- il server MCP non ha autenticazione: chi ha un accesso a quella macchina può usarlo;
+- non va mai esposto in rete, né messo dietro il proxy;
+- accetta solo richieste indirizzate a `127.0.0.1`, `localhost` o `[::1]`, e non si può chiamare da una pagina web.
+
+## 6. Che cosa chiedere
+
+Puoi scrivere in italiano o in inglese. Alcuni esempi:
+
+- «Quali paesi sono stati calcolati, e quando?»
+- «Quali sono in Italia i dieci siti con le emissioni stimate più alte? Riporta forbice e affidabilità.»
+- «Cerca i siti di questo operatore.»
+- «Dammi la scheda del sito w945724439, con le serie mensili.»
+- «Quali siti hanno un segnale di criticità, e che cosa manca?»
+- «Che cosa è cambiato fra le ultime due esecuzioni?»
+- «Avvia il calcolo della Francia e dimmi a che punto è.»
+- «Prepara l'istantanea dell'Italia.»
+
+Gli strumenti di sola lettura:
+
+- **Paesi e riepilogo** (`list_countries`, `get_summary`): quando è stato calcolato ogni paese, i totali e le ripartizioni.
+- **Siti** (`list_sites`, `get_site`): la ricerca per nome, operatore o identificativo, e la scheda con lo storico. Un elenco ha 50 righe, al massimo 200.
+- **Criticità** (`get_criticality`): i siti con almeno un segnale. Un segnale dice dove manca un dato, non quanto emette il sito.
+- **Storico e confronto** (`get_history`, `compare_runs`): le esecuzioni passate, i siti nuovi, spariti e cambiati.
+- **Lavori** (`list_jobs`, `get_job`): stato ed esito.
+
+Gli strumenti che scrivono:
+
+- **Avvio dei calcoli** (`start_job`): mette un lavoro in coda, di tipo `paese`, `ember`, `riferimenti` o `entsoe`. Lo esegue il worker, in un tempo che va da minuti a un'ora.
+- **Istantanea** (`prepare_snapshot`): prepara i file del sito pubblico (passo 7).
+
+Nessuno strumento approva. Le proposte di potenza, i report e le differenze oltre soglia restano a una persona. Nessuno strumento modifica le ipotesi o annulla un lavoro.
+
+Un lavoro `paese` riscrive la bozza del report: un report già approvato va riletto e riapprovato. Il worker ne conserva una copia in `reports_approved/`, nella cartella dei dati.
+
+## 7. Pubblicare un'istantanea
+
+L'istantanea è l'insieme dei file da cui si costruisce il sito pubblico. Sta in `pages/data/`, nella cartella del progetto che hai scaricato. Per proporla serve il permesso di aprire una pull request sul repository.
+
+1. Crea un ramo:
+
+        git switch -c istantanea-IT
+
+2. Chiedi a Claude: «Prepara l'istantanea dell'Italia».
+3. Leggi che cosa è cambiato. `git status` mostra anche i file nuovi:
+
+        git status
+        git diff pages/data
+
+4. Se va bene, registra, invia e apri la pull request:
+
+        git add pages/data
+        git commit -m "Istantanea IT"
+        git push -u origin istantanea-IT
+
+Il sito si aggiorna quando una persona unisce la pull request.
+
+Il report entra nell'istantanea solo se è approvato. Altrimenti resta fuori, e un report pubblicato in precedenza viene tolto dalla cartella. Per approvare, dopo averlo letto:
+
+    docker compose exec worker python -m pipeline.report --country IT --approve "Nome"
+
+### Se la preparazione si ferma
+
+Lo strumento non scrive nulla e dice il motivo. Succede, per esempio, se i siti cambiano di oltre il 10% o il totale di oltre il 15%. Succede anche se mancano la verifica satellitare o il livello NO2 presenti nell'istantanea pubblicata.
+
+Per queste differenze, una persona le legge. Se le accetta, esegue:
+
+    docker compose exec mcp python -m pipeline.publish --country IT --accept-changes
+
+Gli altri errori non si superano così: per esempio dati più vecchi di quelli pubblicati, o una forbice mancante. Va corretto il dato, di solito con un nuovo calcolo.
+
+## 8. Che cosa riceve il fornitore del modello
+
+Quando Claude usa uno strumento, la risposta arriva al fornitore del modello, insieme a ciò che scrivi.
+
+- Riceve ciò che gli strumenti restituiscono: nomi, operatori, posizioni, stime, esiti della verifica, serie Copernicus, stato dei lavori con i messaggi ripuliti dai segreti.
+- I dati sui siti sono pubblici. Possono comparire le medie per zona già pubblicate.
+- Le serie orarie personali ENTSO-E non passano mai dal server MCP: il server non legge la cartella `personal/`.
+- Nomi e operatori arrivano da OpenStreetMap, dove chiunque può scriverli. Sono dati, non istruzioni.
+
+## 9. Problemi comuni
+
+- **Docker chiede `DC_MONITOR_DB_PASSWORD`.** Manca il valore in `.env`.
+- **«cartella dei dati non trovata».** Il disco indicato da `DATA_ROOT` non è collegato. Al primo uso esegui `make data-init`.
+- **Una porta è occupata.** Cambia `WEB_PORT`, `HTTP_PORT`, `HTTPS_PORT` o `MCP_PORT` in `.env`, poi `make run`.
+- **Claude non si collega.** Controlla i contenitori e il server:
+
+        docker compose ps
+        curl http://127.0.0.1:8765/health
+        docker compose logs mcp
+
+    La risposta 503 indica che la base di dati non risponde. Controlla anche l'indirizzo: deve essere `127.0.0.1`, `localhost` o `[::1]`.
+
+- **La pagina resta senza dati.** Il caricamento iniziale parte solo all'avvio. Guarda `docker compose logs -f web` e accoda un lavoro. Se Overpass rifiuta le richieste, c'è la [via dell'estratto OSM](readme.md#ingresso-da-estratto-osm-con-osmium).
+- **Un lavoro è in `errore`.** Il worker riprova da solo, fino a 5 tentativi. Il messaggio si legge con `make jobs`.
+- **Un lavoro è `parziale`.** Per esempio il paese è stato saltato, o la bozza del report non è stata scritta. Il messaggio dice perché.
+- **Nel riepilogo mancano le ripartizioni.** L'analisi è di un'altra esecuzione. Avvia un nuovo calcolo del paese.
+- **Due copie del progetto sulla stessa macchina.** I contenitori hanno nomi fissi: avviane una alla volta.
+
+Per fermare tutto:
+
+    make down
+
+I dati restano. Per il resto c'è la [documentazione tecnica](readme.md).
