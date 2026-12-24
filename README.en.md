@@ -87,7 +87,7 @@ Finding and reading sources is the slow part of the declared power table. An ass
 
 - A person always chooses the source: an https address, or a text file placed in `sources/`, inside the data folder, with the https address of the public source. A PDF must first be saved as text. Documents are read within the terms of the site that publishes them.
 - `read_source` reads the document and passes it to the model with the instructions. `propose_power` receives the values: number and unit, whether it is IT, electrical, total campus power or not stated, the type of value, the perimeter, the date and any PUE, with the sentence copied verbatim.
-- The server redoes the checks on the document it holds itself, not on a text passed by the model. It discards the proposal if the quote does not appear in the document or the number does not appear in the quote. If the power is not stated as IT, or is in MVA, the proposal is "ambigua" (ambiguous): it is written without an MW value and not converted. A date written only as a year stays empty.
+- The server redoes the checks on the document it holds itself, not on a text passed by the model. It discards the proposal if the quote does not appear in the document or the number does not appear in the quote. If the quoted sentence does not say it is IT power, does not give the unit next to the number, or the power is in MVA, the proposal is "ambigua" (ambiguous): it is written without an MW value and not converted. If the text comes from a file, the row says so: the source address is the one declared by whoever asked. A date written only as a year stays empty.
 - Proposals go to `proposals/proposed_power.csv`, inside the data folder, with URL, read date, quote, model and prompt version. Identical rows are not repeated. The estimate does not read that file: a person opens the source and copies the correct rows into `data_reference/declared_power.csv`, with a pull request, where the eligibility rules apply as for any other figure.
 
 ## On-site generation mapped in OSM
@@ -196,7 +196,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
 - Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
 - MCP server (`MCP`, issue #90): a list of sites has 50 rows unless more are asked for, at most 200; at most 50 jobs, 60 runs in the history and 15 operators in the summary; the comparison between two runs reports changed sites with the same threshold as the analysis (25%).
-- Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory.
+- Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ## First result: the Italian total
@@ -406,11 +406,11 @@ The `mcp` service in Docker Compose (`pipeline/mcp_server.py`) lets an assistant
 The report is a per-country document to read, print and cite (issue #23):
 
     python -m pipeline.report --country IT                      # writes data/report_IT.json, .md and .en.md
-    python -m pipeline.report --country IT --approve "Name"      # after a person has read it
+    python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN      # after a person has read it
 
 The structure is fixed: summary, key figures with range, breakdown, sensitivity to the assumptions, satellite check, limits, sources with licence and read date. Prose and lists, no tables. Every number comes from the fixed texts, built from `summary_XX.json` and `analysis_XX.json`.
 
-The pipeline and the worker write the draft with the fixed texts only. You can ask Claude for the commentary, through the MCP server: `get_report` passes it the sections and `comment_report` receives a paragraph for summary, breakdown, sensitivity and limits. The server applies three checks to each paragraph, pure functions in `pipeline/report.py`:
+The pipeline and the worker write the draft with the fixed texts only. You can ask Claude for the commentary, through the MCP server: `get_report` passes it the sections and `comment_report` receives a paragraph for summary, breakdown, sensitivity and limits. The server applies three checks to each paragraph, pure functions in `pipeline/report.py`, and refuses formatting, addresses and sentences that imitate an approval:
 
 - every number in the paragraph must appear in the data provided;
 - no sentence attributes to the satellite a confirmation or a measurement of emissions: the forbidden expressions are in `REPORT` in `pipeline/config.py`;
@@ -418,7 +418,7 @@ The pipeline and the worker write the draft with the fixed texts only. You can a
 
 A paragraph that fails comes back with the reason, and the report keeps the previous text. The model's paragraphs are marked with the model name, declared by the client and not verified, and with the date. `comment_report` refuses an already approved report, or data different from those read. Without comments the report is complete with the fixed texts only, and the numbers are the same. A new `paese` job rewrites the draft, without the comments.
 
-The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve`, which records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The map links to it in the footer only once approved. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
+The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve` and the two codes written in the drafts, Italian and English: if the text has changed since it was read, the codes are no longer valid and the approval is refused. The command records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The map links to it in the footer only once approved. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
 
 ## Licences, methodology and corrections
 
@@ -451,7 +451,7 @@ Every proposal carries its provenance. The model name is the one declared by the
 
 What reaches the model provider: what the tools return, including the text of the documents read, plus what the user writes. It must be public data only: put only public documents in `sources/`. The text of a document is written by third parties: it is data, not instructions.
 
-Tests use no network. These steps have not yet been tried on real sources.
+Tests use no network. On 24 December 2026 reading and proposing were tried on a real source, the Compass Datacenters page already cited in `declared_power.csv`, with the model's part written in a script. A client with a model has not been tried yet.
 
 ## How to run it
 

@@ -232,7 +232,7 @@ La fonte la scegli tu. Chiedi, per esempio:
 Claude legge il documento e rimanda i valori con la frase copiata alla lettera. Il server rilegge il documento e risponde riga per riga:
 
 - **proposta**: potenza IT con la sua citazione;
-- **ambigua**: il documento non dice che è potenza IT, o l'unità non si converte; la riga resta senza MW;
+- **ambigua**: la frase non dice che è potenza IT, o l'unità manca o non si converte; la riga resta senza MW;
 - **scartata**: la citazione non c'è nel documento, o il numero non è nella citazione.
 
 Si leggono solo pagine HTML e testo. Per un PDF:
@@ -264,9 +264,9 @@ Claude confronta il record dell'elenco pubblico con quello di OpenStreetMap. La 
 1. Chiedi: «Scrivi i commenti al report dell'Italia, in italiano e in inglese.» La bozza la scrive il lavoro `paese`.
 2. Il server controlla ogni paragrafo: numeri presenti nei dati, nessuna conferma o misura attribuita al satellite, forbice accanto a ogni emissione. Un paragrafo respinto torna con il motivo.
 3. Leggi la bozza, nelle due lingue: http://127.0.0.1:8000/report.html?paese=IT
-4. Se va bene, approva. Il comando vale per entrambe le lingue:
+4. Se va bene, approva. In cima a ogni bozza c'è un codice di 12 caratteri: copia quello italiano e quello inglese. Se il testo cambia dopo la lettura, il codice non vale più:
 
-        docker compose exec worker python -m pipeline.report --country IT --approve "Nome"
+        docker compose exec worker python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN
 
 Un report già approvato non si commenta più. Un nuovo lavoro `paese` riscrive la bozza senza i commenti.
 
@@ -301,7 +301,7 @@ Altrimenti molte differenze piccole si sommano senza superare mai la soglia.
 
 Il report entra nell'istantanea solo se è approvato. Altrimenti resta fuori, e un report pubblicato in precedenza viene tolto dalla cartella. Per approvare, dopo averlo letto:
 
-    docker compose exec worker python -m pipeline.report --country IT --approve "Nome"
+    docker compose exec worker python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN
 
 ### Se la preparazione si ferma
 

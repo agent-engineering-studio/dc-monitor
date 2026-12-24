@@ -85,7 +85,7 @@ Trovare e leggere le fonti è il lavoro lento della tabella delle potenze dichia
 
 - La fonte la sceglie sempre una persona: un indirizzo https, oppure un file di testo messo in `sources/`, nella cartella dei dati, con l'indirizzo https della fonte pubblica. Un PDF va prima salvato come testo. I documenti si leggono nel rispetto dei termini del sito che li pubblica.
 - `read_source` legge il documento e lo passa al modello con le istruzioni. `propose_power` riceve i valori: numero e unità, se è potenza IT, elettrica, totale del campus o non indicata, il tipo di valore, il perimetro, la data e l'eventuale PUE, con la frase copiata alla lettera.
-- Il server rifà i controlli sul documento che possiede lui, non su un testo passato dal modello. Scarta la proposta se la citazione non compare nel documento o se il numero non compare nella citazione. Se la potenza non è detta IT, o è in MVA, la proposta è «ambigua»: si scrive senza valore in MW e non si converte. Una data scritta solo come anno resta vuota.
+- Il server rifà i controlli sul documento che possiede lui, non su un testo passato dal modello. Scarta la proposta se la citazione non compare nel documento o se il numero non compare nella citazione. Se la frase citata non dice che è potenza IT, non riporta l'unità accanto al numero, o la potenza è in MVA, la proposta è «ambigua»: si scrive senza valore in MW e non si converte. Se il testo viene da un file, la riga lo dice: l'indirizzo della fonte è quello dichiarato da chi l'ha chiesto. Una data scritta solo come anno resta vuota.
 - Le proposte vanno in `proposals/proposed_power.csv`, nella cartella dei dati, con URL, data di lettura, citazione, modello e versione del prompt. Le righe identiche non si ripetono. La stima non legge quel file: una persona apre la fonte e copia le righe corrette in `data_reference/declared_power.csv`, con una pull request, dove le regole di idoneità valgono come per ogni altro dato.
 
 ## Generazione in loco mappata in OSM
@@ -194,7 +194,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Criticità (issue #82): aria già carica sopra 100 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco: ogni punto, e le impronte non verificabili da 5 MW di potenza stimata.
 - Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 5 tentativi per lavoro, con 1, 6, 24 e 48 ore di attesa; lavori annuali dal 1° ottobre.
 - Server MCP (`MCP`, issue #90): un elenco di siti ha 50 righe se non se ne chiedono altre, al massimo 200; al massimo 50 lavori, 60 esecuzioni nello storico e 15 operatori nel riepilogo; il confronto fra due esecuzioni segnala i siti cambiati con la stessa soglia dell'analisi (25%).
-- Lettura di una fonte (`ASSISTED`, issue #91): documenti fino a 5 MB, 60.000 caratteri per risposta (il resto con una nuova richiesta), al massimo 3 reindirizzamenti, 60 secondi in tutto, 8 documenti tenuti in memoria.
+- Lettura di una fonte (`ASSISTED`, issue #91): documenti fino a 5 MB, 60.000 caratteri per risposta (il resto con una nuova richiesta), al massimo 3 reindirizzamenti, 60 secondi in tutto, 8 documenti tenuti in memoria. Nello stesso posto c'è l'elenco delle espressioni che dicono «potenza IT» (`it_phrases`), per esempio «carico IT» o «IT load»: se la frase citata non ne contiene una, la proposta è «ambigua».
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ## Primo risultato: il totale italiano
@@ -404,11 +404,11 @@ Il servizio `mcp` di Docker Compose (`pipeline/mcp_server.py`) fa usare i dati d
 Il report è un documento per paese da leggere, stampare e citare (issue #23):
 
     python -m pipeline.report --country IT                      # scrive data/report_IT.json, .md e .en.md
-    python -m pipeline.report --country IT --approve "Nome"      # dopo la lettura di una persona
+    python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN      # dopo la lettura di una persona
 
 La struttura è fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica satellitare, limiti, fonti con licenza e data di lettura. Prosa ed elenchi, niente tabelle. Ogni numero entra dai testi fissi, costruiti da `summary_XX.json` e `analysis_XX.json`.
 
-La pipeline e il worker scrivono la bozza con i soli testi fissi. Il commento si può chiedere a Claude, tramite il server MCP: `get_report` gli passa le sezioni e `comment_report` riceve un paragrafo per sintesi, ripartizione, sensibilità e limiti. Il server applica a ogni paragrafo tre controlli, funzioni pure in `pipeline/report.py`:
+La pipeline e il worker scrivono la bozza con i soli testi fissi. Il commento si può chiedere a Claude, tramite il server MCP: `get_report` gli passa le sezioni e `comment_report` riceve un paragrafo per sintesi, ripartizione, sensibilità e limiti. Il server applica a ogni paragrafo tre controlli, funzioni pure in `pipeline/report.py`, e rifiuta formattazione, indirizzi e frasi che imitano un'approvazione:
 
 - ogni numero del paragrafo deve comparire nei dati forniti;
 - nessuna frase attribuisce al satellite una conferma o una misura delle emissioni: le espressioni vietate sono in `REPORT` in `pipeline/config.py`;
@@ -416,7 +416,7 @@ La pipeline e il worker scrivono la bozza con i soli testi fissi. Il commento si
 
 Un paragrafo che non passa torna con il motivo, e nel report resta il testo di prima. I paragrafi del modello sono segnalati con il nome del modello, dichiarato dal client e non verificato, e con la data. `comment_report` rifiuta un report già approvato, o dati diversi da quelli letti. Senza commenti il report è completo con i soli testi fissi, e i numeri sono gli stessi. Un nuovo lavoro `paese` riscrive la bozza, senza i commenti.
 
-Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve`, che registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La mappa lo collega nel piè di pagina solo quando è approvato. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
+Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve` e i due codici scritti nelle bozze, italiana e inglese: se il testo è cambiato dopo la lettura, i codici non valgono più e l'approvazione è rifiutata. Il comando registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La mappa lo collega nel piè di pagina solo quando è approvato. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
 
 ## Licenze, metodologia e segnalazioni
 
@@ -449,7 +449,7 @@ Ogni proposta porta la sua provenienza. Il nome del modello è quello dichiarato
 
 Che cosa arriva al fornitore del modello: ciò che gli strumenti restituiscono, compreso il testo dei documenti letti, oltre a ciò che scrive l'utente. Devono essere solo dati pubblici: in `sources/` vanno messi solo documenti pubblici. Il testo di un documento è di terzi: sono dati, non istruzioni.
 
-I test non usano la rete. Questi passi non sono ancora stati provati su fonti reali.
+I test non usano la rete. Il 24 dicembre 2026 la lettura e la proposta sono state provate su una fonte reale, la pagina di Compass Datacenters già citata in `declared_power.csv`, con la parte del modello scritta in uno script. Non è ancora stato provato un client con un modello.
 
 ## Come si esegue
 
