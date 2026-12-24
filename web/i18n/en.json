@@ -262,7 +262,7 @@
   "report.draft": "DRAFT: this report has not yet been read by a person and must not be cited.",
   "report.approved": "Read and approved by {who} on {date}.",
   "report.meta": "Pipeline data of {date}. Emissions are estimated, not measured: every figure has its range.",
-  "report.aiNote": "Paragraph written by a model ({model}, {date}) and checked automatically; to be reread.",
+  "report.aiNote": "Paragraph written by a model (declared by the client: {model}, {date}) and checked automatically; to be reread.",
   "world.option": "World (processed countries)",
   "world.shareLabel": "Share of the world reference",
   "world.reliability": "Sum of {n} processed countries (calibrated on the national total: {cal}). Not a world total.",
