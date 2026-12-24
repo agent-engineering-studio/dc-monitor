@@ -13,7 +13,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `pipeline/config.py`: tutte le ipotesi della stima (densità, carico, PUE). Sono scelte dichiarate.
 - `pipeline/osm.py`: lettura Overpass, geometria, rimozione dei doppi conteggi.
 - `pipeline/carbon.py`: intensità carbonica per paese (Ember via Our World in Data) e, per l'Italia, corretta per regione con i fattori ISPRA (`data_reference/regional_ci_IT.csv`, issue #14).
-- `pipeline/declared.py` e `data_reference/declared_power.csv`: potenze dichiarate dagli operatori e regole di idoneità.
+- `pipeline/declared.py` e `data_reference/declared_power.csv`: potenze dichiarate dagli operatori e regole di idoneità; un dato limita la stima solo se è un massimo documentato e verificato da una persona, mai se è un obiettivo o un minimo (issue #103).
 - `pipeline/propose_power.py`: lettura protetta di una fonte e controlli sulle proposte di potenza (issue #91), scritte in `proposals/` nella cartella dei dati e mai lette dalla stima.
 - `pipeline/coverage.py` e `data_reference/known_sites.csv`: copertura di OSM rispetto ai data center noti da fonti con licenza compatibile; i candidati non entrano nella stima.
 - `pipeline/report.py` e `web/report.html`: report per paese con numeri dal calcolo, commento assistito controllato, bozza fino all'approvazione di una persona.
@@ -22,7 +22,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `pipeline/jobs.py` e `pipeline/worker.py`: coda dei lavori in PostGIS ed esecuzione, un solo worker (issue #89): ogni mese un lavoro per paese con bozza del report, ogni anno Ember, controllo dei file di riferimento e, in modalità personale, medie ENTSO-E come proposta; non approva report e non scrive in `data_reference/`.
 - `pipeline/scheduler.py`: esecuzione mensile senza base di dati, e il singolo giro che il worker riusa.
 - `pipeline/mcp_server.py`: server MCP locale (issue #90) su 127.0.0.1: legge dalla base di dati, accoda lavori, prepara l'istantanea e registra le proposte del client; non approva nulla e non legge mai `personal/`, perché ciò che restituisce arriva al fornitore del modello.
-- `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione, con i tetti dichiarati e la potenza non attribuita (`allocate`).
+- `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione, con i massimi documentati e la potenza non attribuita (`allocate`).
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
 - `pipeline/calibration.py`, `scripts/calibrate_rules.py` e `data_reference/calibration_sites.csv`: taratura delle soglie su siti dalla storia nota e controlli negativi (issue #4); le date di esercizio documentate entrano nel confronto NO2.
 - `pipeline/verify.py`: regole dello stato di verifica (funzioni pure), registro delle osservazioni per mese, raccolta incrementale e serie per i grafici della scheda (`site_chart`, issue #57).
@@ -30,7 +30,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `pipeline/no2_layer.py`: immagini mensili NO2 Sentinel-5P per il livello della mappa (issue #7), scritte dalla pipeline con `--no2-layer` e servite dall'API; il browser non parla con Copernicus.
 - `pipeline/verification_bundle.py`: pacchetto dei risultati della verifica per le installazioni senza credenziali Copernicus (issue #56): porta osservazioni, mai verdetti; si valida sempre prima di caricarlo.
 - `pipeline/criticality.py`: criticità dei siti sulla mappa (issue #82): segnali da funzioni pure, NO2 dell'aria attorno ai siti dal registro o da Sentinel-5P; dicono dove manca un dato, mai quanto emette un sito. La pagina «Dati aperti» spiega come colmare ciascuna.
-- `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
+- `pipeline/analysis.py`: aggregati, sensibilità, scenari su un sito (`SCENARIOS`, ipotesi separate dalla stima), controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
 - `pipeline/ai.py`: controlli su ciò che propone il modello del client MCP (issue #91): schema, citazioni alla lettera, provenienza. Il progetto non chiama alcun modello.
 - `pipeline/paths.py`: cartella dei dati (issue #88): `DC_MONITOR_DATA`, poi `$DATA_ROOT/dc-monitor`, poi `data/`; se il disco manca si ferma, non crea nulla.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.

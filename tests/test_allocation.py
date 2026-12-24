@@ -9,65 +9,90 @@ RAW = {"a": Range(5, 10, 20), "b": Range(10, 20, 40), "c": Range(15, 30, 60)}   
 
 
 def test_without_caps_every_site_gets_k_and_nothing_is_left_out():
-    p, b, u = allocate(RAW, {}, 3.0, {}, None)
-    assert {i: x.central for i, x in p.items()} == {"a": 30, "b": 60, "c": 90} and u == 0
-    assert b["a"] == {"geometry_mw": 10, "factor": 3.0, "calibrated_mw": 30, "capped_at_mw": None, "cap_value_type": None}
+    p, b, left = allocate(RAW, {}, 3.0, {}, None)
+    assert {i: x.central for i, x in p.items()} == {"a": 30, "b": 60, "c": 90} and sum(left.values()) == 0
+    assert b["a"] == {"geometry_mw": 10, "factor": 3.0, "calibrated_mw": 30, "capped_at_mw": None, "cap_value_type": None,
+                      "range_limit_mw": None}
 
 
-def test_cap_limits_one_site_and_the_excess_is_not_redistributed():
-    dec = {"c": {"it_mw": 48, "cap": True, "value_type": "obiettivo"}}
-    p, b, u = allocate(RAW, {}, 3.0, dec, None)
-    assert p["c"].central == 48 and p["c"].high / p["c"].central == pytest.approx(2.0)      # forbice in proporzione
-    assert p["a"].central == 30 and p["b"].central == 60                                  # gli altri non cambiano
-    assert u == pytest.approx(90 - 48)
-    assert b["c"]["capped_at_mw"] == 48 and b["c"]["calibrated_mw"] == 90 and b["c"]["cap_value_type"] == "obiettivo"
+def test_a_maximum_holds_for_the_whole_range_and_the_excess_is_not_redistributed():
+    dec = {"c": {"it_mw": 48, "cap": True, "value_type": "a_regime"}}
+    p, b, left = allocate(RAW, {}, 3.0, dec, None)
+    assert p["c"] == Range(45, 48, 48)                       # 45–90–180: nessun valore supera il massimo
+    assert p["a"].central == 30 and p["b"].central == 60     # gli altri non cambiano
+    assert left == {"documented_limits": 42, "max_site_factor": 0, "scenario_assumption": 0}
+    assert (b["c"]["capped_at_mw"], b["c"]["range_limit_mw"], b["c"]["calibrated_mw"]) == (48, 48, 90)
 
 
-def test_cap_above_the_estimate_changes_nothing():
-    p, b, u = allocate(RAW, {}, 3.0, {"c": {"it_mw": 200, "cap": True, "value_type": "a_regime"}}, None)
-    assert p["c"].central == 90 and u == 0 and b["c"]["capped_at_mw"] is None
+def test_a_maximum_below_the_whole_range_never_inverts_it():
+    p, _, left = allocate(RAW, {}, 3.0, {"c": {"it_mw": 20, "cap": True, "value_type": "a_regime"}}, None)
+    assert p["c"] == Range(20, 20, 20) and left["documented_limits"] == 70
+
+
+def test_a_maximum_above_the_central_value_only_stops_the_range():
+    p, b, left = allocate(RAW, {}, 3.0, {"c": {"it_mw": 100, "cap": True, "value_type": "a_regime"}}, None)
+    assert p["c"] == Range(45, 90, 100) and sum(left.values()) == 0
+    assert b["c"]["capped_at_mw"] is None and b["c"]["range_limit_mw"] == 100
+    p, b, _ = allocate(RAW, {}, 3.0, {"c": {"it_mw": 200, "cap": True, "value_type": "a_regime"}}, None)
+    assert p["c"] == Range(45, 90, 180) and b["c"]["range_limit_mw"] is None
 
 
 def test_excluded_value_without_cap_flag_is_not_a_cap():
-    p, _, u = allocate(RAW, {}, 3.0, {"c": {"it_mw": 10, "cap": False, "value_type": "installata"}}, None)
-    assert p["c"].central == 90 and u == 0
+    p, _, left = allocate(RAW, {}, 3.0, {"c": {"it_mw": 10, "cap": False, "value_type": "installata"}}, None)
+    assert p["c"].central == 90 and sum(left.values()) == 0
+
+
+def test_an_assumed_power_moves_the_centre_and_keeps_the_shape_of_the_range():
+    p, b, left = allocate(RAW, {}, 3.0, {}, None, assumed={"c": 45, "a": 500})
+    assert p["c"] == Range(22.5, 45, 90) and p["a"].central == 30            # un'ipotesi più alta non aumenta la stima
+    assert left == {"documented_limits": 0, "max_site_factor": 0, "scenario_assumption": 45}
+    assert b["c"]["capped_at_mw"] is None and b["c"]["range_limit_mw"] is None    # non è un massimo della fonte
 
 
 def test_max_factor_leaves_the_rest_unattributed():
-    p, b, u = allocate(RAW, {}, 3.0, {}, 1.5)
+    p, b, left = allocate(RAW, {}, 3.0, {}, 1.5)
     assert {i: x.central for i, x in p.items()} == {"a": 15, "b": 30, "c": 45}
-    assert u == pytest.approx(60 * 1.5) and b["a"]["factor"] == 1.5
-    # sotto 1 il fattore non si limita: un k minore di 1 riduce le stime, non lascia potenza fuori
-    p, _, u = allocate(RAW, {}, 0.5, {}, 1.5)
-    assert p["a"].central == 5 and u == 0
+    assert left["max_site_factor"] == pytest.approx(60 * 1.5) and b["a"]["factor"] == 1.5
+    # un k minore di 1 riduce le stime, non lascia potenza fuori
+    p, _, left = allocate(RAW, {}, 0.5, {}, 1.5)
+    assert p["a"].central == 5 and sum(left.values()) == 0
 
 
 def test_declared_installed_sites_are_fixed_and_not_in_breakdown():
     fixed = {"a": Range(27, 30, 33)}
-    p, b, u = allocate(RAW, fixed, 3.0, {}, None)
-    assert p["a"] is fixed["a"] and "a" not in b and u == 0
+    p, b, left = allocate(RAW, fixed, 3.0, {}, None, assumed={"a": 1})
+    assert p["a"] is fixed["a"] and "a" not in b and sum(left.values()) == 0
 
 
 def row(**kw):
-    base = {"osm_id": "w1", "it_mw": 48.0, "power_kind": "it", "value_type": "obiettivo", "perimeter": "campus",
-            "source_url": "https://esempio.org/x"}
+    base = {"osm_id": "w1", "it_mw": 30.0, "power_kind": "it", "value_type": "a_regime", "perimeter": "campus",
+            "source_url": "https://esempio.org/x", "bound_kind": "superiore", "scope_check": "verificato",
+            "scope_note": "stesso centro", "scope_note_en": "same centre", "scope_source_url": "https://esempio.org/y"}
     return {**base, **kw}
 
 
-@pytest.mark.parametrize("kw, kind, ok", [
-    ({}, "campus", True),
-    ({"value_type": "a_regime"}, "campus", True),
-    ({"value_type": "autorizzata"}, "campus", True),
-    ({"value_type": "installata"}, "campus", False),       # una potenza installata non è un massimo
-    ({"perimeter": "fase"}, "campus", False),              # una fase non limita l'intero campus
-    ({"perimeter": "edificio"}, "campus", False),
-    ({"power_kind": "elettrica"}, "campus", False),
-    ({"source_url": "http://esempio.org"}, "campus", False),
-    ({"it_mw": 0.0}, "campus", False),
-    ({}, None, False),
+@pytest.mark.parametrize("kw, kind, reason", [
+    ({}, "campus", ""),
+    ({}, "building", ""),                                  # il massimo del centro intero vale per un suo edificio
+    ({"value_type": "autorizzata"}, "campus", ""),
+    ({"bound_kind": "inferiore"}, "campus", "minimo_annunciato"),
+    ({"bound_kind": "puntuale"}, "campus", "massimo_non_dichiarato"),
+    ({"bound_kind": "non_noto"}, "campus", "massimo_non_dichiarato"),
+    ({"value_type": "obiettivo"}, "campus", "tipo_non_ammesso"),
+    ({"value_type": "installata"}, "campus", "tipo_non_ammesso"),
+    ({"perimeter": "fase"}, "campus", "perimetro_diverso"),              # una fase non limita l'intero campus
+    ({"perimeter": "edificio"}, "campus", "perimetro_diverso"),
+    ({"perimeter": "fase"}, "building", "perimetro_diverso"),
+    ({"scope_check": ""}, "campus", "applicabilita_non_verificata"),
+    ({"scope_note": ""}, "campus", "applicabilita_non_verificata"),
+    ({"scope_source_url": ""}, "campus", "applicabilita_non_verificata"),
+    ({"power_kind": "elettrica"}, "campus", "non_potenza_it"),
+    ({"source_url": "http://esempio.org"}, "campus", "fonte_non_valida"),
+    ({"it_mw": 0.0}, "campus", "valore_non_valido"),
+    ({}, None, "sito_non_trovato"),
 ])
-def test_cap_eligibility(kw, kind, ok):
-    assert declared.cap_eligible(row(**kw), kind, CALIBRATION["cap_value_types"]) is ok
+def test_what_can_limit_the_estimate(kw, kind, reason):
+    assert declared.cap_reason(row(**kw), kind, CALIBRATION["cap_value_types"]) == reason
 
 
 def test_max_site_factor_is_off_until_chosen():

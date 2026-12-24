@@ -550,6 +550,9 @@ import { api, asset, isStatic } from "./api.js";
     return dl;
   }
 
+  // Il dato è un massimo documentato che limita la stima. Senza bound_kind (dati vecchi) non lo si dà per tale.
+  const documentedMax = (d) => !!(d && d.cap && d.bound_kind === "superiore");
+
   function renderCard(p) {
     $("card-kind").textContent = label("kind", p.kind) + (p.footprint_m2 ? " · " + n0.format(p.footprint_m2) + " m²" : "");
     $("card-title").textContent = p.name || t("site.noName");
@@ -565,8 +568,11 @@ import { api, asset, isStatic } from "./api.js";
     const cb = p.calibration;
     if (cb) {
       pw.append(el("p", t("calib.breakdown", { geo: n1.format(cb.geometry_mw), k: n2.format(cb.factor), cal: n1.format(cb.calibrated_mw) }), "note"));
-      if (cb.capped_at_mw != null) {
-        pw.append(el("p", t("calib.capped", { cap: n1.format(cb.capped_at_mw), type: label("declaredType", cb.cap_value_type) }), "note strong"));
+      // massimo documentato solo se il dato lo dice (issue #103): un'istantanea vecchia non ha bound_kind
+      const lim = cb.capped_at_mw != null ? cb.capped_at_mw : cb.range_limit_mw;
+      if (lim != null) {
+        const key = !documentedMax(p.declared) ? "calib.cappedOld" : cb.capped_at_mw != null ? "calib.capped" : "calib.rangeLimited";
+        pw.append(el("p", t(key, { cap: n1.format(lim), type: label("declaredType", p.declared && p.declared.value_type) }), "note strong"));
       }
     }
     body.append(em, pw);
@@ -586,20 +592,42 @@ import { api, asset, isStatic } from "./api.js";
     const d = p.declared;
     if (d) {
       const dec = el("section", undefined, "card-block");
-      const capped = !!(p.calibration && p.calibration.capped_at_mw != null);
-      dec.append(el("h3", t(d.status === "used" ? "declared.used" : capped ? "declared.cap" : "declared.excluded")));
+      const max = documentedMax(d), target = d.value_type === "obiettivo", mw = n1.format(d.it_mw);
+      const scen = ((current && current.summary.declared_power) || {}).reference_date;
+      dec.append(el("h3", t(d.status === "used" ? "declared.used" : max ? "declared.cap" : target ? "declared.target" : "declared.excluded")));
       dec.append(facts([
-        [t("declared.value"), n1.format(d.it_mw) + " MW", label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
+        [t("declared.value"), d.bound_kind === "inferiore" ? t("declared.atLeast", { mw }) : d.bound_kind === "superiore" ? t("declared.upTo", { mw }) : mw + " MW",
+          label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
         [t("declared.perimeter"), label("declaredPerimeter", d.perimeter),
           d.reference_date ? t("declared.referenceDate", { date: day(d.reference_date) }) : t("declared.noDate")],
-      ].concat(d.status === "used" && d.pue ? [[t("declared.pue"), n2.format(d.pue), ""]] : [])));
+      ].concat(d.status === "used" ? [] : [[t("declared.installed"), t("declared.installedUnknown"), scen ? t("declared.atDate", { date: day(scen) }) : ""]],
+        d.status === "used" && d.pue ? [[t("declared.pue"), n2.format(d.pue), ""]] : [])));
       if (d.status !== "used") dec.append(el("p", t("declaredReason." + d.reason), "note strong"));
-      if (capped) dec.append(el("p", t("declared.capNote"), "note"));
+      if (max) dec.append(el("p", t("declared.capNote"), "note"));
+      else if (["minimo_annunciato", "massimo_non_dichiarato", "applicabilita_non_verificata", "massimi_in_conflitto"].includes(d.cap_reason)) {
+        dec.append(el("p", t("declaredCap." + d.cap_reason), "note"));
+      }
+      const why = pick(d, "scope_note");
+      if (why) dec.append(el("p", why, "note"));
       if (d.quote) dec.append(el("blockquote", d.quote, "card-quote"));
       const src = el("p", undefined, "card-link");
       const a = safeLink(d.source_url, d.source_title || t("declared.source"));
       if (a) { src.append(a); if (d.published_date) src.append(el("span", " · " + t("declared.published", { date: day(d.published_date) }))); dec.append(src); }
       body.append(dec);
+    }
+
+    // Scenario di sensibilità (issue #103): un'ipotesi nostra, accanto alla stima principale e mai al suo posto.
+    const sc = p.sensitivity;
+    if (sc) {
+      const box = el("section", undefined, "card-block");
+      box.append(el("h3", pick(sc, "name")), el("p", t("sensitivity.text", { value: n1.format(sc.it_mw), moved: n1.format(sc.moved_mw) }), "note strong"));
+      box.append(facts([
+        [t("sensitivity.power"), n1.format(sc.scenario_it_mw.central) + " MW", range(sc.scenario_it_mw, n1)],
+        [t("sensitivity.emissions"), n0.format(sc.scenario_tco2_y.central) + " " + t("unit.tYear"), range(sc.scenario_tco2_y, n0)],
+      ]), el("p", pick(sc, "reason"), "note"));
+      const link = safeLink(sc.source_url, t("sensitivity.source"));
+      if (link) { const l = el("p", undefined, "card-link"); l.append(link); box.append(l); }
+      body.append(box);
     }
 
     const det = el("section", undefined, "card-block");

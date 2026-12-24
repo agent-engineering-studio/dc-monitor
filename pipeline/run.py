@@ -27,6 +27,7 @@ from .config import (
     ONSITE_MAX_DISTANCE_M,
     REGIONAL_CI,
     RENEWABLE_SOURCES,
+    SCENARIOS,
     SOURCES,
     ZONAL,
     Assumptions,
@@ -232,6 +233,10 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         if z:
             f["properties"]["ci_zone"] = z
 
+    # Scenari di sensibilità (issue #103): ipotesi separate, la stima principale resta quella calcolata sopra.
+    scenario_rows = analysis.scenarios(SCENARIOS.get(country, ()), sites, features, summary, ci, a, national_mw,
+                                       frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw)
+
     # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
     no2_summary = {"performed": False}
     if no2_layer:
@@ -249,9 +254,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                 generic = coverage.parse_generic(osm.fetch_query(coverage.generic_query(known, COVERAGE["generic_m"])))
             except osm.OverpassError as e:
                 print(f"Copertura: oggetti OSM generici non letti ({str(e)[:120]})")
-        rows = coverage.assess(known, features, generic)
-        coverage_summary = {**coverage.summarize(rows), "sources": coverage.sources_of(known), "limits": dict(COVERAGE)}
-        candidates = {"country": country, "coverage": coverage_summary, "sites": rows,
+        cov_rows = coverage.assess(known, features, generic)
+        coverage_summary = {**coverage.summarize(cov_rows), "sources": coverage.sources_of(known), "limits": dict(COVERAGE)}
+        candidates = {"country": country, "coverage": coverage_summary, "sites": cov_rows,
                       "mislabeled_nearby": coverage.mislabeled(generic),
                       "note": "Candidati da verificare a mano in OpenStreetMap: non entrano nella stima e non si "
                               "copiano in OSM da fonti con licenza incompatibile."}
@@ -267,16 +272,17 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "no2_layer": no2_summary,
         "criticality": criticality_summary,
         "declared_power": {**summary["declared_power"], "reference_date": DECLARED["reference_date"],
-                           "rows": len(rows), "unmatched": unmatched,
-                           "excluded": [{"osm_id": i, "reason": d["reason"], "source_url": d["source_url"]}
+                           "schema": declared.SCHEMA, "rows": len(rows), "unmatched": unmatched,
+                           "excluded": [{"osm_id": i, "reason": d["reason"], "cap": d["cap"], "cap_reason": d["cap_reason"],
+                                         "bound_kind": d["bound_kind"], "source_url": d["source_url"]}
                                         for i, d in sorted(per_site.items()) if d["status"] == "excluded"]},
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
                                 regions=regions is not None, regional_ci=regional_ci["performed"],
                                 zones_published=zones_summary,
-                                declared_read_at=dec_read_at if (summary["declared_power"]["sites_used"]
-                                                                 or summary["sites_capped"]) else None,
+                                # la scheda mostra ogni dato abbinato a un sito, anche quando non cambia la stima
+                                declared_read_at=dec_read_at if per_site else None,
                                 known=coverage.sources_of(known), no2=no2_summary),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
@@ -298,7 +304,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     # Cambi rispetto all'esecuzione precedente, mostrati sulla mappa (issue #10).
     summary["changes"] = analysis.changes(previous, features, previous_at)
     report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),
-                              declared=per_site, regions=regions, previous=previous, site_ci=site_ci)
+                              declared=per_site, regions=regions, previous=previous, site_ci=site_ci,
+                              scenario_rows=scenario_rows)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
     (out_dir / f"analysis_{country}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     if candidates is not None:

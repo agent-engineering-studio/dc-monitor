@@ -75,15 +75,31 @@ NO2_LAYER = {
 
 # Ripartizione della potenza nazionale fra i siti mappati (Fase A del piano del 22/12/2026).
 CALIBRATION = {
-    # Tetti: un valore dichiarato che non descrive la potenza installata, ma il massimo previsto per lo stesso
-    # perimetro (obiettivo di progetto, potenza a regime o autorizzata), limita dall'alto la stima del sito.
-    # La parte oltre il tetto non si ridistribuisce sugli altri siti: resta «non attribuita», perché nessun dato
+    # Massimi documentati (issue #103): un dato limita la stima solo se la fonte lo dà come massimo di potenza IT
+    # (bound_kind = superiore), una persona ha verificato perimetro e configurazione (scope_check = verificato) e il
+    # valore è di uno di questi tipi. Un obiettivo di progetto non limita mai, nemmeno se è l'unico dato pubblico.
+    # La parte oltre il massimo non si ridistribuisce sugli altri siti: resta «non attribuita», perché nessun dato
     # dice dove sia. Il totale nazionale non cambia.
-    "cap_value_types": ("obiettivo", "a_regime", "autorizzata"),
+    "cap_value_types": ("a_regime", "autorizzata"),
     # Fattore massimo di calibrazione per sito: None = nessun limite. Con k nazionale 3,35 (Italia, 609 MW) un
     # limite per esempio a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati.
     # Non c'è ancora un dato che giustifichi un valore: resta spento finché non lo si sceglie e documenta.
     "max_site_factor": None,
+}
+
+# Scenari di sensibilità (issue #103): «che cosa cambierebbe se questo sito avesse al centro questa potenza?».
+# Sono ipotesi nostre, separate dalla stima principale, che non le legge mai. Cambiare un valore richiede una nuova
+# `version`. `source_url` è la fonte da cui nasce l'ipotesi: non dice che il valore sia un massimo.
+SCENARIOS = {
+    "IT": ({
+        "id": "noviglio-48", "version": 1, "osm_id": "w945724439", "it_mw": 48.0,
+        "name": "Sensibilità: ipotesi di 48 MW", "name_en": "Sensitivity: 48 MW assumption",
+        "reason": "Compass ha annunciato nel 2022 un obiettivo di 48 MW o più. Qui si suppone che il sito valga proprio "
+                  "48 MW: è un'ipotesi di dc-monitor, non un massimo dell'operatore né una misura.",
+        "reason_en": "In 2022 Compass announced a target of 48 MW or more. Here the site is assumed to be exactly 48 MW: "
+                     "this is a dc-monitor assumption, not an operator maximum nor a measurement.",
+        "source_url": "https://www.compassdatacenters.com/it/news/milan/",
+    },),
 }
 
 # Modalità personale (issue #73): intensità oraria per zona di mercato da ENTSO-E, solo in locale, mai pubblicata.
