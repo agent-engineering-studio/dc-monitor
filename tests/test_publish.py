@@ -41,7 +41,7 @@ def edit(path, change):
 
 
 def redate(data, at):
-    for n in ("summary_IT.json", "analysis_IT.json"):
+    for n in ("summary_IT.json", "analysis_IT.json", "sites_IT.geojson"):
         edit(data / n, lambda d: d.update(generated_at=at))
 
 
@@ -95,8 +95,9 @@ def test_missing_range_or_confidence_stops_and_writes_nothing(data, tmp_path):
     assert not (tmp_path / "pub").exists()
 
 
-def test_files_of_different_runs_are_refused(data, tmp_path):
-    edit(data / "analysis_IT.json", lambda d: d.update(generated_at="2020-01-01T00:00:00+00:00"))
+@pytest.mark.parametrize("name", ["analysis_IT.json", "sites_IT.geojson"])
+def test_files_of_different_runs_are_refused(data, tmp_path, name):
+    edit(data / name, lambda d: d.update(generated_at="2020-01-01T00:00:00+00:00"))
     with pytest.raises(SystemExit, match="esecuzioni diverse"):
         pub.publish("IT", data, tmp_path / "pub", env={})
 

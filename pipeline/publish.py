@@ -85,6 +85,8 @@ def content_errors(country: str, sites: dict, summary: dict, analysis: dict) -> 
             if d.get("country") != country]
     if analysis.get("generated_at") != summary.get("generated_at"):
         errs.append("riepilogo e analisi vengono da esecuzioni diverse")
+    if sites.get("generated_at") != summary.get("generated_at"):     # stesso numero di siti non basta a dire «stessi dati»
+        errs.append("siti e riepilogo vengono da esecuzioni diverse, o i siti non hanno la data: rieseguire la pipeline")
     if summary.get("sites") != len(sites["features"]):
         errs.append(f"il riepilogo conta {summary.get('sites')} siti, il file ne contiene {len(sites['features'])}")
     if not summary.get("sources"):

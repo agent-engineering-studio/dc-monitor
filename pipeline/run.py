@@ -307,7 +307,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     if db is not None:
         summary["run_id"] = db.save_run(summary, features, {s.osm_id: s.rings for s in sites})
     if db is None or export_files:
-        collection = {"type": "FeatureCollection", "license": DATA_LICENSE, "sources": summary["sources"], "features": features}
+        collection = {"type": "FeatureCollection", "generated_at": summary["generated_at"], "license": DATA_LICENSE,
+                      "sources": summary["sources"], "features": features}
         (out_dir / f"sites_{country}.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
         (out_dir / f"summary_{country}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     return summary
