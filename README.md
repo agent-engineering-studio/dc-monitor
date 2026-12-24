@@ -194,6 +194,8 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
 - Criticità (issue #82): aria già carica sopra 100 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco: ogni punto, e le impronte non verificabili da 5 MW di potenza stimata.
+- Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 3 tentativi per lavoro, con 1 e poi 6 ore di attesa; lavori annuali dal 1° ottobre.
+- Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ## Primo risultato: il totale italiano
 
@@ -343,13 +345,44 @@ Il livello di accesso è `pipeline/store.py`, con `asyncpg`, senza ORM e con int
 - `/api/sites/{id}/history`: la stima con forbice, l'affidabilità e lo stato di verifica di un sito a ogni esecuzione;
 - `/api/sites?bbox=ovest,sud,est,nord`: i siti dell'ultima esecuzione di ogni paese dentro un riquadro, per la mappa mondiale. Funziona anche senza database, leggendo i file.
 
-L'esecuzione pianificata è `python -m pipeline.scheduler --countries IT,FR`: un giro al mese, il primo giorno alle 3 UTC (`SCHEDULE` in `pipeline/config.py`), con l'esito nella tabella `run_log` e in `data/run_log.jsonl`. Con `--once` fa un solo giro, per esempio da cron. In Docker Compose è il servizio `scheduler` del profilo `db`.
-
 La mappa mostra la variazione rispetto all'esecuzione precedente, presa dal database o dal file dei siti precedente: una riga del pannello conta i siti nuovi, i cambi di stato di verifica e i siti scomparsi da OSM; i siti cambiati hanno un anello azzurro; un filtro dell'elenco li isola e la scheda dice che cosa è cambiato. Al primo giro nessun sito è «nuovo».
 
 I test dell'archivio girano contro un PostGIS avviato in contenitore, mai contro un servizio remoto: partono solo con `DC_MONITOR_TEST_DATABASE_URL`, creano un database con nome casuale e lo eliminano alla fine. In integrazione continua il PostGIS è un servizio del job di test. In locale, su un Mac con processore ARM, l'immagine ufficiale `postgis/postgis` va avviata con `--platform linux/amd64`.
 
 La issue chiedeva di attendere la stabilità del modello sui dati reali, compreso il collaudo Copernicus della issue #3 che non è ancora fatto: lo schema potrebbe dover cambiare con una nuova migrazione.
+
+## Worker e coda dei lavori (issue #89)
+
+Con la base di dati i giri li pianifica ed esegue `pipeline/worker.py`: in Docker Compose è il servizio `worker`, che prende il posto di `scheduler`. I lavori stanno in una coda in PostGIS (tabella `job`, migrazione `004_job`) e ne gira uno alla volta: un blocco consultivo di PostgreSQL impedisce a un secondo worker di lavorare sulla stessa base di dati.
+
+I tipi di lavoro:
+
+- `paese`, ogni mese dal giorno 1 alle 3 UTC, uno per ogni paese di `SCHEDULE_COUNTRIES`: OpenStreetMap, verifica Copernicus (secondo le credenziali o il pacchetto, come sopra), immagini NO2 (solo con le credenziali), analisi e bozza del report. L'esito va anche nella tabella `run_log` e in `run_log.jsonl`, nella cartella dei dati;
+- `ember`, ogni anno dal 1° ottobre: riscarica il dataset dell'intensità carbonica; se il file nuovo non ha i dati attesi resta il precedente;
+- `riferimenti`, ogni anno dal 1° ottobre: controlla se `data_reference/regional_ci_IT.csv` (fattori ISPRA) e le medie ENTSO-E per zona coprono l'ultimo anno intero, e dice che cosa aggiornare. Non modifica nulla;
+- `entsoe`, ogni anno dal 1° ottobre e solo nella modalità personale: calcola le medie dell'ultimo anno intero e le scrive come proposta in `<dati>/proposals/zonal_IT_<anno>.json`. Se una zona non si legge, non propone nulla.
+
+Il worker non approva mai un report e non scrive in `data_reference/`: le medie proposte le porta lì una persona dopo averle controllate, e i fattori ISPRA si aggiornano a mano, insieme a `REGIONAL_CI` in `pipeline/config.py`. Ogni lavoro `paese` che arriva a scrivere la bozza sostituisce il report dei dati precedenti, anche se era approvato: va riletto e riapprovato.
+
+Se il giorno previsto la macchina è spenta, il lavoro parte alla riaccensione, finché dura il periodo: il mese per `paese`, l'anno per i lavori annuali. I periodi già chiusi non si recuperano. Lo stesso periodo non si pianifica due volte, qualunque sia stato l'esito.
+
+Gli stati sono `in coda`, `in corso`, `ok`, `parziale`, `errore` e `annullato`, con un messaggio e il risultato. `parziale` indica per esempio un paese saltato o dati aggiornati senza la bozza del report. Si riprova solo dopo un `errore`: fino a 3 tentativi, con 1 ora e poi 6 ore di attesa. Un lavoro interrotto da un arresto torna in coda al riavvio, e l'interruzione conta fra i tentativi.
+
+Con Compose avviato la coda si usa così:
+
+    make jobs                              # gli ultimi lavori
+    make job KIND=paese COUNTRY=IT         # accoda un lavoro (KIND: paese, ember, riferimenti, entsoe)
+
+Con `DC_MONITOR_DATABASE_URL` impostata si usa direttamente il modulo:
+
+    python -m pipeline.jobs add --kind paese --country IT
+    python -m pipeline.jobs list
+    python -m pipeline.jobs show 12        # dettaglio, con messaggio e risultato
+    python -m pipeline.jobs cancel 12      # solo se è ancora in coda
+
+La coda funziona senza alcun modello linguistico e la bozza del report scritta dal worker usa solo i testi fissi. Con `ANTHROPIC_API_KEY` impostata la pipeline può però ancora chiamare un modello per il confronto dei nomi nella copertura (`pipeline/run.py`), fino alla issue #91.
+
+Senza base di dati resta `python -m pipeline.scheduler --countries IT,FR`: un giro al mese, il primo giorno alle 3 UTC (`SCHEDULE` in `pipeline/config.py`), con l'esito in `data/run_log.jsonl`. Con `--once` fa un solo giro, per esempio da cron.
 
 ## Report per paese
 
@@ -382,7 +415,7 @@ Chi trova un errore lo segnala con il modulo `.github/ISSUE_TEMPLATE/segnalazion
 
 La regola è che il modello propone e una persona approva. Un modello linguistico può produrre un numero plausibile e sbagliato, quindi non decide nulla: il motore di stima in `pipeline/estimate.py` resta deterministico e nessun valore prodotto da un modello vi entra senza una fonte citata e l'approvazione di una persona.
 
-La base comune sta in `pipeline/ai.py` e serve alle issue che leggono fonti e scrivono testi (#20, #21, #23). La usa il comando delle proposte di potenza (vedi «Proposte lette da un modello»); la pipeline di stima non la usa.
+La base comune sta in `pipeline/ai.py` e serve alle issue che leggono fonti e scrivono testi (#20, #21, #23). La usa il comando delle proposte di potenza (vedi «Proposte lette da un modello»). La stima non la usa; con la chiave impostata la pipeline può chiamarla per il confronto dei nomi nella copertura.
 
 - Fornitore e modello sono in `AI` in `pipeline/config.py`: Claude tramite l'API di Anthropic, modello `claude-opus-5-5`, con un tetto di 50 richieste per esecuzione. Se il modello principale rifiuta una richiesta, il servizio la riprova su un modello di riserva nella stessa chiamata (parametro `fallbacks`); il modello che ha risposto davvero finisce nella provenienza.
 - La chiave si legge da `ANTHROPIC_API_KEY` nell'ambiente e non va mai scritta in file tracciati. Senza chiave i passi assistiti vengono saltati con un messaggio e la pipeline produce gli stessi file: un test confronta il file dei siti con e senza chiave.
@@ -400,7 +433,7 @@ I test non usano la rete: un client finto restituisce risposte in `tests/fixture
 Il modo più semplice è con i contenitori. Serve Docker; la procedura completa per un server è in «Messa in esercizio».
 
     cp .env.example .env    # scegliere almeno DC_MONITOR_DB_PASSWORD
-    make run        # applicazione, PostGIS, proxy HTTPS e pianificazione; il sito risponde su https://localhost e su http://127.0.0.1:8000
+    make run        # applicazione, PostGIS, proxy HTTPS e worker; il sito risponde su https://localhost e su http://127.0.0.1:8000
     make test       # test in un contenitore senza rete, senza .env né base di dati
     make pipeline COUNTRY=IT NATIONAL_MW=609     # rigenera i dati di un paese
     make down       # ferma tutto; i dati restano nei volumi
@@ -503,11 +536,11 @@ Non ancora provato su un estratto reale di Geofabrik: i comandi sono verificati 
 
 ## Messa in esercizio
 
-Il pacchetto per un server è in `compose.yaml` (issue #13): applicazione, PostGIS, proxy Caddy con certificato automatico e compressione, esecuzione mensile della pipeline. Tutta la configurazione arriva da variabili d'ambiente; `.env.example` elenca i nomi senza valori reali, e `.env` non va mai nel repository né nelle immagini.
+Il pacchetto per un server è in `compose.yaml` (issue #13): applicazione, PostGIS, proxy Caddy con certificato automatico e compressione, worker che esegue i lavori pianificati. Tutta la configurazione arriva da variabili d'ambiente; `.env.example` elenca i nomi senza valori reali, e `.env` non va mai nel repository né nelle immagini.
 
 - L'immagine dell'applicazione parte da `python:3.13-slim`, contiene solo le dipendenze di esecuzione (`requirements.txt`; quelle dei test stanno in `requirements-dev.txt` e nel bersaglio `test`), gira come utente `app` e ha un controllo di salute su `/api/health`.
-- Nessun contenitore gira come amministratore: l'applicazione e la pianificazione come `app`, PostGIS come `postgres`, Caddy come utente senza privilegi su 8080 e 8443, pubblicati su 80 e 443 dell'host.
-- Ogni contenitore ha un nome fisso e univoco: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-scheduler`, e `dc-monitor-test` e `dc-monitor-pipeline` per gli strumenti. Sono i nomi da usare con `docker logs` o `docker exec`. Due copie del progetto sulla stessa macchina vanno quindi avviate una alla volta. Le esecuzioni con `docker compose run` (per esempio `make pipeline`) prendono un nome proprio a ogni esecuzione.
+- Nessun contenitore gira come amministratore: l'applicazione e il worker come `app`, PostGIS come `postgres`, Caddy come utente senza privilegi su 8080 e 8443, pubblicati su 80 e 443 dell'host.
+- Ogni contenitore ha un nome fisso e univoco: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-worker`, e `dc-monitor-test` e `dc-monitor-pipeline` per gli strumenti. Sono i nomi da usare con `docker logs` o `docker exec`. Due copie del progetto sulla stessa macchina vanno quindi avviate una alla volta. Le esecuzioni con `docker compose run` (per esempio `make pipeline`) prendono un nome proprio a ogni esecuzione.
 - La mappa e l'API rispondono anche direttamente, senza proxy né HTTPS, su `http://127.0.0.1:8000`. La porta si cambia con `WEB_PORT`. Resta legata a 127.0.0.1 (`WEB_BIND`): l'API si fida dell'intestazione `X-Forwarded-For` per il limite di richieste, e una porta aperta verso la rete permetterebbe di aggirarlo. Dall'esterno si passa dal proxy.
 - La base di dati non ha porte pubblicate: la raggiungono solo i servizi della rete interna di Compose. L'immagine ufficiale `postgis/postgis` esiste solo per amd64; sui processori ARM gira in emulazione.
 - `/api/health` riporta la data dell'ultima esecuzione e il numero di paesi; risponde 503 se la base di dati non è raggiungibile.
@@ -527,7 +560,9 @@ Con un nome pubblico che punta al server, Caddy ottiene il certificato da Let's 
 Aggiornamento:
 
     git pull
-    docker compose up -d --build
+    docker compose up -d --build --remove-orphans     # oppure make run
+
+Venendo da una versione con il servizio `scheduler`, `--remove-orphans` (compreso in `make run`) è necessario: senza, il vecchio contenitore resta acceso. Al primo avvio del worker partono subito i lavori del mese in corso e quelli annuali già dovuti.
 
 Le migrazioni dello schema si applicano da sole all'avvio dell'API.
 
@@ -536,7 +571,7 @@ Copia di sicurezza e ripristino della base di dati:
     make backup                                        # backup/dcmonitor-AAAAMMGG-HHMM.dump (pg_dump, formato custom)
     make restore FILE=backup/dcmonitor-AAAAMMGG-HHMM.dump
 
-Il ripristino ferma applicazione e pianificazione, sostituisce il contenuto con `pg_restore --clean` e le riavvia. La cartella `backup/` è esclusa dal repository: le copie vanno portate fuori dal server. I file in `data/` (analisi, candidati, report) si salvano copiando la cartella.
+Il ripristino ferma applicazione e worker, sostituisce il contenuto con `pg_restore --clean` e li riavvia. La cartella `backup/` è esclusa dal repository: le copie vanno portate fuori dal server. I file in `data/` (analisi, candidati, report) si salvano copiando la cartella.
 
 **Dati su un disco esterno (issue #88).** `DATA_ROOT` indica una radice condivisa fra progetti; i dati di questo stanno in `$DATA_ROOT/dc-monitor`: estratti OSM (`osm/`), cache e registro Copernicus (`cache/`), sfondo (`tiles/`), immagini NO2 (`no2/`), risultati e copie della base di dati (`backup/`). Senza `DATA_ROOT` tutto resta in `data/`, e le copie in `backup/`. PostGIS resta sempre nel volume Docker `dbdata`. Al primo uso, con il disco collegato, si scrive in `.env` il percorso assoluto (`~` non viene espansa) e poi:
 
@@ -550,7 +585,7 @@ Il ripristino ferma applicazione e pianificazione, sostituisce il contenuto con 
 - I comandi Python lanciati a mano non leggono `.env`: `DATA_ROOT` va esportata. `DC_MONITOR_DATA`, se impostata, indica direttamente la cartella e prevale.
 - Su Linux la cartella deve essere scrivibile dall'utente 1000; con Docker Desktop il percorso deve essere fra quelli condivisi.
 
-Registri: `make logs` per tutti i servizi, `docker compose logs -f web` per l'API, `docker compose logs -f scheduler` per la pianificazione. L'esito di ogni esecuzione mensile è anche nella tabella `run_log` e in `data/run_log.jsonl`.
+Registri: `make logs` per tutti i servizi, `docker compose logs -f web` per l'API, `docker compose logs -f worker` per il worker. Stato ed esito dei lavori si leggono con `make jobs`; l'esito di ogni esecuzione mensile è anche nella tabella `run_log` e in `data/run_log.jsonl`.
 
 Provato il 16 dicembre 2026 su una copia pulita del repository, con il solo `.env`:
 
