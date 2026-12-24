@@ -1,7 +1,7 @@
 # dc-monitor: comandi per costruire, avviare, fermare e provare l'applicazione nei contenitori.
 #
 #   make build      costruisce le immagini
-#   make run        avvia applicazione, base di dati, proxy e worker (serve .env, vedi .env.example)
+#   make run        avvia applicazione, base di dati, proxy, worker e server MCP (serve .env, vedi .env.example)
 #   make down       ferma e rimuove i contenitori (i dati restano nei volumi)
 #   make test       esegue i test in un contenitore senza rete
 #   make pipeline   esegue la pipeline per un paese, es. make pipeline COUNTRY=IT NATIONAL_MW=609
@@ -83,8 +83,9 @@ else
 	@echo "copia finita in $(DATA_DIR); ./data non è stata toccata"
 endif
 
+# Nei contenitori non c'è git: la versione del codice, per il manifesto dell'istantanea, si passa da qui.
 run: check-data build
-	$(COMPOSE) up -d --remove-orphans
+	DC_MONITOR_VERSION="$${DC_MONITOR_VERSION:-$$(git rev-parse HEAD 2>/dev/null)}" $(COMPOSE) up -d --remove-orphans
 	@echo "dc-monitor avviato: https://$${DC_MONITOR_DOMAIN:-localhost} (diretto: http://127.0.0.1:$(WEB_PORT))"
 
 down:
@@ -114,9 +115,9 @@ backup: check-data
 restore:
 	@test -n "$(FILE)" || (echo "indica il file: make restore FILE=backup/...dump" && exit 1)
 	@test -f "$(FILE)" || { echo "file non trovato: $(FILE)"; exit 1; }
-	$(COMPOSE) stop web worker
+	$(COMPOSE) stop web worker mcp
 	$(COMPOSE) exec -T db pg_restore -U dcmonitor -d dcmonitor --clean --if-exists --no-owner < "$(FILE)"
-	$(COMPOSE) start web worker
+	$(COMPOSE) start web worker mcp
 
 logs:
 	$(COMPOSE) logs -f

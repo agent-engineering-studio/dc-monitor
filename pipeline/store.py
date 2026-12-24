@@ -104,6 +104,11 @@ async def latest_run(conn, country: str):
                                country)
 
 
+async def get_run(conn, run_id: int):
+    """Un'esecuzione per id, con il suo paese: None se non esiste."""
+    return await conn.fetchrow("SELECT id, country, generated_at, summary FROM run WHERE id = $1", run_id)
+
+
 async def countries(conn) -> list[str]:
     return [r["country"] for r in await conn.fetch("SELECT DISTINCT country FROM run ORDER BY country")]
 

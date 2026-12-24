@@ -9,3 +9,5 @@ uvicorn==0.58.0
 anthropic==2.22.0
 # archivio PostGIS e storico (issue #10): usato solo con DC_MONITOR_DATABASE_URL
 asyncpg==0.32.0
+# server MCP locale (issue #90): usato solo da pipeline/mcp_server.py
+mcp==2.4.1

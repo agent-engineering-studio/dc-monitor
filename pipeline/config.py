@@ -218,6 +218,21 @@ ANALYSIS = {
     "campus_coverage_bounds": (0.15, 0.50),
 }
 
+# Server MCP locale (issue #90): limiti alle risposte, perché tutto ciò che uno strumento restituisce finisce nel
+# contesto del modello. Sono scelte operative, non misure.
+MCP = {
+    # Siti per risposta: quanti senza un limite esplicito, e il massimo anche se ne vengono chiesti di più.
+    "sites_default": 50,
+    "sites_max": 200,
+    # Voci massime di elenco dei lavori e di storico (un anno di esecuzioni mensili per cinque anni).
+    "jobs_max": 50,
+    "history_max": 60,
+    # Operatori nel riepilogo di un paese: i primi per emissioni, come li ordina l'analisi.
+    "operators_max": 15,
+    # Variazione relativa oltre cui il confronto fra due esecuzioni segnala un sito: la stessa dell'analisi.
+    "min_change": ANALYSIS["change_min"],
+}
+
 # Modello linguistico per i passi assistiti (issue #19). Il modello propone, una persona approva:
 # nessun valore che produce entra nella stima senza fonte citata e approvazione. La chiave si legge
 # da ANTHROPIC_API_KEY nell'ambiente, mai da file tracciati.
