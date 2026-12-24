@@ -79,7 +79,9 @@ def normalize_operator(name: str | None) -> str:
     """Chiave di confronto: minuscole, senza accenti, punteggiatura e forma societaria. Vuota se manca."""
     if not name:
         return ""
-    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    # si tolgono gli accenti e i simboli, non le lettere: un nome cinese o cirillico resta una chiave distinta
+    s = "".join(c for c in unicodedata.normalize("NFKD", name) if not "\u0300" <= c <= "\u036f"
+                and (c.isascii() or c.isalnum() or unicodedata.category(c)[0] == "M")).lower()
     s = re.sub(r"[,;:()\"'’`]", " ", s)
     s = re.sub(r"\s+", " ", s).strip(" .-&")
     for _ in range(2):                                   # "Foo S.p.A. Ltd" → due forme di seguito
@@ -198,7 +200,7 @@ def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float
 
 def scenarios(defs, sites: list[Site], features: list[dict], summary: dict, ci: float, a: Assumptions,
               national_mw: float | None, excluded: frozenset[str] = frozenset(), declared: dict | None = None,
-              site_ci: dict | None = None, no2_min_mw: float | None = None) -> list[dict]:
+              site_ci: dict | None = None, no2_min_mw: float | None = None, min_footprint_m2: float = 0) -> list[dict]:
     """Rifà la stima con la potenza supposta da ogni scenario e la confronta con quella principale.
 
     Siti, calibrazione, dati dichiarati, carico, PUE e intensità sono gli stessi: la differenza viene solo
@@ -227,7 +229,7 @@ def scenarios(defs, sites: list[Site], features: list[dict], summary: dict, ci: 
         row = {**d, "kind": "ipotesi", "moved_mw": round(moved, 1), "baseline": side(p, summary), "scenario": side(q, s)}
         if p.get("criticality") and no2_min_mw is not None:
             q = {**q, "verification": p.get("verification")}      # stessa osservazione, altra potenza
-            codes = {x["code"] for x in signals(q, None, no2_min_mw)}
+            codes = {x["code"] for x in signals(q, None, no2_min_mw, min_footprint_m2)}
             row["scenario"]["signals"] = [x["code"] for x in p["criticality"]["signals"] if x["code"] in codes or x["code"] == "aria"]
             row["baseline"]["signals"] = [x["code"] for x in p["criticality"]["signals"]]
         p["sensitivity"] = {k: row[k] for k in ("id", "version", "name", "name_en", "reason", "reason_en", "source_url",

@@ -186,6 +186,22 @@ def test_check_no2_uses_window_cache_and_does_not_refetch(tmp_path):
     assert asked == [("2021-11-01", "2026-05-01")]              # la seconda volta la serie arriva dalla cache
 
 
+def test_an_opening_before_the_observed_period_does_not_take_a_slot():
+    """Eni Ferrera, in esercizio da ottobre 2013: nessun mese osservabile prima, quindi non occupa il posto di un altro sito."""
+    asked = []
+
+    def fetch(token, lat, lon, d_from, d_to):
+        asked.append(lat)
+        return {"series": []}
+
+    feats = [{"geometry": {"coordinates": [9.0, lat]}, "properties": {"id": i, "it_mw": {"central": mw}}}
+             for i, lat, mw in (("eni", 45.0, 100), ("b", 41.9, 50))]
+    out = verify.check_no2("t", feats, {"b": {"built_since": "2023-01"}}, "2018-07-01", "2026-12-01", verify.Rules(), top=1,
+                           fetch=fetch, opened_dates={"eni": "2013-10"})
+    assert asked == [41.9] and "prima dell'avvio" in out["eni"]["reason"] and "fuori dai" not in out["b"]["reason"]
+    assert not verify.too_old("2019-01", "2018-07-01", verify.Rules()) and verify.too_old("2018-12", "2018-07-01", verify.Rules())
+
+
 def test_check_no2_failure_of_one_site_does_not_stop_others():
     def fetch(token, lat, lon, d_from, d_to):
         if lat > 45:

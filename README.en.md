@@ -110,7 +110,7 @@ There are still four check statuses. If a site has mapped combustion and the NO2
 
 **The absence of generators in OSM does not prove the absence of on-site generation.** It reflects incomplete coverage.
 
-On 13 December 2026, around the 71 Italian sites, OSM mapped 8 photovoltaic generators (7 attached to 6 sites) and the Ferrera Erbognone plant, and no combustion set serving a data center. Six of the eight photovoltaic generators carry `generator:output:electricity=yes` instead of a power figure: the value is ignored. Overpass returned the plant, a large relation, with its bounding box only and no members: in that case distance is measured from the box.
+On 13 December 2026, around the 71 Italian sites, OSM mapped 8 photovoltaic generators (all attached, to 7 sites) and the Ferrera Erbognone plant, and no combustion set serving a data center. Six of the eight photovoltaic generators carry `generator:output:electricity=yes` instead of a power figure: the value is ignored. Overpass returned the plant, a large relation, with its bounding box only and no members: in that case distance is measured from the box.
 
 The thresholds (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) and the lists of sources are in `pipeline/config.py`.
 
@@ -180,7 +180,7 @@ The map's «Critical issues» view shows where the estimate or the environment n
 - **Refuted**: the verification status of the same name, i.e. a footprint still vegetated.
 - **Combustion without a check**: combustion generators mapped in OSM, or estimated power above the NO2 threshold (20 MW), and no successful NO2 comparison.
 - **Air already loaded**: the mean of the last twelve months of Sentinel-5P tropospheric NO2 in the 0.1° cell containing the site (about 11 × 8 km), above 100 µmol/m². It is environmental context: it says how loaded the local air is, not how much NO2 the data centre produces.
-- **Blind spot**: a site Sentinel-2 cannot check. A point always is, because its size is unknown and it gets the same assumed power as every other point; a footprint too small, when the estimated power reaches 5 MW.
+- **Blind spot**: a site Sentinel-2 cannot check. A point always is, because its size is unknown and it gets the same assumed power as every other point; a footprint below 1000 m², when the estimated power reaches 5 MW. A large site without an outcome, because of clouds, mixed surface or an unavailable service, is not a blind spot: the card gives the reason.
 
 The first signal in the order above colours the site; the site card lists them all, each linking to its paragraph on the «Open data» page. Air NO2 is read only with CDSE credentials, with one request per cell (sites in the same cell share it, several cells in parallel) and the observation registry as for the verification; later runs ask only for new months. With only the results package, the «air already loaded» signal is missing.
 
@@ -200,10 +200,10 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Public snapshot: beyond a 10% change in the number of sites or 15% in total emissions, compared with the published data, a person has to read it.
 - NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, opacity from 40/255 up to full from 120 µmol/m², twelve months per run.
 - Declared value types that can limit a site's estimate, if the source gives them as a maximum and a person has verified that they apply: full build-out, permitted. Sensitivity scenario: Noviglio at 48 MW, outside the main estimate. Maximum calibration factor per site: none, until a value is chosen.
-- Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
+- Recent months to re-read at every update of the check, if read in an earlier month: 3, the current one included. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 - Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.
-- Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
+- Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and footprints below 1000 m² from 5 MW of estimated power.
 - Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
 - MCP server (`MCP`, issue #90): a list of sites has 50 rows unless more are asked for, at most 200; at most 50 jobs, 60 runs in the history and 15 operators in the summary; the comparison between two runs reports changed sites with the same threshold as the analysis (25%).
 - Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".
@@ -309,7 +309,7 @@ The application can be installed anywhere, but Copernicus credentials are person
 
 The package carries observations, not verdicts: the monthly NDVI and NO2 series with the read date of every month. The classification (consistent, refuted, ...) is always redone locally with the rules in `verify.Rules`. A package therefore cannot impose an outcome different from the one the installed code derives from the data.
 
-The register keeps, for every site and sensor, the months already requested with the read date, including those left without valid observations. A new run asks for the months never requested and, among the last two (`VERIFY_UPDATE["refresh_months"]` in `pipeline/config.py`), those read in an earlier month. The month just closed can still receive observations, because Sentinel-5P OFFL arrives a few days late. Two runs in the same month make no requests. The scheduled run observes from July 2018 to the first day of the current month, excluded. The register is in the PostGIS archive, in the `observation_month` table, or on disk in `data/cache/cdse/`.
+The register keeps, for every site and sensor, the months already requested with the read date, including those left without valid observations. A new run asks for the months never requested and, among the last three, the current one included (`VERIFY_UPDATE["refresh_months"]` in `pipeline/config.py`), those read in an earlier month. The month just closed can still receive observations, because Sentinel-5P OFFL arrives a few days late: the next month's run reads it again. Two runs in the same month make no requests. The scheduled run observes from July 2018 to the first day of the current month, excluded. The register is in the PostGIS archive, in the `observation_month` table, or on disk in `data/cache/cdse/`.
 
 The comparison between estimate and satellite is read over months and years, not days. Sentinel-2 gives one useful value a month because of clouds. Sentinel-5P NO2 is daily, but with pixels of about 5 km. The estimate is annual by construction. No Copernicus data measure a site's emissions. The page shows the latest month with observations and, when the observations come from a package, its date and fingerprint.
 
@@ -794,7 +794,7 @@ In the panel, below the legend, the "Show air NO2" switch overlays the monthly m
 The pipeline writes the images with `--no2-layer` (`pipeline/no2_layer.py`), which requires Copernicus credentials. The scheduled monthly run updates them when the credentials are there. The pipeline asks the Process API for one PNG per month over the country's box, already projected in Web Mercator like the map. The monthly mean is computed over all orbits with valid data, as in the check. The API serves the images from `/api/countries/XX/no2/YYYY-MM.png`, and the index from `/api/countries/XX/no2`.
 
 - The browser never talks to Copernicus and receives no credentials or instance identifiers. The Content-Security-Policy does not change.
-- The quota is used once per month and per country, not for every visitor. A month already written is not requested again. As for the check, only the last two months are re-read, if read in an earlier month.
+- The quota is used once per month and per country, not for every visitor. A month already written is not requested again. Only the last two months are re-read, if read in an earlier month.
 - If the service does not answer, the images already written stay. Without images the switch is off with the reason, and the rest of the map works.
 
 The scale is fixed, from 0 to 200 µmol/m², the same for every month, so two months can be compared by eye. The colours are reversed cividis, distinct from the greens and reds of the circles. The opacity also grows with the value, so cleaner air lets the map underneath show through.

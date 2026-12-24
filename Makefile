@@ -32,8 +32,6 @@ NATIONAL_MW ?=
 # Argomenti in più per la pipeline, es. ARGS="--verify"
 ARGS        ?=
 FILE        ?=
-HTTPS_PORT  ?= 443
-WEB_PORT    ?= 8000
 
 # Sfondo della mappa: estratto della build Protomaps, Italia fino allo zoom 12 (circa 585 MB).
 PROTOMAPS_BUILD ?= 20261212
@@ -49,6 +47,16 @@ env_value = $(shell test -f .env && tr -d '\r' < .env | sed -nE 's/^[[:space:]]*
 ifeq ($(origin DATA_ROOT),undefined)
 DATA_ROOT := $(call env_value,DATA_ROOT)
 endif
+# Le porte sono quelle che Compose legge: ambiente, poi .env, poi il valore predefinito.
+ifeq ($(origin HTTPS_PORT),undefined)
+HTTPS_PORT := $(or $(call env_value,HTTPS_PORT),443)
+endif
+ifeq ($(origin WEB_PORT),undefined)
+WEB_PORT := $(or $(call env_value,WEB_PORT),8000)
+endif
+# una variabile presente ma vuota vale il valore predefinito, come in Compose
+HTTPS_PORT := $(or $(strip $(HTTPS_PORT)),443)
+WEB_PORT := $(or $(strip $(WEB_PORT)),8000)
 ifeq ($(origin DC_MONITOR_COLIMA),undefined)
 DC_MONITOR_COLIMA := $(call env_value,DC_MONITOR_COLIMA)
 endif

@@ -1,6 +1,7 @@
 """Test su una risposta Overpass sintetica con geometrie di dimensione nota."""
 import json
 import math
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -408,10 +409,47 @@ def test_onsite_generation_gas_in_campus_solar_elsewhere_far_ignored(overpass):
     assert by_id["n5"].onsite is None and by_id["w2"].onsite is None
 
 
-def test_distance_to_site_perimeter():
-    site = osm.parse({"elements": [way(1, square(0, 0, 100), {"building": "data_center"})]})[0][0]
-    assert osm.distance_to_site_m(site, LAT0 + 50 * M_LAT, LON0 + 50 * M_LON) == 0              # dentro
-    assert osm.distance_to_site_m(site, LAT0 + 50 * M_LAT, LON0 + 250 * M_LON) == pytest.approx(150, rel=0.01)
+def ring(x, y, w, h):
+    pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)]
+    return [{"lat": LAT0 + b * M_LAT, "lon": LON0 + a * M_LON} for a, b in pts]
+
+
+@pytest.mark.parametrize("other, metres", [
+    ([ring(50, 50, 0, 0)[:1]], 0), ([ring(250, 50, 0, 0)[:1]], 150),       # un punto dentro e uno fuori
+    ([ring(110, 0, 1000, 100)], 10),                                       # impianto lungo: conta il bordo, non il centro
+    ([ring(40, 40, 10, 10)], 0), ([ring(-500, -500, 1100, 1100)], 0),      # contenuto nel sito, e viceversa
+    ([ring(-50, 40, 200, 10)], 0),                                         # lo attraversa senza vertici dentro
+])
+def test_distance_between_shapes(other, metres):
+    assert osm.distance_between_m([ring(0, 0, 100, 100)], other) == pytest.approx(metres, abs=0.5)
+    assert osm.distance_between_m(other, [ring(0, 0, 100, 100)]) == pytest.approx(metres, abs=0.5)
+
+
+def test_generators_are_attached_by_their_perimeter_or_bounds():
+    """Un impianto lungo 1 km che comincia a 10 m, e un oggetto dato con il solo riquadro dentro un campus grande."""
+    plant = way(50, ring(110, 0, 1000, 100), {"power": "plant", "plant:source": "gas"})
+    inner = ring(5450, 5450, 100, 100)
+    boxed = {"type": "relation", "id": 51, "tags": {"power": "plant", "plant:source": "gas"},
+             "bounds": {"minlat": inner[0]["lat"], "minlon": inner[0]["lon"], "maxlat": inner[2]["lat"], "maxlon": inner[2]["lon"]}}
+    data = {"elements": [way(1, square(0, 0, 100), {"building": "data_center"}),
+                         way(2, square(5000, 5000, 1000), {"telecom": "data_center"}), plant, boxed]}
+    sites, _ = osm.parse(data)
+    assert osm.attach_generation(sites, osm.parse_generators(data), 300, frozenset({"gas"}), frozenset()) == 2
+    assert all(s.onsite["count"] == 1 for s in sites)
+
+
+def test_a_plant_outline_split_over_several_ways():
+    """Relazione con il contorno su più way: chiuso contiene il sito; aperto (a C) conta solo la distanza dalle linee."""
+    def relation(sides):
+        return {"type": "relation", "id": 60, "tags": {"power": "plant", "plant:source": "gas"},
+                "members": [{"type": "way", "ref": i, "role": "outer", "geometry": g} for i, g in enumerate(sides)]}
+
+    r = ring(-1000, -1000, 2100, 2100)
+    sides = [r[i:i + 2] for i in range(4)]
+    for members, attached in ((sides, 1), ([[r[1], r[0], r[3]], [r[3], r[2]]], 0)):
+        data = {"elements": [way(1, square(0, 0, 100), {"building": "data_center"}), relation(members)]}
+        sites, _ = osm.parse(data)
+        assert osm.attach_generation(sites, osm.parse_generators(data), 300, frozenset({"gas"}), frozenset()) == attached
 
 
 def test_onsite_note_only_for_combustion_not_already_flagged():
@@ -566,7 +604,12 @@ def test_osmium_ids_from_type_id_and_missing():
     bare = {"type": "FeatureCollection", "features": [
         {"type": "Feature", "geometry": {"type": "Point", "coordinates": [LON0, LAT0]}, "properties": {"telecom": "data_center"}}]}
     (s,), _ = osm.parse_geojson(bare)
-    assert s.osm_id == "x0" and s.osm_url == ""                                     # senza id: niente link, niente errore
+    assert re.fullmatch(r"x\d{1,15}", s.osm_id) and s.osm_url == ""                 # senza id: niente link, niente errore
+    other = {**bare["features"][0], "geometry": {"type": "Point", "coordinates": [LON0 + 1, LAT0]}}
+    (t,), _ = osm.parse_geojson({"type": "FeatureCollection", "features": [other]})
+    assert t.osm_id != s.osm_id                                                     # due file diversi, due siti diversi
+    twice, _ = osm.parse_geojson({"type": "FeatureCollection", "features": [other, *bare["features"], other]})
+    assert sorted(z.osm_id for z in twice) == sorted([s.osm_id, t.osm_id])          # l'ordine non conta, i doppioni nemmeno
 
 
 def test_osmium_lines_and_unrelated_features_are_ignored():

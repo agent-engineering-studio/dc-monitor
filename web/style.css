@@ -362,7 +362,7 @@ input[type="search"] {
 }
 
 /* Pagina di metodologia */
-body.doc { display: block; height: auto; }
+body.doc { display: block; height: auto; overflow: visible; }   /* il blocco dello scorrimento su schermo stretto vale solo per la mappa */
 .article { max-width: 720px; margin: 0 auto; padding: var(--s-6) 20px 64px; }
 .article h1 { font-size: 30px; margin: var(--s-4) 0 var(--s-3); }
 .article h2 { font-size: var(--t-sm); margin-top: 34px; }

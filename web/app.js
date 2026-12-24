@@ -347,6 +347,13 @@ import { declaredView } from "./declared.js";
       ...w.skipped.map((f) => countryName(f.country) + " (" + t("world.skipped") + ")")];
     $("ranking-missing").textContent = t("world.missingNote") + (missing.length ? " " + t("world.notIncluded", { list: missing.join(", ") }) : "");
   }
+  // La pagina di metodologia mostra i valori di un paese: senza indicazione apre l'Italia.
+  function methodologyLink(country) {
+    document.querySelectorAll('[data-i18n-href="links.methodologyHref"]').forEach((a) => {
+      a.href = t("links.methodologyHref") + (country ? "?paese=" + encodeURIComponent(country) : "");
+    });
+  }
+
   function setPanel() {
     const w = mode === "world";
     $("ranking-block").hidden = !w;
@@ -354,6 +361,7 @@ import { declaredView } from "./declared.js";
     $("f-world-row").hidden = !w;
     $("f-ci-row").hidden = w;
     $("download-wrap").hidden = w;
+    if (w) methodologyLink(null);
     if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
     if (w) { $("f-coverage-row").hidden = true; $("f-changes-row").hidden = true; }
   }
@@ -873,11 +881,10 @@ import { declaredView } from "./declared.js";
   function openSite(id, { fromHash = false, zoom = false } = {}) {
     const p = byId.get(id);
     if (!p) return false;
-    const card = $("card");
-    if (card.hidden) {
-      const a = document.activeElement;
-      returnFocus = a && a !== document.body && !card.contains(a) ? a : null;
-    }
+    const card = $("card"), a = document.activeElement;
+    // Il fuoco torna all'ultima riga usata, anche se la scheda era già aperta su un altro sito.
+    if (a && a !== document.body && !card.contains(a)) returnFocus = a;
+    else if (card.hidden) returnFocus = null;
     selected = id;
     renderCard(p);
     card.hidden = false;
@@ -1117,7 +1124,8 @@ import { declaredView } from "./declared.js";
   // Cambio di ricerca o filtri: elenco, mappa, legenda e indirizzo insieme.
   function setView(next, { fromHash = false } = {}) {
     const changed = JSON.stringify(next) !== JSON.stringify(view);
-    view = next; shownCache = null; listLimit = PAGE;
+    view = next; shownCache = null;
+    if (changed) listLimit = PAGE;                       // tornare indietro senza cambiare filtri non accorcia l'elenco
     syncControls();
     if (!current || !changed) return;
     renderList();
@@ -1172,7 +1180,7 @@ import { declaredView } from "./declared.js";
     if (cov && cov.known) {
       $("f-coverage").textContent = t("facts.coverageValue", { mapped: n0.format(cov.presente), known: n0.format(cov.known) });
       const src = (cov.sources || []).map((x) => x.name + " " + day(x.read_at)).join(", ");
-      $("f-coverage-note").textContent = t("facts.coverageNote", { generic: n0.format(cov.generico), absent: n0.format(cov.assente), sources: src });
+      $("f-coverage-note").textContent = t(cov.generic_checked === false ? "facts.coverageNoteUnchecked" : "facts.coverageNote", { generic: n0.format(cov.generico), absent: n0.format(cov.assente), sources: src });
     }
     $("f-ci").textContent = n0.format(s.carbon_intensity_g_kwh) + " g CO₂/kWh";
     const rc = s.carbon_intensity_regional;
@@ -1203,6 +1211,7 @@ import { declaredView } from "./declared.js";
       ul.append(li);
     });
     $("download").href = api("/api/countries/" + encodeURIComponent(s.country) + "/download", ".zip");
+    methodologyLink(s.country);
     $("report-link").href = "report.html?paese=" + encodeURIComponent(s.country) + "&lang=" + currentLang();
     loadReportLink(s.country);
     showFullVersion(s.generated_at);
@@ -1365,7 +1374,14 @@ import { declaredView } from "./declared.js";
     try { await getJson("/api/world/summary"); hasWorld = true; } catch (e) { /* un solo paese: niente vista mondiale */ }
     countries = hasWorld ? ["WORLD", ...list] : list;
     fillCountries();
-    select.addEventListener("change", () => { colorbyTouched = false; closeCard(); view = { ...VIEW0 }; openCountry(select.value); });
+    select.addEventListener("change", () => {
+      colorbyTouched = false; closeCard(); view = { ...VIEW0 };
+      // L'indirizzo segue la scelta prima del caricamento: altrimenti a fine lettura riaprirebbe il paese di prima.
+      const url = new URL(window.location.href);
+      url.hash = "paese=" + select.value;
+      window.history.replaceState(null, "", url);
+      openCountry(select.value);
+    });
     const wanted = readHash().country;
     openCountry((select.value = countries.includes(wanted) ? wanted : hasWorld ? "WORLD" : list.includes("IT") ? "IT" : list[0]));
   })();

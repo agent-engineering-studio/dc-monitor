@@ -179,8 +179,12 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
             "la ripartizione fra siti è la parte più incerta." if it else
             "- The power of individual sites is derived from the floor area mapped in OSM with assumed densities: "
             "the split between sites is the most uncertain part."),
-           ("- L'intensità della rete è una media nazionale annua: non distingue zone, ore e acquisti di energia rinnovabile."
-            if it else "- Grid intensity is a national annual average: it does not distinguish zones, hours or renewable purchases.")]
+           (("- L'intensità della rete è una media annua nazionale, corretta per regione: non distingue ore e acquisti di "
+             "energia rinnovabile, né gli scambi fra regioni." if it else
+             "- Grid intensity is a national annual average adjusted by region: it does not distinguish hours or renewable "
+             "purchases, nor exchanges between regions.") if (s.get("carbon_intensity_regional") or {}).get("performed") else
+            ("- L'intensità della rete è una media nazionale annua: non distingue zone, ore e acquisti di energia rinnovabile."
+             if it else "- Grid intensity is a national annual average: it does not distinguish zones, hours or renewable purchases."))]
     if cov and cov.get("known"):
         lim.append(f"- {'Siti noti mappati in OSM' if it else 'Known sites mapped in OSM'}: {num(cov['presente'], 0, lang)} "
                    f"{'su' if it else 'of'} {num(cov['known'], 0, lang)}, "
@@ -361,7 +365,8 @@ def approve(rep: dict, who: str, now: datetime | None = None) -> dict:
 
 def is_public(rep: dict) -> bool:
     a = rep.get("approval") or {}
-    return rep.get("status") == "approvato" and a.get("content_hash") == rep.get("content_hash")
+    # l'impronta si ricalcola: un testo modificato a mano dopo l'approvazione torna una bozza
+    return rep.get("status") == "approvato" and a.get("content_hash") == rep.get("content_hash") == content_hash(rep.get("sections") or [])
 
 
 def file_name(country: str, lang: str, ext: str = "json") -> str:

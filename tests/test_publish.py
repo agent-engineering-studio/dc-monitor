@@ -155,6 +155,17 @@ def test_older_osm_data_never_replace_newer(data, tmp_path):
     assert (dest / "summary_IT.json").read_bytes() == before
 
 
+@pytest.mark.parametrize("old, new, older", [
+    ("2026-12-24T14:33:06Z", "2026-12-24T01:00:00Z", True),              # stesso giorno, copia di qualche ora prima
+    ("2026-12-24T01:00:00Z", "2026-12-24T14:33:06Z", False),
+    ("2026-12-24T01:00:00+02:00", "2026-12-23T23:30:00Z", False),        # conta l'istante, non il testo
+    ("2026-12-24T14:33:06Z", "2026-12-24", False), ("2026-12-24", "2026-12-23T10:00:00Z", True),   # estratto: solo il giorno
+    (None, "2026-12-24", False),
+])
+def test_osm_age_compares_the_whole_timestamp(old, new, older):
+    assert bool(pub.osm_age_error({"osm_timestamp": old}, {"osm_timestamp": new})) is older
+
+
 def test_history_grows_with_each_snapshot_and_reaches_the_static_map(data, tmp_path, monkeypatch):
     dest = tmp_path / "pub"
     pub.publish("IT", data, dest, env={})

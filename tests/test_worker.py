@@ -189,6 +189,25 @@ def test_once_plans_runs_and_does_not_repeat_the_period(db_url):  # noqa: F811
 
 
 @needs_db
+def test_once_runs_the_current_period_after_an_unfinished_job(db_url):  # noqa: F811
+    """Un lavoro rimasto aperto dal mese prima non deve togliere il giro del mese in corso."""
+    reset(db_url)
+    january, done = datetime(2027, 1, 1, 3, tzinfo=UTC), []
+
+    async def leftover(conn):
+        await jobs.enqueue(conn, "paese", "IT", "2026-12", "pianificazione", NOW)
+
+    with_conn(db_url, leftover)
+
+    def run_job(job):
+        done.append((job["kind"], job["period"]))
+        return "ok", "fatto", {}
+
+    assert serve(db_url, run_job, now=january)[0] == 0
+    assert [p for k, p in done if k == "paese"] == ["2026-12", "2027-01"]
+
+
+@needs_db
 def test_retries_until_attempts_run_out(db_url, monkeypatch):  # noqa: F811
     reset(db_url)
     monkeypatch.setenv("CDSE_CLIENT_SECRET", "segreto-del-servizio")

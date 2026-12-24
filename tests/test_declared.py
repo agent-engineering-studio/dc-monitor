@@ -276,3 +276,15 @@ def test_synthetic_installed_value_replaces_the_estimate_and_calibrates_the_resi
 def test_every_declared_row_has_an_https_source():
     rows = declared.parse((ROOT / "data_reference" / "declared_power.csv").read_text(encoding="utf-8"))
     assert rows and all(declared.URL_RE.match(r["source_url"]) and r["quote"] for r in rows)
+
+
+def test_a_refuted_site_does_not_use_its_declared_power():
+    """Smentito dal satellite: potenza zero, affidabilità non alta, e la scheda non dice che il dato è stato usato."""
+    per_site = {"w1": {"status": "used", "reason": None, "cap": False, "cap_reason": None, "it_mw": 10.0, "pue": None},
+                "w2": {"status": "used", "reason": None, "cap": False, "cap_reason": None, "it_mw": 5.0, "pue": None}}
+    out = declared.refute(per_site, {"w1"})
+    assert out["w1"]["status"] == "excluded" and out["w1"]["reason"] == "sito_smentito" and not out["w1"]["cap"]
+    assert out["w2"] == per_site["w2"] and per_site["w1"]["status"] == "used"
+    for lang in ("it", "en"):
+        texts = json.loads((ROOT / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        assert "declaredReason.sito_smentito" in texts

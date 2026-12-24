@@ -203,12 +203,15 @@ def test_published_reference_file_has_no_hourly_data_and_every_zone():
 
 def test_zip_never_contains_zone_values():
     from pipeline import export
-    coll = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [9, 45]},
+    zones, osm = {"name": "Medie calcolate da dati ENTSO-E (Terna)"}, {"name": "OpenStreetMap"}
+    coll = {"type": "FeatureCollection", "sources": [zones, osm],
+            "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [9, 45]},
             "properties": {"id": "w1", "name": "x", "ci_zone": {"zone": "NORD", "mean_g_kwh": 233.0, "year": 2025}}}]}
     summ = {"country": "IT", "carbon_intensity_zones": {"published": True}, "sources": [
         {"name": "Medie annue e mensili dell'intensità per zona di mercato, calcolate da dc-monitor da dati ENTSO-E (Terna)"},
         {"name": "OpenStreetMap"}]}
     c2, s2 = export._without_zones(coll, summ)
+    assert c2["sources"] == [osm]
     assert "ci_zone" not in c2["features"][0]["properties"] and "carbon_intensity_zones" not in s2
     assert [s["name"] for s in s2["sources"]] == ["OpenStreetMap"]
     assert "ci_zone" in coll["features"][0]["properties"]                    # l'originale, servito dal sito, resta intatto

@@ -94,7 +94,10 @@ def _without_zones(collection: dict, summary: dict) -> tuple[dict, dict]:
     summ = {k: v for k, v in summary.items() if k != "carbon_intensity_zones"}
     if "sources" in summ:
         summ["sources"] = [s for s in summ["sources"] if "ENTSO-E" not in s.get("name", "")]
-    return {**collection, "features": feats}, summ
+    coll = {**collection, "features": feats}
+    if "sources" in coll:
+        coll["sources"] = [s for s in coll["sources"] if "ENTSO-E" not in s.get("name", "")]
+    return coll, summ
 
 
 def package(country: str, collection: dict, summary: dict) -> bytes:

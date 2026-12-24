@@ -1,6 +1,7 @@
 """Pacchetto dei risultati della verifica (issue #56): costruzione, validazione, scaricamento, confronto, uso senza
 credenziali. Nessun test usa la rete."""
 import copy
+import csv
 import json
 
 import pytest
@@ -61,6 +62,9 @@ def resealed(b):
 @pytest.mark.parametrize("change, message", [
     (lambda b: b["series"][0]["points"][0].__setitem__("ndvi", 7.0), "valore non ammesso"),
     (lambda b: b["series"][0]["points"][0].__setitem__("ndvi", float("nan")), "valore non ammesso"),
+    (lambda b: b["series"][0]["points"][0].__setitem__("valid_fraction", None), "valore non ammesso"),
+    (lambda b: b["series"][0]["points"][0].__setitem__("ndvi", None), "valore non ammesso"),
+    (lambda b: b["series"][1]["points"][0].__setitem__("days", None), "valore non ammesso"),
     (lambda b: b["series"][0]["points"][0].__setitem__("note", "<script>"), "campi non ammessi"),
     (lambda b: b["series"][0].__setitem__("osm_id", "../../etc"), "identificativo"),
     (lambda b: b["series"][0]["points"][0].__setitem__("month", "2031-01"), "mese assente"),
@@ -154,13 +158,29 @@ def test_run_without_credentials_uses_bundle_and_no_network(tmp_path, monkeypatc
     path = tmp_path / "verification_IT.json"
     path.write_text(json.dumps(b))
 
+    # w3 ha anche una potenza dichiarata idonea: smentito, non la deve usare
+    from tests.test_declared import row
+    declared_file = tmp_path / "declared.csv"
+    record = {**row(osm_id="w3", perimeter="edificio"), "pue": ""}
+    with declared_file.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, list(record))
+        writer.writeheader()
+        writer.writerow(record)
+    seen = []
+    real = run_mod.criticality.assess
+    monkeypatch.setattr(run_mod.criticality, "assess", lambda *a: seen.append(a[2:]) or real(*a))
     out = tmp_path / "out"
-    summary = run_mod.run("IT", 609, out, overpass_json=dump, with_verify=True, verification_bundle=str(path))
+    summary = run_mod.run("IT", 609, out, overpass_json=dump, with_verify=True, verification_bundle=str(path),
+                          declared_file=declared_file)
+    assert seen == [(verify.Rules().no2_min_it_mw, verify.Rules().min_footprint_m2)]
     v = summary["verification"]
     assert v["mode"] == "bundle" and v["bundle"]["sha256"] == b["sha256"] and v["cdse_usage"] is None
     assert v["from"] == "2018-07-01" and v["last_month"] == "2023-09"
     feats = {f["properties"]["id"]: f["properties"] for f in json.loads((out / "sites_IT.geojson").read_text())["features"]}
     assert feats["w3"]["verification"]["status"] == "smentito"
+    d = feats["w3"]["declared"]
+    assert d["status"] == "excluded" and d["reason"] == "sito_smentito" and feats["w3"]["confidence"] != "alta"
+    assert feats["w3"]["it_mw"]["central"] == 0 and summary["declared_power"]["sites_used"] == 0
     assert not (out / "verification_IT.json").exists()            # chi non verifica non ripubblica
 
 

@@ -149,6 +149,19 @@ def test_the_option_is_read_from_the_env_file(mac, tmp_path):
     assert f"unix://{mac.disk}/dc-monitor-colima/" in r.stdout, r.stderr
 
 
+def test_the_smoke_check_uses_the_ports_of_the_env_file(tmp_path):
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    (tmp_path / ".env").write_text('WEB_PORT=18000\nHTTPS_PORT=\n')
+    env = {k: v for k, v in os.environ.items() if k not in ("WEB_PORT", "HTTPS_PORT", "DATA_ROOT", "DC_MONITOR_COLIMA")}
+
+    def smoke(**more):
+        return subprocess.run(["make", "-n", "-C", str(tmp_path), "smoke"], env={**env, **more},  # noqa: S603, S607
+                              capture_output=True, text=True).stdout
+    assert "127.0.0.1:18000/" in smoke() and "localhost:443/" in smoke()
+    assert "127.0.0.1:8000/" in smoke(WEB_PORT="")
+    assert "127.0.0.1:19000/" in smoke(WEB_PORT="19000")           # l'ambiente vince su .env, come in Compose
+
+
 def test_database_image_changes_only_on_request():
     text = (ROOT / "compose.yaml").read_text(encoding="utf-8")
     assert "${DC_MONITOR_DB_IMAGE:-postgis/postgis:17-3.5}" in text and "${DC_MONITOR_DB_PLATFORM:-linux/amd64}" in text

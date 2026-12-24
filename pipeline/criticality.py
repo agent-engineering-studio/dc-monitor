@@ -28,7 +28,8 @@ def air_mean(series: list[dict], min_days: int, min_months: int) -> dict | None:
     return {"no2_mol_m2": sum(ok) / len(ok), "months": len(ok)}
 
 
-def signals(p: dict, air: dict | None, no2_min_mw: float, cfg: dict = CRITICALITY) -> list[dict]:
+def signals(p: dict, air: dict | None, no2_min_mw: float, min_footprint_m2: float,
+            cfg: dict = CRITICALITY) -> list[dict]:
     """Segnali di un sito, nell'ordine di priorità. p: proprietà del sito con la verifica; air: esito di air_mean."""
     v = p.get("verification") or {}
     st = v.get("status")
@@ -45,20 +46,25 @@ def signals(p: dict, air: dict | None, no2_min_mw: float, cfg: dict = CRITICALIT
         out.append({"code": "combustione", "mapped": bool(og.get("combustion")), "it_mw": round(mw, 1)})
     if air and air["no2_mol_m2"] >= cfg["air_loaded_mol_m2"]:
         out.append({"code": "aria", "umol_m2": round(air["no2_mol_m2"] * 1e6, 1), "months": air["months"]})
-    if building == "non_verificabile" and (p.get("kind") == "point" or mw >= cfg["blind_min_mw"]):
-        out.append({"code": "cieco", "it_mw": round(mw, 1), "point": p.get("kind") == "point"})
+    # Cieco è un limite fisico: un punto o un'impronta piccola. Un servizio non disponibile, pochi mesi validi o una
+    # superficie mista non lo sono, e la scheda ne dice già il motivo nella verifica.
+    point = p.get("kind") == "point"
+    small = p.get("footprint_m2", 0) < min_footprint_m2 and mw >= cfg["blind_min_mw"]
+    if building == "non_verificabile" and (point or small):
+        out.append({"code": "cieco", "it_mw": round(mw, 1), "point": point})
     order = {c: i for i, c in enumerate(cfg["order"])}
     return sorted(out, key=lambda s: order[s["code"]])
 
 
-def assess(features: list[dict], airs: dict[str, dict | None], no2_min_mw: float, cfg: dict = CRITICALITY) -> dict:
+def assess(features: list[dict], airs: dict[str, dict | None], no2_min_mw: float, min_footprint_m2: float,
+           cfg: dict = CRITICALITY) -> dict:
     """Scrive in ogni sito `criticality` e restituisce il riepilogo: siti per segnale e senza segnali."""
     counts = dict.fromkeys(CODES, 0)
     none = 0
     for f in features:
         p = f["properties"]
         air = airs.get(p["id"])
-        sig = signals(p, air, no2_min_mw, cfg)
+        sig = signals(p, air, no2_min_mw, min_footprint_m2, cfg)
         p["criticality"] = {
             "signals": sig,
             "main": sig[0]["code"] if sig else None,
