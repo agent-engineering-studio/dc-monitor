@@ -1,0 +1,593 @@
+#!/usr/bin/env python3
+"""Aggiorna i dati del sito statico con una pull request di soli dati (issue #92). Si usa tramite make.
+
+    python3 scripts/site_update.py due       --country IT    # c'è un aggiornamento da fare? Non serve Docker
+    python3 scripts/site_update.py status    --country IT [--wait SECONDI]
+    python3 scripts/site_update.py prepare   --country IT [--accept-changes]
+    python3 scripts/site_update.py open-pr   --country IT [--note-file FILE] [--dry-run]
+
+Con --json esce un oggetto JSON su stdout e i messaggi vanno su stderr. L'ultima riga è sempre «esito: …».
+
+Il checkout dell'utente non si tocca: si confronta con origin/main (dopo un «git fetch origin main») e il commit
+nasce in un worktree temporaneo, sempre rimosso, senza rami locali. Nessun merge, nessun push su main, nessun push
+forzato. Solo libreria standard, Python 3.9 o successivo.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+from pipeline import paths  # noqa: E402  (solo libreria standard)
+
+STAGING = "site_update"            # sottocartella dei dati per la preparazione
+SNAPSHOT = "pages-data"            # l'istantanea preparata, dentro STAGING
+STATE = "stato.json"               # accanto all'istantanea, mai dentro
+CONTAINER_DATA = "/app/data"       # la cartella dei dati vista dai contenitori (compose.yaml)
+WORKER = "dc-monitor-worker"
+MCP = "dc-monitor-mcp"
+BASE = "main"
+TARGET = "pages/data"
+BRANCH_PREFIX = "dati/"
+ACTIVE_STATES = ("in coda", "in corso")
+MAX_WAIT = 540
+POLL = 10
+NAME_MAX = 80
+NOTE_MAX = 4000
+LIST_MAX = 30                      # voci di un elenco nel testo e nella pull request; il JSON le porta tutte
+COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
+JOB_RE = re.compile(r"^\s*(\d+)  (in coda|in corso|ok|parziale|errore|annullato)\s+(\S+)(?: ([A-Z]{2}))?(?: (\S+))?"
+                    r"  \(tentativi (\d+), chiesto ([^)]*)\)(?:  (.*))?$")
+
+EXIT = {"dovuto": 0, "pronto": 0, "aperta": 0, "errore": 1, "niente-da-fare": 3, "in-corso": 4, "non-pronto": 5,
+        "fermo": 6}
+
+
+class Stop(Exception):
+    """Chiude il comando con un esito e un messaggio leggibile."""
+
+    def __init__(self, message: str, outcome: str = "errore"):
+        super().__init__(message)
+        self.outcome = outcome
+
+
+# ---------- decisioni (funzioni pure) ----------
+
+def parse_time(value: str) -> datetime:
+    d = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return d.replace(tzinfo=timezone.utc) if d.tzinfo is None else d.astimezone(timezone.utc)  # noqa: UP017
+
+
+def same_or_later_month(generated_at: str, now: datetime) -> bool:
+    d = parse_time(generated_at)
+    return (d.year, d.month) >= (now.year, now.month)
+
+
+def data_prs(prs: list, country: str) -> list:
+    """Le pull request aperte di soli dati per il paese."""
+    return [p for p in prs if str(p.get("headRefName", "")).startswith(f"{BRANCH_PREFIX}{country}-")]
+
+
+def decide_due(generated_at: str | None, prs: list, country: str, now: datetime) -> tuple[bool, str]:
+    opened = data_prs(prs, country)
+    if opened:
+        return False, f"c'è già una pull request di dati aperta: {opened[0].get('url')}"
+    if generated_at is None:
+        return True, f"su origin/{BASE} manca il manifesto di {country}"
+    if same_or_later_month(generated_at, now):
+        return False, f"i dati pubblicati ({generated_at}) sono già del mese corrente"
+    return True, f"i dati pubblicati ({generated_at}) sono di un mese precedente"
+
+
+def parse_jobs(text: str) -> list:
+    """Legge l'uscita di «python -m pipeline.jobs list» (pipeline.jobs.line)."""
+    jobs: list = []
+    for raw in text.splitlines():
+        m = JOB_RE.match(raw)
+        if m:
+            jobs.append({"id": int(m[1]), "state": m[2], "kind": m[3], "country": m[4], "period": m[5],
+                         "attempts": int(m[6]), "requested_at": m[7], "message": m[8] or ""})
+        elif raw.strip():
+            if not jobs:                       # formato cambiato: meglio fermarsi che dire «nessun lavoro»
+                raise Stop(f"elenco dei lavori non riconosciuto: {clean_text(raw, 200)}")
+            jobs[-1]["message"] += " " + raw.strip()    # messaggio su più righe
+    return jobs
+
+
+def job_status(jobs: list, generated_at: str | None, country: str, now: datetime) -> dict:
+    active = [j for j in jobs if j["state"] in ACTIVE_STATES]
+    mine = [j for j in jobs if j["kind"] == "paese" and j["country"] == country]
+    last = max(mine, key=lambda j: j["id"]) if mine else None
+    current = generated_at is not None and same_or_later_month(generated_at, now)
+    return {"ready": not active and current, "active": active, "last_job": last, "generated_at": generated_at,
+            "current_month": current}
+
+
+def clean_text(value, limit: int = NAME_MAX) -> str:
+    """Testo di terzi su una riga: senza caratteri di controllo o di formato (anche bidirezionali), troncato."""
+    text = "".join(" " if c.isspace() else c for c in str(value if value is not None else "")
+                   if c.isspace() or not unicodedata.category(c).startswith("C"))
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def md_code(value, limit: int = NAME_MAX) -> str:
+    """Dentro un blocco di codice in linea GitHub non interpreta markdown, HTML, menzioni o riferimenti."""
+    text = clean_text(value, limit).replace("`", "'")
+    return f"`{text or '-'}`"
+
+
+def safe_note(text: str) -> str:
+    """La nota tiene il suo markdown, ma senza caratteri di controllo e senza menzioni."""
+    text = "".join(c for c in text.replace("\r\n", "\n") if c in "\n\t" or not unicodedata.category(c).startswith("C"))
+    return re.sub(r"@(?=[\w-])", "@\u200b", text.strip()[:NOTE_MAX])
+
+
+def fingerprint(files: dict) -> dict:
+    return {n: hashlib.sha256(b).hexdigest() for n, b in sorted(files.items())}
+
+
+def outside_target(names: list) -> list:
+    return [n for n in names if not n.startswith(TARGET + "/")]
+
+
+def free_branch(country: str, day: str, taken: set) -> str:
+    base = f"{BRANCH_PREFIX}{country}-{day}"
+    name, n = base, 1
+    while name in taken:
+        n += 1
+        name = f"{base}-{n}"
+    return name
+
+
+def differences(old: dict, new: dict, country: str, notes: list) -> dict:
+    """Differenze fra l'istantanea di origin/main e quella preparata ({nome del file: contenuto})."""
+    def load(files, name):
+        return json.loads(files[name]) if name in files else None
+
+    def side(files):
+        summary = load(files, f"summary_{country}.json") or {}
+        sites = load(files, f"sites_{country}.geojson") or {"features": []}
+        no2 = load(files, f"no2_{country}.json") or {}
+        return {"summary": summary, "sites": {f["properties"]["id"]: f["properties"] for f in sites["features"]},
+                "months": {m["month"] for m in no2.get("months", [])}, "report": f"report_{country}.json" in files}
+
+    a, b = side(old), side(new)
+
+    def pair(key):
+        return {"prima": a["summary"].get(key), "dopo": b["summary"].get(key)}
+
+    def status(p):
+        return clean_text((p.get("verification") or {}).get("status")) or None
+
+    def site(sites, i):
+        return {"id": clean_text(i), "nome": clean_text(sites[i].get("name")) or "senza nome"}
+
+    by_status = {k: (s["summary"].get("verification") or {}).get("by_status") for k, s in (("prima", a), ("dopo", b))}
+    return {
+        "data_dei_dati": pair("generated_at"),
+        "siti": pair("sites"),
+        "totale_mtco2_y": pair("total_mtco2_y"),
+        "totale_it_mw": pair("total_it_mw"),
+        "per_stato": by_status,
+        "siti_aggiunti": [site(b["sites"], i) for i in sorted(set(b["sites"]) - set(a["sites"]))],
+        "siti_tolti": [site(a["sites"], i) for i in sorted(set(a["sites"]) - set(b["sites"]))],
+        "cambi_di_stato": [{**site(b["sites"], i), "prima": status(a["sites"][i]), "dopo": status(b["sites"][i])}
+                           for i in sorted(set(a["sites"]) & set(b["sites"]))
+                           if status(a["sites"][i]) != status(b["sites"][i])],
+        "note": [clean_text(n, 300) for n in notes],
+        "report": {"prima": a["report"], "dopo": b["report"]},
+        "mesi_no2_nuovi": [clean_text(m) for m in sorted(b["months"] - a["months"])],
+        "mesi_no2_tolti": [clean_text(m) for m in sorted(a["months"] - b["months"])],
+        "file_cambiati": sorted(n for n in {*old, *new} if old.get(n) != new.get(n)),
+    }
+
+
+def difference_lines(d: dict, quote=lambda s: f"«{s}»") -> list:
+    """Righe dell'elenco puntato; `quote` protegge i testi di terzi (nomi, identificativi, note)."""
+    def arrow(pair, show=lambda v: "assente" if v is None else str(v)):
+        a, b = show(pair["prima"]), show(pair["dopo"])
+        return f"{b} (invariato)" if a == b else f"da {a} a {b}"
+
+    def total(r):
+        return "assente" if not r else f"{r['central']} (forbice {r['low']}-{r['high']})"
+
+    def counts(c):
+        return "verifica assente" if not c else ", ".join(f"{quote(clean_text(k))} {int(v)}" for k, v in c.items())
+
+    def present(x):
+        return "presente" if x else "assente"
+
+    out = [f"Data dei dati: {arrow(d['data_dei_dati'])}",
+           f"Numero di siti: {arrow(d['siti'])}",
+           f"Emissioni stimate, MtCO2/anno: {arrow(d['totale_mtco2_y'], total)}",
+           f"Potenza IT stimata, MW: {arrow(d['totale_it_mw'], total)}",
+           f"Siti per stato: {arrow(d['per_stato'], counts)}"]
+
+    def listed(title, rows, show):
+        if not rows:
+            out.append(f"{title}: nessuno")
+            return
+        items = [show(r) for r in rows[:LIST_MAX]]
+        if len(rows) > LIST_MAX:
+            items.append(f"e altri {len(rows) - LIST_MAX}")
+        out.append(f"{title} ({len(rows)}): " + "; ".join(items))
+
+    def name(r):
+        return f"{quote(r['nome'])} ({quote(r['id'])})"
+
+    listed("Siti aggiunti", d["siti_aggiunti"], name)
+    listed("Siti tolti", d["siti_tolti"], name)
+    listed("Siti che cambiano stato", d["cambi_di_stato"],
+           lambda r: f"{name(r)} da {quote(r['prima'] or 'assente')} a {quote(r['dopo'] or 'assente')}")
+    out.append(f"Report: {present(d['report']['dopo'])} (prima {present(d['report']['prima'])})")
+    out.append("Mesi NO2 nuovi: " + (", ".join(d["mesi_no2_nuovi"]) or "nessuno"))
+    if d["mesi_no2_tolti"]:
+        out.append("Mesi NO2 tolti: " + ", ".join(d["mesi_no2_tolti"]))
+    out += [f"Nota di publish: {quote(n)}" for n in d["note"]]
+    out.append(f"File cambiati: {len(d['file_cambiati'])}")
+    return out
+
+
+def pr_text(country: str, d: dict, note: str | None) -> tuple[str, str]:
+    day = parse_time(d["data_dei_dati"]["dopo"]).date().isoformat()
+    title = f"Dati {country} aggiornati al {day}"
+    lines = [f"Istantanea pubblica di {country}: cambiano solo file in `{TARGET}/` (issue #92).", "",
+             *(f"- {line}" for line in difference_lines(d, lambda s: md_code(s, 300))), "",
+             "Le emissioni sono stimate, non misurate. Il merge spetta a una persona."]
+    if note and safe_note(note):
+        lines += ["", "## Nota", "", safe_note(note)]
+    return title, "\n".join(lines) + "\n"
+
+
+# ---------- comandi esterni ----------
+
+def run(cmd: list, cwd: Path = REPO, timeout: int = 180, text: bool = True) -> subprocess.CompletedProcess:
+    kw = {"encoding": "utf-8", "errors": "replace"} if text else {}
+    try:
+        return subprocess.run(cmd, cwd=str(cwd), capture_output=True, timeout=timeout, **kw)  # noqa: S603
+    except FileNotFoundError:
+        raise Stop(f"comando non trovato: {cmd[0]}") from None
+    except subprocess.TimeoutExpired:
+        raise Stop(f"{' '.join(cmd[:3])}: nessuna risposta entro {timeout} secondi") from None
+
+
+def checked(cmd: list, **kw):
+    r = run(cmd, **kw)
+    if r.returncode:
+        err = r.stderr if isinstance(r.stderr, str) else r.stderr.decode("utf-8", "replace")
+        raise Stop(f"{' '.join(cmd[:3])} non riuscito: {err.strip()[-600:]}")
+    return r.stdout
+
+
+def fetch_main() -> str:
+    """Aggiorna origin/main e ne restituisce lo SHA."""
+    checked(["git", "fetch", "--quiet", "origin", BASE])
+    return checked(["git", "rev-parse", "--verify", f"refs/remotes/origin/{BASE}^{{commit}}"]).strip()
+
+
+def published_date(sha: str, country: str) -> str | None:
+    path = f"{TARGET}/manifest_{country}.json"
+    if not checked(["git", "ls-tree", "--name-only", sha, "--", path]).strip():
+        return None
+    return json.loads(checked(["git", "show", f"{sha}:{path}"]))["generated_at"]
+
+
+def published_files(sha: str) -> dict:
+    """Contenuto di pages/data a quel commit (git archive), in memoria."""
+    if not checked(["git", "ls-tree", "--name-only", sha, "--", TARGET]).strip():
+        return {}
+    raw = checked(["git", "archive", "--format=tar", f"{sha}:{TARGET}"], text=False)
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+        for m in tar.getmembers():
+            if m.isdir():
+                continue
+            parts = m.name.split("/")
+            if not m.isfile() or m.name.startswith("/") or ".." in parts:
+                raise Stop(f"{TARGET} su origin/{BASE} contiene una voce non ammessa: {clean_text(m.name)}")
+            files[m.name] = tar.extractfile(m).read()
+    return files
+
+
+def open_prs() -> list:
+    out = checked(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json", "number,headRefName,url"])
+    return json.loads(out)
+
+
+def list_jobs() -> list:
+    return parse_jobs(checked(["docker", "exec", WORKER, "python", "-m", "pipeline.jobs", "list", "--limit", "100"]))
+
+
+# ---------- cartelle ----------
+
+def data_dir() -> Path:
+    """Come nei contenitori (compose.yaml): conta DATA_ROOT, non DC_MONITOR_DATA. Non crea nulla."""
+    path = paths.data_dir({"DATA_ROOT": os.environ.get("DATA_ROOT", "")})
+    if not path.is_dir():
+        raise Stop(f"cartella dei dati non trovata: {path}")
+    return path
+
+
+def read_tree(folder: Path) -> dict:
+    if folder.is_symlink() or not folder.is_dir():
+        raise Stop("la preparazione non c'è: ripetere prepare", "fermo")
+    files = {}
+    for p in sorted(folder.rglob("*")):
+        if p.is_symlink():
+            raise Stop(f"collegamento simbolico nella preparazione: {clean_text(p.name)}", "fermo")
+        if p.is_file():
+            files[p.relative_to(folder).as_posix()] = p.read_bytes()
+    return files
+
+
+def write_tree(folder: Path, files: dict) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, body in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(body)
+
+
+def summary_date(folder: Path, country: str) -> str | None:
+    path = folder / f"summary_{country}.json"
+    return json.loads(path.read_text(encoding="utf-8"))["generated_at"] if path.is_file() else None
+
+
+def write_state(staging: Path, state: dict) -> None:
+    paths.replace_text(staging / STATE, json.dumps(state, ensure_ascii=False, indent=2))
+
+
+def same_folder_in_container(staging: Path) -> None:
+    """Il contenitore deve vedere proprio questa cartella: altrimenti publish confronterebbe con il vuoto."""
+    seen = checked(["docker", "exec", MCP, "cat", f"{CONTAINER_DATA}/{STAGING}/{STATE}"])
+    if seen.strip() != (staging / STATE).read_text(encoding="utf-8").strip():
+        raise Stop(f"il contenitore {MCP} non vede {staging}: DATA_ROOT è diversa da quella con cui è stato avviato")
+
+
+def publish_in_container(*args: str) -> subprocess.CompletedProcess:
+    return run(["docker", "exec", MCP, "python", "-m", "pipeline.publish", *args], timeout=600)
+
+
+def container_message(r: subprocess.CompletedProcess) -> str:
+    text = (r.stdout + "\n" + r.stderr).strip()
+    return "\n".join(clean_text(line, 300) for line in text.splitlines()[-30:])
+
+
+# ---------- comandi ----------
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)  # noqa: UP017 (Python 3.9)
+
+
+def cmd_due(a, say) -> tuple[str, dict]:
+    generated_at = published_date(fetch_main(), a.country)
+    prs = open_prs()                   # sempre: un errore di gh non deve sembrare «niente da fare»
+    due, reason = decide_due(generated_at, prs, a.country, now_utc())
+    say(reason)
+    return ("dovuto" if due else "niente-da-fare",
+            {"motivo": reason, "generated_at": generated_at, "pr": data_prs(prs, a.country)})
+
+
+def cmd_status(a, say) -> tuple[str, dict]:
+    folder = data_dir()
+    wait = max(0, min(a.wait, MAX_WAIT))
+    start = time.monotonic()
+    while True:
+        status = job_status(list_jobs(), summary_date(folder, a.country), a.country, now_utc())
+        left = wait - (time.monotonic() - start)
+        if not status["active"] or left <= 0:
+            break
+        time.sleep(min(POLL, left))
+    last = status["last_job"]
+    if last:
+        last["message"] = clean_text(last["message"], 300)
+    say("lavori attivi: " + (", ".join(f"{j['id']} {j['kind']} ({j['state']})" for j in status["active"]) or "nessuno"))
+    say(f"ultimo lavoro paese {a.country}: " + (f"{last['id']}, {last['state']}" if last else "nessuno"))
+    if last and last["message"]:
+        say(f"messaggio del lavoro: {last['message']}")
+    say(f"data dei dati: {status['generated_at'] or 'nessun dato'}"
+        + ("" if status["current_month"] else " (non del mese corrente)"))
+    for j in status["active"]:
+        j["message"] = clean_text(j["message"], 300)
+    outcome = "in-corso" if status["active"] else "pronto" if status["ready"] else "non-pronto"
+    return outcome, status
+
+
+def cmd_prepare(a, say) -> tuple[str, dict]:
+    folder = data_dir()
+    staging = folder / STAGING
+    if staging.is_symlink() or staging.is_file():
+        staging.unlink()
+    elif staging.exists():
+        shutil.rmtree(staging)
+    sha = fetch_main()
+    old = published_files(sha)
+    snapshot = staging / SNAPSHOT
+    write_tree(snapshot, old)
+    (snapshot / "no2").mkdir(exist_ok=True)
+    state = {"sha": sha, "country": a.country, "ready": False, "nonce": secrets.token_hex(16)}
+    write_state(staging, state)
+    try:
+        same_folder_in_container(staging)
+        r = publish_in_container("--country", a.country, "--from", CONTAINER_DATA,
+                                 "--to", f"{CONTAINER_DATA}/{STAGING}/{SNAPSHOT}",
+                                 *(["--accept-changes"] if a.accept_changes else []))
+        if r.returncode:
+            raise Stop("publish si è fermato, non c'è nulla di pronto:\n" + container_message(r), "fermo")
+        new = read_tree(snapshot)
+    except BaseException:
+        shutil.rmtree(snapshot, ignore_errors=True)      # nulla a metà che sembri pronto
+        raise
+    notes = [n for n in r.stdout.splitlines() if n.strip() and not re.match(r"^\d+ file in ", n)]
+    diff = differences(old, new, a.country, notes)
+    if not diff["file_cambiati"]:
+        shutil.rmtree(snapshot)
+        say(f"nessuna differenza rispetto a origin/{BASE}")
+        return "niente-da-fare", {"differenze": diff, "sha": sha}
+    write_state(staging, {**state, "ready": True, "files": fingerprint(new), "notes": notes})
+    say(f"differenze rispetto a origin/{BASE} ({sha[:12]}); le emissioni sono stimate, non misurate:")
+    for line in difference_lines(diff):
+        say(f"- {line}")
+    say(f"preparazione in {snapshot}")
+    return "pronto", {"differenze": diff, "sha": sha, "cartella": str(snapshot)}
+
+
+def prepared(staging: Path, country: str) -> tuple[dict, dict]:
+    """Stato e file di una preparazione riuscita e non modificata."""
+    try:
+        state = json.loads((staging / STATE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Stop("nessuna preparazione: eseguire prima prepare", "fermo") from None
+    if not state.get("ready") or state.get("country") != country:
+        raise Stop(f"nessuna preparazione riuscita per {country}: eseguire prima prepare", "fermo")
+    files = read_tree(staging / SNAPSHOT)
+    if fingerprint(files) != state["files"]:
+        raise Stop("la preparazione è stata modificata dopo prepare: ripetere prepare", "fermo")
+    return state, files
+
+
+def commit_in_worktree(work: Path, sha: str, files: dict, title: str) -> None:
+    """Sostituisce pages/data, fa il commit e controlla che non sia cambiato altro."""
+    target = work / TARGET
+    if target.exists():
+        shutil.rmtree(target)
+    write_tree(target, files)
+    checked(["git", "add", "-A"], cwd=work)
+    checked(["git", "add", "-A", "-f", "--", TARGET], cwd=work)      # anche se un ignore globale li escluderebbe
+    checked(["git", "commit", "--quiet", "-m", title, "-m", "Issue #92"], cwd=work)
+    changed = checked(["git", "diff", "--name-only", "--no-renames", "-z", sha, "HEAD"], cwd=work).split("\0")
+    extra = outside_target([n for n in changed if n])
+    if extra:
+        raise Stop(f"il commit tocca file fuori da {TARGET}: {', '.join(clean_text(n) for n in extra[:10])}", "fermo")
+    tree = checked(["git", "ls-tree", "-r", "--name-only", "-z", "HEAD", "--", TARGET], cwd=work).split("\0")
+    if {n for n in tree if n} != {f"{TARGET}/{n}" for n in files}:
+        raise Stop("il commit non contiene esattamente i file preparati", "fermo")
+
+
+def cmd_open_pr(a, say) -> tuple[str, dict]:
+    note = None
+    if a.note_file:
+        note = Path(a.note_file).read_text(encoding="utf-8", errors="replace")
+    staging = data_dir() / STAGING
+    state, files = prepared(staging, a.country)
+    sha = fetch_main()
+    if sha != state["sha"]:
+        raise Stop(f"origin/{BASE} è cambiato dopo prepare: ripetere prepare", "fermo")
+    opened = data_prs(open_prs(), a.country)
+    if opened:
+        raise Stop(f"c'è già una pull request di dati aperta: {opened[0].get('url')}", "fermo")
+    same_folder_in_container(staging)
+    r = publish_in_container("--country", a.country, "--check", f"{CONTAINER_DATA}/{STAGING}/{SNAPSHOT}")
+    if r.returncode:
+        raise Stop("il controllo dell'istantanea non passa:\n" + container_message(r), "fermo")
+    diff = differences(published_files(sha), files, a.country, state.get("notes", []))
+    title, body = pr_text(a.country, diff, note)
+    heads = checked(["git", "ls-remote", "--heads", "origin", f"refs/heads/{BRANCH_PREFIX}{a.country}-*"])
+    taken = {line.split("\t")[1][len("refs/heads/"):] for line in heads.splitlines() if "\t" in line}
+    branch = free_branch(a.country, now_utc().date().isoformat(), taken)
+    result = {"titolo": title, "corpo": body, "ramo": branch, "url": None}
+
+    temp = Path(tempfile.mkdtemp(prefix="dc-monitor-dati-"))
+    work = temp / "w"
+    try:
+        checked(["git", "worktree", "add", "--quiet", "--detach", str(work), sha])     # nessun ramo locale
+        commit_in_worktree(work, sha, files, title)
+        if a.dry_run:
+            say("prova: nessun push e nessuna pull request")
+            say(f"ramo: {branch}")
+            say(f"titolo: {title}")
+            say("corpo:\n" + body)
+            return "pronto", result
+        checked(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], cwd=work, timeout=600)
+        (temp / "body.md").write_text(body, encoding="utf-8")
+        g = run(["gh", "pr", "create", "--base", BASE, "--head", branch, "--title", title,
+                 "--body-file", str(temp / "body.md")])
+        if g.returncode:
+            raise Stop(f"il ramo {branch} è stato inviato ma la pull request non è stata aperta: "
+                       f"{g.stderr.strip()[-600:]}")
+        result["url"] = g.stdout.strip().splitlines()[-1] if g.stdout.strip() else None
+        say(f"pull request aperta: {result['url']}")
+        return "aperta", result
+    finally:
+        run(["git", "worktree", "remove", "--force", str(work)])
+        shutil.rmtree(temp, ignore_errors=True)
+
+
+# ---------- riga di comando ----------
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: {message}\nesito: errore", file=sys.stderr)
+        raise SystemExit(EXIT["errore"])
+
+
+def parser() -> argparse.ArgumentParser:
+    common = Parser(add_help=False)
+    common.add_argument("--country", required=True)
+    common.add_argument("--json", action="store_true", help="un oggetto JSON su stdout, messaggi su stderr")
+    ap = Parser(description="Aggiorna i dati del sito statico con una pull request di soli dati.")
+    sub = ap.add_subparsers(dest="command", required=True, parser_class=Parser)
+    sub.add_parser("due", parents=[common], help="c'è un aggiornamento da fare?")
+    status = sub.add_parser("status", parents=[common], help="lavori del worker e data dei dati")
+    status.add_argument("--wait", type=int, default=0, help=f"secondi di attesa, al massimo {MAX_WAIT}")
+    prepare = sub.add_parser("prepare", parents=[common], help="prepara l'istantanea e mostra le differenze")
+    prepare.add_argument("--accept-changes", action="store_true", help="differenze oltre soglia già lette")
+    pr = sub.add_parser("open-pr", parents=[common], help="apre la pull request dei dati preparati")
+    pr.add_argument("--note-file")
+    pr.add_argument("--dry-run", action="store_true", help="tutto tranne push e pull request")
+    return ap
+
+
+COMMANDS = {"due": cmd_due, "status": cmd_status, "prepare": cmd_prepare, "open-pr": cmd_open_pr}
+
+
+def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    a = parser().parse_args(argv)
+    out = sys.stderr if a.json else sys.stdout
+
+    def say(message):
+        print(message, file=out, flush=True)
+
+    a.country = a.country.upper()
+    result: dict = {}
+    try:
+        if not COUNTRY_RE.match(a.country):
+            raise Stop("--country richiede un codice ISO a due lettere, es. IT")
+        outcome, result = COMMANDS[a.command](a, say)
+    except Stop as e:
+        outcome, result = e.outcome, {"messaggio": str(e)}
+        say(str(e))
+    except SystemExit as e:                                  # pipeline.paths: disco non collegato
+        outcome, result = "errore", {"messaggio": str(e)}
+        say(str(e))
+    except Exception as e:  # noqa: BLE001  (ogni guasto deve chiudersi con «esito: errore»)
+        outcome, result = "errore", {"messaggio": f"{type(e).__name__}: {e}"}
+        say(result["messaggio"])
+    if a.json:
+        print(json.dumps({"comando": a.command, "paese": a.country, "esito": outcome, **result}, ensure_ascii=False))
+        sys.stdout.flush()
+    say(f"esito: {outcome}")
+    return EXIT[outcome]
+
+
+if __name__ == "__main__":
+    sys.exit(main())
