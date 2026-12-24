@@ -205,8 +205,8 @@ You can write in Italian or in English. Some examples:
 Read-only tools:
 
 - **Countries and summary** (`list_countries`, `get_summary`): when each country was computed, the totals and the breakdowns.
-- **Sites** (`list_sites`, `get_site`): search by name, operator or identifier, and the card with its history. A list has 50 rows, at most 200.
-- **Criticality** (`get_criticality`): the sites with at least one signal. A signal says where data is missing, not how much the site emits.
+- **Sites** (`list_sites`, `get_site`): search by name, operator or identifier, and the card with its history. The monthly series come from the last run with the satellite check. A list has 50 rows, at most 200.
+- **Criticality** (`get_criticality`): the sites with at least one signal, at most 50. A signal says where data is missing, not how much the site emits.
 - **History and comparison** (`get_history`, `compare_runs`): past runs, and the sites that are new, gone or changed.
 - **Jobs** (`list_jobs`, `get_job`): state and outcome.
 

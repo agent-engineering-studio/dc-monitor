@@ -224,7 +224,7 @@ MCP = {
     # Siti per risposta: quanti senza un limite esplicito, e il massimo anche se ne vengono chiesti di più.
     "sites_default": 50,
     "sites_max": 200,
-    # Voci massime di elenco dei lavori e di storico (un anno di esecuzioni mensili per cinque anni).
+    # Voci massime di elenco dei lavori e di storico (cinque anni di esecuzioni mensili).
     "jobs_max": 50,
     "history_max": 60,
     # Operatori nel riepilogo di un paese: i primi per emissioni, come li ordina l'analisi.

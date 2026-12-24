@@ -196,7 +196,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Età massima dei dati di OpenStreetMap letti da un server Overpass (`OVERPASS_MAX_AGE_DAYS`): 2 giorni.
 - Criticità (issue #82): aria già carica sopra 100 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco: ogni punto, e le impronte non verificabili da 5 MW di potenza stimata.
 - Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 5 tentativi per lavoro, con 1, 6, 24 e 48 ore di attesa; lavori annuali dal 1° ottobre.
-- Server MCP (`MCP`, issue #90): un elenco di siti ha 50 righe se non se ne chiedono altre, al massimo 200; al massimo 50 lavori e 60 esecuzioni nello storico; il confronto fra due esecuzioni segnala i siti cambiati con la stessa soglia dell'analisi (25%).
+- Server MCP (`MCP`, issue #90): un elenco di siti ha 50 righe se non se ne chiedono altre, al massimo 200; al massimo 50 lavori, 60 esecuzioni nello storico e 15 operatori nel riepilogo; il confronto fra due esecuzioni segnala i siti cambiati con la stessa soglia dell'analisi (25%).
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ## Primo risultato: il totale italiano

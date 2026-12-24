@@ -203,8 +203,8 @@ Puoi scrivere in italiano o in inglese. Alcuni esempi:
 Gli strumenti di sola lettura:
 
 - **Paesi e riepilogo** (`list_countries`, `get_summary`): quando è stato calcolato ogni paese, i totali e le ripartizioni.
-- **Siti** (`list_sites`, `get_site`): la ricerca per nome, operatore o identificativo, e la scheda con lo storico. Un elenco ha 50 righe, al massimo 200.
-- **Criticità** (`get_criticality`): i siti con almeno un segnale. Un segnale dice dove manca un dato, non quanto emette il sito.
+- **Siti** (`list_sites`, `get_site`): la ricerca per nome, operatore o identificativo, e la scheda con lo storico. Le serie mensili vengono dall'ultima esecuzione con la verifica satellitare. Un elenco ha 50 righe, al massimo 200.
+- **Criticità** (`get_criticality`): i siti con almeno un segnale, al massimo 50. Un segnale dice dove manca un dato, non quanto emette il sito.
 - **Storico e confronto** (`get_history`, `compare_runs`): le esecuzioni passate, i siti nuovi, spariti e cambiati.
 - **Lavori** (`list_jobs`, `get_job`): stato ed esito.
 

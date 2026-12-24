@@ -170,6 +170,7 @@ def test_run_without_credentials_and_without_bundle_stops(tmp_path, monkeypatch,
     dump.write_text(json.dumps(overpass))
     for k in ("CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET", "DC_MONITOR_VERIFICATION_URL", "DC_MONITOR_DATABASE_URL"):
         monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(run_mod.carbon, "carbon_intensity", lambda country, cache: (300.0, 2025))     # niente rete
     with pytest.raises(SystemExit, match="credenziali CDSE oppure un pacchetto"):
         run_mod.run("IT", 609, tmp_path, overpass_json=dump, with_verify=True)
 

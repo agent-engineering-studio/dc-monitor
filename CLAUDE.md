@@ -21,6 +21,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/store.py` e `db/migrations/`: archivio PostGIS con storico (asyncpg, senza ORM); la connessione arriva solo da `DC_MONITOR_DATABASE_URL`.
 - `pipeline/jobs.py` e `pipeline/worker.py`: coda dei lavori in PostGIS ed esecuzione, un solo worker (issue #89): ogni mese un lavoro per paese con bozza del report, ogni anno Ember, controllo dei file di riferimento e, in modalità personale, medie ENTSO-E come proposta; non approva report e non scrive in `data_reference/`.
 - `pipeline/scheduler.py`: esecuzione mensile senza base di dati, e il singolo giro che il worker riusa.
+- `pipeline/mcp_server.py`: server MCP locale (issue #90) su 127.0.0.1: legge dalla base di dati, accoda lavori e prepara l'istantanea; non approva nulla e non legge mai `personal/`, perché ciò che restituisce arriva al fornitore del modello.
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione, con i tetti dichiarati e la potenza non attribuita (`allocate`).
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
 - `pipeline/calibration.py`, `scripts/calibrate_rules.py` e `data_reference/calibration_sites.csv`: taratura delle soglie su siti dalla storia nota e controlli negativi (issue #4); le date di esercizio documentate entrano nel confronto NO2.
@@ -37,6 +38,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `api/main.py`: API FastAPI di sola lettura e file statici, con salute, cache e limite di richieste.
 - `compose.yaml`, `Dockerfile`, `proxy/`, `.env.example`: messa in esercizio (issue #13); nessun segreto nei file tracciati.
 - `web/dati-aperti.html` e `web/open-data.html`: pagina di civic hacking (issue #66) su fonti, lacune, a chi chiedere i dati e come contribuire su OpenStreetMap; ogni norma citata ha il link al testo ufficiale.
+- `docs/guida.md` e `docs/en/guida.md`: installazione, primo calcolo e collegamento di Claude (issue #90).
 - `scripts/build_pages.py`, `docs/`, `zensical.toml`, `pages/data/` e `.github/workflows/pages.yml`: sito GitHub Pages (issue #69), documentazione e mappa in sola lettura dalle risposte dell'API salvate come file; il flusso usa solo l'istantanea in `pages/data/`, senza Copernicus né segreti (issue #86); il pacchetto dei risultati non si pubblica.
 - `web/`: mappa MapLibre GL JS senza build, con sfondo PMTiles servito in proprio; librerie in `web/vendor/`, testi in `web/i18n/`.
 
