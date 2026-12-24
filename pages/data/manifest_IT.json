@@ -1,19 +1,19 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-24T14:36:17+00:00",
-  "code_version": "c25aef8d67fbe6fff8adb220fea4134583015b22",
+  "generated_at": "2026-12-24T20:01:33+00:00",
+  "code_version": "8b22183441b8d0493d80b8602f7cb055507a27b2",
   "files": {
     "analysis_IT.json": {
-      "sha256": "5fc69ce46e6c689c124acd867bfc9d8b294e7db0137deff2e23a55acc3512d97",
-      "bytes": 30859
+      "sha256": "2120e744fbb2fd7dd6afbc456198d9acf967bc1cffb3e0b5ba6fa9215a203c0f",
+      "bytes": 35191
     },
     "candidates_IT.json": {
-      "sha256": "0ca88255428a6c4fa5f4932a870ea4fe7672290d0771c59643fc6ff688060df3",
-      "bytes": 1718
+      "sha256": "49502d5238da1f6ef11132e3d6a05ee1f0bc5d4542643eac9beedb08ffa5e07c",
+      "bytes": 1688
     },
     "history_IT.json": {
-      "sha256": "5ccc9d5f1f0b7f1936a0e6c23ee400193a2f9137071910a4dfabab9fd1556789",
-      "bytes": 27246
+      "sha256": "770a04320c86eb4317badd0d6acd062f90d8b867ec4c6c5dcfbc018d301a1664",
+      "bytes": 40242
     },
     "no2/IT_2025-12.png": {
       "sha256": "44f9da8e341095aa2804f20e43b918580d204821cb23e48cf38c682f98213d09",
@@ -60,24 +60,24 @@
       "bytes": 115514
     },
     "no2/IT_2026-11.png": {
-      "sha256": "7e75fd27ffe6f8d947a9d325370652bfc300ec2de4e21be4ac785521e1bb0cc0",
-      "bytes": 121691
+      "sha256": "4da621e2de07581ee914f913784c1c071c730da28a5420327c9efd75437b7227",
+      "bytes": 121935
     },
     "no2_IT.json": {
-      "sha256": "6410b22d8a887f33630c7501f01106e7a778fb462a005c4b9b4d813b4bfdd6ec",
+      "sha256": "5fd58473d6ef67566bb64352d4e29a986eabbb27b3de9f2e00f02b6f683b4eee",
       "bytes": 1187
     },
     "observations_IT.json": {
-      "sha256": "afac74bcdc18a982d986ca3afead9ee818e9cf640f607ab514e13aecc25da4a2",
-      "bytes": 174976
+      "sha256": "3b1ef51531cb6a51b7f2f802805ca67afc5fdd9bbab69fce26123dae7f8dacb6",
+      "bytes": 174366
     },
     "sites_IT.geojson": {
-      "sha256": "79eb009845297bf00351f5976cc7150c66a01b8304b36fe1ce122dff8e8dcda3",
-      "bytes": 99750
+      "sha256": "f55a4c8ef4688f221c3eee3107e273b71cc8f1c58f03cf5d474de78feb031230",
+      "bytes": 104730
     },
     "summary_IT.json": {
-      "sha256": "e6ced0fc891aa03593935298d04b3ac1ddf0d73af0f7a0ef2804aa89693bd980",
-      "bytes": 16144
+      "sha256": "60eb9730cd307960b2158c9918d9583b32dba40bfd0e525ea718431792658800",
+      "bytes": 16115
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-24T14:36:17+00:00",
+  "generated_at": "2026-12-24T20:01:33+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -42,122 +42,122 @@
     "method_en": "intensity of the zone's production; simple mean of the hours (constant load); exchanges excluded",
     "zones": {
       "CALA": {
-        "mean_g_kwh": 235.3,
+        "mean_g_kwh": 238.0,
         "monthly": {
-          "2025-01": 233.3,
-          "2025-02": 297.6,
-          "2025-03": 199.6,
-          "2025-04": 174.2,
-          "2025-05": 115.6,
-          "2025-06": 234.8,
-          "2025-07": 269.7,
-          "2025-08": 269.8,
-          "2025-09": 273.5,
-          "2025-10": 193.4,
-          "2025-11": 280.1,
-          "2025-12": 289.1
+          "2025-01": 235.5,
+          "2025-02": 298.7,
+          "2025-03": 203.6,
+          "2025-04": 179.5,
+          "2025-05": 123.1,
+          "2025-06": 237.7,
+          "2025-07": 270.9,
+          "2025-08": 270.8,
+          "2025-09": 274.9,
+          "2025-10": 195.5,
+          "2025-11": 281.4,
+          "2025-12": 291.3
         }
       },
       "CNOR": {
-        "mean_g_kwh": 162.7,
+        "mean_g_kwh": 135.7,
         "monthly": {
-          "2025-01": 195.8,
-          "2025-02": 194.5,
-          "2025-03": 160.9,
-          "2025-04": 129.4,
-          "2025-05": 99.8,
-          "2025-06": 130.2,
-          "2025-07": 138.4,
-          "2025-08": 158.9,
-          "2025-09": 183.8,
-          "2025-10": 175.0,
-          "2025-11": 186.5,
-          "2025-12": 201.7
+          "2025-01": 165.4,
+          "2025-02": 164.0,
+          "2025-03": 135.7,
+          "2025-04": 112.3,
+          "2025-05": 91.6,
+          "2025-06": 112.9,
+          "2025-07": 123.6,
+          "2025-08": 130.0,
+          "2025-09": 153.6,
+          "2025-10": 139.6,
+          "2025-11": 142.0,
+          "2025-12": 159.3
         }
       },
       "CSUD": {
-        "mean_g_kwh": 195.4,
+        "mean_g_kwh": 195.2,
         "monthly": {
-          "2025-01": 204.9,
-          "2025-02": 246.5,
-          "2025-03": 167.0,
-          "2025-04": 129.7,
-          "2025-05": 139.2,
+          "2025-01": 205.0,
+          "2025-02": 245.5,
+          "2025-03": 166.6,
+          "2025-04": 130.0,
+          "2025-05": 140.3,
           "2025-06": 192.3,
-          "2025-07": 197.9,
-          "2025-08": 181.6,
-          "2025-09": 193.1,
-          "2025-10": 185.7,
-          "2025-11": 251.8,
-          "2025-12": 259.7
+          "2025-07": 197.4,
+          "2025-08": 181.3,
+          "2025-09": 192.7,
+          "2025-10": 185.6,
+          "2025-11": 251.1,
+          "2025-12": 258.8
         }
       },
       "NORD": {
-        "mean_g_kwh": 231.8,
+        "mean_g_kwh": 232.2,
         "monthly": {
-          "2025-01": 282.4,
-          "2025-02": 286.5,
-          "2025-03": 263.2,
-          "2025-04": 198.2,
-          "2025-05": 146.6,
+          "2025-01": 283.2,
+          "2025-02": 287.1,
+          "2025-03": 263.3,
+          "2025-04": 198.3,
+          "2025-05": 146.8,
           "2025-06": 167.3,
-          "2025-07": 200.0,
-          "2025-08": 190.8,
-          "2025-09": 226.0,
-          "2025-10": 249.5,
-          "2025-11": 273.5,
-          "2025-12": 300.6
+          "2025-07": 200.3,
+          "2025-08": 191.0,
+          "2025-09": 227.3,
+          "2025-10": 249.6,
+          "2025-11": 273.7,
+          "2025-12": 301.3
         }
       },
       "SARD": {
-        "mean_g_kwh": 416.7,
+        "mean_g_kwh": 412.3,
         "monthly": {
-          "2025-01": 434.8,
-          "2025-02": 488.7,
-          "2025-03": 383.5,
-          "2025-04": 428.1,
-          "2025-05": 410.6,
-          "2025-06": 417.2,
-          "2025-07": 366.4,
-          "2025-08": 409.9,
-          "2025-09": 413.4,
-          "2025-10": 405.7,
-          "2025-11": 425.3,
-          "2025-12": 424.7
+          "2025-01": 433.0,
+          "2025-02": 471.0,
+          "2025-03": 380.2,
+          "2025-04": 421.9,
+          "2025-05": 407.0,
+          "2025-06": 413.3,
+          "2025-07": 370.0,
+          "2025-08": 401.2,
+          "2025-09": 406.7,
+          "2025-10": 400.7,
+          "2025-11": 423.6,
+          "2025-12": 424.9
         }
       },
       "SICI": {
-        "mean_g_kwh": 174.4,
+        "mean_g_kwh": 182.2,
         "monthly": {
-          "2025-01": 197.4,
-          "2025-02": 208.0,
-          "2025-03": 142.6,
-          "2025-04": 148.3,
-          "2025-05": 102.5,
-          "2025-06": 166.0,
-          "2025-07": 184.5,
-          "2025-08": 180.9,
-          "2025-09": 206.7,
-          "2025-10": 186.0,
-          "2025-11": 175.3,
-          "2025-12": 198.2
+          "2025-01": 201.3,
+          "2025-02": 209.9,
+          "2025-03": 145.2,
+          "2025-04": 151.3,
+          "2025-05": 109.9,
+          "2025-06": 178.4,
+          "2025-07": 199.4,
+          "2025-08": 198.9,
+          "2025-09": 215.3,
+          "2025-10": 191.3,
+          "2025-11": 187.6,
+          "2025-12": 200.6
         }
       },
       "SUD": {
-        "mean_g_kwh": 186.3,
+        "mean_g_kwh": 185.4,
         "monthly": {
-          "2025-01": 183.3,
-          "2025-02": 223.2,
-          "2025-03": 183.0,
-          "2025-04": 131.4,
-          "2025-05": 136.8,
-          "2025-06": 176.2,
-          "2025-07": 180.1,
-          "2025-08": 176.9,
-          "2025-09": 195.8,
-          "2025-10": 175.3,
-          "2025-11": 226.5,
-          "2025-12": 250.2
+          "2025-01": 181.9,
+          "2025-02": 221.8,
+          "2025-03": 182.0,
+          "2025-04": 130.9,
+          "2025-05": 136.4,
+          "2025-06": 175.5,
+          "2025-07": 179.5,
+          "2025-08": 175.8,
+          "2025-09": 194.6,
+          "2025-10": 174.5,
+          "2025-11": 225.8,
+          "2025-12": 249.2
         }
       }
     },
@@ -172,10 +172,10 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-24T14:33:06Z",
+  "osm_timestamp": "2026-12-24T19:07:09Z",
   "onsite_generators": {
     "osm_objects": 9,
-    "attached": 8,
+    "attached": 9,
     "sites_with_combustion": 0,
     "sites_next_to_grid_plant": 1,
     "max_distance_m": 300.0
@@ -188,10 +188,12 @@
   "raw_it_mw_from_geometry": 182.4,
   "national_it_mw_reference": 609.0,
   "calibration_factor_k": 3.339,
-  "unattributed_it_mw": 89.7,
+  "unattributed_it_mw": 21.8,
+  "unattributed_by_reason": {
+    "documented_limits": 21.8
+  },
   "sites_capped": [
-    "w1361440709",
-    "w945724439"
+    "w1361440709"
   ],
   "max_site_factor": null,
   "declared_power": {
@@ -200,17 +202,24 @@
     "residual_it_mw": 609.0,
     "exceeds_national_total": false,
     "reference_date": "2025-12-31",
+    "schema": 2,
     "rows": 2,
     "unmatched": [],
     "excluded": [
       {
         "osm_id": "w1361440709",
         "reason": "potenza_a_regime",
+        "cap": true,
+        "cap_reason": null,
+        "bound_kind": "superiore",
         "source_url": "https://www.eni.com/it-IT/media/comunicati-stampa/2013/10/eni-inaugura-il-green-data-center-primo-al-mondo-per-efficienza-energetica-ospitera-tutti-i-sistemi-it-eni-ottimizzando-i-costi-e-riducendo-le-emissioni-di-co2.html"
       },
       {
         "osm_id": "w945724439",
         "reason": "obiettivo_di_progetto",
+        "cap": false,
+        "cap_reason": "minimo_annunciato",
+        "bound_kind": "inferiore",
         "source_url": "https://www.compassdatacenters.com/it/news/milan/"
       }
     ]
@@ -226,9 +235,9 @@
     "high": 7.68
   },
   "total_mtco2_y": {
-    "low": 0.73,
+    "low": 0.72,
     "central": 1.36,
-    "high": 2.18
+    "high": 2.17
   },
   "verification": {
     "performed": true,
@@ -267,10 +276,10 @@
     ],
     "openings_read_at": "2026-12-23",
     "cdse_usage": {
-      "requests": 0,
-      "processing_units": 0.0
+      "requests": 142,
+      "processing_units": 223.66
     },
-    "published_sha256": "984f8922055c7ff80638279cc050e59a5980a57d955d3952074f5f77751c9b1e"
+    "published_sha256": "5b8d68461069edbcbee55b0f1c500d3b49e894630c5771871fcec7b649b6a8f8"
   },
   "no2_layer": {
     "performed": true,
@@ -279,8 +288,8 @@
     "failed": [],
     "attribution": "Contains modified Copernicus Sentinel data 2025-2026 processed by Sentinel Hub (Copernicus Data Space Ecosystem)",
     "cdse_usage": {
-      "requests": 1,
-      "processing_units": 3.21
+      "requests": 12,
+      "processing_units": 37.83
     }
   },
   "criticality": {
@@ -417,7 +426,7 @@
       "attribution": "Fonti indicate sito per sito",
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
-      "read_at": "2026-12-23"
+      "read_at": "2026-12-24"
     },
     {
       "name": "Wikidata, data center con coordinate (elenco di riferimento per la copertura di OSM)",
@@ -457,26 +466,13 @@
       "generic_m": 80.0
     }
   },
-  "ai": {
-    "enabled": false,
-    "provider": "anthropic",
-    "model": null,
-    "max_requests": 50,
-    "requests": 0,
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "discarded": 0,
-    "skipped": 0,
-    "notes": [
-      "ANTHROPIC_API_KEY non impostata: passi assistiti saltati"
-    ]
-  },
   "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
   "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). Does not include on-site generators, renewable PPAs, water or embodied emissions.",
   "changes": {
-    "previous_generated_at": "2026-12-24T14:34:21+00:00",
+    "previous_generated_at": "2026-12-22T13:45:50+00:00",
     "new": 0,
     "gone": [],
     "status_changed": 0
-  }
+  },
+  "run_id": 2
 }
