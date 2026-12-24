@@ -68,6 +68,7 @@
   "calib.cappedOld": "In questa versione dei dati la stima è fermata a {cap} MW con un criterio superato: la fonte non è stata verificata come massimo.",
   "declared.cap": "Massimo di progetto dichiarato, limita la stima",
   "declared.capNote": "Non è la potenza installata: dice solo che la stima non può superarlo, per la configurazione descritta dalla fonte.",
+  "declared.oldCap": "Potenza dichiarata, usata come limite in questa versione dei dati",
   "declared.target": "Obiettivo annunciato, non usato nella stima",
   "declared.atLeast": "{mw} MW+",
   "declared.upTo": "fino a {mw} MW",

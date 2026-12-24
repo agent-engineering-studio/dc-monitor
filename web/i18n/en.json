@@ -68,6 +68,7 @@
   "calib.cappedOld": "In this version of the data the estimate is stopped at {cap} MW under an outdated rule: the source has not been verified as a maximum.",
   "declared.cap": "Declared design maximum, limits the estimate",
   "declared.capNote": "It is not the installed power: it only says the estimate cannot exceed it, for the configuration the source describes.",
+  "declared.oldCap": "Declared power, used as a limit in this version of the data",
   "declared.target": "Announced target, not used in the estimate",
   "declared.atLeast": "{mw} MW+",
   "declared.upTo": "up to {mw} MW",

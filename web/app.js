@@ -592,9 +592,9 @@ import { api, asset, isStatic } from "./api.js";
     const d = p.declared;
     if (d) {
       const dec = el("section", undefined, "card-block");
-      const max = documentedMax(d), target = d.value_type === "obiettivo", mw = n1.format(d.it_mw);
+      const max = documentedMax(d), target = d.value_type === "obiettivo", oldCap = !max && !!(cb && cb.capped_at_mw != null), mw = n1.format(d.it_mw);
       const scen = ((current && current.summary.declared_power) || {}).reference_date;
-      dec.append(el("h3", t(d.status === "used" ? "declared.used" : max ? "declared.cap" : target ? "declared.target" : "declared.excluded")));
+      dec.append(el("h3", t(d.status === "used" ? "declared.used" : oldCap ? "declared.oldCap" : max ? "declared.cap" : target ? "declared.target" : "declared.excluded")));
       dec.append(facts([
         [t("declared.value"), d.bound_kind === "inferiore" ? t("declared.atLeast", { mw }) : d.bound_kind === "superiore" ? t("declared.upTo", { mw }) : mw + " MW",
           label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
@@ -602,7 +602,7 @@ import { api, asset, isStatic } from "./api.js";
           d.reference_date ? t("declared.referenceDate", { date: day(d.reference_date) }) : t("declared.noDate")],
       ].concat(d.status === "used" ? [] : [[t("declared.installed"), t("declared.installedUnknown"), scen ? t("declared.atDate", { date: day(scen) }) : ""]],
         d.status === "used" && d.pue ? [[t("declared.pue"), n2.format(d.pue), ""]] : [])));
-      if (d.status !== "used") dec.append(el("p", t("declaredReason." + d.reason), "note strong"));
+      if (d.status !== "used" && !max && !oldCap) dec.append(el("p", t("declaredReason." + d.reason), "note strong"));
       if (max) dec.append(el("p", t("declared.capNote"), "note"));
       else if (["minimo_annunciato", "massimo_non_dichiarato", "applicabilita_non_verificata", "massimi_in_conflitto"].includes(d.cap_reason)) {
         dec.append(el("p", t("declaredCap." + d.cap_reason), "note"));
