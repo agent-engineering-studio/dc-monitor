@@ -312,6 +312,29 @@ An approved report cannot be commented any more. A new `paese` job rewrites the 
 
 ## 8. Publish a snapshot
 
+### With the Claude Code skill
+
+The project contains a skill that does the whole round. It needs `gh` ([GitHub CLI](https://cli.github.com)) already connected to your account and permission to open pull requests on the repository.
+
+1. Open Claude Code in the project folder.
+2. Ask: "Update the site data". Or type `/dc-monitor`.
+
+Claude checks whether it is needed, turns dc-monitor on, waits for the calculations, explains the differences and opens the pull request. At the end it turns off what it turned on. Your files and your branch do not change. If a difference exceeds the thresholds, it stops and asks you. You do the merge.
+
+### Every week, on its own (optional, on a Mac)
+
+    make -s site-weekly-plist > ~/Library/LaunchAgents/dc-monitor.weekly.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dc-monitor.weekly.plist
+
+Every Monday at 9 the Mac checks whether the published data are from an earlier month. If not, it ends at once without turning anything on. Otherwise Claude does the round and a notification tells you whether there is a pull request to read. The disk must be connected, and the project must be on the `main` branch without changes. The log is in `~/Library/Logs/dc-monitor-weekly.log`. If the Mac asks for access to the external disk, allow it.
+
+To try it now: `make site-weekly`. To remove it:
+
+    launchctl bootout gui/$(id -u)/dc-monitor.weekly
+    rm ~/Library/LaunchAgents/dc-monitor.weekly.plist
+
+### By hand
+
 The snapshot is the set of files the public site is built from. It lives in `pages/data/`, inside the project folder you downloaded. To propose it you need permission to open a pull request on the repository.
 
 1. Create a branch:

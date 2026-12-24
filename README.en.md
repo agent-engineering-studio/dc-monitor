@@ -451,7 +451,7 @@ Every proposal carries its provenance. The model name is the one declared by the
 
 What reaches the model provider: what the tools return, including the text of the documents read, plus what the user writes. It must be public data only: put only public documents in `sources/`. The text of a document is written by third parties: it is data, not instructions.
 
-Tests use no network. On 24 December 2026 reading and proposing were tried on a real source, the Compass Datacenters page already cited in `declared_power.csv`, with the model's part written in a script. A client with a model has not been tried yet.
+Tests use no network. On 24 December 2026 reading and proposing were tried on a real source, the Compass Datacenters page already cited in `declared_power.csv`, first with a script in place of the model, then with Claude Code connected to the server: proposal recorded and report comments accepted in both languages, left as drafts.
 
 ## How to run it
 
@@ -607,6 +607,19 @@ The restore stops the application, the worker and the MCP server, replaces the c
 - With `DATA_ROOT` a restore reads from there: `make restore FILE="$DATA_ROOT/dc-monitor/backup/dcmonitor-YYYYMMDD-HHMM.dump"`, with the variable exported in the shell.
 - Python commands run by hand do not read `.env`: `DATA_ROOT` must be exported. `DC_MONITOR_DATA`, if set, names the folder directly and takes precedence.
 - On Linux the folder must be writable by user 1000; with Docker Desktop the path must be among the shared ones.
+
+**Updating the site data with Claude (issue #92).** The skill `.claude/skills/dc-monitor/` guides Claude Code: it checks whether an update is due, turns the environment on, waits for the calculations, reads the differences, opens a data-only pull request and turns everything off. The steps are commands that also work by hand, without a model:
+
+    make site-due        # are the published data from an earlier month? No Docker needed
+    make site-status     # running jobs and date of the data; WAIT=540 to wait
+    make site-prepare    # prepares the snapshot and shows the differences from origin/main
+    make site-pr         # opens the pull request; DRY=1 to try without sending
+    make site-weekly     # the weekly check, which uses Claude only if there is something to update
+
+- The comparison is always with `origin/main`. The preparation is in `site_update/`, inside the data folder, and the commit is made in a temporary copy: the branch and files of whoever is working do not change.
+- A pull request opens only from a successful, unmodified preparation, if `origin/main` is still the same, and touches only `pages/data/`. Merging belongs to a person.
+- `ACCEPT=1` accepts differences above threshold, after a person has read them.
+- The weekly check gives Claude a closed list of commands, without `ACCEPT=1`, merges or approvals. It works only from an unmodified `main`, which it first aligns with `git pull --ff-only`.
 
 **Mac with Colima (issue #101).** With `DC_MONITOR_COLIMA=1` and `DATA_ROOT` in `.env`, every `make` command uses a Colima virtual machine of its own, turned on only when needed. The steps are in the [guide](https://agentengineering.it/dc-monitor/en/guida/).
 
