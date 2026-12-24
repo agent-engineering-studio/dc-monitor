@@ -27,6 +27,7 @@ from .config import REGIONAL_CI, SCHEDULE, WORKER
 
 LOCK_KEY = 890_089          # chiave del blocco consultivo: la stessa per tutti i worker di una base di dati
 PROPOSALS_DIR = "proposals"
+APPROVED_DIR = "reports_approved"
 
 
 # ---------- che cosa è dovuto (funzioni pure) ----------
@@ -78,8 +79,54 @@ def _no_model(request):
     raise RuntimeError("il worker non chiama alcun modello")
 
 
+def _keep(target: Path, body: bytes, mark: str) -> Path:
+    """Scrive l'archivio senza mai sovrascriverne uno diverso: in quel caso aggiunge l'impronta, poi un numero."""
+    n = 0
+    while True:
+        extra = "" if n == 0 else f"_{mark}" if n == 1 else f"_{mark}_{n}"
+        stem, dot, suffixes = target.name.partition(".")
+        path = target.with_name(f"{stem}{extra}{dot}{suffixes}")
+        if not path.exists():
+            new = path.with_name(path.name + ".nuovo")
+            new.write_bytes(body)
+            os.replace(new, path)
+            return path
+        if path.read_bytes() == body:
+            return path
+        n += 1
+
+
+def archive_approved(country: str, out_dir: Path) -> list[Path]:
+    """Se il report corrente è approvato ne conserva json e md in reports_approved/, con la data dei dati nel nome.
+
+    Solleva un'eccezione se non riesce a leggerlo o a copiarlo: in quel caso la bozza non va scritta.
+    """
+    current = {}
+    for suffix in ("", ".en"):
+        path = out_dir / f"report_{country}{suffix}.json"
+        if path.is_file():
+            current[suffix] = json.loads(path.read_text(encoding="utf-8"))
+    if not any(report.is_public(r) for r in current.values()):
+        return []
+    archive = out_dir / APPROVED_DIR
+    archive.mkdir(parents=True, exist_ok=True)
+    saved = []
+    for suffix, rep in current.items():
+        date = str(rep["data_generated_at"]).replace(":", "")        # i due punti non stanno in tutti i file system
+        if not set(date) <= set("0123456789-+.TZ"):
+            raise ValueError("data dei dati del report non valida")
+        for ext in ("json", "md"):
+            source = out_dir / f"report_{country}{suffix}.{ext}"
+            if source.is_file():
+                saved.append(_keep(archive / f"report_{country}_{date}{suffix}.{ext}", source.read_bytes(),
+                                   rep["content_hash"][:8]))
+    return saved
+
+
 def write_draft(country: str, out_dir: Path) -> list[Path]:
-    """Bozza del report con i soli testi fissi, anche se la chiave del modello è presente: tetto di richieste zero."""
+    """Bozza del report con i soli testi fissi, anche se la chiave del modello è presente: tetto di richieste zero.
+    Un report approvato viene prima archiviato."""
+    archive_approved(country, out_dir)
     return report.write(country, out_dir, budget=ai.Budget(max_requests=0), call_fn=_no_model)
 
 
@@ -197,6 +244,25 @@ async def record(conn, job: dict, outcome: tuple[str, str, dict], now: datetime)
     return f"lavoro {job['id']}: {state}. {jobs.clean(message)[:200]}"
 
 
+async def _release(dsn: str, conn, job_id: int, log) -> None:
+    """Rimette in coda il lavoro interrotto. Se la connessione è caduta durante il lavoro ne apre un'altra; se non
+    riesce, il lavoro resta 'in corso' e al riavvio viene recuperato contando il tentativo."""
+    import asyncpg
+    try:
+        await asyncio.wait_for(jobs.release(conn, job_id), 5)
+        return
+    except Exception:           # connessione persa
+        conn.terminate()
+    try:
+        other = await asyncpg.connect(dsn, timeout=5, command_timeout=5)
+        try:
+            await jobs.release(other, job_id)
+        finally:
+            await other.close(timeout=5)
+    except Exception as e:
+        log(f"lavoro {job_id} non rimesso in coda: {jobs.clean(f'{type(e).__name__}: {e}')}")
+
+
 async def serve(dsn: str, run_job, countries: list[str], *, once: bool = False, stop: asyncio.Event | None = None,
                 clock=lambda: datetime.now(UTC), personal: bool | None = None, poll_s: float | None = None, log=print) -> int:
     """Ciclo del worker. `run_job(lavoro)` restituisce (esito, messaggio, risultato). Nessun errore lo ferma:
@@ -206,7 +272,7 @@ async def serve(dsn: str, run_job, countries: list[str], *, once: bool = False, 
     stopping = asyncio.ensure_future(stop.wait())
     personal = zonal.enabled() if personal is None else personal
     poll = WORKER["poll_s"] if poll_s is None else poll_s
-    conn, pending, started, planned = None, None, False, False
+    conn, pending, started, migrated, planned = None, None, False, False, False
     try:
         while not stop.is_set():
             try:
@@ -224,6 +290,7 @@ async def serve(dsn: str, run_job, countries: list[str], *, once: bool = False, 
                         continue
                     started = True
                     await store.migrate(conn)
+                    migrated = True
                     if pending:            # l'esito di un lavoro finito mentre la connessione era caduta
                         log(await record(conn, *pending, clock()))
                         pending = None
@@ -245,7 +312,8 @@ async def serve(dsn: str, run_job, countries: list[str], *, once: bool = False, 
                 running = in_daemon_thread(run_job, job)
                 await asyncio.wait({running, stopping}, return_when=asyncio.FIRST_COMPLETED)
                 if not running.done():
-                    log(f"arresto richiesto: il lavoro {job['id']} si interrompe e sarà ripreso al riavvio")
+                    log(f"arresto richiesto: il lavoro {job['id']} si interrompe e torna in coda")
+                    await _release(dsn, conn, job["id"], log)
                     return 0
                 try:
                     outcome = running.result()
@@ -256,7 +324,7 @@ async def serve(dsn: str, run_job, countries: list[str], *, once: bool = False, 
                 pending = None
             except Exception as e:
                 log(f"errore del worker: {jobs.clean(f'{type(e).__name__}: {e}')}")
-                if once and not started:
+                if once and not migrated:        # migrazione impossibile: inutile insistere
                     return 1
                 if conn is not None:
                     conn.terminate()       # connessione dubbia: se ne apre un'altra

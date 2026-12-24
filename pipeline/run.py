@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -80,11 +81,19 @@ def run(country: str, national_mw: float | None, out_dir: Path, overpass_json: P
     own_db = db is None and store.dsn_from_env() is not None
     if own_db:
         db = store.Store(store.dsn_from_env())
+    locked = None
     try:
+        if db is not None:
+            # web al primo avvio, comando a mano e worker: sullo stesso paese uno alla volta (issue #89)
+            db.lock_country(country.upper())
+            locked = country.upper()
         return _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from, verify_to, no2_top, rules,
                     verification_bundle,
                     osm_geojson, osm_date, declared_file, known_file, generic_json, db, export_files, no2_layer)
     finally:
+        if locked:
+            with contextlib.suppress(Exception):      # a connessione caduta il blocco è già libero
+                db.unlock_country(locked)
         if own_db:
             db.close()
 

@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from pipeline import jobs, store
+from pipeline.config import WORKER
 from tests.test_store import db_url, needs_db, query  # noqa: F401  fixture condivisa
 
 NOW = datetime(2026, 12, 24, 10, 0, tzinfo=UTC)
@@ -18,6 +19,7 @@ def test_clean_removes_secrets_and_truncates():
     out = jobs.clean("sk-segretissima segreto-cdse parola@lunga parola%40lunga ?securityToken=abc123&x=1 \x00", env)
     assert out == "[redatto] [redatto] [redatto] [redatto] ?securityToken=[redatto]&x=1 "
     assert jobs.clean("x" * 5000, {}) == "x" * 2000
+    assert jobs.clean("file \udcff rotto \ud800", {}) == "file  rotto "       # surrogati isolati: non codificabili
     assert jobs.clean("il secondo", {"CDSE_CLIENT_ID": "il"}) == "il secondo"       # valori troppo corti: non sono segreti
 
 
@@ -128,7 +130,15 @@ def test_finish_retry_cancel_and_orphans(db_url):  # noqa: F811
         assert (await jobs.claim(conn, later))["attempts"] == 2
         [orphan] = await jobs.requeue_orphans(conn, later)
         assert orphan["state"] == "in coda" and orphan["run_after"] == later.isoformat() and orphan["finished_at"] is None
-        assert (await jobs.claim(conn, later))["attempts"] == 3
+        freed = await jobs.claim(conn, later)
+        assert freed["attempts"] == 3
+        released = await jobs.release(conn, job["id"])                                # arresto ordinato: non conta
+        assert released["state"] == "in coda" and released["attempts"] == 2 and released["started_at"] is None
+        assert await jobs.release(conn, job["id"]) is None
+        for n in range(3, WORKER["max_attempts"]):
+            assert (await jobs.claim(conn, later))["attempts"] == n
+            assert (await jobs.requeue_orphans(conn, later))[0]["state"] == "in coda"
+        assert (await jobs.claim(conn, later))["attempts"] == WORKER["max_attempts"]
         [orphan] = await jobs.requeue_orphans(conn, later)
         assert orphan["state"] == "errore" and "esauriti" in orphan["message"] and orphan["finished_at"]
         assert await jobs.requeue_orphans(conn, later) == []
@@ -183,3 +193,58 @@ def test_migration_on_a_database_with_the_first_three(db_url, tmp_path, monkeypa
             await admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
             await admin.close()
     asyncio.run(go())
+
+
+@needs_db
+def test_unencodable_message_does_not_block_the_queue(db_url):  # noqa: F811
+    async def body(conn):
+        job = await jobs.enqueue(conn, "paese", "IT", now=NOW)
+        await jobs.claim(conn, NOW)
+        assert (await jobs.retry(conn, job["id"], NOW, "nome \udcff"))["message"] == "nome "
+        await jobs.claim(conn, NOW)
+        assert (await jobs.finish(conn, job["id"], "errore", "\ud800 fine", {}, NOW))["message"] == " fine"
+    with_conn(db_url, body)
+
+
+def on_new_database(url, body, connections=1):
+    """Un database vuoto apposta, eliminato alla fine."""
+    import secrets
+
+    import asyncpg
+    name = "dcm_mig_" + secrets.token_hex(4)
+
+    async def go():
+        admin = await asyncpg.connect(url)
+        await admin.execute(f'CREATE DATABASE "{name}"')
+        try:
+            conns = [await asyncpg.connect(f"{url.rpartition('/')[0]}/{name}") for _ in range(connections)]
+            try:
+                return await body(*conns)
+            finally:
+                for c in conns:
+                    await c.close()
+        finally:
+            await admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
+            await admin.close()
+    return asyncio.run(go())
+
+
+@needs_db
+def test_migration_can_be_repeated_after_restoring_an_older_copy(db_url):  # noqa: F811
+    async def body(conn):
+        await store.migrate(conn)
+        await jobs.enqueue(conn, "paese", "IT", now=NOW)
+        await conn.execute("DELETE FROM schema_migrations WHERE version = '004_job'")
+        assert await store.migrate(conn) == ["004_job"]
+        assert len(await jobs.list_jobs(conn)) == 1
+    on_new_database(db_url, body)
+
+
+@needs_db
+def test_two_migrations_at_once_on_an_empty_database(db_url):  # noqa: F811
+    async def body(a, b):
+        done = await asyncio.gather(store.migrate(a), store.migrate(b))
+        assert sorted(len(x) for x in done) == [0, len(list(store.MIGRATIONS.glob("*.sql")))]
+        assert await a.fetchval("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND database = "
+                                "(SELECT oid FROM pg_database WHERE datname = current_database())") == 0
+    on_new_database(db_url, body, connections=2)

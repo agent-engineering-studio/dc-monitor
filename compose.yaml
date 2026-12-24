@@ -94,12 +94,15 @@ services:
     container_name: dc-monitor-worker
     entrypoint: ["python", "-m", "pipeline.worker"]
     command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
-    # Allo stop il lavoro in corso si interrompe subito e riparte al riavvio: basta il tempo di chiudere.
+    # Allo stop il lavoro in corso si interrompe subito e torna in coda: basta il tempo di chiudere.
     stop_grace_period: 30s
     healthcheck:
       disable: true
     depends_on:
       db:
+        condition: service_healthy
+      # al primo avvio il caricamento veloce del web prende per primo il blocco del paese
+      web:
         condition: service_healthy
 
   # Strumenti: test (senza rete) e pipeline a mano. Si avviano con --profile tools.

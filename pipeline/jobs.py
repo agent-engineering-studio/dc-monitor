@@ -27,6 +27,7 @@ REQUESTERS = ("pianificazione", "persona", "mcp")
 FINAL_STATES = ("ok", "parziale", "errore")
 ISO2 = re.compile(r"^[A-Z]{2}$")
 MESSAGE_MAX = 2000
+RELEASED = "interrotto da un arresto: torna in coda"
 ORPHAN_QUEUED = "interrotto prima della fine: torna in coda"
 ORPHAN_FAILED = "interrotto prima della fine e tentativi esauriti"
 
@@ -35,9 +36,10 @@ ORPHAN_FAILED = "interrotto prima della fine e tentativi esauriti"
 
 def clean(message: str, env: dict | None = None) -> str:
     """Messaggio senza segreti (token ENTSO-E, valori delle variabili riservate, password nella stringa di
-    connessione), senza caratteri nulli, che PostgreSQL rifiuta, e tagliato a 2000 caratteri."""
+    connessione), senza caratteri nulli né surrogati isolati, che PostgreSQL rifiuta, e tagliato a 2000 caratteri."""
     env = os.environ if env is None else env
-    text = zonal.redact(str(message or "")).replace("\x00", "")
+    text = str(message or "").encode("utf-8", "ignore").decode("utf-8")
+    text = zonal.redact(text.replace("\x00", ""))
     values = {env.get(k, "").strip() for k in publish.SECRET_ENV}
     password = urlsplit(env.get(store.ENV, "").strip()).password
     if password:
@@ -124,6 +126,13 @@ async def retry(conn, id: int, run_after: datetime, message: str) -> dict | None
     return _dict(await conn.fetchrow(
         "UPDATE job SET state = 'in coda', run_after = $2, message = $3 WHERE id = $1 AND state = 'in corso' RETURNING *",
         id, run_after, clean(message)))
+
+
+async def release(conn, id: int) -> dict | None:
+    """Arresto ordinato: il lavoro in corso torna in coda e il tentativo non conta."""
+    return _dict(await conn.fetchrow(
+        "UPDATE job SET state = 'in coda', attempts = greatest(attempts - 1, 0), started_at = NULL, message = $2 "
+        "WHERE id = $1 AND state = 'in corso' RETURNING *", id, RELEASED))
 
 
 async def cancel(conn, id: int) -> dict | None:

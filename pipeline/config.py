@@ -174,10 +174,12 @@ SCHEDULE = {"day": 1, "hour_utc": 3}
 WORKER = {
     # Secondi di attesa fra un controllo della coda e il successivo quando non c'è nulla da fare.
     "poll_s": 30,
-    # Tentativi massimi per un lavoro, compresi quelli interrotti da un riavvio.
-    "max_attempts": 3,
-    # Ore di attesa dopo il primo e dopo il secondo tentativo fallito: crescente, per superare un guasto di un servizio.
-    "retry_wait_h": (1, 6),
+    # Tentativi massimi per un lavoro. Contano anche quelli interrotti bruscamente (processo ucciso, macchina
+    # spenta); un arresto ordinato con SIGTERM no.
+    "max_attempts": 5,
+    # Ore di attesa dopo ciascun tentativo fallito: crescente e fino a due giorni, perché un guasto di Overpass
+    # può durare un giorno intero.
+    "retry_wait_h": (1, 6, 24, 48),
     # Mese e giorno da cui partono i lavori annuali: Ember e ISPRA pubblicano l'edizione dell'anno prima entro l'estate.
     "annual_month": 10,
     "annual_day": 1,

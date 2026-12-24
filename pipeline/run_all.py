@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -95,10 +96,27 @@ def skip_reason(country: str) -> str:
     return ""
 
 
-def load_state(path: Path, restart: bool) -> dict:
+def load_state(path: Path, restart: bool, tolerant: bool = False, log=print) -> dict:
+    """Stato salvato. Con `tolerant` un file illeggibile non blocca: si riparte da uno stato vuoto, con un avviso."""
     if path.is_file() and not restart:
-        return json.loads(path.read_text(encoding="utf-8"))
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(state, dict) or not isinstance(state.get("countries"), dict):
+                raise ValueError("formato inatteso")
+            return state
+        except (OSError, ValueError) as e:
+            if not tolerant:
+                raise
+            log(f"ATTENZIONE: {path.name} illeggibile ({type(e).__name__}): riparto da uno stato vuoto, "
+                "il riepilogo mondiale avrà solo i paesi rielaborati da ora.")
     return {"started_at": now(), "countries": {}}
+
+
+def save_state(path: Path, state: dict) -> None:
+    """Scrittura atomica: un'interruzione lascia il file di prima, non uno a metà."""
+    new = path.with_name(path.name + ".nuovo")
+    new.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(new, path)
 
 
 def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, restart: bool = False,
@@ -109,7 +127,7 @@ def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, re
     `redo` rifà i paesi richiesti e conserva nel riepilogo mondiale gli altri già nello stato (issue #89)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     state_path = out_dir / STATE_FILE
-    state = load_state(state_path, restart)
+    state = load_state(state_path, restart, tolerant=redo, log=log)
     if redo:
         for c in countries:
             state["countries"].pop(c, None)
@@ -154,7 +172,7 @@ def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, re
                 state["countries"][c] = {"status": "failed", "message": f"{type(e).__name__}: {str(e)[:300]}",
                                          "finished_at": now()}
                 log(f"{c}: errore, {type(e).__name__}: {str(e)[:200]}")
-        state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        save_state(state_path, state)
     done = [c for c, v in state["countries"].items() if v["status"] == "done" and (out_dir / f"summary_{c}.json").is_file()]
     summaries = {c: json.loads((out_dir / f"summary_{c}.json").read_text(encoding="utf-8")) for c in done}
     world = world_summary(summaries, state)

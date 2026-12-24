@@ -10,6 +10,7 @@ usa direttamente le funzioni `async`.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 from datetime import UTC, datetime
@@ -18,6 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MIGRATIONS = ROOT / "db" / "migrations"
 ENV = "DC_MONITOR_DATABASE_URL"
+# Chiavi dei blocchi consultivi di sessione. Il worker ne ha una sua (pipeline/worker.py).
+MIGRATE_LOCK_KEY = 890_001          # una migrazione alla volta: web e worker partono insieme
+COUNTRY_LOCK_SPACE = 890_002        # con hashtext(paese): una pipeline alla volta per paese
 
 
 def dsn_from_env(env: dict | None = None) -> str | None:
@@ -28,7 +32,19 @@ def dsn_from_env(env: dict | None = None) -> str | None:
 # ---------- migrazioni ----------
 
 async def migrate(conn) -> list[str]:
-    """Applica in ordine le migrazioni non ancora registrate. Ognuna in una transazione."""
+    """Applica in ordine le migrazioni non ancora registrate. Ognuna in una transazione.
+
+    Chi arriva mentre un altro sta migrando aspetta, poi trova il lavoro fatto.
+    """
+    await conn.execute("SELECT pg_advisory_lock($1)", MIGRATE_LOCK_KEY)
+    try:
+        return await _migrate(conn)
+    finally:
+        with contextlib.suppress(Exception):      # a connessione caduta il blocco è già libero
+            await conn.execute("SELECT pg_advisory_unlock($1)", MIGRATE_LOCK_KEY)
+
+
+async def _migrate(conn) -> list[str]:
     await conn.execute("CREATE TABLE IF NOT EXISTS schema_migrations "
                        "(version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())")
     done = {r["version"] for r in await conn.fetch("SELECT version FROM schema_migrations")}
@@ -184,6 +200,19 @@ async def log_end(conn, log_id: int, finished_at: datetime, outcome: str, messag
                        log_id, finished_at, outcome, message[:2000])
 
 
+# ---------- una pipeline alla volta per paese ----------
+
+async def lock_country(conn, country: str, log=print) -> None:
+    """Blocco di sessione sul paese. Se un'altra pipeline lo sta elaborando, avvisa e aspetta."""
+    if not await conn.fetchval("SELECT pg_try_advisory_lock($1, hashtext($2))", COUNTRY_LOCK_SPACE, country):
+        log(f"{country}: un'altra pipeline sta elaborando questo paese, aspetto che finisca.")
+        await conn.execute("SELECT pg_advisory_lock($1, hashtext($2))", COUNTRY_LOCK_SPACE, country)
+
+
+async def unlock_country(conn, country: str) -> None:
+    await conn.execute("SELECT pg_advisory_unlock($1, hashtext($2))", COUNTRY_LOCK_SPACE, country)
+
+
 # ---------- facciata sincrona per la pipeline ----------
 
 class Store:
@@ -197,6 +226,12 @@ class Store:
 
     def _run(self, coro):
         return self.loop.run_until_complete(coro)
+
+    def lock_country(self, country):
+        return self._run(lock_country(self.conn, country))
+
+    def unlock_country(self, country):
+        return self._run(unlock_country(self.conn, country))
 
     def save_run(self, summary, features, rings):
         return self._run(save_run(self.conn, summary, features, rings))
