@@ -154,7 +154,9 @@ def test_sites_identical_with_and_without_key(tmp_path, monkeypatch):
             monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
         d = tmp_path / label
         s = run_mod.run("IT", 609, d, overpass_json=dump, known_file=None)   # nessuna chiamata al modello
-        out[label] = ((d / "sites_IT.geojson").read_bytes(), s["ai"])
+        sites = json.loads((d / "sites_IT.geojson").read_text(encoding="utf-8"))
+        assert sites.pop("generated_at") == s["generated_at"]        # l'ora dell'esecuzione è l'unica differenza ammessa
+        out[label] = (sites, s["ai"])
     assert out["senza"][0] == out["con"][0]
     assert out["senza"][1]["enabled"] is False and out["senza"][1]["model"] is None
     assert out["con"][1]["enabled"] is True and out["con"][1]["requests"] == 0     # nessun passo assistito ancora

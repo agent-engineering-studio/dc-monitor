@@ -291,10 +291,14 @@ def build(summary: dict, analysis: dict | None, lang: str, budget: ai.Budget, ca
     com = comments(fixed, lang, budget, call_fn)
     order = ("sintesi", "numeri", "ripartizione", "sensibilita", "verifica", "limiti", "fonti")
     sections = [{"id": sid, "title": T[lang]["sections"][sid], "fixed": fixed[sid], "comment": com.get(sid)} for sid in order]
-    body = json.dumps(sections, ensure_ascii=False, sort_keys=True)
     return {"country": summary["country"], "lang": lang, "title": T[lang]["title"].format(country=summary["country"]),
             "data_generated_at": summary["generated_at"], "sections": sections,
-            "content_hash": hashlib.sha256(body.encode()).hexdigest(), "status": "bozza", "approval": None}
+            "content_hash": content_hash(sections), "status": "bozza", "approval": None}
+
+
+def content_hash(sections: list[dict]) -> str:
+    """Impronta del testo: l'approvazione di una persona vale solo per il contenuto che ha letto."""
+    return hashlib.sha256(json.dumps(sections, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
 def to_markdown(rep: dict) -> str:

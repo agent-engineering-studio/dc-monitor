@@ -30,6 +30,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
 - `pipeline/ai.py`: base per i passi assistiti da un modello: richiesta, validazione contro uno schema, citazioni controllate, provenienza, tetto di richieste.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
+- `pipeline/publish.py`: istantanea pubblica in `pages/data/` (issue #85), unico passaggio verso GitHub Pages: elenco chiuso di file ammessi, controlli, storico delle pubblicazioni e manifesto; mai copiare file a mano in quella cartella.
 - `api/main.py`: API FastAPI di sola lettura e file statici, con salute, cache e limite di richieste.
 - `compose.yaml`, `Dockerfile`, `proxy/`, `.env.example`: messa in esercizio (issue #13); nessun segreto nei file tracciati.
 - `web/dati-aperti.html` e `web/open-data.html`: pagina di civic hacking (issue #66) su fonti, lacune, a chi chiedere i dati e come contribuire su OpenStreetMap; ogni norma citata ha il link al testo ufficiale.

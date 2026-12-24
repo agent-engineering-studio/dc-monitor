@@ -1,0 +1,31 @@
+{
+  "country": "IT",
+  "generated_at": "2026-12-23T19:02:42+00:00",
+  "code_version": "1aa1c45152f6c25d3e471d44a0844cff9facfb8d",
+  "files": {
+    "analysis_IT.json": {
+      "sha256": "8a784942536418d2a5089eba92310152d3b97a59247b3c8d5b2e12cc25959d47",
+      "bytes": 30002
+    },
+    "candidates_IT.json": {
+      "sha256": "65b6b824d86a6f940ee6f5104e7f0118d31ea7f65cc3f5f3e4a5db2ecdbb4101",
+      "bytes": 1718
+    },
+    "history_IT.json": {
+      "sha256": "3412a36f8393a20cf09daf75a06c7b95b054d338228bc041afde799e78498068",
+      "bytes": 14253
+    },
+    "observations_IT.json": {
+      "sha256": "afac74bcdc18a982d986ca3afead9ee818e9cf640f607ab514e13aecc25da4a2",
+      "bytes": 174976
+    },
+    "sites_IT.geojson": {
+      "sha256": "19a5df2f8defc105298b443befab29898352f42fa01b3f5e71a7c57b8fec8368",
+      "bytes": 94357
+    },
+    "summary_IT.json": {
+      "sha256": "5c2b2311b5cb6648ef8db376ecc38b19b985bfe5bb66c33726d038f6792a36a4",
+      "bytes": 11210
+    }
+  }
+}
