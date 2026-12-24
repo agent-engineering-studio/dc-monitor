@@ -463,7 +463,7 @@ All keys go in the `.env` file, created from `.env.example` with `cp .env.exampl
 
 - `DC_MONITOR_VERIFICATION_URL`: address of a results package of the check, for those without Copernicus credentials (see "Monthly update of the check").
 - `DC_MONITOR_PUBLIC_INSTANCE=1`: to be set only on a public instance; it stops the API from serving personal-mode data.
-- `DC_MONITOR_PERSONAL_DATA=1` and `ENTSOE_API_TOKEN` also reach the containers. The proxy answers on ports 80 and 443 of every interface: anyone who can reach the computer over the network also sees the personal data, if the mode is on.
+- `DC_MONITOR_PERSONAL_DATA=1` and `ENTSOE_API_TOKEN` also reach the containers. The proxy answers on ports 80 and 443 of every interface: anyone who can reach the computer over the network also sees the personal data as long as the file in `personal/` exists, even with the mode off. To close them, set `DC_MONITOR_PUBLIC_INSTANCE=1` or delete the file.
 - `DATA_ROOT`: root for large data, for example on an external disk (see the deployment section).
 - `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: application behaviour, explained in the comments of `.env.example`.
 
@@ -547,6 +547,7 @@ The restore stops the application and the scheduler, replaces the content with `
     make run
 
 - If the disk is not connected, `make` says so and stops, and Docker refuses to start the application containers instead of creating an empty folder. The database does not depend on the disk.
+- With PostGIS the containers read the Copernicus register from the database, not from `cache/cdse`. A register collected in files is loaded from the results package, otherwise the months are requested again: `docker compose run --rm --entrypoint python pipeline -m pipeline.verification_bundle import data/verification_IT.json --country IT`.
 - With `DATA_ROOT` a restore reads from there: `make restore FILE="$DATA_ROOT/dc-monitor/backup/dcmonitor-YYYYMMDD-HHMM.dump"`, with the variable exported in the shell.
 - Python commands run by hand do not read `.env`: `DATA_ROOT` must be exported. `DC_MONITOR_DATA`, if set, names the folder directly and takes precedence.
 - On Linux the folder must be writable by user 1000; with Docker Desktop the path must be among the shared ones.

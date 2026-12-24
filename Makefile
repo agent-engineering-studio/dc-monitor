@@ -33,7 +33,7 @@ PMTILES_IMAGE   ?= protomaps/go-pmtiles:v1.31.2
 # va incluso per intero, contiene password. Si tolgono le virgolette e gli eventuali commenti in coda.
 HASH := \#
 ifeq ($(origin DATA_ROOT),undefined)
-DATA_ROOT := $(shell test -f .env && tr -d '\r' < .env | sed -n 's/^DATA_ROOT=//p' | tail -n 1 | \
+DATA_ROOT := $(shell test -f .env && tr -d '\r' < .env | sed -nE 's/^[[:space:]]*(export[[:space:]]+)?DATA_ROOT[[:space:]]*=[[:space:]]*//p' | tail -n 1 | \
 	sed -e "s/^\"\([^\"]*\)\".*/\1/;t" -e "s/^'\([^']*\)'.*/\1/;t" -e 's/[[:space:]]$(HASH).*//' -e 's/[[:space:]]*$$//')
 endif
 
@@ -103,6 +103,7 @@ backup: check-data
 
 restore:
 	@test -n "$(FILE)" || (echo "indica il file: make restore FILE=backup/...dump" && exit 1)
+	@test -f "$(FILE)" || { echo "file non trovato: $(FILE)"; exit 1; }
 	$(COMPOSE) stop web scheduler
 	$(COMPOSE) exec -T db pg_restore -U dcmonitor -d dcmonitor --clean --if-exists --no-owner < "$(FILE)"
 	$(COMPOSE) start web scheduler

@@ -461,7 +461,7 @@ Tutte le chiavi vanno nel file `.env`, creato da `.env.example` con `cp .env.exa
 
 - `DC_MONITOR_VERIFICATION_URL`: indirizzo di un pacchetto dei risultati della verifica, per chi non ha credenziali Copernicus (vedi «Aggiornamento mensile della verifica»).
 - `DC_MONITOR_PUBLIC_INSTANCE=1`: va impostata solo su un'istanza pubblica; impedisce all'API di servire i dati della modalità personale.
-- `DC_MONITOR_PERSONAL_DATA=1` ed `ENTSOE_API_TOKEN` arrivano anche ai contenitori. Il proxy risponde sulle porte 80 e 443 di tutte le interfacce: chi raggiunge il computer dalla rete vede anche i dati personali, se la modalità è accesa.
+- `DC_MONITOR_PERSONAL_DATA=1` ed `ENTSOE_API_TOKEN` arrivano anche ai contenitori. Il proxy risponde sulle porte 80 e 443 di tutte le interfacce: chi raggiunge il computer dalla rete vede anche i dati personali finché il file in `personal/` esiste, pure a modalità spenta. Per chiuderli si imposta `DC_MONITOR_PUBLIC_INSTANCE=1` o si cancella il file.
 - `DATA_ROOT`: radice dei dati grandi, per esempio su un disco esterno (vedi «Messa in esercizio»).
 - `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: comportamento dell'applicazione, spiegato nei commenti di `.env.example`.
 
@@ -545,6 +545,7 @@ Il ripristino ferma applicazione e pianificazione, sostituisce il contenuto con 
     make run
 
 - Se il disco non è collegato, `make` lo dice e si ferma, e Docker rifiuta di avviare i contenitori dell'applicazione invece di creare una cartella vuota. La base di dati non dipende dal disco.
+- Con PostGIS i contenitori leggono il registro Copernicus dalla base di dati, non da `cache/cdse`. Un registro raccolto su file si carica dal pacchetto dei risultati, altrimenti i mesi si richiedono di nuovo: `docker compose run --rm --entrypoint python pipeline -m pipeline.verification_bundle import data/verification_IT.json --country IT`.
 - Con `DATA_ROOT` il ripristino legge da lì: `make restore FILE="$DATA_ROOT/dc-monitor/backup/dcmonitor-AAAAMMGG-HHMM.dump"`, con la variabile esportata nella shell.
 - I comandi Python lanciati a mano non leggono `.env`: `DATA_ROOT` va esportata. `DC_MONITOR_DATA`, se impostata, indica direttamente la cartella e prevale.
 - Su Linux la cartella deve essere scrivibile dall'utente 1000; con Docker Desktop il percorso deve essere fra quelli condivisi.
