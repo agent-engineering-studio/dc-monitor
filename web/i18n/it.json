@@ -262,7 +262,7 @@
   "report.draft": "BOZZA: questo report non è ancora stato letto da una persona e non va citato.",
   "report.approved": "Letto e approvato da {who} il {date}.",
   "report.meta": "Dati della pipeline del {date}. Le emissioni sono stimate, non misurate: ogni numero ha la sua forbice.",
-  "report.aiNote": "Paragrafo scritto da un modello ({model}, {date}) e controllato automaticamente; da rileggere.",
+  "report.aiNote": "Paragrafo scritto da un modello (dichiarato dal client: {model}, {date}) e controllato automaticamente; da rileggere.",
   "world.option": "Mondo (paesi elaborati)",
   "world.shareLabel": "Quota del riferimento mondiale",
   "world.reliability": "Somma di {n} paesi elaborati (con calibrazione sul totale nazionale: {cal}). Non è un totale mondiale.",
