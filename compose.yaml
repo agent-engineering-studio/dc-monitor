@@ -21,8 +21,17 @@ x-app: &app
     CDSE_CLIENT_SECRET: ${CDSE_CLIENT_SECRET:-}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     DC_MONITOR_VERIFICATION_URL: ${DC_MONITOR_VERIFICATION_URL:-}
+    DC_MONITOR_PERSONAL_DATA: ${DC_MONITOR_PERSONAL_DATA:-}
+    ENTSOE_API_TOKEN: ${ENTSOE_API_TOKEN:-}
+    DC_MONITOR_PUBLIC_INSTANCE: ${DC_MONITOR_PUBLIC_INSTANCE:-}
   volumes:
-    - ./data:/app/data
+    # Cartella dei dati dell'host (issue #88): $DATA_ROOT/dc-monitor se DATA_ROOT non è vuota, altrimenti ./data.
+    # Se manca, per esempio con il disco scollegato, il contenitore non parte: Docker non la crea vuota.
+    - type: bind
+      source: ${DATA_ROOT:-./data}${DATA_ROOT:+/dc-monitor}
+      target: /app/data
+      bind:
+        create_host_path: false
   restart: unless-stopped
 
 services:

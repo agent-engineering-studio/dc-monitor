@@ -11,3 +11,6 @@ backup/
 # sito GitHub Pages costruito in locale (scripts/build_pages.py, zensical)
 build/
 site/
+
+# copie di lavoro degli agenti
+.claude/worktrees/

@@ -22,10 +22,9 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import national, run
+from . import national, paths, run
 from .config import RUN_ALL, WORLD_REFERENCE
 
-ROOT = Path(__file__).resolve().parent.parent
 ISO2 = re.compile(r"^[A-Z]{2}$")
 STATE_FILE = "run_all_state.json"
 
@@ -164,7 +163,7 @@ def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, re
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Pipeline in serie su più paesi e riepilogo mondiale.")
     ap.add_argument("--countries", required=True, help="codici ISO separati da virgola, es. IT,FR,DE")
-    ap.add_argument("--out", type=Path, default=ROOT / "data")
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--osm-dir", type=Path, help="cartella con gli estratti osmium dc_XX.geojson (e dc_XX.date)")
     ap.add_argument("--restart", action="store_true", help="ignora lo stato salvato e ricomincia")
     args = ap.parse_args(argv)
@@ -172,7 +171,7 @@ def main(argv=None) -> int:
     bad = [c for c in countries if not ISO2.match(c)]
     if bad:
         raise SystemExit(f"codici paese non validi: {', '.join(bad)}")
-    w = run_all(countries, args.out, args.osm_dir, args.restart)
+    w = run_all(countries, args.out or paths.data_dir(), args.osm_dir, args.restart)
     print(f"Mondo: {w['countries_done']} paesi, {w['total_mtco2_y']['central']} Mt CO2, "
           f"{100 * w['reference_share']['central']:.1f}% del riferimento IEA {w['reference']['year']}; "
           f"{len(w['failed'])} falliti, {len(w['skipped'])} saltati")

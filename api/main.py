@@ -20,12 +20,12 @@ from fastapi import Path as PathParam
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from pipeline import export, national, store
+from pipeline import export, national, paths, store
 from pipeline import report as pipeline_report
 from pipeline import run as pipeline_run
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("DC_MONITOR_DATA", ROOT / "data"))
+DATA = paths.data_dir()
 
 # Paese da caricare all'avvio se i suoi dati mancano. Stringa vuota: nessun caricamento automatico.
 AUTOLOAD = os.environ.get("DC_MONITOR_AUTOLOAD", "IT").strip().upper()

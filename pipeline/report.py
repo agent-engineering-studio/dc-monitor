@@ -23,10 +23,9 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai
+from . import ai, paths
 from .config import REPORT
 
-ROOT = Path(__file__).resolve().parent.parent
 LANGS = ("it", "en")
 COMMENTED = ("sintesi", "ripartizione", "sensibilita", "limiti")
 PROMPT_VERSION = "report-v1"
@@ -350,15 +349,16 @@ def write(country: str, data_dir: Path, budget: ai.Budget | None = None, call_fn
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Report per paese, in bozza fino alla lettura di una persona.")
     ap.add_argument("--country", required=True)
-    ap.add_argument("--data", type=Path, default=ROOT / "data")
+    ap.add_argument("--data", type=Path)
     ap.add_argument("--approve", metavar="NOME", help="segna come letto e approvato il report già scritto")
     args = ap.parse_args(argv)
     country = args.country.upper()
     if not re.match(r"^[A-Z]{2}$", country):
         raise SystemExit("--country richiede un codice ISO a due lettere")
+    data = args.data or paths.data_dir()
     if args.approve:
         for suffix in ("", ".en"):
-            f = args.data / f"report_{country}{suffix}.json"
+            f = data / f"report_{country}{suffix}.json"
             rep = approve(json.loads(f.read_text(encoding="utf-8")), args.approve)
             f.write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
             f.with_suffix(".md").write_text(to_markdown(rep), encoding="utf-8")
@@ -366,7 +366,7 @@ def main(argv=None) -> int:
         return 0
     if not ai.available():
         print("ANTHROPIC_API_KEY non impostata: il report esce con i soli testi fissi.")
-    for p in write(country, args.data):
+    for p in write(country, data):
         print(p)
     print("Il report è una bozza: va letto da una persona e approvato con --approve.")
     return 0

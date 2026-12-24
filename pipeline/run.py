@@ -14,7 +14,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, calibration, carbon, coverage, criticality, declared, national, osm, s5p, store, verify, zonal
+from . import ai, analysis, calibration, carbon, coverage, criticality, declared, national, osm, paths, s5p, store, verify, zonal
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -393,7 +393,7 @@ def main() -> None:
     src.add_argument("--overpass-json", type=Path, help="Risposta Overpass già salvata, per lavorare senza rete")
     src.add_argument("--osm-geojson", type=Path, help="GeoJSON esportato da osmium da un estratto OSM (vedi README)")
     p.add_argument("--osm-date", help="Data dell'estratto OSM letto con --osm-geojson, es. 2026-12-15")
-    p.add_argument("--out", type=Path, default=ROOT / "data")
+    p.add_argument("--out", type=Path, help="cartella dei risultati (predefinita: quella dei dati, vedi pipeline/paths.py)")
     p.add_argument("--verify", action="store_true", help="Verifica satellitare Sentinel-2 e Sentinel-5P (richiede credenziali CDSE)")
     p.add_argument("--verify-from", help="Inizio del periodo osservato, es. 2018-07-01")
     p.add_argument("--verify-to", help="Fine del periodo osservato")
@@ -407,7 +407,7 @@ def main() -> None:
     args = p.parse_args()
     if args.osm_date and not DATE_RE.match(args.osm_date):
         raise SystemExit("--osm-date va scritta AAAA-MM-GG")
-    s = run(args.country, args.national_mw, args.out, args.overpass_json, args.verify, args.verify_from, args.verify_to,
+    s = run(args.country, args.national_mw, args.out or paths.data_dir(), args.overpass_json, args.verify, args.verify_from, args.verify_to,
             args.no2_top, verification_bundle=args.verification_bundle, osm_geojson=args.osm_geojson, osm_date=args.osm_date,
             generic_json=args.coverage_generic_json, export_files=args.export_files, no2_layer=args.no2_layer)
     t = s["total_mtco2_y"]
