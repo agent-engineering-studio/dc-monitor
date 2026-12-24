@@ -27,6 +27,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from . import paths
 from . import report as report_mod
 from .config import PUBLISH
 
@@ -298,7 +299,7 @@ def check_snapshot(country: str, dest: Path, env: dict | None = None) -> list[st
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Prepara o controlla l'istantanea pubblica di un paese.")
     ap.add_argument("--country", required=True)
-    ap.add_argument("--from", dest="src", type=Path, default=ROOT / "data", help="cartella dei dati calcolati")
+    ap.add_argument("--from", dest="src", type=Path, help="cartella dei dati calcolati")
     ap.add_argument("--to", dest="dest", type=Path, default=ROOT / "pages" / "data", help="cartella dell'istantanea")
     ap.add_argument("--accept-changes", action="store_true", help="fa uscire differenze oltre soglia, già lette da una persona")
     ap.add_argument("--check", type=Path, metavar="CARTELLA", help="controlla un'istantanea senza scrivere")
@@ -310,7 +311,7 @@ def main(argv=None) -> int:
         errs = check_snapshot(country, a.check)
         print("Istantanea in ordine." if not errs else "Istantanea da correggere:\n- " + "\n- ".join(errs[:20]))
         return 1 if errs else 0
-    res = publish(country, a.src, a.dest, a.accept_changes)
+    res = publish(country, a.src or paths.data_dir(), a.dest, a.accept_changes)
     for line in [*res["notes"], *(f"differenza accettata: {c}" for c in res["changes"])]:
         print(line)
     print(f"{len(res['files'])} file in {a.dest}, dati del {res['manifest']['generated_at']}")

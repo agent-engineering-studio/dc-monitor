@@ -370,7 +370,7 @@ With `ANTHROPIC_API_KEY` a model receives those texts and writes a commentary pa
 
 A paragraph that fails is discarded and the fixed text takes its place. The model's paragraphs are marked with the model name and date. Without a key the report comes out complete with the fixed texts only, and the numbers are the same.
 
-The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve`, which records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The page is not linked from the map yet. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
+The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve`, which records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The map links to it in the footer only once approved. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
 
 ## Licences, methodology and corrections
 
@@ -463,6 +463,8 @@ All keys go in the `.env` file, created from `.env.example` with `cp .env.exampl
 
 - `DC_MONITOR_VERIFICATION_URL`: address of a results package of the check, for those without Copernicus credentials (see "Monthly update of the check").
 - `DC_MONITOR_PUBLIC_INSTANCE=1`: to be set only on a public instance; it stops the API from serving personal-mode data.
+- `DC_MONITOR_PERSONAL_DATA=1` and `ENTSOE_API_TOKEN` also reach the containers. The proxy answers on ports 80 and 443 of every interface: anyone who can reach the computer over the network also sees the personal data as long as the file in `personal/` exists, even with the mode off. To close them, set `DC_MONITOR_PUBLIC_INSTANCE=1` or delete the file.
+- `DATA_ROOT`: root for large data, for example on an external disk (see the deployment section).
 - `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: application behaviour, explained in the comments of `.env.example`.
 
 After editing `.env`, `make run` restarts the containers with the new values. Without containers, the variables are loaded into the shell with `set -a; . ./.env; set +a`.
@@ -538,6 +540,18 @@ Database backup and restore:
 
 The restore stops the application and the scheduler, replaces the content with `pg_restore --clean` and restarts them. The `backup/` folder is excluded from the repository: copies must be taken off the server. The files in `data/` (analysis, candidates, reports) are saved by copying the folder.
 
+**Data on an external disk (issue #88).** `DATA_ROOT` names a root shared between projects; this project's data are in `$DATA_ROOT/dc-monitor`: OSM extracts (`osm/`), caches and the Copernicus register (`cache/`), the background (`tiles/`), NO2 images (`no2/`), results and database copies (`backup/`). Without `DATA_ROOT` everything stays in `data/`, and copies in `backup/`. PostGIS always stays in the `dbdata` Docker volume. For first use, with the disk connected, write the absolute path in `.env` (`~` is not expanded) and then:
+
+    make data-init     # creates dc-monitor under DATA_ROOT, which must already exist
+    make data-move     # copies ./data, including the Copernicus register; overwrites and deletes nothing
+    make run
+
+- If the disk is not connected, `make` says so and stops, and Docker refuses to start the application containers instead of creating an empty folder. The database does not depend on the disk.
+- With PostGIS the containers read the Copernicus register from the database, not from `cache/cdse`. A register collected in files is loaded from the results package, otherwise the months are requested again: `docker compose run --rm --entrypoint python pipeline -m pipeline.verification_bundle import data/verification_IT.json --country IT`.
+- With `DATA_ROOT` a restore reads from there: `make restore FILE="$DATA_ROOT/dc-monitor/backup/dcmonitor-YYYYMMDD-HHMM.dump"`, with the variable exported in the shell.
+- Python commands run by hand do not read `.env`: `DATA_ROOT` must be exported. `DC_MONITOR_DATA`, if set, names the folder directly and takes precedence.
+- On Linux the folder must be writable by user 1000; with Docker Desktop the path must be among the shared ones.
+
 Logs: `make logs` for all services, `docker compose logs -f web` for the API, `docker compose logs -f scheduler` for scheduling. The outcome of each monthly run is also in the `run_log` table and in `data/run_log.jsonl`.
 
 Tried on 16 December 2026 on a clean copy of the repository, with only `.env`:
@@ -574,7 +588,7 @@ The background is an extract of Italy up to zoom 10 (about 116 MB), cut from the
 
 **No computation in the workflow (issue #86).** The workflow builds the site from the snapshot only: it calls neither Copernicus nor OpenStreetMap, has no secrets and no scheduled run. Before building it checks the snapshot with `--check` and stops if it is not in order: the previous site stays online. The data are updated when a person merges a pull request with a new snapshot. The results package is not published (#72): the site carries the outcomes, the chart series and the NO2 images, with the attribution "Contains modified Copernicus Sentinel data".
 
-The static version has the history of publications, which the card draws from two entries on. The report appears only if a person has approved it. The page treats whatever is missing as absent.
+The static version has the history of publications, which the card draws from two entries on. The report appears only if a person has approved it, linked from the map footer. A box, in the static version only (issue #87), gives the data date and points to the instructions for installing the full version. The page treats whatever is missing as absent.
 
 ## State of the checks
 

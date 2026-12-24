@@ -6,10 +6,13 @@
 #   make test       esegue i test in un contenitore senza rete
 #   make pipeline   esegue la pipeline per un paese, es. make pipeline COUNTRY=IT NATIONAL_MW=609
 #   make backup     copia di sicurezza della base di dati in backup/dcmonitor-AAAAMMGG-HHMM.dump
+#                   (con DATA_ROOT: $DATA_ROOT/dc-monitor/backup/)
 #   make restore    ripristina la base di dati da un file, es. make restore FILE=backup/dcmonitor-....dump
 #   make logs       segue i registri di tutti i servizi
 #   make smoke      controlla che il sito risponda tramite il proxy e sulla porta diretta
 #   make tiles      scarica lo sfondo della mappa (PMTiles) per l'area BBOX fino a MAXZOOM
+#   make data-init  prepara $DATA_ROOT/dc-monitor al primo uso (DATA_ROOT dall'ambiente o da .env)
+#   make data-move  copia ./data in $DATA_ROOT/dc-monitor senza sovrascrivere né cancellare
 
 COMPOSE     ?= docker compose
 COUNTRY     ?= IT
@@ -26,8 +29,24 @@ BBOX            ?= 6.6,35.4,18.6,47.1
 MAXZOOM         ?= 12
 PMTILES_IMAGE   ?= protomaps/go-pmtiles:v1.31.2
 
+# Cartella dei dati (issue #88). DATA_ROOT arriva dall'ambiente o, se manca, dalla sua riga in .env: .env non
+# va incluso per intero, contiene password. Si tolgono le virgolette e gli eventuali commenti in coda.
+HASH := \#
+ifeq ($(origin DATA_ROOT),undefined)
+DATA_ROOT := $(shell test -f .env && tr -d '\r' < .env | sed -nE 's/^[[:space:]]*(export[[:space:]]+)?DATA_ROOT[[:space:]]*=[[:space:]]*//p' | tail -n 1 | \
+	sed -e "s/^\"\([^\"]*\)\".*/\1/;t" -e "s/^'\([^']*\)'.*/\1/;t" -e 's/[[:space:]]$(HASH).*//' -e 's/[[:space:]]*$$//')
+endif
+
+ifeq ($(strip $(DATA_ROOT)),)
+DATA_DIR   := $(CURDIR)/data
+BACKUP_DIR := backup
+else
+DATA_DIR   := $(DATA_ROOT)/dc-monitor
+BACKUP_DIR := $(DATA_DIR)/backup
+endif
+
 .DEFAULT_GOAL := help
-.PHONY: help build run down test pipeline backup restore logs smoke tiles
+.PHONY: help build run down test pipeline backup restore logs smoke tiles check-data data-init data-move
 
 help:
 	@sed -n 's/^#   //p' $(MAKEFILE_LIST)
@@ -35,7 +54,34 @@ help:
 build:
 	$(COMPOSE) build
 
-run: build
+# Con DATA_ROOT la cartella deve esistere già: se il disco non è collegato non si crea nulla.
+check-data:
+ifeq ($(strip $(DATA_ROOT)),)
+	@mkdir -p "$(DATA_DIR)"
+else
+	@test -d "$(DATA_DIR)" || { echo "cartella dei dati non trovata: $(DATA_DIR)"; \
+		echo "Forse il disco indicato da DATA_ROOT non è collegato; al primo uso: make data-init"; exit 1; }
+endif
+
+data-init:
+ifeq ($(strip $(DATA_ROOT)),)
+	@echo "DATA_ROOT non è impostata: i dati restano in ./data, niente da preparare."
+else
+	@test -d "$(DATA_ROOT)" || { echo "DATA_ROOT non esiste: $(DATA_ROOT). Forse il disco non è collegato."; exit 1; }
+	@for d in osm cache tiles no2 backup; do mkdir -p "$(DATA_DIR)/$$d" || exit 1; done
+	@echo "cartella dei dati pronta: $(DATA_DIR)"
+endif
+
+# Porta nella nuova cartella i dati già raccolti, compreso il registro Copernicus (cache/cdse). L'origine resta.
+data-move: check-data
+ifeq ($(strip $(DATA_ROOT)),)
+	@echo "DATA_ROOT non è impostata: non c'è una destinazione."; exit 1
+else
+	rsync -rlt --ignore-existing --exclude=.gitkeep "$(CURDIR)/data/" "$(DATA_DIR)/"
+	@echo "copia finita in $(DATA_DIR); ./data non è stata toccata"
+endif
+
+run: check-data build
 	$(COMPOSE) up -d
 	@echo "dc-monitor avviato: https://$${DC_MONITOR_DOMAIN:-localhost} (diretto: http://127.0.0.1:$(WEB_PORT))"
 
@@ -47,26 +93,27 @@ test:
 	docker build --target test -t dc-monitor-test .
 	docker run --rm --network none dc-monitor-test
 
-pipeline: build
+pipeline: check-data build
 	$(COMPOSE) run --rm pipeline --country $(COUNTRY) $(if $(NATIONAL_MW),--national-mw $(NATIONAL_MW)) --export-files $(ARGS)
 
-backup:
-	mkdir -p backup
-	$(COMPOSE) exec -T db pg_dump -U dcmonitor -d dcmonitor -Fc > backup/dcmonitor-$$(date +%Y%m%d-%H%M).dump
-	@ls -l backup | tail -1
+backup: check-data
+	mkdir -p "$(BACKUP_DIR)"
+	$(COMPOSE) exec -T db pg_dump -U dcmonitor -d dcmonitor -Fc > "$(BACKUP_DIR)/dcmonitor-$$(date +%Y%m%d-%H%M).dump"
+	@ls -l "$(BACKUP_DIR)" | tail -1
 
 restore:
 	@test -n "$(FILE)" || (echo "indica il file: make restore FILE=backup/...dump" && exit 1)
+	@test -f "$(FILE)" || { echo "file non trovato: $(FILE)"; exit 1; }
 	$(COMPOSE) stop web scheduler
-	$(COMPOSE) exec -T db pg_restore -U dcmonitor -d dcmonitor --clean --if-exists --no-owner < $(FILE)
+	$(COMPOSE) exec -T db pg_restore -U dcmonitor -d dcmonitor --clean --if-exists --no-owner < "$(FILE)"
 	$(COMPOSE) start web scheduler
 
 logs:
 	$(COMPOSE) logs -f
 
-tiles:
-	mkdir -p data/tiles
-	docker run --rm -v "$(CURDIR)/data/tiles:/out" $(PMTILES_IMAGE) extract \
+tiles: check-data
+	mkdir -p "$(DATA_DIR)/tiles"
+	docker run --rm -v "$$(cd "$(DATA_DIR)/tiles" && pwd):/out" $(PMTILES_IMAGE) extract \
 		https://build.protomaps.com/$(PROTOMAPS_BUILD).pmtiles /out/basemap.pmtiles --bbox=$(BBOX) --maxzoom=$(MAXZOOM)
 
 # Controllo rapido che il sito risponda tramite il proxy e sulla porta diretta: pagina e salute dell'API.

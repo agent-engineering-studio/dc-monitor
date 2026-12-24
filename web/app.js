@@ -5,7 +5,7 @@
    Nemmeno i testi: stanno in i18n/it.json e i18n/en.json (vedi i18n.js). */
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
-import { api, asset } from "./api.js";
+import { api, asset, isStatic } from "./api.js";
 
 (function () {
   "use strict";
@@ -320,6 +320,7 @@ import { api, asset } from "./api.js";
     $("colorby-box").hidden = true;
     $("colorby").value = "confidence";
     $("updated").textContent = t("updated.text", { date: day(w.generated_at) });
+    showFullVersion(w.generated_at);
     const ul = $("sources");
     ul.replaceChildren();
     const li = el("li", w.reference.source + ". " + t("sources.license") + " " + w.reference.license + ", " + t("sources.readAt", { date: day(w.reference.read_at) }) + ". ");
@@ -352,6 +353,7 @@ import { api, asset } from "./api.js";
     $("f-world-row").hidden = !w;
     $("f-ci-row").hidden = w;
     $("download-wrap").hidden = w;
+    if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
     if (w) { $("f-coverage-row").hidden = true; $("f-changes-row").hidden = true; }
   }
   async function loadWorld() {
@@ -1176,6 +1178,26 @@ import { api, asset } from "./api.js";
       ul.append(li);
     });
     $("download").href = api("/api/countries/" + encodeURIComponent(s.country) + "/download", ".zip");
+    $("report-link").href = "report.html?paese=" + encodeURIComponent(s.country) + "&lang=" + currentLang();
+    loadReportLink(s.country);
+    showFullVersion(s.generated_at);
+  }
+
+  // Versione statica (issue #87): i dati sono un'istantanea, la data si dice in evidenza.
+  function showFullVersion(date) {
+    $("full-version").hidden = !isStatic;
+    $("full-updated").textContent = t("full.updated", { date: day(date) });
+  }
+
+  // Il report si collega solo se una persona lo ha approvato (issue #23): una bozza non si propone a chi legge.
+  function loadReportLink(country) {
+    const lang = currentLang();
+    $("report-wrap").hidden = true;
+    getJson("/api/countries/" + encodeURIComponent(country) + "/report?lang=" + lang)
+      .then((rep) => {   // nel frattempo si può essere cambiato paese, vista o lingua
+        if (current && current.summary.country === country && currentLang() === lang) $("report-wrap").hidden = !rep.public;
+      })
+      .catch(() => { /* nessun report per questo paese */ });
   }
 
   // Stati della pagina: "loading", "empty", "error", oppure null quando i dati sono mostrati.

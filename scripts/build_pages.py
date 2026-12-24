@@ -104,6 +104,7 @@ def build_docs(out: Path, root: Path = ROOT) -> list[str]:
 def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROOT) -> list[str]:
     """Pagine di web/ e risposte dell'API salvate come file. Restituisce i file di dati scritti."""
     os.environ.pop("DC_MONITOR_DATABASE_URL", None)       # l'istantanea viene dai file, mai da una base di dati
+    os.environ["DC_MONITOR_DATA"] = str(data)             # la cartella è esplicita: DATA_ROOT non conta (issue #88)
     from fastapi.testclient import TestClient
 
     from api import main as api_main
