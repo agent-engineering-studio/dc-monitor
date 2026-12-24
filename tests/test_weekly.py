@@ -55,7 +55,9 @@ def weekly(tmp_path):
         out = tmp_path / "uscita"
         with out.open("w") as f:
             p = subprocess.Popen(["bash", "scripts/weekly.sh", "run", "IT"], cwd=repo, env=full, stdout=f,  # noqa: S603, S607
-                                 stderr=subprocess.STDOUT, start_new_session=True)
+                                 stderr=subprocess.STDOUT, start_new_session=True,
+                                 # se i test girano in sottofondo SIGINT è ignorato, e bash non può riattivarlo
+                                 preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
             if during:
                 during(p, log)
             code = p.wait(timeout=15)
