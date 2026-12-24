@@ -48,7 +48,7 @@ Se è noto il totale nazionale, le stime vengono riscalate perché la loro somma
 
 ### Potenze dichiarate
 
-Dove un operatore ha dichiarato pubblicamente la potenza IT di un sito, il dato può sostituire la stima geometrica (issue #5). I dati stanno in `data_reference/declared_power.csv`, una riga per dato, compilata a mano da fonti pubbliche e citabili (comunicati, documenti autorizzativi, bilanci di sostenibilità). Colonne: identificativo OSM; potenza in MW; tipo di potenza (`it` o `elettrica`); tipo di valore (`installata`, `a_regime`, `autorizzata`, `obiettivo`); perimetro (`edificio`, `fase`, `campus`); PUE dichiarato se c'è; data di riferimento del dato, distinta dalla data di pubblicazione; URL, titolo e frase della fonte copiata alla lettera; data di lettura; nota.
+Dove un operatore ha dichiarato pubblicamente la potenza IT di un sito, il dato può sostituire la stima geometrica (issue #5). I dati stanno in `data_reference/declared_power.csv`, una riga per dato, compilata a mano da fonti pubbliche e citabili (comunicati, documenti autorizzativi, bilanci di sostenibilità). Colonne: identificativo OSM; potenza in MW; tipo di potenza (`it` o `elettrica`); tipo di valore (`installata`, `a_regime`, `autorizzata`, `obiettivo`); perimetro (`edificio`, `fase`, `campus`); PUE dichiarato se c'è; data di riferimento del dato, distinta dalla data di pubblicazione; URL, titolo e frase della fonte copiata alla lettera; data di lettura; nota. Le ultime colonne dicono come leggere il valore (issue #103): se è un minimo, un massimo o un punto (`bound_kind`), se una persona ha verificato che vale per il sito e la sua configurazione (`scope_check`), perché e con quale fonte.
 
 Un dato sostituisce la stima solo se è idoneo:
 
@@ -62,20 +62,30 @@ Un sito con dato idoneo ha affidabilità **alta**: usa il valore dichiarato come
 
 Un dato non idoneo non sostituisce nulla: il sito resta una stima esplorativa, mai uno zero, e la scheda mostra la fonte con il motivo dell'esclusione. Il riepilogo elenca i dati esclusi con il motivo e le righe che non trovano un sito.
 
-Il file contiene oggi due dati, entrambi esclusi come potenza installata ma usati come tetto (sotto). Il primo: per il campus di Noviglio (way 945724439), che la sola calibrazione porterebbe a circa 116 MW IT, il comunicato di Compass dell'8 agosto 2022, letto il 16 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023»: è un obiettivo di progetto per l'intero campus, non la potenza installata a fine 2025. Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
+Il file contiene oggi due dati, nessuno dei quali è una potenza installata.
 
-Il secondo: l'Eni Green Data Center di Ferrera Erbognone. Il comunicato Eni del 29 ottobre 2013, letto il 23 dicembre 2026, lo descrive con «5.200 mq utili, fino a 30MW di potenza IT». È un massimo di progetto, quindi vale come tetto «a regime» per l'edificio. Il poligono OSM w1361440709, un edificio senza nome, sta dentro la relazione OSM 18908415 «Eni Data Center», a 506 m dalla centrale Enipower. Senza tetto la calibrazione gli assegnava 51,9 MW, il valore più alto d'Italia; con il tetto 30 MW. Con i due tetti restano non attribuiti 90,1 MW, e il totale non cambia.
+- **Noviglio** (way 945724439). Il comunicato di Compass dell'8 agosto 2022, riletto il 24 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023». È un obiettivo per l'intero campus, e il «+» ne fa un minimo: non sostituisce la stima e non la limita. La potenza installata a fine 2025 non è documentata, e il data center è in esercizio solo da settembre 2026, dopo la data dello scenario: i MW che la calibrazione gli assegna vengono dall'area disegnata in OSM e possono essere troppi. I documenti della VIA per l'ampliamento (procedura 13383, letti 10 su 161) riportano le potenze termiche dei gruppi di emergenza, circa 113 MW per il primo edificio e 226 MW con il secondo: non sono potenza IT.
+- **Eni Green Data Center** di Ferrera Erbognone. Il comunicato del 29 ottobre 2013, riletto il 24 dicembre 2026, lo descrive con «5.200 mq utili, fino a 30MW di potenza IT». È un massimo di progetto, non la potenza installata, e limita la stima. Il poligono OSM w1361440709, un edificio senza nome, sta dentro la relazione OSM 18908415 «Eni Data Center»: il massimo del centro intero vale anche per una sua parte. La configurazione però è cambiata: nel gennaio 2024 Eni ha annunciato il «potenziamento» con HPC6, in un'area dedicata del centro con un nuovo raffreddamento a liquido e un assorbimento massimo di 10,17 MVA. Il comunicato non dà un nuovo massimo per il centro, e nessuna fonte letta ne riporta uno sopra 30 MW. È un'assenza di prove contrarie, non una conferma dell'operatore: chi non la ritiene sufficiente toglie `verificato` dalla riga, e l'edificio torna alla stima calibrata, circa 52 MW.
 
-### Tetti dichiarati e potenza non attribuita
+Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
 
-La calibrazione ha un difetto noto: i data center che mancano in OSM fanno ricadere la loro potenza sui siti mappati. Senza limiti un sito può ricevere più di quanto il suo operatore dichiari di poter mai ospitare. Due correzioni, nelle stesse funzioni pure della stima (`allocate` in `pipeline/estimate.py`).
+### Massimi documentati e potenza non attribuita
 
-- **Tetto dichiarato.** Un dato non idoneo come potenza installata, ma che descrive il massimo previsto per lo stesso perimetro (obiettivo di progetto, potenza a regime o autorizzata, potenza IT, fonte https), limita dall'alto la stima del sito. Il valore centrale scende al tetto e la forbice si riduce nella stessa proporzione. La data non conta: un massimo previsto per l'intero sito resta un massimo anche prima che i lavori finiscano.
-- **Potenza non attribuita.** La parte tolta non va agli altri siti, perché nessun dato dice dove sia: resta nel riepilogo come `unattributed_it_mw` e nel totale nazionale, con le ipotesi generali di carico e PUE. Il totale del paese non cambia; cambia solo quanto viene assegnato ai singoli siti. Le somme per regione, operatore e tipo nell'analisi riguardano i siti mappati (`mapped`), il campo `total` comprende anche la quota non attribuita.
+La calibrazione ha un difetto noto: i data center che mancano in OSM fanno ricadere la loro potenza sui siti mappati. Un sito può ricevere più di quanto possa ospitare. Le correzioni stanno nelle stesse funzioni pure della stima (`allocate` in `pipeline/estimate.py`).
 
-La scheda del sito mostra da dove viene il numero: la stima dalla sola geometria, il fattore di calibrazione nazionale e, se c'è, il tetto applicato con la sua fonte.
+- **Massimo documentato.** Un dato limita la stima solo se la fonte lo dà come massimo di potenza IT («fino a»), è una potenza a regime o autorizzata, riguarda il sito o un perimetro che lo contiene, e una persona ha verificato che vale per la configurazione alla data dello scenario. Obiettivi, minimi annunciati, dati senza questa verifica e massimi in conflitto fra loro non limitano nulla: la scheda mostra la fonte e il motivo.
+- **Effetto sulla forbice.** Il massimo vale per tutti e tre i valori: basso, centrale e alto si fermano lì. La forbice è una sensibilità alle ipotesi, non un intervallo statistico.
+- **Potenza non attribuita.** La parte tolta al valore centrale non va agli altri siti, perché nessun dato dice dove sia. Resta nel riepilogo come `unattributed_it_mw`, divisa per motivo in `unattributed_by_reason`, e nel totale nazionale, con le ipotesi generali di carico e PUE. Non è potenza che sappiamo mancare: è la parte della ripartizione che non si può assegnare. Le somme per regione, operatore e tipo nell'analisi riguardano i siti mappati (`mapped`), il campo `total` la comprende.
 
-Esempio reale, Noviglio: la geometria dà 34,7 MW (144.630 m² × 30% × 0,8 kW/m²), la calibrazione nazionale ×3,35 porta a 116,2 MW, il tetto dichiarato riporta la stima a 48 MW: 68,2 MW tolti a questo sito restano non attribuiti. Il comunicato dice «48MW+»: il «+» indica che 48 MW è il minimo annunciato per il progetto, non un massimo garantito. È il numero pubblico con fonte, perimetro e tipo più chiari, e per questo è usato come tetto; un dato più recente dello stesso operatore lo sostituirebbe.
+Sullo stesso input, i 71 siti OSM del 13 dicembre 2026 con 609 MW nazionali, la regola precedente usava anche i 48 MW di Noviglio come limite. Che cosa cambia:
+
+- Noviglio passa da 48 MW (forbice 18–90) a 116,2 MW (43,6–217,9): 34,7 MW dalla geometria (144.630 m² × 30% × 0,8 kW/m²) per il fattore nazionale ×3,35. L'affidabilità resta bassa;
+- l'edificio Eni resta a 30 MW, con la forbice da 11,3–56,3 a 19,5–30 MW;
+- la quota non attribuita scende da 90,1 a 21,9 MW, e il totale resta 609 MW;
+- i MW di Noviglio usano ora l'intensità della Lombardia, e il totale stimato passa da 1,36 a 1,35 Mt CO2/anno (forbice da 0,73–2,18 a 0,72–2,17);
+- la quota della Lombardia sulla potenza dei siti mappati passa dal 65% al 69%.
+
+**Scenario di sensibilità.** Che cosa cambierebbe se Noviglio valesse proprio 48 MW? È un'ipotesi di dc-monitor, non un massimo dell'operatore: sta in `SCENARIOS` in `pipeline/config.py`, con identificativo e versione, e la stima principale non la legge. L'analisi rifà il calcolo con gli stessi dati e ipotesi e scrive il confronto in `scenarios`: 68,2 MW passerebbero alla quota non attribuita, che salirebbe a 90,1. La scheda del sito mostra lo scenario in un riquadro a parte.
 
 Resta spento un secondo limite, il fattore massimo di calibrazione per sito (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). Con k = 3,35, un limite a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati. Non c'è ancora un dato che giustifichi un valore, perché il fattore k mescola due cause che non si possono separare con i dati di oggi: densità ipotizzate troppo basse e siti mancanti in OSM. Il valore va scelto e documentato prima di accenderlo.
 
@@ -187,7 +197,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Modalità personale: fattori ISPRA 2024 per fonte (carbone 862,4, gas 370,6, petroliferi e gas di sintesi 497,2, biomassa 188,8, rifiuti 1592,5 g CO2/kWh; altre fonti zero), media semplice delle ore, scambi fra zone esclusi.
 - Istantanea pubblica: oltre il 10% di variazione nel numero di siti o il 15% nel totale delle emissioni, rispetto ai dati pubblicati, serve la lettura di una persona.
 - Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, opacità da 40/255 fino a piena da 120 µmol/m², dodici mesi per esecuzione.
-- Tipi di valore dichiarato che fanno da tetto alla stima di un sito: obiettivo di progetto, a regime, autorizzata. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
+- Tipi di valore dichiarato che possono limitare la stima di un sito, se la fonte li dà come massimo e una persona ne ha verificato l'applicabilità: a regime, autorizzata. Scenario di sensibilità: Noviglio a 48 MW, fuori dalla stima principale. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
 - Età massima dei dati di OpenStreetMap letti da un server Overpass (`OVERPASS_MAX_AGE_DAYS`): 2 giorni.
@@ -204,7 +214,7 @@ Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
     609 MW × 0,6 × 1,5 × 8760 h = 4,80 TWh/anno
     4,80 TWh × 284,78 g/kWh    = 1,37 Mt CO2/anno   (forbice 0,73 – 2,19)
 
-Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,36 Mt CO2/anno (forbice 0,72 – 2,17), con i tetti dichiarati e la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
+Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,35 Mt CO2/anno (forbice 0,72 – 2,17), con la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
 
 ## Copertura di OpenStreetMap
 
@@ -255,10 +265,10 @@ Le soglie stanno in `ANALYSIS` in `pipeline/config.py`:
 
 Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
 
-- la Lombardia raccoglie 32 siti su 71 e il 70% delle emissioni stimate, poi Emilia-Romagna (10%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
-- i primi dieci siti fanno il 62% del totale;
-- i 31 siti senza operatore in OSM portano il 48% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
-- con la calibrazione densità, copertura del campus e potenza dei punti non cambiano il totale ma la ripartizione: la quota dei primi dieci va dal 56% al 64% con la densità e dal 52% al 65% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,91 a 1,82 Mt e da 1,09 a 1,64 Mt;
+- la Lombardia raccoglie 32 siti su 71 e il 69% delle emissioni stimate, poi Emilia-Romagna (11%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
+- i primi dieci siti fanno il 61% del totale;
+- i 31 siti senza operatore in OSM portano il 46% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
+- con la calibrazione densità, copertura del campus e potenza dei punti non cambiano il totale ma la ripartizione: la quota dei primi dieci va dal 56% al 63% con la densità e dal 52% al 64% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,90 a 1,81 Mt e da 1,08 a 1,63 Mt;
 - senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,17 a 0,74 Mt;
 - i controlli segnalano un'impronta di 14,5 ettari, il campus di Noviglio già noto, e due gruppi di edifici a 3-23 m l'uno dall'altro, da verificare in OSM.
 

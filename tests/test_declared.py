@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from pipeline import analysis, declared, osm
-from pipeline.config import DECLARED, HOURS_PER_YEAR, Assumptions
+from pipeline.config import DECLARED, HOURS_PER_YEAR, SCENARIOS, Assumptions
 from pipeline.estimate import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,7 +18,8 @@ SCEN, AGE = DECLARED["reference_date"], DECLARED["max_age_days"]
 def row(**kw):
     base = {"osm_id": "w1", "it_mw": 10.0, "power_kind": "it", "value_type": "installata", "perimeter": "edificio",
             "pue": None, "reference_date": "2025-12-31", "published_date": "2026-02-01",
-            "source_url": "https://example.org/x", "source_title": "t", "quote": "q", "read_at": "2026-12-16", "note": ""}
+            "source_url": "https://example.org/x", "source_title": "t", "quote": "q", "read_at": "2026-12-16", "note": "",
+            "bound_kind": "non_noto", "scope_check": "", "scope_note": "", "scope_note_en": "", "scope_source_url": ""}
     return {**base, **kw}
 
 
@@ -132,36 +133,134 @@ def run(tmp_path, monkeypatch, declared_file):
     return s, by_id(sites_fc["features"])
 
 
-def test_noviglio_project_target_caps_but_does_not_replace_the_estimate(tmp_path, monkeypatch):
-    """Il dato pubblico reale di Noviglio è un obiettivo di progetto del 2022 (48 MW+ per l'intero campus): non
-    sostituisce la stima, ma la limita dall'alto (Fase A). La parte tolta resta non attribuita, non va agli altri."""
+NOVIGLIO, ENI = "w945724439", "w1361440709"
+REAL = ROOT / "data_reference" / "declared_power.csv"
+
+
+def test_an_announced_minimum_never_limits_the_estimate(tmp_path, monkeypatch):
+    """«48MW+» è un obiettivo di progetto e un minimo (issue #103): la fonte resta visibile, la stima non cambia."""
     base, p0 = run(tmp_path / "senza", monkeypatch, None)
-    s, p = run(tmp_path / "con", monkeypatch, ROOT / "data_reference" / "declared_power.csv")
-    n = p["w945724439"]
-    assert n["declared"]["status"] == "excluded" and n["declared"]["reason"] == "obiettivo_di_progetto"
-    assert n["declared"]["cap"] is True and n["confidence"] == "bassa"
-    before = p0["w945724439"]["it_mw"]["central"]
-    assert before > 100 and n["it_mw"]["central"] == 48.0                                # 116 MW stimati, tetto 48
-    assert n["it_mw"]["high"] / n["it_mw"]["central"] == pytest.approx(before and p0["w945724439"]["it_mw"]["high"] / before, rel=1e-3)
-    c = n["calibration"]
-    assert c["capped_at_mw"] == 48 and c["cap_value_type"] == "obiettivo" and c["calibrated_mw"] == pytest.approx(before, abs=0.01)
-    assert c["geometry_mw"] * c["factor"] == pytest.approx(c["calibrated_mw"], rel=1e-3)
-    # anche l'Eni Green Data Center ha un tetto documentato (30 MW «fino a», issue #70): gli altri siti non cambiano
-    eni = p["w1361440709"]
-    assert eni["it_mw"]["central"] == 30.0 and eni["calibration"]["cap_value_type"] == "a_regime"
-    assert all(p[i]["it_mw"] == p0[i]["it_mw"] for i in p if i not in ("w945724439", "w1361440709"))
-    eni_before = p0["w1361440709"]["it_mw"]["central"]
-    assert s["unattributed_it_mw"] == pytest.approx(before - 48 + eni_before - 30, abs=0.1)
-    assert s["sites_capped"] == ["w1361440709", "w945724439"]
-    assert s["total_it_mw"] == base["total_it_mw"]
-    # le emissioni cambiano di poco: i MW tolti ai siti con tetto usano l'intensità nazionale (issue #14)
-    assert s["total_mtco2_y"]["central"] == pytest.approx(base["total_mtco2_y"]["central"], abs=0.02)
-    assert s["declared_power"]["sites_used"] == 0
-    excluded = {x["osm_id"]: x for x in s["declared_power"]["excluded"]}
-    assert excluded["w945724439"] == {"osm_id": "w945724439", "reason": "obiettivo_di_progetto",
-                                      "source_url": "https://www.compassdatacenters.com/it/news/milan/"}
-    assert excluded["w1361440709"]["reason"] == "potenza_a_regime"
-    assert any(src["name"].startswith("Potenze IT dichiarate") for src in s["sources"])    # il tetto usa la fonte
+    s, p = run(tmp_path / "con", monkeypatch, REAL)
+    n, d = p[NOVIGLIO], p[NOVIGLIO]["declared"]
+    assert n["it_mw"] == p0[NOVIGLIO]["it_mw"] and n["tco2_y"] == p0[NOVIGLIO]["tco2_y"] and n["confidence"] == "bassa"
+    assert (d["status"], d["reason"], d["cap"], d["cap_reason"], d["bound_kind"]) == (
+        "excluded", "obiettivo_di_progetto", False, "minimo_annunciato", "inferiore")
+    assert d["it_mw"] == 48.0 and "48MW+" in d["quote"] and n["calibration"]["capped_at_mw"] is None
+    # Eni: «fino a 30MW» è un massimo, verificato: nessun valore della forbice lo supera
+    eni = p[ENI]
+    assert eni["it_mw"]["central"] == eni["it_mw"]["high"] == 30.0 and eni["it_mw"]["low"] == p0[ENI]["it_mw"]["low"]
+    assert eni["declared"]["cap"] is True and eni["declared"]["status"] == "excluded" and eni["confidence"] == "media"
+    assert all(p[i]["it_mw"] == p0[i]["it_mw"] for i in p if i != ENI)
+    assert s["sites_capped"] == [ENI] and s["total_it_mw"] == base["total_it_mw"]
+    assert s["unattributed_it_mw"] == pytest.approx(p0[ENI]["it_mw"]["central"] - 30, abs=0.1)
+    assert s["unattributed_by_reason"] == {"documented_limits": s["unattributed_it_mw"]}
+    assert sum(x["it_mw"]["central"] for x in p.values()) + s["unattributed_it_mw"] == pytest.approx(609, abs=0.1)
+    dp = s["declared_power"]
+    assert dp["sites_used"] == 0 and dp["rows"] == 2 and dp["schema"] == 2
+    assert {x["osm_id"]: (x["reason"], x["cap"]) for x in dp["excluded"]} == {
+        NOVIGLIO: ("obiettivo_di_progetto", False), ENI: ("potenza_a_regime", True)}
+    assert any(src["name"].startswith("Potenze IT dichiarate") for src in s["sources"])
+
+
+def test_the_48_mw_scenario_is_separate_from_the_estimate(tmp_path, monkeypatch):
+    s, p = run(tmp_path, monkeypatch, REAL)
+    an = json.loads((tmp_path / "analysis_IT.json").read_text(encoding="utf-8"))
+    [sc] = an["scenarios"]
+    assert (sc["id"], sc["version"], sc["kind"], sc["osm_id"]) == ("noviglio-48", 1, "ipotesi", NOVIGLIO)
+    assert sc["baseline"]["it_mw"] == p[NOVIGLIO]["it_mw"] and sc["scenario"]["it_mw"]["central"] == 48.0
+    assert sc["moved_mw"] == pytest.approx(p[NOVIGLIO]["it_mw"]["central"] - 48, abs=0.1)
+    assert sc["scenario"]["unattributed_it_mw"] == pytest.approx(s["unattributed_it_mw"] + sc["moved_mw"], abs=0.11)
+    assert sc["scenario"]["total_it_mw"] == s["total_it_mw"] == sc["baseline"]["total_it_mw"]
+    # energia ed emissioni seguono la potenza dello scenario, con le stesse ipotesi
+    for k in ("mwh_y", "tco2_y"):
+        assert sc["scenario"][k]["central"] / sc["baseline"][k]["central"] == pytest.approx(
+            48 / p[NOVIGLIO]["it_mw"]["central"], rel=1e-3)
+    assert p[NOVIGLIO]["sensitivity"]["scenario_it_mw"] == sc["scenario"]["it_mw"]
+    assert [i for i in p if "sensitivity" in p[i]] == [NOVIGLIO] and an["unattributed_it_mw"] == s["unattributed_it_mw"]
+
+
+def reconciliation_sites():
+    """Geometrie scelte perché, con 609 MW, Noviglio valga 116 MW, Eni 52 e gli altri 441 (issue #103, caso D)."""
+    m2 = 1000 / A.density_kw_m2.central
+    return [osm.Site(NOVIGLIO, 45.3, 9.0, "campus", 116 * m2 / A.campus_coverage, None, "N", ""),
+            osm.Site(ENI, 45.1, 8.9, "building", 52 * m2, 1.0, "E", ""),
+            osm.Site("w3", 45.2, 9.2, "building", 441 * m2, 1.0, "C", "Z")]
+
+
+def test_baseline_and_scenario_reconcile_with_the_national_total():
+    rows = [row(osm_id=NOVIGLIO, it_mw=48.0, value_type="obiettivo", perimeter="campus", bound_kind="inferiore"),
+            row(osm_id=ENI, it_mw=30.0, value_type="a_regime", perimeter="campus", bound_kind="superiore",
+                scope_check="verificato", scope_note="n", scope_note_en="n", scope_source_url="https://example.org/y")]
+    st = reconciliation_sites()
+    dec, _ = declared.attach({x.osm_id: x.kind for x in st}, rows, SCEN, AGE)
+    f, s = estimate(st, CI, A, 609.0, declared=dec)
+    p = by_id(f)
+    for x in f:
+        x["properties"]["verification"] = {"status": "coerente", "building": {"result": "compatibile"},
+                                           "no2": {"result": "non_verificabile"}}
+        x["properties"]["criticality"] = {"signals": [{"code": "combustione"}, {"code": "aria"}]}
+    assert [round(p[i]["it_mw"]["central"], 2) for i in (NOVIGLIO, ENI, "w3")] == [116, 30, 441]
+    assert s["unattributed_it_mw"] == 22.0
+    before = json.dumps(s)
+    [sc] = analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, 609.0, declared=dec, no2_min_mw=20.0)
+    assert sc["moved_mw"] == 68.0 and sc["scenario"]["unattributed_it_mw"] == 90.0
+    assert sc["scenario"]["total_it_mw"]["central"] == 609.0 and json.dumps(s) == before      # la stima non si tocca
+    # i segnali seguono la potenza dello scenario; l'aria attorno al sito non dipende dalla potenza
+    assert sc["scenario"]["signals"] == ["combustione", "aria"]
+    [high] = analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, 609.0, declared=dec, no2_min_mw=50.0)
+    assert high["scenario"]["signals"] == ["aria"]
+
+
+def test_a_scenario_without_effect_is_not_published():
+    st = reconciliation_sites()
+    f, s = estimate(st, CI, A, 609.0)
+    above = [{**SCENARIOS["IT"][0], "it_mw": 500.0}]
+    assert analysis.scenarios(above, st, f, s, CI, A, 609.0) == []
+    assert analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, 609.0, excluded=frozenset({NOVIGLIO})) == []
+    assert analysis.scenarios(SCENARIOS["IT"], st[1:], f[1:], s, CI, A, 609.0) == []
+    assert analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, None) == []         # senza un totale da ripartire
+
+
+def test_without_a_national_total_a_maximum_only_lowers_the_estimate():
+    st = reconciliation_sites()[1:2]                                                 # 52 MW dalla geometria
+    dec, _ = declared.attach({ENI: "building"}, [{**cap_row(30.0), "osm_id": ENI}], SCEN, AGE)
+    f, s = estimate(st, CI, A, None, declared=dec)
+    assert s["unattributed_it_mw"] == 0 and s["unattributed_by_reason"] == {}
+    assert s["total_it_mw"] == {"low": 19.5, "central": 30.0, "high": 30.0} == by_id(f)[ENI]["it_mw"]
+
+
+def test_old_rows_without_semantics_never_limit():
+    text = REAL.read_text(encoding="utf-8")
+    rows = declared.parse(text)
+    old = "\n".join([",".join(declared.BASE_COLUMNS),
+                     f"{ENI},30,it,a_regime,campus,,,2013-10-29,https://example.org/x,t,fino a 30MW,2026-12-23,"])
+    [r] = declared.parse(old)
+    assert r["bound_kind"] == "non_noto"
+    per_site, _ = declared.attach({ENI: "building"}, [r], SCEN, AGE)
+    assert per_site[ENI]["cap"] is False and per_site[ENI]["cap_reason"] == "massimo_non_dichiarato"
+    assert {r["osm_id"]: r["bound_kind"] for r in rows} == {NOVIGLIO: "inferiore", ENI: "superiore"}
+
+
+def cap_row(mw, **kw):
+    return row(it_mw=mw, value_type="a_regime", bound_kind="superiore", scope_check="verificato", scope_note="n",
+               scope_note_en="n", scope_source_url="https://example.org/y", **kw)
+
+
+def test_other_sources_are_kept_and_conflicting_maxima_are_not_chosen():
+    phase = row(it_mw=20.0, perimeter="fase")
+    per_site, _ = declared.attach({"w1": "building"}, [phase, cap_row(40.0)], SCEN, AGE)
+    assert per_site["w1"]["it_mw"] == 40.0 and per_site["w1"]["cap"] is True            # non la prima riga, inutilizzabile
+    assert [o["it_mw"] for o in per_site["w1"]["others"]] == [20.0]
+    per_site, _ = declared.attach({"w1": "building"}, [cap_row(40.0), cap_row(30.0)], SCEN, AGE)
+    assert per_site["w1"]["cap"] is False and per_site["w1"]["cap_reason"] == "massimi_in_conflitto"
+    per_site, _ = declared.attach({"w1": "building"}, [cap_row(40.0), row(it_mw=25.0)], SCEN, AGE)
+    assert per_site["w1"]["status"] == "used" and per_site["w1"]["it_mw"] == 25.0
+
+
+@pytest.mark.parametrize("cell", ["NaN", "inf", "-inf"])
+def test_non_finite_power_is_refused(cell):
+    [r] = declared.parse(",".join(declared.BASE_COLUMNS) + f"\nw1,{cell},it,installata,edificio,,2025-12-31,,https://example.org/x,t,q,,")
+    assert r["it_mw"] is None and declared.eligibility(r, "building", SCEN, AGE) == "valore_non_valido"
 
 
 def test_synthetic_installed_value_replaces_the_estimate_and_calibrates_the_residual(tmp_path, monkeypatch):

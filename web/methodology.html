@@ -50,6 +50,8 @@
     <ul>
       <li>To measure how many are missing, the data centers known from public lists with a compatible licence (today Wikidata) are compared with the map: the page shows how many are mapped. The list is partial, and missing sites are fixed by hand in OpenStreetMap, not in the estimate.</li>
       <li>Many data centers are not mapped in OpenStreetMap, or are mapped as generic sheds: the <a href="open-data.html">Open data</a> page explains how to add them. When the national total is known, the power of the missing sites is attributed to the ones present.</li>
+      <li>A site cannot receive more than the maximum power declared by its operator, if a person has verified that the maximum holds for the site. The excess does not go to other sites: it stays "unattributed" and is included in the total. A target or an announced minimum, such as "48 MW or more", does not limit the estimate.</li>
+      <li>The range says how much the estimate changes as the assumptions vary: it is not a statistical interval. For some sites the card also shows a scenario, that is, what would change with a different power: it is our own assumption, separate from the estimate.</li>
       <li>CO₂ per kWh is a one-year average. In Italy it is adjusted by region with ISPRA's factors, which also estimate exchanges between regions with a simplified model. It does not distinguish bidding zones, hours of the day, or who buys renewable energy: the data that would be needed are not yet public in reusable form (see <a href="open-data.html">Open data</a>).</li>
       <li>The thresholds of the satellite check are initial choices, not yet calibrated on real cases.</li>
     </ul>
@@ -64,7 +66,7 @@
       <li>Open a <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">report</a> naming the site and, if possible, a public document that supports the correction.</li>
       <li>The report is read and receives a public answer.</li>
       <li>If the error is in the OpenStreetMap map, it must be fixed there: anyone can do it, and the fix reaches this site at the next processing run.</li>
-      <li>If the operator has publicly declared a power figure, that value replaces the estimate, with the source cited next to it.</li>
+      <li>If the operator has publicly declared the installed IT power, with date and perimeter, that value replaces the estimate, with the source cited next to it. A design maximum can only limit it.</li>
       <li>An estimate is not removed just because it is disputed: it is corrected when better data exist, and the range always stays visible.</li>
     </ol>
     <p id="updated" class="muted"></p>

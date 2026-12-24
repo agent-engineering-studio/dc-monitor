@@ -58,7 +58,7 @@ def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict |
             "confidence": "alta" if used else CONFIDENCE[s.kind], "osm_url": s.osm_url,
             "onsite_generation": s.onsite,
             "declared": declared,
-            # da dove viene il numero (Fase A): geometria, fattore di calibrazione, eventuale tetto dichiarato
+            # da dove viene il numero (Fase A): geometria, fattore di calibrazione, eventuale massimo documentato
             "calibration": calibration,
         },
     }
@@ -92,40 +92,50 @@ UNATTRIBUTED = "__non_attribuita__"
 
 
 def allocate(raw: dict[str, Range], fixed: dict[str, Range], k: float, declared: dict,
-             max_factor: float | None) -> tuple[dict[str, Range], dict[str, dict], float]:
-    """Potenza di ogni sito dalla geometria e dal fattore k, con i limiti della Fase A. Funzione pura.
+             max_factor: float | None, assumed: dict[str, float] | None = None,
+             ) -> tuple[dict[str, Range], dict[str, dict], dict[str, float]]:
+    """Potenza di ogni sito dalla geometria e dal fattore k, con i suoi limiti. Funzione pura.
 
     - Con `max_factor`, nessun sito riceve più di `max_factor` volte la sua stima geometrica.
-    - Un tetto dichiarato (obiettivo, a regime, autorizzata, stesso perimetro) limita il valore centrale; la forbice
-      si riduce nella stessa proporzione.
-    La potenza tolta non va agli altri siti: si somma nella quota non attribuita.
-    Restituisce (potenze, scomposizione per sito, potenza non attribuita in MW).
+    - Un massimo documentato (`cap`, issue #103) vale per tutta la forbice: nessuno dei tre valori lo supera.
+    - `assumed`: potenze centrali supposte da uno scenario di sensibilità, mai dalla stima principale. Non sono
+      massimi: spostano il centro e la forbice si riduce nella stessa proporzione.
+    La potenza tolta al valore centrale non va agli altri siti: è la quota non attribuita, divisa per motivo.
+    Restituisce (potenze, scomposizione per sito, MW non attribuiti per motivo).
     """
-    powers, breakdown, unattributed = {}, {}, 0.0
+    powers, breakdown = {}, {}
+    left = {"documented_limits": 0.0, "max_site_factor": 0.0, "scenario_assumption": 0.0}
     for i, r in raw.items():
         if i in fixed:
             powers[i] = fixed[i]
             continue
         f = min(k, max_factor) if max_factor is not None and k > 1 else k
         p = r.scale(f)
-        unattributed += r.central * (k - f)
+        left["max_site_factor"] += r.central * (k - f)
         d = declared.get(i) or {}
         cap = d["it_mw"] if d.get("cap") else None
         capped = cap is not None and p.central > cap
-        if capped:
-            unattributed += p.central - cap
-            p = p.scale(cap / p.central)
+        limited = cap is not None and p.high > cap
+        if limited:
+            left["documented_limits"] += max(0.0, p.central - cap)
+            p = Range(min(p.low, cap), min(p.central, cap), cap)
+        target = (assumed or {}).get(i)
+        if target is not None and p.central > target:
+            left["scenario_assumption"] += p.central - target
+            p = p.scale(target / p.central)
         powers[i] = p
         breakdown[i] = {"geometry_mw": round(r.central, 3), "factor": round(f, 3), "calibrated_mw": round(r.central * f, 3),
                         "capped_at_mw": cap if capped else None,
-                        "cap_value_type": d.get("value_type") if capped else None}
-    return powers, breakdown, unattributed
+                        "cap_value_type": d.get("value_type") if capped else None,
+                        # il massimo ferma la forbice anche quando il valore centrale è già sotto
+                        "range_limit_mw": cap if limited else None}
+    return powers, breakdown, left
 
 
 def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw: float | None = None,
              excluded: frozenset[str] | set[str] = frozenset(), declared: dict | None = None,
              max_factor: float | None = CALIBRATION["max_site_factor"],
-             site_ci: dict[str, float] | None = None) -> tuple[list[dict], dict]:
+             site_ci: dict[str, float] | None = None, assumed: dict[str, float] | None = None) -> tuple[list[dict], dict]:
     """Stima per sito e totale nazionale.
 
     I siti con una potenza dichiarata idonea (issue #5) usano quel valore, con una forbice stretta.
@@ -137,6 +147,7 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     I siti in `excluded` (smentiti dal satellite) restano in elenco a zero e non partecipano né alla
     somma né alla ripartizione.
 
+    `assumed` serve solo agli scenari di sensibilità (vedi `allocate`).
     `site_ci` dà l'intensità della rete per sito (regionale, issue #14); un sito che non c'è usa `ci_g_kwh`.
     """
     site_ci = site_ci or {}
@@ -152,7 +163,10 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     incoherent = bool(national_it_mw) and declared_mw > national_it_mw
     residual = national_it_mw - declared_mw if national_it_mw else None
     k = residual / raw_others if national_it_mw and not incoherent and raw_others > 0 else 1.0
-    powers, breakdown, unattributed = allocate(raw, fixed, k, declared, max_factor)
+    powers, breakdown, left = allocate(raw, fixed, k, declared, max_factor, assumed)
+    if not national_it_mw:      # nessun totale da ripartire: ciò che un limite toglie era solo una stima troppo alta
+        left = dict.fromkeys(left, 0.0)
+    unattributed = sum(left.values())
     features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, declared.get(s.osm_id), breakdown.get(s.osm_id))
                 for s in sites]
 
@@ -170,8 +184,10 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
         "raw_it_mw_from_geometry": round(raw_total, 1),
         "national_it_mw_reference": national_it_mw,
         "calibration_factor_k": round(k, 3),
-        # Fase A: potenza del totale nazionale che nessun sito mappato può contenere (tetti dichiarati, fattore massimo)
+        # Fase A: potenza del totale nazionale tolta ai siti mappati dai limiti, e per quale motivo. Non è potenza
+        # «mancante» nota: è la parte della ripartizione che nessun dato permette di assegnare.
         "unattributed_it_mw": round(unattributed, 1),
+        "unattributed_by_reason": {why: round(mw, 1) for why, mw in left.items() if mw},
         "sites_capped": sorted(i for i, b in breakdown.items() if b["capped_at_mw"] is not None),
         "max_site_factor": max_factor,
         "declared_power": {"sites_used": len(fixed), "it_mw": round(declared_mw, 1),

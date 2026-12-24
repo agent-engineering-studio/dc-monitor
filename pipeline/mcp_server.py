@@ -155,7 +155,8 @@ def analysis_extra(summary: dict, report: dict | None, operators_max: int) -> di
                                     "operatore, concentrazione e sensibilità non sono riportati."}
     operators = report.get("by_operator")
     return {"by_region": report.get("by_region"), "by_operator": operators[:operators_max] if operators else operators,
-            "concentration": report.get("concentration"), "sensitivity": report.get("sensitivity")}
+            "concentration": report.get("concentration"), "sensitivity": report.get("sensitivity"),
+            "scenarios": report.get("scenarios") or []}
 
 
 def run_diff(before: list[dict], after: list[dict], min_change: float, limit: int) -> dict:

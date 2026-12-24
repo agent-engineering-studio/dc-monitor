@@ -194,6 +194,48 @@ def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float
     return out
 
 
+# ---------- scenari di sensibilità su un sito (issue #103) ----------
+
+def scenarios(defs, sites: list[Site], features: list[dict], summary: dict, ci: float, a: Assumptions,
+              national_mw: float | None, excluded: frozenset[str] = frozenset(), declared: dict | None = None,
+              site_ci: dict | None = None, no2_min_mw: float | None = None) -> list[dict]:
+    """Rifà la stima con la potenza supposta da ogni scenario e la confronta con quella principale.
+
+    Siti, calibrazione, dati dichiarati, carico, PUE e intensità sono gli stessi: la differenza viene solo
+    dall'ipotesi. La stima principale non cambia: il sito riceve solo il campo `sensitivity`, con i due valori.
+    Uno scenario che non cambia nulla (sito assente, smentito, con potenza installata o già sotto) non esce.
+    """
+    from .criticality import signals
+
+    if not national_mw:      # l'ipotesi riguarda la ripartizione di un totale nazionale
+        return []
+    base = {f["properties"]["id"]: f["properties"] for f in features}
+    out = []
+    for d in defs:
+        p = base.get(d["osm_id"])
+        if p is None or d["osm_id"] in excluded:
+            continue
+        alt, s = estimate(sites, ci, a, national_mw, excluded, declared, site_ci=site_ci,
+                          assumed={d["osm_id"]: d["it_mw"]})
+        q = next(f["properties"] for f in alt if f["properties"]["id"] == d["osm_id"])
+        moved = p["it_mw"]["central"] - q["it_mw"]["central"]
+        if moved <= 0:
+            continue
+        side = lambda x, t: {"it_mw": x["it_mw"], "mwh_y": x["mwh_y"], "tco2_y": x["tco2_y"],  # noqa: E731
+                             "unattributed_it_mw": t["unattributed_it_mw"], "total_it_mw": t["total_it_mw"],
+                             "total_mtco2_y": t["total_mtco2_y"]}
+        row = {**d, "kind": "ipotesi", "moved_mw": round(moved, 1), "baseline": side(p, summary), "scenario": side(q, s)}
+        if p.get("criticality") and no2_min_mw is not None:
+            q = {**q, "verification": p.get("verification")}      # stessa osservazione, altra potenza
+            codes = {x["code"] for x in signals(q, None, no2_min_mw)}
+            row["scenario"]["signals"] = [x["code"] for x in p["criticality"]["signals"] if x["code"] in codes or x["code"] == "aria"]
+            row["baseline"]["signals"] = [x["code"] for x in p["criticality"]["signals"]]
+        p["sensitivity"] = {k: row[k] for k in ("id", "version", "name", "name_en", "reason", "reason_en", "source_url",
+                                                "it_mw", "moved_mw")} | {"scenario_it_mw": q["it_mw"], "scenario_tco2_y": q["tco2_y"]}
+        out.append(row)
+    return out
+
+
 # ---------- controlli sui valori ----------
 
 def _distance_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
@@ -288,7 +330,8 @@ def changes(previous: dict | None, features: list[dict], previous_generated_at: 
 
 def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptions, ci: float,
             national_mw: float | None, excluded: frozenset[str] = frozenset(), declared: dict | None = None,
-            regions: dict | None = None, previous: dict | None = None, site_ci: dict | None = None) -> dict:
+            regions: dict | None = None, previous: dict | None = None, site_ci: dict | None = None,
+            scenario_rows: list[dict] | None = None) -> dict:
     calibrated = bool(national_mw)
     kw = {"a": a, "ci_g_kwh": ci, "calibrated": calibrated}
     region_rows = None
@@ -304,12 +347,14 @@ def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptio
                                       if summary.get("unattributed_it_mw") else []), a, ci, calibrated),
         "mapped": subtotal(features, a, ci, calibrated),
         "unattributed_it_mw": summary.get("unattributed_it_mw") or 0.0,
+        "unattributed_by_reason": summary.get("unattributed_by_reason") or {},
         "by_operator": group(features, lambda p: normalize_operator(p.get("operator")), _operator_label, **kw),
         "by_kind": group(features, lambda p: p["kind"], **kw),
         "by_confidence": group(features, lambda p: p["confidence"], **kw),
         "by_region": region_rows,
         "concentration": concentration(features, ANALYSIS["top_n"]),
         "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded), declared, site_ci),
+        "scenarios": scenario_rows or [],
         "checks": checks(features, summary.get("calibration_factor_k") or 1.0),
         "compared_with_previous": compare(previous, features, ANALYSIS["change_min"]),
         "limits": dict(ANALYSIS),

@@ -6,6 +6,7 @@
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
+import { declaredView } from "./declared.js";
 
 (function () {
   "use strict";
@@ -565,8 +566,9 @@ import { api, asset, isStatic } from "./api.js";
     const cb = p.calibration;
     if (cb) {
       pw.append(el("p", t("calib.breakdown", { geo: n1.format(cb.geometry_mw), k: n2.format(cb.factor), cal: n1.format(cb.calibrated_mw) }), "note"));
-      if (cb.capped_at_mw != null) {
-        pw.append(el("p", t("calib.capped", { cap: n1.format(cb.capped_at_mw), type: label("declaredType", cb.cap_value_type) }), "note strong"));
+      const { limit } = declaredView(p.declared, cb);
+      if (limit) {
+        pw.append(el("p", t(limit.key, { cap: n1.format(limit.mw), type: label("declaredType", p.declared && p.declared.value_type) }), "note strong"));
       }
     }
     body.append(em, pw);
@@ -586,20 +588,43 @@ import { api, asset, isStatic } from "./api.js";
     const d = p.declared;
     if (d) {
       const dec = el("section", undefined, "card-block");
-      const capped = !!(p.calibration && p.calibration.capped_at_mw != null);
-      dec.append(el("h3", t(d.status === "used" ? "declared.used" : capped ? "declared.cap" : "declared.excluded")));
+      const view = declaredView(d, p.calibration), mw = n1.format(d.it_mw);
+      const scen = ((current && current.summary.declared_power) || {}).reference_date;
+      dec.append(el("h3", t(view.title)));
       dec.append(facts([
-        [t("declared.value"), n1.format(d.it_mw) + " MW", label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
+        [t("declared.value"), t(view.value, { mw }), label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
         [t("declared.perimeter"), label("declaredPerimeter", d.perimeter),
           d.reference_date ? t("declared.referenceDate", { date: day(d.reference_date) }) : t("declared.noDate")],
-      ].concat(d.status === "used" && d.pue ? [[t("declared.pue"), n2.format(d.pue), ""]] : [])));
-      if (d.status !== "used") dec.append(el("p", t("declaredReason." + d.reason), "note strong"));
-      if (capped) dec.append(el("p", t("declared.capNote"), "note"));
+      ].concat(view.installedUnknown ? [[t("declared.installed"), t("declared.installedUnknown"), scen ? t("declared.atDate", { date: day(scen) }) : ""]] : [],
+        d.status === "used" && d.pue ? [[t("declared.pue"), n2.format(d.pue), ""]] : [])));
+      view.notes.forEach((k, i) => dec.append(el("p", t(k), i ? "note" : "note strong")));
+      const why = pick(d, "scope_note");
+      if (why) dec.append(el("p", why, "note"));
       if (d.quote) dec.append(el("blockquote", d.quote, "card-quote"));
       const src = el("p", undefined, "card-link");
       const a = safeLink(d.source_url, d.source_title || t("declared.source"));
       if (a) { src.append(a); if (d.published_date) src.append(el("span", " · " + t("declared.published", { date: day(d.published_date) }))); dec.append(src); }
+      (d.others || []).forEach((o) => {      // altre fonti sullo stesso sito, anche in conflitto
+        const line = el("p", t("declared.other", { value: t(declaredView(o).value, { mw: n1.format(o.it_mw) }), type: label("declaredType", o.value_type) }) + " ", "note");
+        const link = safeLink(o.source_url, o.source_title || t("declared.source"));
+        if (link) line.append(link);
+        dec.append(line);
+      });
       body.append(dec);
+    }
+
+    // Scenario di sensibilità (issue #103): un'ipotesi nostra, accanto alla stima principale e mai al suo posto.
+    const sc = p.sensitivity;
+    if (sc) {
+      const box = el("section", undefined, "card-block");
+      box.append(el("h3", pick(sc, "name")), el("p", t("sensitivity.text", { value: n1.format(sc.it_mw), moved: n1.format(sc.moved_mw) }), "note strong"));
+      box.append(facts([
+        [t("sensitivity.power"), n1.format(sc.scenario_it_mw.central) + " MW", range(sc.scenario_it_mw, n1)],
+        [t("sensitivity.emissions"), n0.format(sc.scenario_tco2_y.central) + " " + t("unit.tYear"), range(sc.scenario_tco2_y, n0)],
+      ]), el("p", pick(sc, "reason"), "note"));
+      const link = safeLink(sc.source_url, t("sensitivity.source"));
+      if (link) { const l = el("p", undefined, "card-link"); l.append(link); box.append(l); }
+      body.append(box);
     }
 
     const det = el("section", undefined, "card-block");

@@ -6,34 +6,46 @@ progetto, una potenza elettrica, una potenza autorizzata o a regime, il dato di 
 l'intero campus, un dato posteriore alla data dello scenario o una fonte che non permette di stabilire
 perimetro e data NON sostituiscono la stima: restano visibili con il motivo dell'esclusione.
 
+Un dato che non è potenza installata può limitare la stima dall'alto solo se la fonte lo dà come massimo e una
+persona ha verificato che vale per il sito e per la sua configurazione (issue #103). Un minimo annunciato («48 MW+»),
+un obiettivo o un dato di cui non si sa se sia un minimo o un massimo non limitano nulla.
+
 Funzioni pure. Il file è data_reference/declared_power.csv, compilato a mano da fonti pubbliche.
 """
 from __future__ import annotations
 
 import csv
 import io
+import math
 import re
 from datetime import date
 
 from .config import CALIBRATION
 
-COLUMNS = ("osm_id", "it_mw", "power_kind", "value_type", "perimeter", "pue", "reference_date",
+BASE_COLUMNS = ("osm_id", "it_mw", "power_kind", "value_type", "perimeter", "pue", "reference_date",
            "published_date", "source_url", "source_title", "quote", "read_at", "note")
+# Semantica del valore, in coda: una riga che non le ha (vecchia, o copiata da una proposta) vale «non noto».
+COLUMNS = (*BASE_COLUMNS, "bound_kind", "scope_check", "scope_note", "scope_note_en", "scope_source_url")
+SCHEMA = 2                              # versione dei campi di `declared` nei file pubblicati; 1 = senza bound_kind
+BOUND_KINDS = ("inferiore", "superiore", "puntuale", "non_noto")
 POWER_KINDS = ("it", "elettrica")
 VALUE_TYPES = ("installata", "a_regime", "autorizzata", "obiettivo")
 PERIMETERS = ("edificio", "fase", "campus")
 # Perimetro del dato che corrisponde a ciascun tipo di sito OSM. Un punto non ha perimetro disegnato:
 # vale un dato per l'intero sito, edificio o campus, non quello di una fase.
 SITE_PERIMETER = {"building": ("edificio",), "campus": ("campus",), "point": ("edificio", "campus")}
+# Per un massimo basta un perimetro che contenga il sito: il massimo del centro intero vale per ogni suo edificio.
+CAP_PERIMETER = {**SITE_PERIMETER, "building": ("edificio", "campus")}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 URL_RE = re.compile(r"^https://[^\s\"<>]+$")
 
 
 def _num(v: str) -> float | None:
     try:
-        return float(v.replace(",", ".")) if v and v.strip() else None
+        n = float(v.replace(",", ".")) if v and v.strip() else None
     except ValueError:
         return None
+    return n if n is not None and math.isfinite(n) else None      # «NaN» e «inf» si leggono come numeri
 
 
 def parse(text: str) -> list[dict]:
@@ -43,6 +55,8 @@ def parse(text: str) -> list[dict]:
     for r in csv.DictReader(io.StringIO("\n".join(lines))):
         row = {k: (r.get(k) or "").strip() for k in COLUMNS}
         row["it_mw"], row["pue"] = _num(row["it_mw"]), _num(row["pue"])
+        if row["bound_kind"] not in BOUND_KINDS:
+            row["bound_kind"] = "non_noto"
         rows.append(row)
     return rows
 
@@ -76,36 +90,64 @@ def eligibility(row: dict, site_kind: str | None, scenario_date: str, max_age_da
     return ""
 
 
-def cap_eligible(row: dict, site_kind: str | None, value_types: tuple[str, ...]) -> bool:
-    """Un dato non idoneo come potenza installata può valere come tetto: potenza IT massima prevista per lo
-    stesso perimetro del sito OSM, con fonte valida. La data non conta: un massimo previsto resta un massimo."""
-    return (site_kind is not None and bool(row["it_mw"]) and row["it_mw"] > 0 and bool(URL_RE.match(row["source_url"]))
-            and row["power_kind"] == "it" and row["value_type"] in value_types
-            and row["perimeter"] in SITE_PERIMETER.get(site_kind, ()))
+def cap_reason(row: dict, site_kind: str | None, value_types: tuple[str, ...]) -> str:
+    """Motivo per cui il dato non limita la stima dall'alto, oppure stringa vuota se è un massimo applicabile."""
+    if site_kind is None:
+        return "sito_non_trovato"
+    if not row["it_mw"] or row["it_mw"] <= 0:
+        return "valore_non_valido"
+    if not URL_RE.match(row["source_url"]):
+        return "fonte_non_valida"
+    if row["power_kind"] != "it":
+        return "non_potenza_it"
+    if row["bound_kind"] == "inferiore":
+        return "minimo_annunciato"
+    if row["bound_kind"] != "superiore":
+        return "massimo_non_dichiarato"
+    if row["value_type"] not in value_types:
+        return "tipo_non_ammesso"
+    if row["perimeter"] not in CAP_PERIMETER[site_kind]:
+        return "perimetro_diverso"
+    if row["scope_check"] != "verificato" or not (row["scope_note"] and row["scope_note_en"]) or not URL_RE.match(row["scope_source_url"]):
+        return "applicabilita_non_verificata"
+    return ""
 
 
 def attach(site_kinds: dict[str, str], rows: list[dict], scenario_date: str, max_age_days: int) -> tuple[dict, list[dict]]:
-    """Per ogni sito il dato usato o il primo escluso, con il motivo; e le righe che non trovano un sito.
+    """Per ogni sito il dato da mostrare, con l'uso che se ne fa e il motivo; e le righe che non trovano un sito.
 
-    Restituisce (per_sito, non_abbinate). Se un sito ha più righe idonee vale la prima; le altre si escludono.
+    Restituisce (per_sito, non_abbinate). Vale la prima riga idonea come potenza installata; se non c'è, il primo
+    massimo applicabile; se non c'è, la prima riga. Le altre fonti restano in `others`. Se due massimi applicabili
+    dicono valori diversi nessuno limita la stima: decide una persona, non si sceglie il minore.
     """
-    per_site: dict[str, dict] = {}
+    found: dict[str, list[dict]] = {}
     unmatched = []
     for row in rows:
-        reason = eligibility(row, site_kinds.get(row["osm_id"]), scenario_date, max_age_days)
+        kind = site_kinds.get(row["osm_id"])
+        reason = eligibility(row, kind, scenario_date, max_age_days)
+        no_cap = cap_reason(row, kind, CALIBRATION["cap_value_types"]) if reason else ""
         info = {"it_mw": row["it_mw"], "power_kind": row["power_kind"], "value_type": row["value_type"],
                 "perimeter": row["perimeter"], "pue": row["pue"], "reference_date": row["reference_date"] or None,
                 "published_date": row["published_date"] or None, "source_url": row["source_url"],
                 "source_title": row["source_title"], "quote": row["quote"], "read_at": row["read_at"] or None,
                 "status": "excluded" if reason else "used", "reason": reason or None,
-                # tetto alla stima (Fase A): solo per i dati esclusi che descrivono un massimo dello stesso perimetro
-                "cap": bool(reason) and cap_eligible(row, site_kinds.get(row["osm_id"]), CALIBRATION["cap_value_types"])}
+                "bound_kind": row["bound_kind"], "scope_check": row["scope_check"] or None,
+                "scope_note": row["scope_note"] or None, "scope_note_en": row["scope_note_en"] or None,
+                "scope_source_url": row["scope_source_url"] or None,
+                # massimo documentato: limita la stima; altrimenti il motivo, distinto da quello qui sopra
+                "cap": bool(reason) and not no_cap, "cap_reason": no_cap or None}
         if reason == "sito_non_trovato":
             unmatched.append({"osm_id": row["osm_id"], **info})
-            continue
-        prev = per_site.get(row["osm_id"])
-        if prev is None or (prev["status"] == "excluded" and info["status"] == "used"):
-            per_site[row["osm_id"]] = info
+        else:
+            found.setdefault(row["osm_id"], []).append(info)
+    per_site = {}
+    for osm_id, infos in found.items():
+        if len({i["it_mw"] for i in infos if i["cap"]}) > 1:
+            for i in infos:
+                if i["cap"]:
+                    i["cap"], i["cap_reason"] = False, "massimi_in_conflitto"
+        best = min(infos, key=lambda i: (i["status"] != "used", not i["cap"]))       # a parità resta la prima
+        per_site[osm_id] = {**best, "others": [i for i in infos if i is not best]}
     return per_site, unmatched
 
 

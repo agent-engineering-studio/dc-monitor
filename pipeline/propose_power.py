@@ -36,12 +36,13 @@ from urllib.parse import urljoin, urlsplit
 
 from . import ai, paths
 from .config import ASSISTED
-from .declared import COLUMNS, DATE_RE
+from .declared import BASE_COLUMNS, DATE_RE
 from .export import safe_cell
 
 PROPOSALS_DIR = "proposals"
 POWER_FILE = "proposed_power.csv"
-PROPOSED_COLUMNS = (*COLUMNS, "status", "reason", "model", "prompt_version", "proposed_at")
+# senza la semantica del valore (minimo o massimo, perimetro verificato): quella la scrive solo una persona
+PROPOSED_COLUMNS = (*BASE_COLUMNS, "status", "reason", "model", "prompt_version", "proposed_at")
 POWER_HEADER = ("# Proposte di potenza lette da un modello (issue #20). NON usate dalla stima: una persona apre la\n"
                 "# fonte e copia le righe corrette in data_reference/declared_power.csv, in una pull request.\n"
                 "# Il nome del modello lo dichiara il client e non è verificato.\n")

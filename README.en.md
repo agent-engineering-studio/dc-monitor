@@ -50,7 +50,7 @@ If the national total is known, the estimates are rescaled so that their sum mat
 
 ### Declared power
 
-Where an operator has publicly declared the IT power of a site, the figure can replace the geometric estimate (issue #5). The data are in `data_reference/declared_power.csv`, one row per figure, filled in by hand from public sources that can be cited (press releases, permits, sustainability reports). Columns: OSM identifier; power in MW; kind of power (`it` or `elettrica`, electrical); type of value (`installata` installed, `a_regime` at full build-out, `autorizzata` permitted, `obiettivo` project target); perimeter (`edificio` building, `fase` phase, `campus`); declared PUE if any; reference date of the figure, distinct from the publication date; URL, title and a verbatim sentence of the source; read date; note.
+Where an operator has publicly declared the IT power of a site, the figure can replace the geometric estimate (issue #5). The data are in `data_reference/declared_power.csv`, one row per figure, filled in by hand from public sources that can be cited (press releases, permits, sustainability reports). Columns: OSM identifier; power in MW; kind of power (`it` or `elettrica`, electrical); type of value (`installata` installed, `a_regime` at full build-out, `autorizzata` permitted, `obiettivo` project target); perimeter (`edificio` building, `fase` phase, `campus`); declared PUE if any; reference date of the figure, distinct from the publication date; URL, title and a verbatim sentence of the source; read date; note. The last columns say how to read the value (issue #103): whether it is a minimum, a maximum or a point (`bound_kind`), whether a person has verified that it holds for the site and its configuration (`scope_check`), why and with which source.
 
 A figure replaces the estimate only if it is eligible:
 
@@ -64,20 +64,30 @@ A site with an eligible figure has **high** reliability: it uses the declared va
 
 An ineligible figure replaces nothing: the site stays an exploratory estimate, never a zero, and the card shows the source with the reason for the exclusion. The summary lists the excluded figures with their reason and the rows that match no site.
 
-Today the file holds two figures, both excluded as installed power but used as ceilings (below). The first: for the Noviglio campus (way 945724439), which calibration alone would put at about 116 MW IT, Compass's press release of 8 August 2022, read on 16 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023": a project target for the whole campus, not the power installed at the end of 2025. No installed power of the largest Italian sites is documented yet with perimeter and date; sources can be read with the help of a model (below), and each row goes in only after a person has checked it.
+Today the file holds two figures, neither of which is an installed power.
 
-The second: the Eni Green Data Center in Ferrera Erbognone. Eni's press release of 29 October 2013, read on 23 December 2026, describes it with "5.200 mq utili, fino a 30MW di potenza IT" (5,200 m² of usable floor, up to 30 MW of IT power). It is a design maximum, so it acts as a full-build-out ceiling for the building. OSM polygon w1361440709, an unnamed building, lies inside OSM relation 18908415 "Eni Data Center", 506 m from the Enipower plant. Without a ceiling the calibration gave it 51.9 MW, the highest value in Italy; with the ceiling, 30 MW. With the two ceilings 90.1 MW stay unattributed, and the total does not change.
+- **Noviglio** (way 945724439). Compass's press release of 8 August 2022, read again on 24 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023". It is a target for the whole campus, and the "+" makes it a minimum: it neither replaces nor limits the estimate. The power installed at the end of 2025 is not documented, and the data center has only been in service since September 2026, after the scenario date: the MW that calibration assigns to it come from the area drawn in OSM and may be too many. The EIA documents for the extension (procedure 13383, 10 of 161 read) give the thermal power of the emergency generators, about 113 MW for the first building and 226 MW with the second: they are not IT power.
+- **Eni Green Data Center** in Ferrera Erbognone. The press release of 29 October 2013, read again on 24 December 2026, describes it with "5.200 mq utili, fino a 30MW di potenza IT" (5,200 m² of usable floor, up to 30 MW of IT power). It is a design maximum, not the installed power, and it limits the estimate. OSM polygon w1361440709, an unnamed building, lies inside OSM relation 18908415 "Eni Data Center": the maximum of the whole centre also holds for a part of it. The configuration has changed, though: in January 2024 Eni announced an upgrade with HPC6, in a dedicated area of the centre with new liquid cooling and a maximum draw of 10.17 MVA. The press release gives no new maximum for the centre, and no source read reports one above 30 MW. This is an absence of contrary evidence, not a confirmation by the operator: anyone who finds it insufficient removes `verificato` from the row, and the building goes back to the calibrated estimate, about 52 MW.
 
-### Declared ceilings and unattributed power
+No installed power of the largest Italian sites is documented yet with perimeter and date; sources can be read with the help of a model (below), and each row goes in only after a person has checked it.
 
-Calibration has a known flaw: data centers missing from OSM push their power onto the mapped sites. Without limits a site can receive more than its operator declares it could ever host. Two corrections, in the same pure functions as the estimate (`allocate` in `pipeline/estimate.py`).
+### Documented maxima and unattributed power
 
-- **Declared ceiling.** A figure that is not eligible as installed power, but describes the maximum planned for the same perimeter (project target, full-build-out or authorised power, IT power, https source), limits the site's estimate from above. The central value drops to the ceiling and the range shrinks in the same proportion. The date does not matter: a maximum planned for the whole site stays a maximum even before the works are finished.
-- **Unattributed power.** The part removed does not go to other sites, because no data say where it is: it stays in the summary as `unattributed_it_mw` and in the national total, with the general load and PUE assumptions. The country total does not change; only what is assigned to individual sites changes. The sums by region, operator and type in the analysis cover the mapped sites (`mapped`); the `total` field also includes the unattributed share.
+Calibration has a known flaw: data centers missing from OSM push their power onto the mapped sites. A site can receive more than it could host. The corrections are in the same pure functions as the estimate (`allocate` in `pipeline/estimate.py`).
 
-The site card shows where the number comes from: the estimate from geometry alone, the national calibration factor and, if any, the ceiling applied with its source.
+- **Documented maximum.** A figure limits the estimate only if the source gives it as a maximum of IT power ("up to"), it is a full-build-out or permitted power, it covers the site or a perimeter that contains it, and a person has verified that it holds for the configuration at the scenario date. Targets, announced minimums, figures without this check and maxima that conflict with each other limit nothing: the card shows the source and the reason.
+- **Effect on the range.** The maximum holds for all three values: low, central and high stop there. The range is a sensitivity to assumptions, not a statistical interval.
+- **Unattributed power.** The part removed from the central value does not go to other sites, because no data say where it is. It stays in the summary as `unattributed_it_mw`, split by reason in `unattributed_by_reason`, and in the national total, with the general load and PUE assumptions. It is not power we know to be missing: it is the part of the split that cannot be assigned. The sums by region, operator and type in the analysis cover the mapped sites (`mapped`); the `total` field includes it.
 
-Real example, Noviglio: geometry gives 34.7 MW (144,630 m² × 30% × 0.8 kW/m²), the national calibration ×3.35 brings it to 116.2 MW, the declared ceiling brings the estimate back to 48 MW: 68.2 MW taken from this site stay unattributed. The press release says "48MW+": the "+" means 48 MW is the minimum announced for the project, not a guaranteed maximum. It is the public figure with the clearest source, perimeter and type, and for this reason it is used as a ceiling; a more recent figure from the same operator would replace it.
+On the same input, the 71 OSM sites of 13 December 2026 with 609 MW nationally, the previous rule also used Noviglio's 48 MW as a limit. What changes:
+
+- Noviglio goes from 48 MW (range 18–90) to 116.2 MW (43.6–217.9): 34.7 MW from geometry (144,630 m² × 30% × 0.8 kW/m²) times the national factor ×3.35. Reliability stays low;
+- the Eni building stays at 30 MW, with the range going from 11.3–56.3 to 19.5–30 MW;
+- the unattributed share drops from 90.1 to 21.9 MW, and the total stays 609 MW;
+- Noviglio's MW now use Lombardy's intensity, and the estimated total goes from 1.36 to 1.35 Mt CO2/year (range from 0.73–2.18 to 0.72–2.17);
+- Lombardy's share of the mapped sites' power goes from 65% to 69%.
+
+**Sensitivity scenario.** What would change if Noviglio were worth exactly 48 MW? It is a dc-monitor assumption, not an operator maximum: it is in `SCENARIOS` in `pipeline/config.py`, with an identifier and a version, and the main estimate never reads it. The analysis repeats the calculation with the same data and assumptions and writes the comparison in `scenarios`: 68.2 MW would move to the unattributed share, which would rise to 90.1. The site card shows the scenario in a separate box.
 
 A second limit stays off: the maximum calibration factor per site (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). With k = 3.35, a limit of 1.5 would leave about half of the national power unattributed to mapped sites. There is no data yet to justify a value, because the factor k mixes two causes that today's data cannot separate: assumed densities that are too low and sites missing from OSM. The value must be chosen and documented before switching it on.
 
@@ -189,7 +199,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Personal mode: ISPRA 2024 factors per source (coal 862.4, gas 370.6, petroleum and syngas 497.2, biomass 188.8, waste 1592.5 g CO2/kWh; other sources zero), simple mean of the hours, exchanges between zones excluded.
 - Public snapshot: beyond a 10% change in the number of sites or 15% in total emissions, compared with the published data, a person has to read it.
 - NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, opacity from 40/255 up to full from 120 µmol/m², twelve months per run.
-- Declared value types that act as a ceiling on a site's estimate: project target, full build-out, authorised. Maximum calibration factor per site: none, until a value is chosen.
+- Declared value types that can limit a site's estimate, if the source gives them as a maximum and a person has verified that they apply: full build-out, permitted. Sensitivity scenario: Noviglio at 48 MW, outside the main estimate. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 2. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 - Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.
@@ -206,7 +216,7 @@ With 609 MW of IT capacity, the central assumptions and the 2025 intensity of th
     609 MW × 0.6 × 1.5 × 8760 h = 4.80 TWh/year
     4.80 TWh × 284.78 g/kWh    = 1.37 Mt CO2/year   (range 0.73 – 2.19)
 
-This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.36 Mt CO2/year (range 0.72 – 2.17), with the declared ceilings and the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
+This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.35 Mt CO2/year (range 0.72 – 2.17), with the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
 
 ## OpenStreetMap coverage
 
@@ -257,10 +267,10 @@ The thresholds are in `ANALYSIS` in `pipeline/config.py`:
 
 On the Overpass data of 13 December 2026, calibrated on 609 MW:
 
-- Lombardy holds 32 of the 71 sites and 70% of the estimated emissions, followed by Emilia-Romagna (10%) and Piedmont (6%); no site falls outside the regions;
-- the top ten sites make up 62% of the total;
-- the 31 sites without an operator in OSM carry 48% of the power: the aggregate by operator says little until that information is there;
-- with calibration, density, campus coverage and point power do not change the total but the breakdown: the share of the top ten ranges from 56% to 64% with density and from 52% to 65% with point power. Load factor and PUE move the total from 0.91 to 1.82 Mt and from 1.09 to 1.64 Mt;
+- Lombardy holds 32 of the 71 sites and 69% of the estimated emissions, followed by Emilia-Romagna (11%) and Piedmont (6%); no site falls outside the regions;
+- the top ten sites make up 61% of the total;
+- the 31 sites without an operator in OSM carry 46% of the power: the aggregate by operator says little until that information is there;
+- with calibration, density, campus coverage and point power do not change the total but the breakdown: the share of the top ten ranges from 56% to 63% with density and from 52% to 64% with point power. Load factor and PUE move the total from 0.90 to 1.81 Mt and from 1.08 to 1.63 Mt;
 - without calibration density is the assumption that weighs most: the total ranges from 0.17 to 0.74 Mt;
 - the checks flag a 14.5-hectare footprint, the already known Noviglio campus, and two groups of buildings 3-23 m from each other, to be verified in OSM.
 

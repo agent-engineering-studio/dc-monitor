@@ -43,9 +43,9 @@ def load(d):
 
 
 GOOD = {
-    "sintesi": "La stima centrale è 1,36 Mt CO₂ l'anno, con una forbice da 0,73 a 2,18 Mt CO₂.",
-    "ripartizione": "La Lombardia pesa per il 65% dei siti mappati, e i primi 10 siti per il 56%.",
-    "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,91 a 1,81 Mt CO₂.",
+    "sintesi": "La stima centrale è 1,35 Mt CO₂ l'anno, con una forbice da 0,72 a 2,17 Mt CO₂.",
+    "ripartizione": "La Lombardia pesa per il 69% dei siti mappati, e i primi 10 siti per il 61%.",
+    "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,90 a 1,81 Mt CO₂.",
     "limiti": "Solo 1 dei 2 siti noti risulta mappato: l'elenco di riferimento è parziale.",
 }
 
@@ -136,7 +136,7 @@ def test_a_comment_cannot_imitate_the_approval(data, text):
 
 def test_checks_read_the_normalised_form_and_keep_the_original_text(data):
     s, an = load(data)
-    text = "La stima è 1,36\u00a0Mt CO₂ (forbice da 0,73 a 2,18 Mt CO₂)."
+    text = "La stima è 1,35\u00a0Mt CO₂ (forbice da 0,72 a 2,17 Mt CO₂)."
     rep, rejected = report.apply_comments(report.build(s, an, "it"), {"sintesi": text}, "m", NOW)
     assert rejected == {} and comments_of(rep)["sintesi"]["text"] == " ".join(text.split())
     assert "CO₂" in comments_of(rep)["sintesi"]["text"]
@@ -202,8 +202,8 @@ def test_same_numbers_with_and_without_comments(data):
     assert all(c["by"] is None for c in comments_of(plain).values())
     # i numeri dei testi fissi vengono dal riepilogo
     sintesi = plain["sections"][0]["fixed"][0]
-    assert "1,36 Mt CO₂ (forbice 0,73–2,18 Mt)" in sintesi and "71 data center" in sintesi
-    assert "1.36 Mt CO₂ (range 0.73–2.18 Mt)" in report.build(s, an, "en")["sections"][0]["fixed"][0]
+    assert "1,35 Mt CO₂ (forbice 0,72–2,17 Mt)" in sintesi and "71 data center" in sintesi
+    assert "1.35 Mt CO₂ (range 0.72–2.17 Mt)" in report.build(s, an, "en")["sections"][0]["fixed"][0]
 
 
 def test_every_source_has_licence_and_read_date(data):
