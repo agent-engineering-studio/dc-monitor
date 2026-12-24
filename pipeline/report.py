@@ -123,7 +123,8 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
                       f"{num(s['unattributed_it_mw'], 1, lang)} MW, "
                       + ("compresa nel totale nazionale: è la parte tolta ai siti dai limiti applicati, e nessun dato dice dove sia."
                          if it else
-                         "included in the national total: it is the part that the applied limits remove from the sites, and no data say where it is."))
+                         "included in the national total: it is the part that the applied limits "
+                         "remove from the sites, and no data say where it is."))
     dp = s.get("declared_power") or {}
     numeri.append(f"- {'Potenze dichiarate usate' if it else 'Declared power figures used'}: {num(dp.get('sites_used', 0), 0, lang)}.")
     out["numeri"] = numeri
