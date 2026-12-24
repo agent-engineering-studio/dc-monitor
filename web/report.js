@@ -33,6 +33,7 @@ async function load() {
   } catch (e) {
     $("report-title").textContent = t("report.missing");
     $("report-status").textContent = "";
+    $("report-code").hidden = true;
     return;
   }
   document.title = rep.title;
@@ -40,6 +41,10 @@ async function load() {
   const status = $("report-status");
   status.textContent = rep.public ? t("report.approved", { who: rep.approval.who, date: rep.approval.date }) : t("report.draft");
   status.dataset.public = String(rep.public);
+  // il codice del testo caricato: chi approva la bozza lo indica con --read
+  const code = $("report-code");
+  code.hidden = rep.public;
+  code.textContent = rep.public ? "" : t("report.code", { code: rep.content_hash.slice(0, 12) });
   $("report-meta").textContent = t("report.meta", { date: rep.data_generated_at.slice(0, 10) });
   for (const s of rep.sections) {
     const sec = el("section", undefined, "report-section");

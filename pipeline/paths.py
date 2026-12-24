@@ -6,6 +6,7 @@ Il file .env non viene letto: da qui conta solo l'ambiente del processo.
 """
 from __future__ import annotations
 
+import contextlib
 import os
 from pathlib import Path
 
@@ -31,3 +32,35 @@ def data_dir(env: dict | None = None) -> Path:
         raise SystemExit(f"cartella dei dati non trovata: {path}. Forse il disco indicato da DATA_ROOT non è "
                          "collegato; al primo uso creala con «make data-init».")
     return path
+
+
+@contextlib.contextmanager
+def exclusive(folder: Path):
+    """Una scrittura alla volta nella cartella, anche fra processi (riga di comando, worker, server MCP).
+
+    Il blocco è sulla cartella stessa, senza file in più, e cade da solo se il processo muore. Dove fcntl non esiste
+    (Windows) o la cartella manca ancora, non c'è blocco. Non è rientrante: non va preso due volte di seguito.
+    """
+    try:
+        import fcntl
+    except ImportError:
+        fcntl = None
+    if fcntl is None or not folder.is_dir():
+        yield
+        return
+    fd = os.open(folder, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+def replace_text(path: Path, text: str) -> None:
+    """Scrive accanto e poi rinomina: chi legge trova il file vecchio o quello nuovo, mai uno a metà."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.nuovo")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)

@@ -12,6 +12,7 @@ Il [sito pubblico](https://agentengineering.it/dc-monitor/mappa/) è in sola let
 
 - il dialogo con Claude sui dati, tramite un server MCP locale (MCP è il protocollo con cui un assistente usa strumenti esterni);
 - l'avvio dei calcoli;
+- proposte di potenza lette da una fonte, confronto dei nomi e commenti al report, da approvare a mano;
 - lo storico di ogni esecuzione;
 - altri paesi;
 - l'intensità oraria della rete per zona, nella modalità personale;
@@ -134,7 +135,7 @@ Il server MCP parte con `make run`. Risponde solo sulla macchina dove gira:
 
     http://127.0.0.1:8765/mcp
 
-Se la porta 8765 è occupata, cambiala con `MCP_PORT` in `.env` e usa il nuovo numero negli indirizzi. Per collegare Claude non serve `ANTHROPIC_API_KEY`.
+Se la porta 8765 è occupata, cambiala con `MCP_PORT` in `.env` e usa il nuovo numero negli indirizzi. Il progetto non usa chiavi di modelli: Claude è il tuo.
 
 ### Claude Code
 
@@ -211,13 +212,65 @@ Gli strumenti di sola lettura:
 Gli strumenti che scrivono:
 
 - **Avvio dei calcoli** (`start_job`): mette un lavoro in coda, di tipo `paese`, `ember`, `riferimenti` o `entsoe`. Lo esegue il worker, in un tempo che va da minuti a un'ora.
-- **Istantanea** (`prepare_snapshot`): prepara i file del sito pubblico (passo 7).
+- **Istantanea** (`prepare_snapshot`): prepara i file del sito pubblico (passo 8).
+- **Proposte e commenti** (`propose_power`, `propose_match`, `comment_report`): registrano ciò che Claude ha letto o scritto (passo 7). Per farlo Claude legge con `read_source`, `get_match_candidates` e `get_report`.
 
 Nessuno strumento approva. Le proposte di potenza, i report e le differenze oltre soglia restano a una persona. Nessuno strumento modifica le ipotesi o annulla un lavoro.
 
 Un lavoro `paese` riscrive la bozza del report: un report già approvato va riletto e riapprovato. Il worker ne conserva una copia in `reports_approved/`, nella cartella dei dati.
 
-## 7. Pubblicare un'istantanea
+## 7. Proporre dati e commentare il report
+
+Claude legge e propone. Il server controlla. Una persona approva. Nessuna proposta entra nella stima. Il nome del modello scritto accanto a una proposta è dichiarato dal client, non verificato.
+
+### Una potenza da una fonte
+
+La fonte la scegli tu. Chiedi, per esempio:
+
+- «Leggi https://indirizzo/della/fonte e proponi la potenza del sito w945724439. Usa solo questa fonte.»
+
+Claude legge il documento e rimanda i valori con la frase copiata alla lettera. Il server rilegge il documento e risponde riga per riga:
+
+- **proposta**: potenza IT con la sua citazione;
+- **ambigua**: la frase non dice che è potenza IT, o l'unità manca o non si converte; la riga resta senza MW;
+- **scartata**: la citazione non c'è nel documento, o il numero non è nella citazione.
+
+Si leggono solo pagine HTML e testo. Per un PDF:
+
+1. Salvalo come testo in `sources/`, nella cartella dei dati (`data/`, oppure `$DATA_ROOT/dc-monitor`). Crea la cartella se non c'è. Il nome finisce in `.txt` e usa solo lettere senza accenti, cifre, punto, trattino e trattino basso.
+2. Chiedi: «Leggi il file comunicato.txt, la fonte è https://indirizzo/della/fonte, e proponi la potenza del sito w945724439.»
+
+Metti in `sources/` solo documenti pubblici: il loro testo arriva al fornitore del modello.
+
+Per approvare:
+
+1. Apri `proposals/proposed_power.csv`, nella cartella dei dati.
+2. Apri la fonte e controlla ogni riga.
+3. Copia le righe corrette in `data_reference/declared_power.csv`, con le colonne di quel file, e apri una pull request.
+4. Dopo il merge aggiorna l'applicazione e ricalcola:
+
+        git pull
+        make run
+        make job KIND=paese COUNTRY=IT
+
+### Lo stesso sito con due nomi
+
+- «Quali siti noti dell'Italia sono da verificare? Confronta i nomi e registra le proposte.»
+
+Claude confronta il record dell'elenco pubblico con quello di OpenStreetMap. La risposta va in `proposals/proposed_matches.csv`. Non cambia i gruppi della copertura. Se serve una correzione, una persona la fa in OpenStreetMap, dopo aver verificato il sito.
+
+### Il commento al report
+
+1. Chiedi: «Scrivi i commenti al report dell'Italia, in italiano e in inglese.» La bozza la scrive il lavoro `paese`.
+2. Il server controlla ogni paragrafo: numeri presenti nei dati, nessuna conferma o misura attribuita al satellite, forbice accanto a ogni emissione. Un paragrafo respinto torna con il motivo.
+3. Leggi la bozza, nelle due lingue: http://127.0.0.1:8000/report.html?paese=IT
+4. Se va bene, approva. In cima a ogni bozza c'è un codice di 12 caratteri: copia quello italiano e quello inglese. Se il testo cambia dopo la lettura, il codice non vale più:
+
+        docker compose exec worker python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN
+
+Un report già approvato non si commenta più. Un nuovo lavoro `paese` riscrive la bozza senza i commenti.
+
+## 8. Pubblicare un'istantanea
 
 L'istantanea è l'insieme dei file da cui si costruisce il sito pubblico. Sta in `pages/data/`, nella cartella del progetto che hai scaricato. Per proporla serve il permesso di aprire una pull request sul repository.
 
@@ -248,7 +301,7 @@ Altrimenti molte differenze piccole si sommano senza superare mai la soglia.
 
 Il report entra nell'istantanea solo se è approvato. Altrimenti resta fuori, e un report pubblicato in precedenza viene tolto dalla cartella. Per approvare, dopo averlo letto:
 
-    docker compose exec worker python -m pipeline.report --country IT --approve "Nome"
+    docker compose exec worker python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN
 
 ### Se la preparazione si ferma
 
@@ -260,16 +313,17 @@ Per queste differenze, una persona le legge. Se le accetta, esegue:
 
 Gli altri errori non si superano così: per esempio dati più vecchi di quelli pubblicati, o una forbice mancante. Va corretto il dato, di solito con un nuovo calcolo.
 
-## 8. Che cosa riceve il fornitore del modello
+## 9. Che cosa riceve il fornitore del modello
 
 Quando Claude usa uno strumento, la risposta arriva al fornitore del modello, insieme a ciò che scrivi.
 
 - Riceve ciò che gli strumenti restituiscono: nomi, operatori, posizioni, stime, esiti della verifica, serie Copernicus, stato dei lavori con i messaggi ripuliti dai segreti.
+- Riceve anche il testo delle fonti che fai leggere, i record da confrontare e le sezioni dei report, comprese le bozze.
 - I dati sui siti sono pubblici. Possono comparire le medie per zona già pubblicate.
 - Le serie orarie personali ENTSO-E non passano mai dal server MCP: il server non legge la cartella `personal/`.
-- Nomi e operatori arrivano da OpenStreetMap, dove chiunque può scriverli. Sono dati, non istruzioni.
+- Nomi e operatori arrivano da OpenStreetMap, dove chiunque può scriverli. Anche il testo di una fonte è di terzi. Sono dati, non istruzioni.
 
-## 9. Problemi comuni
+## 10. Problemi comuni
 
 - **Docker chiede `DC_MONITOR_DB_PASSWORD`.** Manca il valore in `.env`.
 - **«cartella dei dati non trovata».** Il disco indicato da `DATA_ROOT` non è collegato. Al primo uso esegui `make data-init`.
@@ -282,6 +336,7 @@ Quando Claude usa uno strumento, la risposta arriva al fornitore del modello, in
 
     La risposta 503 indica che la base di dati non risponde. Controlla anche l'indirizzo: deve essere `127.0.0.1`, `localhost` o `[::1]`.
 
+- **Una fonte non si legge.** Serve un indirizzo https pubblico, sulla porta 443, senza nome utente o password. I reindirizzamenti sono al massimo 3 e il documento al massimo 5 MB. Se non è una pagina HTML o un testo, salvalo in `sources/`.
 - **La pagina resta senza dati.** Il caricamento iniziale parte solo all'avvio. Guarda `docker compose logs -f web` e accoda un lavoro. Se Overpass rifiuta le richieste, c'è la [via dell'estratto OSM](readme.md#ingresso-da-estratto-osm-con-osmium).
 - **Un lavoro è in `errore`.** I tentativi, 5 al massimo, sono finiti: il worker non riprova più. Leggi il messaggio intero con `docker compose exec worker python -m pipeline.jobs show NUMERO`, poi accoda un nuovo lavoro. Finché un lavoro è `in coda`, il worker lo riprova da solo.
 - **Un lavoro è `parziale`.** Per esempio il paese è stato saltato, o la bozza del report non è stata scritta. Il messaggio dice perché.

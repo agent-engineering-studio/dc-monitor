@@ -1,3 +1,0 @@
-# Proposte di potenza lette da un modello (issue #20). NON usate dalla stima: una persona apre la
-# fonte e copia le righe corrette in declared_power.csv, in una pull request.
-osm_id,it_mw,power_kind,value_type,perimeter,pue,reference_date,published_date,source_url,source_title,quote,read_at,note,status,reason,model,prompt_version,proposed_at

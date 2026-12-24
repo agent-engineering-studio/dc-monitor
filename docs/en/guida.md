@@ -12,6 +12,7 @@ The [public site](https://agentengineering.it/dc-monitor/mappa/?lang=en) is read
 
 - talking to Claude about the data, through a local MCP server (MCP is the protocol an assistant uses to call external tools);
 - starting the calculations;
+- power proposals read from a source, name matching and report comments, approved by hand;
 - the history of every run;
 - other countries;
 - hourly grid intensity by zone, in personal mode;
@@ -136,7 +137,7 @@ The MCP server starts with `make run`. It answers only on the machine where it r
 
     http://127.0.0.1:8765/mcp
 
-If port 8765 is taken, change it with `MCP_PORT` in `.env` and use the new number in the addresses. Connecting Claude does not need `ANTHROPIC_API_KEY`.
+If port 8765 is taken, change it with `MCP_PORT` in `.env` and use the new number in the addresses. The project uses no model keys: Claude is your own.
 
 ### Claude Code
 
@@ -213,13 +214,65 @@ Read-only tools:
 Tools that write:
 
 - **Starting calculations** (`start_job`): queues a job of kind `paese`, `ember`, `riferimenti` or `entsoe`. The worker runs it, in a time that ranges from minutes to an hour.
-- **Snapshot** (`prepare_snapshot`): prepares the files of the public site (step 7).
+- **Snapshot** (`prepare_snapshot`): prepares the files of the public site (step 8).
+- **Proposals and comments** (`propose_power`, `propose_match`, `comment_report`): they record what Claude has read or written (step 7). To do that Claude reads with `read_source`, `get_match_candidates` and `get_report`.
 
 No tool approves anything. Power proposals, reports and differences above threshold stay with a person. No tool changes the assumptions or cancels a job.
 
 A `paese` job rewrites the report draft: an already approved report must be read and approved again. The worker keeps a copy in `reports_approved/`, in the data folder.
 
-## 7. Publish a snapshot
+## 7. Propose data and comment on the report
+
+Claude reads and proposes. The server checks. A person approves. No proposal enters the estimate. The model name written next to a proposal is declared by the client, not verified.
+
+### A power figure from a source
+
+You choose the source. Ask, for example:
+
+- "Read https://address/of/the/source and propose the power of site w945724439. Use only this source."
+
+Claude reads the document and sends back the values with the sentence copied verbatim. The server reads the document again and answers row by row:
+
+- **proposta** (proposed): IT power with its quote;
+- **ambigua** (ambiguous): the sentence does not say it is IT power, or the unit is missing or not converted; the row has no MW value;
+- **scartata** (discarded): the quote is not in the document, or the number is not in the quote.
+
+Only HTML pages and text are read. For a PDF:
+
+1. Save it as text in `sources/`, inside the data folder (`data/`, or `$DATA_ROOT/dc-monitor`). Create the folder if it is missing. The name ends in `.txt` and uses only unaccented letters, digits, dot, hyphen and underscore.
+2. Ask: "Read the file statement.txt, the source is https://address/of/the/source, and propose the power of site w945724439."
+
+Put only public documents in `sources/`: their text reaches the model provider.
+
+To approve:
+
+1. Open `proposals/proposed_power.csv`, inside the data folder.
+2. Open the source and check every row.
+3. Copy the correct rows into `data_reference/declared_power.csv`, with the columns of that file, and open a pull request.
+4. After the merge, update the application and recalculate:
+
+        git pull
+        make run
+        make job KIND=paese COUNTRY=IT
+
+### The same site under two names
+
+- "Which known sites in Italy need checking? Compare the names and record the proposals."
+
+Claude compares the record from the public list with the one from OpenStreetMap. The answer goes to `proposals/proposed_matches.csv`. It does not change the coverage groups. If a correction is needed, a person makes it in OpenStreetMap, after checking the site.
+
+### The report commentary
+
+1. Ask: "Write the comments for the report on Italy, in Italian and in English." The draft is written by the `paese` job.
+2. The server checks every paragraph: numbers present in the data, no confirmation or measurement attributed to the satellite, a range next to every emission figure. A rejected paragraph comes back with the reason.
+3. Read the draft, in both languages: http://127.0.0.1:8000/report.html?paese=IT
+4. If it is fine, approve it. At the top of each draft there is a 12-character code: copy the Italian one and the English one. If the text changes after you read it, the code is no longer valid:
+
+        docker compose exec worker python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN
+
+An approved report cannot be commented any more. A new `paese` job rewrites the draft without the comments.
+
+## 8. Publish a snapshot
 
 The snapshot is the set of files the public site is built from. It lives in `pages/data/`, inside the project folder you downloaded. To propose it you need permission to open a pull request on the repository.
 
@@ -250,7 +303,7 @@ Otherwise many small differences can add up without ever crossing the threshold.
 
 The report enters the snapshot only if it is approved. Otherwise it stays out, and a previously published report is removed from the folder. To approve it, after reading it:
 
-    docker compose exec worker python -m pipeline.report --country IT --approve "Name"
+    docker compose exec worker python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN
 
 ### If the preparation stops
 
@@ -262,16 +315,17 @@ A person reads these differences. If they accept them, they run:
 
 Other errors cannot be bypassed this way: for example data older than the published data, or a missing range. The data must be fixed, usually with a new calculation.
 
-## 8. What the model provider receives
+## 9. What the model provider receives
 
 When Claude uses a tool, the answer goes to the model provider, together with what you write.
 
 - It receives what the tools return: names, operators, positions, estimates, check results, Copernicus series, job states with messages cleared of secrets.
+- It also receives the text of the sources you have it read, the records to compare and the report sections, drafts included.
 - The data about the sites is public. The already published zone averages may appear.
 - The personal ENTSO-E hourly series never pass through the MCP server: the server does not read the `personal/` folder.
-- Names and operators come from OpenStreetMap, where anyone can write them. They are data, not instructions.
+- Names and operators come from OpenStreetMap, where anyone can write them. The text of a source is also written by third parties. They are data, not instructions.
 
-## 9. Common problems
+## 10. Common problems
 
 - **Docker asks for `DC_MONITOR_DB_PASSWORD`.** The value is missing in `.env`.
 - **"cartella dei dati non trovata" (data folder not found).** The disk named in `DATA_ROOT` is not connected. On first use run `make data-init`.
@@ -284,6 +338,7 @@ When Claude uses a tool, the answer goes to the model provider, together with wh
 
     A 503 answer means the database is not responding. Also check the address: it must be `127.0.0.1`, `localhost` or `[::1]`.
 
+- **A source cannot be read.** It needs a public https address, on port 443, with no user name or password. At most 3 redirects and a document of at most 5 MB. If it is not an HTML page or a text, save it in `sources/`.
 - **The page stays without data.** The initial load runs only at start. Look at `docker compose logs -f web` and queue a job. If Overpass rejects the requests, there is the [OSM extract route](readme.md#input-from-an-osm-extract-with-osmium).
 - **A job is in `errore`.** The attempts, at most 5, are used up: the worker will not try again. Read the full message with `docker compose exec worker python -m pipeline.jobs show NUMBER`, then queue a new job. While a job is `in coda` (queued), the worker retries it by itself.
 - **A job is `parziale`.** For example the country was skipped, or the report draft was not written. The message says why.

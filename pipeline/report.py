@@ -1,17 +1,22 @@
 """Report per paese (issue #23): numeri dal calcolo, commento assistito e controllato, bozza fino alla lettura.
 
     python -m pipeline.report --country IT                     # scrive data/report_IT.json, .md e .en.md
-    python -m pipeline.report --country IT --approve "Nome Cognome"   # una persona l'ha letto: diventa pubblicabile
+    python -m pipeline.report --country IT --approve "Nome Cognome" --read CODICE_IT CODICE_EN
+
+La seconda riga segna il report come letto e approvato da una persona, che così diventa pubblicabile. I codici sono
+scritti nelle due bozze e legano l'approvazione al testo letto: se il testo è cambiato, l'approvazione non passa.
 
 Struttura fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica
 satellitare, limiti, fonti. I numeri entrano solo dai testi fissi, costruiti da summary_XX.json e
-analysis_XX.json. Il modello linguistico riceve quei testi e scrive soltanto un paragrafo di commento per
-alcune sezioni. Ogni paragrafo generato passa tre controlli (funzioni pure):
+analysis_XX.json. La bozza esce con i soli testi fissi: questo modulo non chiama alcun modello. Il client MCP
+(pipeline/mcp_server.py, issue #91) può poi proporre un paragrafo di commento per alcune sezioni, e ogni
+paragrafo passa tre controlli (funzioni pure):
 - ogni numero del testo esiste nei dati forniti;
 - nessuna espressione attribuisce al satellite una conferma o una misura delle emissioni;
-- ogni valore di emissione ha accanto la sua forbice.
-Un paragrafo che non passa si scarta e al suo posto va il testo fisso. Senza chiave il report esce completo
-con i soli testi fissi, e i numeri sono gli stessi. I paragrafi del modello portano modello e data.
+- ogni valore di emissione ha accanto la sua forbice;
+e non può contenere markup, indirizzi, caratteri invisibili o parole che imitano l'approvazione.
+Un paragrafo che non passa si scarta e resta il testo di prima. I numeri sono gli stessi con e senza commento.
+I paragrafi di un modello portano il nome che il client ha dichiarato, non verificato, e la data.
 """
 from __future__ import annotations
 
@@ -20,10 +25,12 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, paths
+from . import paths
+from .ai import NUM_TOKEN, readings
 from .config import REPORT
 
 LANGS = ("it", "en")
@@ -52,8 +59,10 @@ T = {
     "it": {
         "title": "Data center e emissioni: {country}",
         "draft": "BOZZA: questo report non è ancora stato letto da una persona e non va citato.",
+        "code": "Codice del testo, da indicare per approvarlo: {code}.",
         "approved": "Letto e approvato da {who} il {date}.",
-        "ai_note": "Paragrafo di commento scritto da un modello ({model}, {date}) e controllato automaticamente; da rileggere.",
+        "ai_note": "Paragrafo di commento scritto da un modello ({model}, nome dichiarato dal client e non verificato, {date}) "
+                   "e controllato automaticamente; da rileggere.",
         "sections": {"sintesi": "Sintesi", "numeri": "Numeri principali", "ripartizione": "Ripartizione",
                      "sensibilita": "Sensibilità alle ipotesi", "verifica": "Verifica satellitare", "limiti": "Limiti",
                      "fonti": "Fonti"},
@@ -61,8 +70,10 @@ T = {
     "en": {
         "title": "Data centers and emissions: {country}",
         "draft": "DRAFT: this report has not yet been read by a person and must not be cited.",
+        "code": "Code of this text, to be given to approve it: {code}.",
         "approved": "Read and approved by {who} on {date}.",
-        "ai_note": "Commentary paragraph written by a model ({model}, {date}) and checked automatically; to be reread.",
+        "ai_note": "Commentary paragraph written by a model ({model}, name declared by the client and not verified, {date}) "
+                   "and checked automatically; to be reread.",
         "sections": {"sintesi": "Summary", "numeri": "Key figures", "ripartizione": "Breakdown",
                      "sensibilita": "Sensitivity to the assumptions", "verifica": "Satellite check", "limiti": "Limits",
                      "fonti": "Sources"},
@@ -198,18 +209,6 @@ FALLBACK = {
 
 # ---------- controlli sul testo generato (funzioni pure) ----------
 
-NUM_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
-
-
-def readings(tok: str) -> set[float]:
-    """Letture possibili di un numero scritto: virgola o punto come decimale o come separatore delle migliaia."""
-    out = {float(re.sub(r"[.,]", "", tok))}
-    parts = re.split(r"[.,]", tok)
-    if len(parts) == 2:
-        out.add(float(parts[0] + "." + parts[1]))
-    return out
-
-
 def allowed_numbers(texts: list[str]) -> set[float]:
     return {x for t in texts for tok in NUM_TOKEN.findall(t) for x in readings(tok)}
 
@@ -224,25 +223,55 @@ def check_claims(text: str) -> list[str]:
     errs = []
     for sentence in re.split(r"(?<=[.!?;])\s+", text):
         low = sentence.lower()
+        rest = low
+        for p in REPORT["claim_allowed"]:
+            rest = re.sub(p, " ", rest)
         if any(re.search(p, low) for p in REPORT["forbidden"]):
             errs.append(f"espressione vietata: {sentence[:80]!r}")
-        elif re.search(REPORT["satellite_words"], low) and re.search(REPORT["claim_words"], low):
+        elif re.search(REPORT["satellite_words"], low) and re.search(REPORT["claim_words"], rest):
             errs.append(f"il satellite conferma o misura: {sentence[:80]!r}")
     return errs
 
 
-EMISSION = re.compile(r"(\d+(?:[.,]\d+)*)\s*(mt|t)\s*(co₂|co2)", re.I)
-RANGE = re.compile(r"\d+(?:[.,]\d+)*\s*[–-]\s*\d+(?:[.,]\d+)*|\b(forbice|range|da \d|from \d)", re.I)
+_N = r"\d+(?:[.,'’ ]\d+)*"
+_TONNES = (r"(?:(?:milion[ei]|mila|miliard[oi]|million|thousand|billion) (?:di |of )?)?(?:metric )?"
+           r"(?:mt|kt|mton|tonnellat[ae]|tonnes?|tons?|t)")
+EMISSION = re.compile(rf"{_N} ?{_TONNES}(?: ?(?:di |of )?co[₂2]|(?!\w))", re.I)
+_UNIT = rf"(?: ?{_TONNES}(?!\w))?(?: ?(?:di |of )?co[₂2])?"
+# una forbice è fatta di due numeri: «0,73–2,18», «da 0,73 a 2,18», «from 0.73 to 2.18», «tra 0,73 e 2,18»
+RANGE = re.compile(rf"{_N}{_UNIT} ?[–—-] ?{_N}|\b(?:da|from) {_N}{_UNIT} (?:a|ad|fino a|to|up to) {_N}"
+                   rf"|\b(?:tra|fra|between) {_N}{_UNIT} (?:e|ed|and) {_N}", re.I)
 
 
 def check_ranges(text: str) -> list[str]:
-    """Ogni valore di emissione deve avere la forbice nella stessa frase."""
+    """Ogni valore di emissione deve avere la forbice, con i suoi due numeri, nella stessa frase."""
+    text = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "(data)", text)          # una data non è una forbice
     return [f"valore di emissione senza forbice: {s[:80]!r}" for s in re.split(r"(?<=[.!?;])\s+", text)
-            if EMISSION.search(s) and not RANGE.search(EMISSION.sub("", s, count=1))]
+            if EMISSION.search(s) and not RANGE.search(s)]
+
+
+def plain(text: str) -> str:
+    """Forma NFKC per i controlli, con il 2 di CO₂ e NO₂ rimesso in pedice perché non si legga come un numero."""
+    return re.sub(r"(?i)([cn]o)2(?![.,]?\d)", "\\1₂", unicodedata.normalize("NFKC", text))
+
+
+def check_form(text: str) -> list[str]:
+    """Niente caratteri invisibili o di controllo, markup, indirizzi o parole che imitano l'approvazione."""
+    norm = unicodedata.normalize("NFKC", text)
+    if any(unicodedata.category(c) in ("Cf", "Cc", "Co", "Cn", "Cs") for c in text + norm):
+        return ["caratteri invisibili o di controllo non ammessi"]
+    low, errs = norm.lower(), []
+    if any(mark in low for mark in REPORT["markup"]):
+        errs.append("segni di markup o indirizzi non ammessi")
+    if any(re.search(p, low) for p in REPORT["approval"]):
+        errs.append("espressione che imita l'approvazione di una persona")
+    return errs
 
 
 def check_paragraph(text: str, allowed: set[float]) -> list[str]:
-    return check_numbers(text, allowed) + check_claims(text) + check_ranges(text)
+    """I controlli leggono la forma normalizzata; nel report resta il testo originale."""
+    norm = plain(text)
+    return check_form(text) + check_numbers(norm, allowed) + check_claims(norm) + check_ranges(norm)
 
 
 # ---------- commento assistito ----------
@@ -259,35 +288,33 @@ def instructions(lang: str) -> str:
             "satellite o altro strumento le conferma o le misura. Non aggiungere fatti esterni al documento.")
 
 
-def comments(fixed: dict[str, list[str]], lang: str, budget: ai.Budget, call_fn=ai.call) -> dict[str, dict]:
-    """Paragrafo di commento per sezione: del modello se passa i controlli, altrimenti il testo fisso."""
-    out = {k: {"text": FALLBACK[lang][k], "by": None, "discarded": None} for k in COMMENTED}
-    if not ai.available() and call_fn is ai.call:
-        return out
-    document = "\n\n".join(f"## {k}\n" + "\n".join(v) for k, v in fixed.items())
-    allowed = allowed_numbers([document])
-    res = ai.ask(f"commento al report ({lang})", PROMPT_VERSION, instructions(lang), document, SCHEMA, "", "",
-                 budget, call_fn=call_fn)
-    if res["status"] != "ok":
-        for v in out.values():
-            v["discarded"] = "; ".join(res.get("errors") or [res.get("reason", "")])
-        return out
-    prov = res["provenance"]
-    for k in COMMENTED:
-        errs = check_paragraph(res["data"][k], allowed)
-        if errs:
-            out[k]["discarded"] = "; ".join(errs)
-        else:
-            out[k] = {"text": res["data"][k], "by": {"model": prov["model"], "date": prov["date"],
-                                                     "prompt_version": PROMPT_VERSION}, "discarded": None}
-    return out
+def apply_comments(rep: dict, texts: dict[str, str], model: str, now: datetime) -> tuple[dict, dict[str, str]]:
+    """Mette nella bozza i paragrafi che passano i controlli, sui numeri dei testi fissi del report stesso.
+
+    Restituisce il report nuovo, sempre in bozza e con l'impronta ricalcolata, e le sezioni rifiutate con il motivo:
+    in quelle resta il testo di prima.
+    """
+    allowed = allowed_numbers([plain("\n".join(x["fixed"])) for x in rep["sections"]])
+    by = {"model": model, "date": now.date().isoformat(), "prompt_version": PROMPT_VERSION, "declared_by_client": True}
+    sections, rejected = [], {}
+    for section in rep["sections"]:
+        if section["comment"] is not None and section["id"] in texts:
+            # una riga sola: nel markdown un testo su più righe potrebbe imitare titoli o l'approvazione
+            text = " ".join(texts[section["id"]].split())
+            errs = check_paragraph(text, allowed) if text else ["paragrafo vuoto"]
+            if errs:
+                rejected[section["id"]] = "; ".join(errs)
+            else:
+                section = {**section, "comment": {"text": text, "by": by, "discarded": None}}
+        sections.append(section)
+    return {**rep, "sections": sections, "content_hash": content_hash(sections), "status": "bozza", "approval": None}, rejected
 
 
 # ---------- report ----------
 
-def build(summary: dict, analysis: dict | None, lang: str, budget: ai.Budget, call_fn=ai.call) -> dict:
+def build(summary: dict, analysis: dict | None, lang: str) -> dict:
     fixed = fixed_sections(summary, analysis, lang)
-    com = comments(fixed, lang, budget, call_fn)
+    com = {k: {"text": FALLBACK[lang][k], "by": None, "discarded": None} for k in COMMENTED}
     order = ("sintesi", "numeri", "ripartizione", "sensibilita", "verifica", "limiti", "fonti")
     sections = [{"id": sid, "title": T[lang]["sections"][sid], "fixed": fixed[sid], "comment": com.get(sid)} for sid in order]
     return {"country": summary["country"], "lang": lang, "title": T[lang]["title"].format(country=summary["country"]),
@@ -300,13 +327,18 @@ def content_hash(sections: list[dict]) -> str:
     return hashlib.sha256(json.dumps(sections, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def read_code(sections: list[dict]) -> str:
+    """Il codice che una persona trova nella bozza e indica per approvarla: l'inizio dell'impronta del testo."""
+    return content_hash(sections)[:12]
+
+
 def to_markdown(rep: dict) -> str:
     lang = rep["lang"]
     lines = [f"# {rep['title']}", ""]
     if rep["status"] == "approvato":
         lines += [f"*{T[lang]['approved'].format(**rep['approval'])}*", ""]
     else:
-        lines += [f"**{T[lang]['draft']}**", ""]
+        lines += [f"**{T[lang]['draft']}**", "", T[lang]["code"].format(code=read_code(rep["sections"])), ""]
     for s in rep["sections"]:
         lines += [f"## {s['title']}", ""] + [ln for ln in s["fixed"]] + [""]
         c = s["comment"]
@@ -330,20 +362,54 @@ def is_public(rep: dict) -> bool:
     return rep.get("status") == "approvato" and a.get("content_hash") == rep.get("content_hash")
 
 
-def write(country: str, data_dir: Path, budget: ai.Budget | None = None, call_fn=ai.call) -> list[Path]:
+def file_name(country: str, lang: str, ext: str = "json") -> str:
+    return f"report_{country}{'' if lang == 'it' else '.en'}.{ext}"
+
+
+def save(rep: dict, data_dir: Path) -> list[Path]:
+    """Scrive json e md di un report, ognuno con sostituzione atomica."""
+    written = []
+    for ext, content in (("json", json.dumps(rep, ensure_ascii=False, indent=2)), ("md", to_markdown(rep))):
+        path = data_dir / file_name(rep["country"], rep["lang"], ext)
+        paths.replace_text(path, content)
+        written.append(path)
+    return written
+
+
+def write(country: str, data_dir: Path) -> list[Path]:
+    with paths.exclusive(data_dir):
+        return write_unlocked(country, data_dir)
+
+
+def write_unlocked(country: str, data_dir: Path) -> list[Path]:
+    """Come write, per chi tiene già il blocco della cartella (che non è rientrante)."""
     summary = json.loads((data_dir / f"summary_{country}.json").read_text(encoding="utf-8"))
     an_file = data_dir / f"analysis_{country}.json"
     analysis = json.loads(an_file.read_text(encoding="utf-8")) if an_file.is_file() else None
-    budget = budget or ai.Budget()
-    paths = []
-    for lang in LANGS:
-        rep = build(summary, analysis, lang, budget, call_fn)
-        suffix = "" if lang == "it" else ".en"
-        for name, content in ((f"report_{country}{suffix}.json", json.dumps(rep, ensure_ascii=False, indent=2)),
-                              (f"report_{country}{suffix}.md", to_markdown(rep))):
-            (data_dir / name).write_text(content, encoding="utf-8")
-            paths.append(data_dir / name)
-    return paths
+    return [p for lang in LANGS for p in save(build(summary, analysis, lang), data_dir)]
+
+
+def approve_read(country: str, data_dir: Path, who: str, codes: list[str]) -> None:
+    """Approva le due lingue solo se i codici indicati corrispondono al testo che c'è ora. Le controlla entrambe
+    prima di scrivere; l'impronta si ricalcola dalle sezioni, quella salvata nel file non basta."""
+    refused = SystemExit(
+        f"Report {country} non approvato, nessun file modificato: con --approve serve --read CODICE_IT CODICE_EN, e i "
+        "due codici devono corrispondere al testo attuale delle bozze. Rileggile (pagina del report o file .md, in "
+        "italiano e in inglese) e prendi il codice scritto lì.")
+    if len(codes) != len(LANGS):
+        raise refused
+    with paths.exclusive(data_dir):
+        approved = []
+        for lang, code in zip(LANGS, codes, strict=True):
+            f = data_dir / file_name(country, lang)
+            if not f.is_file():
+                raise SystemExit(f"Report {country} non approvato, nessun file modificato: manca la bozza {f.name}.")
+            rep = json.loads(f.read_text(encoding="utf-8"))
+            if code.strip().lower() != read_code(rep["sections"]):
+                raise refused
+            approved.append(approve({**rep, "content_hash": content_hash(rep["sections"])}, who))
+        for rep in approved:
+            save(rep, data_dir)
 
 
 def main(argv=None) -> int:
@@ -351,24 +417,20 @@ def main(argv=None) -> int:
     ap.add_argument("--country", required=True)
     ap.add_argument("--data", type=Path)
     ap.add_argument("--approve", metavar="NOME", help="segna come letto e approvato il report già scritto")
+    ap.add_argument("--read", nargs="*", default=[], metavar="CODICE",
+                    help="con --approve: i codici scritti nella bozza italiana e in quella inglese, in quest'ordine")
     args = ap.parse_args(argv)
     country = args.country.upper()
     if not re.match(r"^[A-Z]{2}$", country):
         raise SystemExit("--country richiede un codice ISO a due lettere")
     data = args.data or paths.data_dir()
     if args.approve:
-        for suffix in ("", ".en"):
-            f = data / f"report_{country}{suffix}.json"
-            rep = approve(json.loads(f.read_text(encoding="utf-8")), args.approve)
-            f.write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
-            f.with_suffix(".md").write_text(to_markdown(rep), encoding="utf-8")
+        approve_read(country, data, args.approve, args.read)
         print(f"Report {country} approvato da {args.approve}.")
         return 0
-    if not ai.available():
-        print("ANTHROPIC_API_KEY non impostata: il report esce con i soli testi fissi.")
     for p in write(country, data):
         print(p)
-    print("Il report è una bozza: va letto da una persona e approvato con --approve.")
+    print("Il report è una bozza: va letto da una persona, in italiano e in inglese, e approvato con --approve e --read.")
     return 0
 
 

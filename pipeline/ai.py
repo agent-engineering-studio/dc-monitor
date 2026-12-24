@@ -1,82 +1,24 @@
-"""Base comune per l'uso di un modello linguistico nella pipeline (issue #19).
+"""Controlli comuni sui passi assistiti da un modello (issues #19 e #91).
 
-La regola: il modello propone, una persona approva. Un modello può produrre un numero plausibile e
-sbagliato, quindi qui nulla decide. Ogni risposta:
+La regola: il modello propone, una persona approva. Il progetto non chiama alcun modello: il modello è quello del
+client MCP, che riceve da uno strumento il documento e le istruzioni e rimanda la proposta con un altro. Un modello
+può produrre un numero plausibile e sbagliato, quindi qui nulla decide. Ogni proposta:
 - deve rispettare uno schema, altrimenti si scarta;
-- deve citare alla lettera il documento letto: una citazione che non compare nel testo fa scartare
-  la risposta;
-- porta la sua provenienza (modello, versione del prompt, data, fonte, citazione).
-Nessun valore prodotto qui entra nella stima di pipeline/estimate.py: i passi assistiti scrivono
-proposte, che una persona controlla prima che diventino dati.
+- deve citare alla lettera il documento che possiede il server: una citazione che non vi compare fa scartare
+  la proposta;
+- porta la sua provenienza (modello dichiarato dal client, versione del prompt, data, fonte, citazione).
+Nessun valore proposto entra nella stima di pipeline/estimate.py: diventano dati solo quando una persona li copia.
 
-Al fornitore si inviano solo dati pubblici: tag OpenStreetMap e documenti pubblici. Senza
-ANTHROPIC_API_KEY nell'ambiente i passi assistiti si saltano e la pipeline produce gli stessi file.
-
-Una sola funzione usa la rete: `call`. Costruzione della richiesta, validazione e provenienza sono
-funzioni pure, provate senza rete.
+Solo funzioni pure, senza rete.
 """
 from __future__ import annotations
 
-import json
-import os
 import re
 import unicodedata
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from .config import AI
-
-SYSTEM = (
-    "Leggi solo il documento fornito e rispondi nel formato JSON richiesto. "
-    "Ogni valore che riporti deve essere accompagnato da una citazione copiata alla lettera dal documento. "
-    "Se il documento non contiene l'informazione, usa null: non stimare, non dedurre da conoscenze esterne "
-    "e non completare con valori plausibili."
-)
-
-
-# ---------- disponibilità e tetto ----------
-
-def available(env: dict | None = None) -> bool:
-    """I passi assistiti partono solo con una chiave esplicita nell'ambiente."""
-    return bool((env if env is not None else os.environ).get("ANTHROPIC_API_KEY", "").strip())
-
-
-@dataclass
-class Budget:
-    """Tetto di richieste per esecuzione e conteggio di richieste e token, scritti nel riepilogo."""
-
-    max_requests: int = AI["max_requests"]
-    requests: int = 0
-    input_tokens: int = 0
-    output_tokens: int = 0
-    discarded: int = 0
-    skipped: int = 0
-    notes: list[str] = field(default_factory=list)
-
-    def exhausted(self) -> bool:
-        return self.requests >= self.max_requests
-
-    def to_dict(self, enabled: bool) -> dict:
-        return {"enabled": enabled, "provider": AI["provider"], "model": AI["model"] if enabled else None,
-                "max_requests": self.max_requests, "requests": self.requests, "input_tokens": self.input_tokens,
-                "output_tokens": self.output_tokens, "discarded": self.discarded, "skipped": self.skipped,
-                "notes": self.notes}
-
-
-# ---------- costruzione della richiesta ----------
-
-def build_request(task: str, prompt_version: str, instructions: str, document: str, schema: dict) -> dict:
-    """Parametri della richiesta. Il documento va in fondo, le istruzioni fisse prima: prefisso stabile."""
-    return {
-        "model": AI["model"],
-        "max_tokens": AI["max_tokens"],
-        "system": SYSTEM,
-        "messages": [{"role": "user", "content": [
-            {"type": "text", "text": f"Compito: {task} (prompt {prompt_version}).\n{instructions}"},
-            {"type": "text", "text": f"<documento>\n{document}\n</documento>"},
-        ]}],
-        "output_config": {"effort": AI["effort"], "format": {"type": "json_schema", "schema": schema}},
-    }
+# Il nome del modello lo scrive il client: nessuno può verificarlo.
+DECLARED_BY = "dichiarato dal client MCP, non verificato"
 
 
 # ---------- validazione ----------
@@ -140,77 +82,69 @@ def quotes(value) -> list[str]:
     return []
 
 
+# un numero scritto: cifre a gruppi di tre separate da spazio o apostrofo (con un eventuale decimale), oppure
+# cifre separate da punti e virgole
+NUM_TOKEN = re.compile(r"(?<![\d.,])\d{1,3}(?:[ \u00a0\u2009\u202f'\u2019]\d{3}(?!\d))+(?:[.,]\d+)?|\d+(?:[.,]\d+)*")
+
+
+def readings(tok: str) -> set[float]:
+    """Letture possibili di un numero scritto. Punto o virgola valgono come decimale; come separatore delle migliaia
+    solo davanti a gruppi di tre cifre: «48,5» non è 485 e «1,36» non è 136."""
+    plain = re.sub(r"[ \u00a0\u2009\u202f'\u2019]", "", tok)
+    if plain != tok:                                     # migliaia già separate: ciò che resta è il decimale
+        return {float(plain.replace(",", "."))}
+    parts, seps = re.split(r"[.,]", tok), re.findall(r"[.,]", tok)
+    if not seps:
+        return {float(tok)}
+
+    def thousands(groups: list[str]) -> bool:
+        return bool(re.fullmatch(r"[1-9]\d{0,2}", groups[0])) and all(len(g) == 3 for g in groups[1:])
+
+    out = {float(".".join(parts))} if len(seps) == 1 else set()
+    if len(set(seps)) == 1:
+        if thousands(parts):
+            out.add(float("".join(parts)))               # 1.200 → 1200
+    elif seps[-1] not in seps[:-1] and len(set(seps[:-1])) == 1 and thousands(parts[:-1]):
+        out.add(float("".join(parts[:-1]) + "." + parts[-1]))        # 1,200.5 e 1.200,5
+    return out
+
+
+def _whole(quote: str, document: str) -> bool:
+    """La citazione compare senza tagliare a metà una parola o un numero: «20 MW» non è in «120 MW» né in «1,20 MW»."""
+    pattern = re.escape(quote)
+    if quote[0].isalnum():
+        before = r"(?<!\w)"
+        if quote[0].isdigit():
+            before += r"(?<!\d[.,])"
+            if re.match(r"\d{3}(?!\d)", quote):          # «200» in «1 200»: è un gruppo delle migliaia
+                before += "".join(rf"(?<!(?<![\d.,]){d}[ '])" for d in (r"\d", r"\d\d", r"\d\d\d"))
+        pattern = before + pattern
+    elif quote[0] in ".,'" and quote[1:2].isdigit():      # «,5 MW» in «48,5 MW»
+        pattern = r"(?<!\d)" + pattern
+    if quote[-1].isalnum():
+        pattern += r"(?!\w)"
+        if quote[-1].isdigit():
+            pattern += r"(?![.,]\d)"
+            if re.search(r"(?<!\d)\d{1,3}$", quote):
+                pattern += r"(?![ ']\d{3}(?!\d))"
+    elif quote[-1] in ".,'" and quote[-2:-1].isdigit():    # «48,» in «48,5»
+        pattern += r"(?!\d)"
+    return re.search(pattern, document) is not None
+
+
 def check_quotes(value, document: str) -> list[str]:
     """Ogni citazione deve comparire alla lettera nel documento (spazi e virgolette tipografiche a parte)."""
     doc = _norm(document)
-    return [f"citazione assente dal documento: {q[:60]!r}" for q in quotes(value) if q.strip() and _norm(q) not in doc]
+    return [f"citazione assente dal documento: {q[:60]!r}" for q in quotes(value) if _norm(q) and not _whole(_norm(q), doc)]
 
 
-def parse(text: str, schema: dict, document: str) -> tuple[dict | None, list[str]]:
-    """Testo della risposta → dati, oppure None con gli errori. Una risposta fuori schema si scarta."""
-    try:
-        data = json.loads(text)
-    except (TypeError, ValueError) as e:
-        return None, [f"JSON non valido: {e}"]
-    errs = validate(data, schema) + check_quotes(data, document)
-    return (None, errs) if errs else (data, [])
+def check(data, schema: dict, document: str) -> list[str]:
+    """Schema e citazioni su dati già letti: vuoto se la proposta si può esaminare."""
+    return validate(data, schema) + check_quotes(data, document)
 
 
-def provenance(task: str, prompt_version: str, source_url: str, read_at: str, served_model: str | None,
+def provenance(task: str, prompt_version: str, source_url: str, read_at: str, model: str,
                quote_list: list[str], now: datetime | None = None) -> dict:
-    return {"task": task, "provider": AI["provider"], "model": served_model, "prompt_version": prompt_version,
+    return {"task": task, "model": model, "model_declared_by": DECLARED_BY, "prompt_version": prompt_version,
             "date": (now or datetime.now(UTC)).date().isoformat(), "source_url": source_url, "source_read_at": read_at,
             "quotes": quote_list, "status": "proposta da approvare"}
-
-
-# ---------- rete ----------
-
-@dataclass
-class Reply:
-    text: str | None
-    model: str | None
-    input_tokens: int
-    output_tokens: int
-    stop_reason: str
-
-
-def call(request: dict, client=None) -> Reply:
-    """L'unica chiamata di rete: invia la richiesta e restituisce testo e consumo.
-
-    Con fallbacks="default" un rifiuto del modello principale viene ripreso dal servizio su un modello
-    di riserva nella stessa chiamata; il modello che ha risposto davvero finisce nella provenienza.
-    """
-    if client is None:
-        import anthropic  # importato qui: senza chiave la pipeline non ne ha bisogno
-        client = anthropic.Anthropic()
-    r = client.beta.messages.create(**request, betas=[AI["fallback_beta"]], fallbacks="default")
-    text = next((b.text for b in r.content if b.type == "text"), None)
-    usage = r.usage
-    ok = r.stop_reason == "end_turn"
-    return Reply(text if ok else None, r.model, usage.input_tokens or 0, usage.output_tokens or 0, r.stop_reason)
-
-
-def ask(task: str, prompt_version: str, instructions: str, document: str, schema: dict, source_url: str,
-        read_at: str, budget: Budget, call_fn=call) -> dict:
-    """Un passo assistito: richiesta, risposta, validazione, provenienza. Mai un'eccezione verso la pipeline."""
-    if budget.exhausted():
-        budget.skipped += 1
-        return {"status": "skipped", "reason": "tetto di richieste raggiunto"}
-    req = build_request(task, prompt_version, instructions, document, schema)
-    budget.requests += 1
-    try:
-        reply = call_fn(req)
-    except Exception as e:  # rete, chiave, limiti: il passo si salta, la stima no
-        budget.discarded += 1
-        return {"status": "discarded", "errors": [f"richiesta fallita: {type(e).__name__}"]}
-    budget.input_tokens += reply.input_tokens
-    budget.output_tokens += reply.output_tokens
-    if reply.text is None:
-        budget.discarded += 1
-        return {"status": "discarded", "errors": [f"risposta interrotta: {reply.stop_reason}"]}
-    data, errs = parse(reply.text, schema, document)
-    if errs:
-        budget.discarded += 1
-        return {"status": "discarded", "errors": errs}
-    return {"status": "ok", "data": data,
-            "provenance": provenance(task, prompt_version, source_url, read_at, reply.model, quotes(data))}

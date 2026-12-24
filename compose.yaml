@@ -19,7 +19,6 @@ x-app: &app
     DC_MONITOR_BASEMAP: ${DC_MONITOR_BASEMAP:-auto}
     CDSE_CLIENT_ID: ${CDSE_CLIENT_ID:-}
     CDSE_CLIENT_SECRET: ${CDSE_CLIENT_SECRET:-}
-    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     DC_MONITOR_VERIFICATION_URL: ${DC_MONITOR_VERIFICATION_URL:-}
     DC_MONITOR_PERSONAL_DATA: ${DC_MONITOR_PERSONAL_DATA:-}
     ENTSOE_API_TOKEN: ${ENTSOE_API_TOKEN:-}
@@ -123,8 +122,7 @@ services:
     volumes:
       - type: bind
         source: ${DATA_ROOT:-./data}${DATA_ROOT:+/dc-monitor}
-        target: /app/data
-        read_only: true
+        target: /app/data                # in scrittura solo per proposals/*.csv e la bozza del report_XX
         bind:
           create_host_path: false
       - ./pages/data:/app/pages/data     # l'istantanea preparata, che una persona rilegge

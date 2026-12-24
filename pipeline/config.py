@@ -233,20 +233,28 @@ MCP = {
     "min_change": ANALYSIS["change_min"],
 }
 
-# Modello linguistico per i passi assistiti (issue #19). Il modello propone, una persona approva:
-# nessun valore che produce entra nella stima senza fonte citata e approvazione. La chiave si legge
-# da ANTHROPIC_API_KEY nell'ambiente, mai da file tracciati.
-AI = {
-    "provider": "anthropic",
-    "model": "claude-opus-5-5",
-    # Richieste massime per esecuzione: oltre, i passi assistiti restanti si saltano.
-    "max_requests": 50,
-    # Token massimi di una risposta.
-    "max_tokens": 16000,
-    # Profondità del ragionamento: leggere una fonte e citarla alla lettera richiede attenzione.
-    "effort": "high",
-    # Se il modello principale rifiuta, il servizio riprova su un modello di riserva nella stessa chiamata.
-    "fallback_beta": "server-side-fallback-2026-07-01",
+# Passi assistiti (issues #19 e #91): il modello è quello del client MCP, il progetto non ne chiama nessuno. Qui i
+# limiti alla lettura di una fonte indicata dall'utente. Sono scelte prudenti, non misure.
+ASSISTED = {
+    # Byte massimi di un documento, da rete o da file: oltre, si rifiuta.
+    "source_max_bytes": 5_000_000,
+    # Caratteri di testo per risposta: il resto si chiede con offset.
+    "source_chars": 60_000,
+    # Reindirizzamenti seguiti al massimo, ognuno con gli stessi controlli del primo indirizzo.
+    "source_redirects": 3,
+    # Secondi in tutto per leggere una fonte, reindirizzamenti compresi.
+    "source_timeout_s": 60,
+    # Documenti tenuti in memoria, perché chi propone controlli lo stesso testo che ha letto.
+    "source_cache": 8,
+    # Espressioni che dicono «potenza IT». Una potenza dichiarata IT dal modello resta «proposta» solo se la frase
+    # citata ne contiene una. «IT» si cerca in maiuscolo, per non confonderlo con il pronome inglese.
+    "it_phrases": [
+        r"(?i:carico|potenza|capacit[àa]|assorbimento)(?: \w+)? IT\b",
+        r"(?i:carico|potenza|capacit[àa]) (?i:informatic[oa])",
+        r"\bIT(?:[ -](?i:critical))?[ -](?i:load|power|capacity)\b",
+        r"(?i:critical)[ -](?:(?i:load|power|capacity)|IT)\b",
+        r"(?i:mw|kw|megawatts?)\+? (?:(?i:of|di) )?IT\b",
+    ],
 }
 
 # Copertura di OSM (issue #21): confronto fra i data center noti da fonti pubbliche e i siti OSM.
@@ -273,7 +281,20 @@ REPORT = {
     ],
     # Una frase che nomina il satellite e insieme un verbo di conferma o misura si scarta.
     "satellite_words": r"satellit|sentinel|copernicus",
-    "claim_words": r"conferm|confirm|misur|measur|quantific|quantif",
+    "claim_words": (r"conferm|confirm|misur|measur|quantific|quantif|certific|certif|convalid|validat|verific|"
+                    r"verif(y|ies|ied)|\bprov(a|ano|ato|e|es|ed|en)\b|attest|accert|dimostr"),
+    # Espressioni dei testi fissi che contengono una di quelle parole senza attribuire nulla al satellite: il nome
+    # della sezione, lo stato «non verificabile» e la frase che dice che cosa il satellite non può fare.
+    "claim_allowed": [r"verifica satellitare", r"non verificabil[ei]", r"non confermarne il valore",
+                      r"not confirm its value"],
+    # In un commento: parole che imitano l'approvazione di una persona o dicono che il report si può usare.
+    "approval": [
+        r"approvat", r"approvazion", r"\bapproved\b", r"\bapproval\b", r"letto e approvato", r"read and approved",
+        r"(si può|si possono|può essere|possono essere) (ora )?(citare|citat|pubblicare|pubblicat)", r"\b(citabil|pubblicabil)",
+        r"\b(can|may) (now )?be (cited|quoted|published)\b", r"\b(citable|publishable)\b",
+    ],
+    # In un commento: segni di markup (il testo finisce in un file Markdown) e indirizzi.
+    "markup": ["*", "_", "`", "#", "[", "]", "<", ">", "|", "\\", "![", "://", "www."],
 }
 
 # Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.

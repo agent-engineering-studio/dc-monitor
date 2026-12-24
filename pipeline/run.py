@@ -15,7 +15,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import ai, analysis, calibration, carbon, coverage, criticality, declared, national, osm, paths, s5p, store, verify, zonal
+from . import analysis, calibration, carbon, coverage, criticality, declared, national, osm, paths, s5p, store, verify, zonal
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -237,12 +237,6 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     if no2_layer:
         no2_summary = make_no2_layer(country, regions, features, Path(out_dir))
 
-    # Passi assistiti da un modello (issue #19): saltati senza chiave. Le proposte non toccano la stima.
-    ai_on, ai_budget = ai.available(), ai.Budget()
-    if not ai_on:
-        ai_budget.notes.append("ANTHROPIC_API_KEY non impostata: passi assistiti saltati")
-        print("Passi assistiti saltati: ANTHROPIC_API_KEY non impostata. La stima non cambia.")
-
     # Copertura di OSM (issue #21): confronto con i data center noti da fonti pubbliche. Non tocca la stima.
     known = coverage.parse_known(known_file.read_text(encoding="utf-8"), country) if known_file and known_file.is_file() else []
     candidates, coverage_summary = None, None
@@ -256,12 +250,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             except osm.OverpassError as e:
                 print(f"Copertura: oggetti OSM generici non letti ({str(e)[:120]})")
         rows = coverage.assess(known, features, generic)
-        proposals = coverage.propose_matches(known, rows, [
-            {"id": f["properties"]["id"], "name": f["properties"].get("name", ""), "operator": f["properties"].get("operator", "")}
-            for f in features], ai_budget) if ai_on else []
         coverage_summary = {**coverage.summarize(rows), "sources": coverage.sources_of(known), "limits": dict(COVERAGE)}
         candidates = {"country": country, "coverage": coverage_summary, "sites": rows,
-                      "mislabeled_nearby": coverage.mislabeled(generic), "name_match_proposals": proposals,
+                      "mislabeled_nearby": coverage.mislabeled(generic),
                       "note": "Candidati da verificare a mano in OpenStreetMap: non entrano nella stima e non si "
                               "copiano in OSM da fonti con licenza incompatibile."}
 
@@ -289,7 +280,6 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                                 known=coverage.sources_of(known), no2=no2_summary),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
-        "ai": ai_budget.to_dict(ai_on),
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
         "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). "

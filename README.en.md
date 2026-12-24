@@ -83,15 +83,12 @@ A second limit stays off: the maximum calibration factor per site (`CALIBRATION[
 
 ### Proposals read by a model
 
-Finding and reading sources is the slow part of the declared power table. A model can read a document and propose the row (issue #20), under the rules of "Where AI comes in, and where it does not":
+Finding and reading sources is the slow part of the declared power table. An assistant such as Claude can read a document and propose the row (issues #20 and #91). It does so in a conversation, through the MCP server, under the rules of "Where AI comes in, and where it does not". Example requests are in the [guide](https://agentengineering.it/dc-monitor/en/guida/).
 
-    python -m pipeline.propose_power --site way/945724439 --source https://address/of/the/source
-    python -m pipeline.propose_power --site way/945724439 --source document.txt --source-url https://address/of/the/source
-
-- A person chooses the source: the command reads a single document, with a single request, HTML pages or text. A PDF must first be saved as text. Documents are downloaded within the terms of the site that publishes them.
-- For each power the model reports number and unit, whether it is IT, electrical, total campus power or not stated, the type of value, the perimeter, the date and any PUE, with the sentence copied verbatim.
-- A pure function discards the proposal if the quote does not appear in the document or the number does not appear in the quote. If the power is not stated as IT, or is in MVA, the proposal is "ambigua" (ambiguous): it is written without an MW value and not converted. A date written only as a year stays empty.
-- Proposals go to `data_reference/proposed_power.csv` with URL, read date, quote, model and prompt version. The estimate does not read that file: a person opens the source and copies the correct rows into `declared_power.csv`, in a pull request, where the eligibility rules apply as for any other figure.
+- A person always chooses the source: an https address, or a text file placed in `sources/`, inside the data folder, with the https address of the public source. A PDF must first be saved as text. Documents are read within the terms of the site that publishes them.
+- `read_source` reads the document and passes it to the model with the instructions. `propose_power` receives the values: number and unit, whether it is IT, electrical, total campus power or not stated, the type of value, the perimeter, the date and any PUE, with the sentence copied verbatim.
+- The server redoes the checks on the document it holds itself, not on a text passed by the model. It discards the proposal if the quote does not appear in the document or the number does not appear in the quote. If the quoted sentence does not say it is IT power, does not give the unit next to the number, or the power is in MVA, the proposal is "ambigua" (ambiguous): it is written without an MW value and not converted. If the text comes from a file, the row says so: the source address is the one declared by whoever asked. A date written only as a year stays empty.
+- Proposals go to `proposals/proposed_power.csv`, inside the data folder, with URL, read date, quote, model and prompt version. Identical rows are not repeated. The estimate does not read that file: a person opens the source and copies the correct rows into `data_reference/declared_power.csv`, with a pull request, where the eligibility rules apply as for any other figure.
 
 ## On-site generation mapped in OSM
 
@@ -199,6 +196,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Critical issues (issue #82): air already loaded above 100 µmol/m² of tropospheric NO2, 12-month mean with at least 6 valid months, 0.1° cell containing the site; blind spot: every point, and unverifiable footprints from 5 MW of estimated power.
 - Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
 - MCP server (`MCP`, issue #90): a list of sites has 50 rows unless more are asked for, at most 200; at most 50 jobs, 60 runs in the history and 15 operators in the summary; the comparison between two runs reports changed sites with the same threshold as the analysis (25%).
+- Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ## First result: the Italian total
@@ -226,9 +224,9 @@ The comparison is deterministic and splits the known sites into three groups:
 - generico (generic): no OSM data center, but a building or area without data center tags within 80 m. These objects are read from Overpass with a query around the known sites, only when the pipeline reads OSM live; without network a saved response is passed with `--coverage-generic-json`;
 - assente (missing): nothing else. If there is an OSM data center within 600 m with a different name, the site is marked "to check".
 
-The thresholds are in `COVERAGE` in `pipeline/config.py`. The model comes in only for sites "to check": it says whether two different names refer to the same site, quoting the records. The response is a proposal with provenance and does not change the groups. Reading the address from an operator's page, foreseen by the issue, is not done: it would require downloading operators' pages, and finding sources stays manual.
+The thresholds are in `COVERAGE` in `pipeline/config.py`. The pipeline calls no model. For the sites "to check" you can ask Claude, through the MCP server, whether two different names refer to the same site: `get_match_candidates` passes it the two records and `propose_match` records the answer, with the quote, in `proposals/proposed_matches.csv`. It is a proposal and does not change the groups. Reading the address from an operator's page, foreseen by the issue, is not done: it would require downloading operators' pages, and finding sources stays manual.
 
-The pipeline writes `data/candidates_XX.json` with the groups, the nearby OSM objects whose name says "data center" without the tags, and the model's proposals. The summary reports coverage in the `coverage` field with sources and dates, and the page shows it among the facts as a declared limit of the estimate. Candidates do not enter the estimate. The fix is made in OpenStreetMap, by hand, by a person who has checked the site.
+The pipeline writes `data/candidates_XX.json` with the groups, and the nearby OSM objects whose name says "data center" without the tags. The summary reports coverage in the `coverage` field with sources and dates, and the page shows it among the facts as a declared limit of the estimate. Candidates do not enter the estimate. The fix is made in OpenStreetMap, by hand, by a person who has checked the site.
 
 Result of 16 December 2026, with the real Overpass response saved in `tests/fixtures/overpass_generici_IT_2026-12-16.json`:
 
@@ -386,7 +384,7 @@ With `DC_MONITOR_DATABASE_URL` set, the module is used directly:
     python -m pipeline.jobs show 12        # detail, with message and result
     python -m pipeline.jobs cancel 12      # only while still queued
 
-The queue works without any language model, and the report draft written by the worker uses only the fixed texts. With `ANTHROPIC_API_KEY` set, however, the pipeline can still call a model to match names in the coverage step (`pipeline/run.py`), until issue #91.
+The queue and the pipeline work without any language model: the report draft written by the worker uses only the fixed texts.
 
 Without a database there is still `python -m pipeline.scheduler --countries IT,FR`: one round a month, on the first day at 3 UTC (`SCHEDULE` in `pipeline/config.py`), with the outcome in `data/run_log.jsonl`. With `--once` it does a single round, for example from cron.
 
@@ -394,10 +392,13 @@ Without a database there is still `python -m pipeline.scheduler --countries IT,F
 
 The `mcp` service in Docker Compose (`pipeline/mcp_server.py`) lets an assistant such as Claude use the project data, through the MCP protocol. It starts with `make run` and answers on `http://127.0.0.1:8765/mcp` (port `MCP_PORT`). Installation, connecting Claude and example questions are in the [guide](https://agentengineering.it/dc-monitor/en/guida/).
 
-- It reads the PostGIS database and the files `analysis_XX.json` and `observations_XX.json`. It never reads `personal/`: what a tool returns reaches the model provider, and only public data may go to the provider.
+- It reads the PostGIS database; from the data folder the files `analysis_XX.json`, `observations_XX.json`, the reports and the documents in `sources/`; the list `data_reference/known_sites.csv`. It never reads `personal/`: what a tool returns reaches the model provider, and only public data may go to the provider.
 - The read tools give countries, summaries, sites, critical issues, history, comparison between runs and job states. Every answer about the data says that estimates are not measurements.
-- Two tools write: one queues a job for the worker, the other prepares the snapshot in `pages/data/` with `pipeline/publish.py`, never accepting differences above threshold.
-- No tool approves, accepts differences, changes assumptions or cancels jobs.
+- Three read tools serve the proposals: `read_source` (a source chosen by the user), `get_match_candidates` (the known sites to check) and `get_report` (sections and comments of a report).
+- Five tools write: `start_job` queues a job for the worker; `prepare_snapshot` prepares the snapshot in `pages/data/` with `pipeline/publish.py`, never accepting differences above threshold; `propose_power` and `propose_match` add rows in `proposals/`; `comment_report` puts the comments into the report draft.
+- The data folder is mounted writable. The server writes there only the files `proposals/*.csv` and, for the comments, `report_XX*`.
+- `read_source` opens a connection to the given address, within limits: https on port 443 only, no credentials in the address, public IP addresses only, at most 3 redirects, HTML pages and text only.
+- No tool approves reports or proposals, accepts differences, changes assumptions or cancels jobs.
 - There is no authentication. The port stays bound to 127.0.0.1 and the proxy does not route to it. On a server, use an SSH tunnel.
 
 ## Country report
@@ -405,19 +406,19 @@ The `mcp` service in Docker Compose (`pipeline/mcp_server.py`) lets an assistant
 The report is a per-country document to read, print and cite (issue #23):
 
     python -m pipeline.report --country IT                      # writes data/report_IT.json, .md and .en.md
-    python -m pipeline.report --country IT --approve "Name"      # after a person has read it
+    python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN      # after a person has read it
 
 The structure is fixed: summary, key figures with range, breakdown, sensitivity to the assumptions, satellite check, limits, sources with licence and read date. Prose and lists, no tables. Every number comes from the fixed texts, built from `summary_XX.json` and `analysis_XX.json`.
 
-With `ANTHROPIC_API_KEY` a model receives those texts and writes a commentary paragraph for summary, breakdown, sensitivity and limits. Each paragraph goes through three checks, pure functions in `pipeline/report.py`:
+The pipeline and the worker write the draft with the fixed texts only. You can ask Claude for the commentary, through the MCP server: `get_report` passes it the sections and `comment_report` receives a paragraph for summary, breakdown, sensitivity and limits. The server applies three checks to each paragraph, pure functions in `pipeline/report.py`, and refuses formatting, addresses and sentences that imitate an approval:
 
 - every number in the paragraph must appear in the data provided;
 - no sentence attributes to the satellite a confirmation or a measurement of emissions: the forbidden expressions are in `REPORT` in `pipeline/config.py`;
 - every emission value has its range in the same sentence.
 
-A paragraph that fails is discarded and the fixed text takes its place. The model's paragraphs are marked with the model name and date. Without a key the report comes out complete with the fixed texts only, and the numbers are the same.
+A paragraph that fails comes back with the reason, and the report keeps the previous text. The model's paragraphs are marked with the model name, declared by the client and not verified, and with the date. `comment_report` refuses an already approved report, or data different from those read. Without comments the report is complete with the fixed texts only, and the numbers are the same. A new `paese` job rewrites the draft, without the comments.
 
-The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve`, which records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The map links to it in the footer only once approved. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
+The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve` and the two codes written in the drafts, Italian and English: if the text has changed since it was read, the codes are no longer valid and the approval is refused. The command records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The map links to it in the footer only once approved. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
 
 ## Licences, methodology and corrections
 
@@ -431,19 +432,26 @@ Anyone who finds an error reports it with the form `.github/ISSUE_TEMPLATE/segna
 
 The rule is that the model proposes and a person approves. A language model can produce a plausible and wrong number, so it decides nothing: the estimation engine in `pipeline/estimate.py` stays deterministic and no value produced by a model enters it without a cited source and a person's approval.
 
-The common base is in `pipeline/ai.py` and serves the issues that read sources and write texts (#20, #21, #23). The power proposals command uses it (see "Proposals read by a model"). The estimate does not use it; with the key set, the pipeline can call it to match names in the coverage step.
+The project calls no model. It has no key and no provider of its own. The model is the one in the MCP client, for example Claude, chosen by whoever uses the application. The pipeline and the worker produce their files without it, and the estimate does not use it.
 
-- Provider and model are in `AI` in `pipeline/config.py`: Claude through the Anthropic API, model `claude-opus-5-5`, with a cap of 50 requests per run. If the main model declines a request, the service retries it on a fallback model within the same call (the `fallbacks` parameter); the model that actually answered is recorded in the provenance.
-- The key is read from `ANTHROPIC_API_KEY` in the environment and must never be written in tracked files. Without a key the assisted steps are skipped with a message and the pipeline produces the same files: a test compares the sites file with and without a key.
-- Every response must match a JSON schema and must quote the document it read verbatim. A response outside the schema, or with a quote that does not appear in the document, is discarded.
-- Every accepted result carries its provenance: model, prompt version, date, source read with its read date, verbatim quote. It remains a proposal to be approved.
-- The summary reports in the `ai` field whether the assisted steps were active, the requests made, input and output tokens, discarded responses and steps skipped because of the cap.
-- Calls start only from the pipeline: the page and the Content-Security-Policy do not change.
-- The local MCP server (issue #90) goes the other way: an assistant such as Claude queries the project. The server calls no model, what it returns reaches the model provider, and no tool approves anything.
+A proposal goes like this (issue #91):
 
-What is sent to the provider: only public data, that is the OpenStreetMap tags of a site and the public documents to read (press releases, permits, sustainability reports). No personal data and no credentials.
+- a tool passes the client the document, the instructions and the schema of the answer;
+- the client sends the proposal back with another tool;
+- the server redoes all the checks on the document it holds itself, never on a text passed by the client;
+- a person reads the source and approves. No proposal enters the estimate.
 
-Tests use no network: a fake client returns responses in `tests/fixtures/ai_*.json`. Those responses are built on the documented API format, not recorded, because the project has not run any assisted step yet; at the first real run they must be replaced with observed responses.
+The checks are in `pipeline/ai.py` and in the modules that use it:
+
+- every answer must match a schema and quote the document verbatim; outside the schema, or with a quote that is not there, it is discarded;
+- for power figures the number must appear in the quote (see "Proposals read by a model");
+- for the report the three checks on numbers, claims and ranges apply (see "Country report").
+
+Every proposal carries its provenance. The model name is the one declared by the client: the server cannot verify it, and the provenance says so. The checks cover what the model sends back, not what it does with other tools: using only the given source is an instruction, not a block.
+
+What reaches the model provider: what the tools return, including the text of the documents read, plus what the user writes. It must be public data only: put only public documents in `sources/`. The text of a document is written by third parties: it is data, not instructions.
+
+Tests use no network. On 24 December 2026 reading and proposing were tried on a real source, the Compass Datacenters page already cited in `declared_power.csv`, with the model's part written in a script. A client with a model has not been tried yet.
 
 ## How to run it
 
@@ -496,10 +504,7 @@ All keys go in the `.env` file, created from `.env.example` with `cp .env.exampl
 4. Log in again on https://transparency.entsoe.eu, open "My Account Settings" from the account menu and press "Generate a new token" in the Web API token section. Copy the token into `ENTSOE_API_TOKEN` and set `DC_MONITOR_PERSONAL_DATA=1`.
 5. Official guide: https://transparencyplatform.zendesk.com/hc/en-us/articles/12845911031188-How-to-get-security-token. Values computed from these data are for personal use: they must not be published (see "Personal mode").
 
-**Anthropic, for the model-assisted steps (optional):** `ANTHROPIC_API_KEY`.
-
-1. Register on https://console.anthropic.com.
-2. Create a key at https://console.anthropic.com/settings/keys and copy it into `ANTHROPIC_API_KEY`. Usage is paid by consumption; without a key those steps are skipped and the estimate does not change.
+**Language models:** no key. The project calls no model: you use your own assistant through the MCP server. If you have `ANTHROPIC_API_KEY` in `.env`, you can remove it.
 
 **Database and server:**
 

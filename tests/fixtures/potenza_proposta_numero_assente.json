@@ -1,0 +1,15 @@
+{
+  "figures": [
+    {
+      "value": 30,
+      "unit": "MW",
+      "power_kind": "it",
+      "value_type": "installata",
+      "perimeter": "campus",
+      "reference_date": "2025-12-31",
+      "pue": null,
+      "pue_quote": null,
+      "quote": "Al 31 dicembre 2025 il campus di Comune Immaginario ha una potenza IT installata di 24 MW, distribuita su tre edifici."
+    }
+  ]
+}

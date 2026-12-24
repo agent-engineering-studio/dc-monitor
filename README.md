@@ -81,15 +81,12 @@ Resta spento un secondo limite, il fattore massimo di calibrazione per sito (`CA
 
 ### Proposte lette da un modello
 
-Trovare e leggere le fonti è il lavoro lento della tabella delle potenze dichiarate. Un modello può leggere un documento e proporre la riga (issue #20), con le regole di «Dove entra l'AI e dove no»:
+Trovare e leggere le fonti è il lavoro lento della tabella delle potenze dichiarate. Un assistente come Claude può leggere un documento e proporre la riga (issue #20 e #91). Lo fa in un dialogo, tramite il server MCP, con le regole di «Dove entra l'AI e dove no». Gli esempi di richieste sono nella [guida](https://agentengineering.it/dc-monitor/guida/).
 
-    python -m pipeline.propose_power --site way/945724439 --source https://indirizzo/della/fonte
-    python -m pipeline.propose_power --site way/945724439 --source documento.txt --source-url https://indirizzo/della/fonte
-
-- La fonte la sceglie una persona: il comando legge un solo documento, con una sola richiesta, pagine HTML o testo. Un PDF va prima salvato come testo. I documenti si scaricano nel rispetto dei termini del sito che li pubblica.
-- Per ogni potenza il modello riporta numero e unità, se è potenza IT, elettrica, totale del campus o non indicata, il tipo di valore, il perimetro, la data e l'eventuale PUE, con la frase copiata alla lettera.
-- Una funzione pura scarta la proposta se la citazione non compare nel documento o se il numero non compare nella citazione. Se la potenza non è detta IT, o è in MVA, la proposta è «ambigua»: si scrive senza valore in MW e non si converte. Una data scritta solo come anno resta vuota.
-- Le proposte vanno in `data_reference/proposed_power.csv` con URL, data di lettura, citazione, modello e versione del prompt. La stima non legge quel file: una persona apre la fonte e copia le righe corrette in `declared_power.csv`, in una pull request, dove le regole di idoneità valgono come per ogni altro dato.
+- La fonte la sceglie sempre una persona: un indirizzo https, oppure un file di testo messo in `sources/`, nella cartella dei dati, con l'indirizzo https della fonte pubblica. Un PDF va prima salvato come testo. I documenti si leggono nel rispetto dei termini del sito che li pubblica.
+- `read_source` legge il documento e lo passa al modello con le istruzioni. `propose_power` riceve i valori: numero e unità, se è potenza IT, elettrica, totale del campus o non indicata, il tipo di valore, il perimetro, la data e l'eventuale PUE, con la frase copiata alla lettera.
+- Il server rifà i controlli sul documento che possiede lui, non su un testo passato dal modello. Scarta la proposta se la citazione non compare nel documento o se il numero non compare nella citazione. Se la frase citata non dice che è potenza IT, non riporta l'unità accanto al numero, o la potenza è in MVA, la proposta è «ambigua»: si scrive senza valore in MW e non si converte. Se il testo viene da un file, la riga lo dice: l'indirizzo della fonte è quello dichiarato da chi l'ha chiesto. Una data scritta solo come anno resta vuota.
+- Le proposte vanno in `proposals/proposed_power.csv`, nella cartella dei dati, con URL, data di lettura, citazione, modello e versione del prompt. Le righe identiche non si ripetono. La stima non legge quel file: una persona apre la fonte e copia le righe corrette in `data_reference/declared_power.csv`, con una pull request, dove le regole di idoneità valgono come per ogni altro dato.
 
 ## Generazione in loco mappata in OSM
 
@@ -197,6 +194,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Criticità (issue #82): aria già carica sopra 100 µmol/m² di NO2 troposferico, media di 12 mesi con almeno 6 mesi validi, cella di 0,1° che contiene il sito; punto cieco: ogni punto, e le impronte non verificabili da 5 MW di potenza stimata.
 - Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 5 tentativi per lavoro, con 1, 6, 24 e 48 ore di attesa; lavori annuali dal 1° ottobre.
 - Server MCP (`MCP`, issue #90): un elenco di siti ha 50 righe se non se ne chiedono altre, al massimo 200; al massimo 50 lavori, 60 esecuzioni nello storico e 15 operatori nel riepilogo; il confronto fra due esecuzioni segnala i siti cambiati con la stessa soglia dell'analisi (25%).
+- Lettura di una fonte (`ASSISTED`, issue #91): documenti fino a 5 MB, 60.000 caratteri per risposta (il resto con una nuova richiesta), al massimo 3 reindirizzamenti, 60 secondi in tutto, 8 documenti tenuti in memoria. Nello stesso posto c'è l'elenco delle espressioni che dicono «potenza IT» (`it_phrases`), per esempio «carico IT» o «IT load»: se la frase citata non ne contiene una, la proposta è «ambigua».
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ## Primo risultato: il totale italiano
@@ -224,9 +222,9 @@ Il confronto è deterministico e divide i siti noti in tre gruppi:
 - generico: nessun data center OSM, ma un edificio o un'area senza tag da data center entro 80 m. Questi oggetti si leggono da Overpass con una query attorno ai siti noti, solo quando la pipeline legge OSM dal vivo; senza rete si passa una risposta salvata con `--coverage-generic-json`;
 - assente: nient'altro. Se c'è un data center OSM entro 600 m con un nome diverso, il sito è segnato «da verificare».
 
-Le soglie stanno in `COVERAGE` in `pipeline/config.py`. Il modello entra solo per i siti «da verificare»: dice se due nomi diversi indicano lo stesso sito, citando i record. La risposta è una proposta con provenienza e non cambia i gruppi. La lettura dell'indirizzo dalla pagina di un operatore, prevista dalla issue, non è fatta: richiederebbe di scaricare le pagine degli operatori, e la ricerca delle fonti resta manuale.
+Le soglie stanno in `COVERAGE` in `pipeline/config.py`. La pipeline non chiama alcun modello. Per i siti «da verificare» si può chiedere a Claude, tramite il server MCP, se due nomi diversi indicano lo stesso sito: `get_match_candidates` gli passa i due record e `propose_match` registra la risposta, con la citazione, in `proposals/proposed_matches.csv`. È una proposta e non cambia i gruppi. La lettura dell'indirizzo dalla pagina di un operatore, prevista dalla issue, non è fatta: richiederebbe di scaricare le pagine degli operatori, e la ricerca delle fonti resta manuale.
 
-La pipeline scrive `data/candidates_XX.json` con i gruppi, gli oggetti OSM vicini il cui nome dice «data center» senza averne i tag, e le proposte del modello. Il riepilogo riporta la copertura nel campo `coverage` con fonti e date, e la pagina la mostra fra i fatti come limite dichiarato della stima. I candidati non entrano nella stima. La correzione si fa in OpenStreetMap, a mano, da una persona che ha verificato il sito.
+La pipeline scrive `data/candidates_XX.json` con i gruppi, e gli oggetti OSM vicini il cui nome dice «data center» senza averne i tag. Il riepilogo riporta la copertura nel campo `coverage` con fonti e date, e la pagina la mostra fra i fatti come limite dichiarato della stima. I candidati non entrano nella stima. La correzione si fa in OpenStreetMap, a mano, da una persona che ha verificato il sito.
 
 Risultato del 16 dicembre 2026, con la risposta reale di Overpass salvata in `tests/fixtures/overpass_generici_IT_2026-12-16.json`:
 
@@ -384,7 +382,7 @@ Con `DC_MONITOR_DATABASE_URL` impostata si usa direttamente il modulo:
     python -m pipeline.jobs show 12        # dettaglio, con messaggio e risultato
     python -m pipeline.jobs cancel 12      # solo se è ancora in coda
 
-La coda funziona senza alcun modello linguistico e la bozza del report scritta dal worker usa solo i testi fissi. Con `ANTHROPIC_API_KEY` impostata la pipeline può però ancora chiamare un modello per il confronto dei nomi nella copertura (`pipeline/run.py`), fino alla issue #91.
+La coda e la pipeline funzionano senza alcun modello linguistico: la bozza del report scritta dal worker usa solo i testi fissi.
 
 Senza base di dati resta `python -m pipeline.scheduler --countries IT,FR`: un giro al mese, il primo giorno alle 3 UTC (`SCHEDULE` in `pipeline/config.py`), con l'esito in `data/run_log.jsonl`. Con `--once` fa un solo giro, per esempio da cron.
 
@@ -392,10 +390,13 @@ Senza base di dati resta `python -m pipeline.scheduler --countries IT,FR`: un gi
 
 Il servizio `mcp` di Docker Compose (`pipeline/mcp_server.py`) fa usare i dati del progetto a un assistente come Claude, tramite il protocollo MCP. Parte con `make run` e risponde su `http://127.0.0.1:8765/mcp` (porta `MCP_PORT`). L'installazione, il collegamento di Claude e gli esempi di domande sono nella [guida](https://agentengineering.it/dc-monitor/guida/).
 
-- Legge la base di dati PostGIS e i file `analysis_XX.json` e `observations_XX.json`. Non legge mai `personal/`: ciò che uno strumento restituisce arriva al fornitore del modello, e al fornitore vanno solo dati pubblici.
+- Legge la base di dati PostGIS; dalla cartella dei dati i file `analysis_XX.json`, `observations_XX.json`, i report e i documenti di `sources/`; l'elenco `data_reference/known_sites.csv`. Non legge mai `personal/`: ciò che uno strumento restituisce arriva al fornitore del modello, e al fornitore vanno solo dati pubblici.
 - Gli strumenti di lettura danno paesi, riepiloghi, siti, criticità, storico, confronto fra esecuzioni e stato dei lavori. Ogni risposta sui dati dice che le stime non sono misure.
-- Due strumenti scrivono: uno accoda un lavoro per il worker, l'altro prepara l'istantanea in `pages/data/` con `pipeline/publish.py`, senza mai accettare differenze oltre soglia.
-- Nessuno strumento approva, accetta differenze, modifica ipotesi o annulla lavori.
+- Tre strumenti di lettura servono alle proposte: `read_source` (una fonte indicata dall'utente), `get_match_candidates` (i siti noti da verificare) e `get_report` (sezioni e commenti di un report).
+- Cinque strumenti scrivono: `start_job` accoda un lavoro per il worker; `prepare_snapshot` prepara l'istantanea in `pages/data/` con `pipeline/publish.py`, senza mai accettare differenze oltre soglia; `propose_power` e `propose_match` aggiungono righe in `proposals/`; `comment_report` mette i commenti nella bozza del report.
+- La cartella dei dati è montata in scrittura. Il server vi scrive solo i file `proposals/*.csv` e, per i commenti, `report_XX*`.
+- `read_source` apre una connessione verso l'indirizzo indicato, con dei limiti: solo https sulla porta 443, senza credenziali nell'indirizzo, solo indirizzi IP pubblici, al massimo 3 reindirizzamenti, solo pagine HTML e testo.
+- Nessuno strumento approva report o proposte, accetta differenze, modifica ipotesi o annulla lavori.
 - Non c'è autenticazione. La porta resta legata a 127.0.0.1 e il proxy non la instrada. Su un server si usa un tunnel SSH.
 
 ## Report per paese
@@ -403,19 +404,19 @@ Il servizio `mcp` di Docker Compose (`pipeline/mcp_server.py`) fa usare i dati d
 Il report è un documento per paese da leggere, stampare e citare (issue #23):
 
     python -m pipeline.report --country IT                      # scrive data/report_IT.json, .md e .en.md
-    python -m pipeline.report --country IT --approve "Nome"      # dopo la lettura di una persona
+    python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN      # dopo la lettura di una persona
 
 La struttura è fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica satellitare, limiti, fonti con licenza e data di lettura. Prosa ed elenchi, niente tabelle. Ogni numero entra dai testi fissi, costruiti da `summary_XX.json` e `analysis_XX.json`.
 
-Con `ANTHROPIC_API_KEY` un modello riceve quei testi e scrive un paragrafo di commento per sintesi, ripartizione, sensibilità e limiti. Ogni paragrafo passa tre controlli, funzioni pure in `pipeline/report.py`:
+La pipeline e il worker scrivono la bozza con i soli testi fissi. Il commento si può chiedere a Claude, tramite il server MCP: `get_report` gli passa le sezioni e `comment_report` riceve un paragrafo per sintesi, ripartizione, sensibilità e limiti. Il server applica a ogni paragrafo tre controlli, funzioni pure in `pipeline/report.py`, e rifiuta formattazione, indirizzi e frasi che imitano un'approvazione:
 
 - ogni numero del paragrafo deve comparire nei dati forniti;
 - nessuna frase attribuisce al satellite una conferma o una misura delle emissioni: le espressioni vietate sono in `REPORT` in `pipeline/config.py`;
 - ogni valore di emissione ha la sua forbice nella stessa frase.
 
-Un paragrafo che non passa si scarta e al suo posto va il testo fisso. I paragrafi del modello sono segnalati con il nome del modello e la data. Senza chiave il report esce completo con i soli testi fissi, e i numeri sono gli stessi.
+Un paragrafo che non passa torna con il motivo, e nel report resta il testo di prima. I paragrafi del modello sono segnalati con il nome del modello, dichiarato dal client e non verificato, e con la data. `comment_report` rifiuta un report già approvato, o dati diversi da quelli letti. Senza commenti il report è completo con i soli testi fissi, e i numeri sono gli stessi. Un nuovo lavoro `paese` riscrive la bozza, senza i commenti.
 
-Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve`, che registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La mappa lo collega nel piè di pagina solo quando è approvato. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
+Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve` e i due codici scritti nelle bozze, italiana e inglese: se il testo è cambiato dopo la lettura, i codici non valgono più e l'approvazione è rifiutata. Il comando registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La mappa lo collega nel piè di pagina solo quando è approvato. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
 
 ## Licenze, metodologia e segnalazioni
 
@@ -429,19 +430,26 @@ Chi trova un errore lo segnala con il modulo `.github/ISSUE_TEMPLATE/segnalazion
 
 La regola è che il modello propone e una persona approva. Un modello linguistico può produrre un numero plausibile e sbagliato, quindi non decide nulla: il motore di stima in `pipeline/estimate.py` resta deterministico e nessun valore prodotto da un modello vi entra senza una fonte citata e l'approvazione di una persona.
 
-La base comune sta in `pipeline/ai.py` e serve alle issue che leggono fonti e scrivono testi (#20, #21, #23). La usa il comando delle proposte di potenza (vedi «Proposte lette da un modello»). La stima non la usa; con la chiave impostata la pipeline può chiamarla per il confronto dei nomi nella copertura.
+Il progetto non chiama alcun modello. Non ha una chiave né un fornitore proprio. Il modello è quello del client MCP, per esempio Claude, scelto da chi usa l'applicazione. La pipeline e il worker producono i loro file senza di lui, e la stima non lo usa.
 
-- Fornitore e modello sono in `AI` in `pipeline/config.py`: Claude tramite l'API di Anthropic, modello `claude-opus-5-5`, con un tetto di 50 richieste per esecuzione. Se il modello principale rifiuta una richiesta, il servizio la riprova su un modello di riserva nella stessa chiamata (parametro `fallbacks`); il modello che ha risposto davvero finisce nella provenienza.
-- La chiave si legge da `ANTHROPIC_API_KEY` nell'ambiente e non va mai scritta in file tracciati. Senza chiave i passi assistiti vengono saltati con un messaggio e la pipeline produce gli stessi file: un test confronta il file dei siti con e senza chiave.
-- Ogni risposta deve rispettare uno schema JSON e deve citare alla lettera il documento letto. Una risposta fuori schema, o con una citazione che non compare nel documento, viene scartata.
-- Ogni risultato accettato porta la sua provenienza: modello, versione del prompt, data, fonte letta con la sua data di lettura, citazione testuale. Resta una proposta da approvare.
-- Il riepilogo riporta nel campo `ai` se i passi assistiti erano attivi, le richieste fatte, i token in ingresso e in uscita, le risposte scartate e i passi saltati per il tetto.
-- Le chiamate partono solo dalla pipeline: la pagina e la Content-Security-Policy non cambiano.
-- Il server MCP locale (issue #90) fa il percorso inverso: un assistente come Claude interroga il progetto. Il server non chiama alcun modello, ciò che restituisce arriva al fornitore del modello, e nessuno strumento approva.
+Il giro di una proposta è questo (issue #91):
 
-Che cosa viene inviato al fornitore: solo dati pubblici, cioè i tag OpenStreetMap di un sito e i documenti pubblici da leggere (comunicati, autorizzazioni, bilanci di sostenibilità). Nessun dato personale e nessuna credenziale.
+- uno strumento passa al client il documento, le istruzioni e lo schema della risposta;
+- il client rimanda la proposta con un altro strumento;
+- il server rifà tutti i controlli sul documento che possiede lui, mai su un testo passato dal client;
+- una persona legge la fonte e approva. Nessuna proposta entra nella stima.
 
-I test non usano la rete: un client finto restituisce risposte in `tests/fixtures/ai_*.json`. Quelle risposte sono costruite sul formato documentato dell'API, non registrate, perché il progetto non ha ancora eseguito passi assistiti; alla prima esecuzione reale vanno sostituite con risposte osservate.
+I controlli stanno in `pipeline/ai.py` e nei moduli che li usano:
+
+- ogni risposta deve rispettare uno schema e citare alla lettera il documento letto; fuori schema, o con una citazione che non c'è, viene scartata;
+- per le potenze il numero deve comparire nella citazione (vedi «Proposte lette da un modello»);
+- per il report valgono i tre controlli su numeri, affermazioni e forbici (vedi «Report per paese»).
+
+Ogni proposta porta la sua provenienza. Il nome del modello è quello dichiarato dal client: il server non può verificarlo, e la provenienza lo dice. I controlli riguardano ciò che il modello rimanda, non ciò che fa con altri strumenti: che usi solo la fonte indicata è un'istruzione, non un blocco.
+
+Che cosa arriva al fornitore del modello: ciò che gli strumenti restituiscono, compreso il testo dei documenti letti, oltre a ciò che scrive l'utente. Devono essere solo dati pubblici: in `sources/` vanno messi solo documenti pubblici. Il testo di un documento è di terzi: sono dati, non istruzioni.
+
+I test non usano la rete. Il 24 dicembre 2026 la lettura e la proposta sono state provate su una fonte reale, la pagina di Compass Datacenters già citata in `declared_power.csv`, con la parte del modello scritta in uno script. Non è ancora stato provato un client con un modello.
 
 ## Come si esegue
 
@@ -494,10 +502,7 @@ Tutte le chiavi vanno nel file `.env`, creato da `.env.example` con `cp .env.exa
 4. Entra di nuovo su https://transparency.entsoe.eu, apri «My Account Settings» dal menu dell'account e premi «Generate a new token» nella sezione del token per la Web API. Copia il token in `ENTSOE_API_TOKEN` e metti `DC_MONITOR_PERSONAL_DATA=1`.
 5. Guida ufficiale: https://transparencyplatform.zendesk.com/hc/en-us/articles/12845911031188-How-to-get-security-token. I valori calcolati con questi dati sono per uso personale: non vanno pubblicati (vedi «Modalità personale»).
 
-**Anthropic, per i passi assistiti da un modello (facoltativi):** `ANTHROPIC_API_KEY`.
-
-1. Registrati su https://console.anthropic.com.
-2. Crea una chiave in https://console.anthropic.com/settings/keys e copiala in `ANTHROPIC_API_KEY`. L'uso è a pagamento in base al consumo; senza chiave quei passi si saltano e la stima non cambia.
+**Modelli linguistici:** nessuna chiave. Il progetto non chiama modelli: si usa il proprio assistente tramite il server MCP. Chi ha `ANTHROPIC_API_KEY` in `.env` può toglierla.
 
 **Base di dati e server:**
 

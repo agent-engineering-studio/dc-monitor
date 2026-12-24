@@ -178,13 +178,14 @@ def test_history_grows_with_each_snapshot_and_reaches_the_static_map(data, tmp_p
 
 
 def test_report_leaves_only_when_approved_and_untouched(data, tmp_path, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     report_mod.main(["--country", "IT", "--data", str(data)])
     dest = tmp_path / "pub"
     res = pub.publish("IT", data, dest, env={})
     assert res["notes"] and not (dest / "report_IT.json").exists()
 
-    report_mod.main(["--country", "IT", "--data", str(data), "--approve", "Persona di prova"])
+    report_mod.main(["--country", "IT", "--data", str(data), "--approve", "Persona di prova", "--read",
+                     *[report_mod.read_code(json.loads((data / report_mod.file_name("IT", x)).read_text(encoding="utf-8"))
+                                            ["sections"]) for x in report_mod.LANGS]])
     assert "report_IT.en.json" in pub.publish("IT", data, dest, env={})["files"]
     bp.build_map(dest, tmp_path / "mappa")
     assert (tmp_path / "mappa/api/countries/IT/report.en.json").is_file()
@@ -213,7 +214,6 @@ def test_preparations_wait_for_each_other(data, tmp_path):
 
 
 def test_static_map_skips_a_draft_report(data, tmp_path, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     report_mod.main(["--country", "IT", "--data", str(data)])
     bp.build_map(data, tmp_path / "mappa")
     assert not (tmp_path / "mappa/api/countries/IT/report.json").exists()

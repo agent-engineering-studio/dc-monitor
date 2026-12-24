@@ -6,7 +6,7 @@ Sito che mappa i data center su OpenStreetMap, ne stima le emissioni e usa Coper
 
 Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore. Nessun testo dell'interfaccia, del README o dell'API deve dire o lasciar intendere che Copernicus "conferma" o "misura" le emissioni di un sito. Ogni numero mostrato porta la sua forbice e la sua etichetta di affidabilità.
 
-Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py`, issue #19) può leggere fonti e proporre valori o testi, ma nessun valore che produce entra nella stima senza una fonte citata alla lettera e l'approvazione di una persona. Il motore in `pipeline/estimate.py` resta deterministico, e al fornitore si inviano solo dati pubblici.
+Il modello propone, una persona approva. Un modello linguistico, quello del client MCP (issue #91), può leggere fonti e proporre valori o testi, ma nessun valore che produce entra nella stima senza una fonte citata alla lettera e l'approvazione di una persona. Il motore in `pipeline/estimate.py` resta deterministico, e al fornitore si inviano solo dati pubblici.
 
 ## Come è fatto
 
@@ -14,14 +14,14 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/osm.py`: lettura Overpass, geometria, rimozione dei doppi conteggi.
 - `pipeline/carbon.py`: intensità carbonica per paese (Ember via Our World in Data) e, per l'Italia, corretta per regione con i fattori ISPRA (`data_reference/regional_ci_IT.csv`, issue #14).
 - `pipeline/declared.py` e `data_reference/declared_power.csv`: potenze dichiarate dagli operatori e regole di idoneità.
-- `pipeline/propose_power.py`: proposte di potenza lette da un modello in `data_reference/proposed_power.csv`, mai lette dalla stima.
+- `pipeline/propose_power.py`: lettura protetta di una fonte e controlli sulle proposte di potenza (issue #91), scritte in `proposals/` nella cartella dei dati e mai lette dalla stima.
 - `pipeline/coverage.py` e `data_reference/known_sites.csv`: copertura di OSM rispetto ai data center noti da fonti con licenza compatibile; i candidati non entrano nella stima.
 - `pipeline/report.py` e `web/report.html`: report per paese con numeri dal calcolo, commento assistito controllato, bozza fino all'approvazione di una persona.
 - `pipeline/run_all.py` e `pipeline/national.py`: esecuzione su più paesi con ripresa, riepilogo mondiale, totali nazionali con fonte in `data_reference/national_it_mw.csv`.
 - `pipeline/store.py` e `db/migrations/`: archivio PostGIS con storico (asyncpg, senza ORM); la connessione arriva solo da `DC_MONITOR_DATABASE_URL`.
 - `pipeline/jobs.py` e `pipeline/worker.py`: coda dei lavori in PostGIS ed esecuzione, un solo worker (issue #89): ogni mese un lavoro per paese con bozza del report, ogni anno Ember, controllo dei file di riferimento e, in modalità personale, medie ENTSO-E come proposta; non approva report e non scrive in `data_reference/`.
 - `pipeline/scheduler.py`: esecuzione mensile senza base di dati, e il singolo giro che il worker riusa.
-- `pipeline/mcp_server.py`: server MCP locale (issue #90) su 127.0.0.1: legge dalla base di dati, accoda lavori e prepara l'istantanea; non approva nulla e non legge mai `personal/`, perché ciò che restituisce arriva al fornitore del modello.
+- `pipeline/mcp_server.py`: server MCP locale (issue #90) su 127.0.0.1: legge dalla base di dati, accoda lavori, prepara l'istantanea e registra le proposte del client; non approva nulla e non legge mai `personal/`, perché ciò che restituisce arriva al fornitore del modello.
 - `pipeline/estimate.py`: motore deterministico potenza, energia, emissioni e calibrazione, con i tetti dichiarati e la potenza non attribuita (`allocate`).
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: richieste alla Statistical API del Copernicus Data Space, con token che si rinnova, ripetizione su 429 e 5xx e conteggio delle unità di elaborazione.
 - `pipeline/calibration.py`, `scripts/calibrate_rules.py` e `data_reference/calibration_sites.csv`: taratura delle soglie su siti dalla storia nota e controlli negativi (issue #4); le date di esercizio documentate entrano nel confronto NO2.
@@ -31,7 +31,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `pipeline/verification_bundle.py`: pacchetto dei risultati della verifica per le installazioni senza credenziali Copernicus (issue #56): porta osservazioni, mai verdetti; si valida sempre prima di caricarlo.
 - `pipeline/criticality.py`: criticità dei siti sulla mappa (issue #82): segnali da funzioni pure, NO2 dell'aria attorno ai siti dal registro o da Sentinel-5P; dicono dove manca un dato, mai quanto emette un sito. La pagina «Dati aperti» spiega come colmare ciascuna.
 - `pipeline/analysis.py`: aggregati, sensibilità, controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
-- `pipeline/ai.py`: base per i passi assistiti da un modello: richiesta, validazione contro uno schema, citazioni controllate, provenienza, tetto di richieste.
+- `pipeline/ai.py`: controlli su ciò che propone il modello del client MCP (issue #91): schema, citazioni alla lettera, provenienza. Il progetto non chiama alcun modello.
 - `pipeline/paths.py`: cartella dei dati (issue #88): `DC_MONITOR_DATA`, poi `$DATA_ROOT/dc-monitor`, poi `data/`; se il disco manca si ferma, non crea nulla.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
 - `pipeline/publish.py`: istantanea pubblica in `pages/data/` (issue #85), unico passaggio verso GitHub Pages: elenco chiuso di file ammessi, controlli, storico delle pubblicazioni e manifesto; mai copiare file a mano in quella cartella.
@@ -51,7 +51,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
     uvicorn api.main:app --reload
     python -m pipeline.jobs list    # coda del worker, richiede DC_MONITOR_DATABASE_URL
 
-I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS in contenitore. La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente, oppure un pacchetto dei risultati (`DC_MONITOR_VERIFICATION_URL` o `--verification-bundle`). I passi assistiti da un modello richiedono `ANTHROPIC_API_KEY`; senza, si saltano. Non scrivere mai credenziali in file tracciati.
+I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS in contenitore. La verifica satellitare richiede `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` nell'ambiente, oppure un pacchetto dei risultati (`DC_MONITOR_VERIFICATION_URL` o `--verification-bundle`). I passi assistiti da un modello arrivano dal client collegato al server MCP: il progetto non ha chiavi di modelli. Non scrivere mai credenziali in file tracciati.
 
 ## Regole di lavoro
 
@@ -87,4 +87,4 @@ Come si delega:
 
 ## Stato al 22 dicembre 2026
 
-Verificato su dati reali: la lettura di OpenStreetMap da Overpass (13 e 16 dicembre 2026, 71 e poi 72 siti per l'Italia, risposte registrate in `tests/fixtures/`), il dataset di Ember, Wikidata, il primo avvio completo con Docker Compose, il ripristino della base di dati da una copia e la verifica Copernicus (22 dicembre 2026, issue #3: Sentinel-2 e Sentinel-5P sull'Italia, risposte in `tests/fixtures/cdse_*.json`, costi e comportamenti osservati nel README; `scripts/probe_cdse.py` ripete la prova). Non ancora eseguiti contro il servizio reale: i passi assistiti da un modello (la chiave è configurata in locale dal 22 dicembre, ma nessun passo è ancora stato eseguito; le risposte in `tests/fixtures/ai_*.json` e `potenza_*.json` sono costruite sul formato documentato, non registrate). Le soglie NDVI di `verify.Rules` sono tarate su 14 siti noti e 12 controlli negativi (issue #4, `scripts/calibrate_rules.py`); quelle NO2 restano ipotesi: rumore misurato ±8%, nessun caso di combustione in loco per provarle. Lo stato di ogni issue, le decisioni aperte e l'ordine di lavoro sono nella issue #15 (Roadmap), fissata in cima all'elenco.
+Verificato su dati reali: la lettura di OpenStreetMap da Overpass (13 e 16 dicembre 2026, 71 e poi 72 siti per l'Italia, risposte registrate in `tests/fixtures/`), il dataset di Ember, Wikidata, il primo avvio completo con Docker Compose, il ripristino della base di dati da una copia e la verifica Copernicus (22 dicembre 2026, issue #3: Sentinel-2 e Sentinel-5P sull'Italia, risposte in `tests/fixtures/cdse_*.json`, costi e comportamenti osservati nel README; `scripts/probe_cdse.py` ripete la prova). Non ancora eseguiti contro il servizio reale: i passi assistiti con un client MCP e un modello veri (issue #91: la lettura di una fonte reale e la proposta sono state provate il 24 dicembre 2026 con uno script al posto del modello). Le soglie NDVI di `verify.Rules` sono tarate su 14 siti noti e 12 controlli negativi (issue #4, `scripts/calibrate_rules.py`); quelle NO2 restano ipotesi: rumore misurato ±8%, nessun caso di combustione in loco per provarle. Lo stato di ogni issue, le decisioni aperte e l'ordine di lavoro sono nella issue #15 (Roadmap), fissata in cima all'elenco.

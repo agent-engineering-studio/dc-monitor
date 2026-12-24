@@ -1,0 +1,15 @@
+{
+  "figures": [
+    {
+      "value": 24,
+      "unit": "MW",
+      "power_kind": "it",
+      "value_type": "installata",
+      "perimeter": "campus",
+      "reference_date": "2025-12-31",
+      "pue": null,
+      "pue_quote": null,
+      "quote": "Il campus ha 24 MW IT installati e certificati."
+    }
+  ]
+}

@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
 
-from . import ai, carbon, jobs, paths, report, run_all, scheduler, store, zonal
+from . import carbon, jobs, paths, report, run_all, scheduler, store, zonal
 from .config import REGIONAL_CI, SCHEDULE, WORKER
 
 LOCK_KEY = 890_089          # chiave del blocco consultivo: la stessa per tutti i worker di una base di dati
@@ -75,10 +75,6 @@ def stale_references(today: datetime, regional_year: int, zonal_year: int | None
 
 # ---------- esecuzione di un lavoro (sincrona, gira in un thread) ----------
 
-def _no_model(request):
-    raise RuntimeError("il worker non chiama alcun modello")
-
-
 def _keep(target: Path, body: bytes, mark: str) -> Path:
     """Scrive l'archivio senza mai sovrascriverne uno diverso: in quel caso aggiunge l'impronta, poi un numero."""
     n = 0
@@ -124,10 +120,10 @@ def archive_approved(country: str, out_dir: Path) -> list[Path]:
 
 
 def write_draft(country: str, out_dir: Path) -> list[Path]:
-    """Bozza del report con i soli testi fissi, anche se la chiave del modello è presente: tetto di richieste zero.
-    Un report approvato viene prima archiviato."""
-    archive_approved(country, out_dir)
-    return report.write(country, out_dir, budget=ai.Budget(max_requests=0), call_fn=_no_model)
+    """Bozza del report con i testi fissi. Un report approvato viene prima archiviato."""
+    with paths.exclusive(out_dir):          # un solo blocco: nessuna approvazione fra la copia e la riscrittura
+        archive_approved(country, out_dir)
+        return report.write_unlocked(country, out_dir)
 
 
 def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=scheduler.once,
