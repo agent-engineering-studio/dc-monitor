@@ -24,6 +24,7 @@ from .config import (
     DECLARED,
     NO2_LAYER,
     ONSITE_MAX_DISTANCE_M,
+    REGIONAL_CI,
     RENEWABLE_SOURCES,
     SOURCES,
     ZONAL,
@@ -145,7 +146,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     regional_ci = {"performed": bool(site_ci), "sites": len(site_ci), "outside_regions": len(site_regions) - len(site_ci),
                    "method": "nazionale Ember × fattore ISPRA della regione / fattore ISPRA nazionale",
                    "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",
-                   "reference_year": 2024, "ratios": ratios} if ratios else {"performed": False}
+                   "reference_year": REGIONAL_CI["year"], "ratios": ratios} if ratios else {"performed": False}
 
     # Potenze dichiarate (issue #5): solo i dati idonei sostituiscono la stima, gli altri restano con il motivo.
     rows = declared.parse(declared_file.read_text(encoding="utf-8")) if declared_file and declared_file.is_file() else []

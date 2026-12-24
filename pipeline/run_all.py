@@ -103,12 +103,16 @@ def load_state(path: Path, restart: bool) -> dict:
 
 def run_all(countries: list[str], out_dir: Path, osm_dir: Path | None = None, restart: bool = False,
             runner=run.run, sleep=time.sleep, pause_s: float | None = None, log=print, verify: dict | None = None,
-            no2_layer: bool = False) -> dict:
+            no2_layer: bool = False, redo: bool = False) -> dict:
     """Esegue i paesi in serie. `verify`, se presente, attiva la verifica satellitare: {"from": ..., "to": ...}.
-    `no2_layer` scrive anche le immagini mensili del livello NO2 (issue #7)."""
+    `no2_layer` scrive anche le immagini mensili del livello NO2 (issue #7).
+    `redo` rifà i paesi richiesti e conserva nel riepilogo mondiale gli altri già nello stato (issue #89)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     state_path = out_dir / STATE_FILE
     state = load_state(state_path, restart)
+    if redo:
+        for c in countries:
+            state["countries"].pop(c, None)
     pause = RUN_ALL["pause_s"] if pause_s is None else pause_s
     table = national.load()
     live_calls = 0

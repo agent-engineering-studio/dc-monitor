@@ -1,4 +1,4 @@
-# dc-monitor in esercizio (issue #13): applicazione, PostGIS, proxy con HTTPS ed esecuzione pianificata.
+# dc-monitor in esercizio (issue #13): applicazione, PostGIS, proxy con HTTPS e worker.
 #
 #   cp .env.example .env     # e scegliere almeno DC_MONITOR_DB_PASSWORD
 #   docker compose up -d
@@ -88,12 +88,14 @@ services:
     depends_on: [web]
     restart: unless-stopped
 
-  # Esecuzione mensile della pipeline con registro dell'esito (issue #10).
-  scheduler:
+  # Worker (issue #89): pianifica ed esegue i lavori della coda in PostGIS, con registro dell'esito (issue #10).
+  worker:
     <<: *app
-    container_name: dc-monitor-scheduler
-    entrypoint: ["python", "-m", "pipeline.scheduler"]
+    container_name: dc-monitor-worker
+    entrypoint: ["python", "-m", "pipeline.worker"]
     command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
+    # Allo stop il lavoro in corso si interrompe subito e riparte al riavvio: basta il tempo di chiudere.
+    stop_grace_period: 30s
     healthcheck:
       disable: true
     depends_on:

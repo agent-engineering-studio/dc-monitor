@@ -1,10 +1,12 @@
 # dc-monitor: comandi per costruire, avviare, fermare e provare l'applicazione nei contenitori.
 #
 #   make build      costruisce le immagini
-#   make run        avvia applicazione, base di dati, proxy e pianificazione (serve .env, vedi .env.example)
+#   make run        avvia applicazione, base di dati, proxy e worker (serve .env, vedi .env.example)
 #   make down       ferma e rimuove i contenitori (i dati restano nei volumi)
 #   make test       esegue i test in un contenitore senza rete
 #   make pipeline   esegue la pipeline per un paese, es. make pipeline COUNTRY=IT NATIONAL_MW=609
+#   make jobs       elenco dei lavori del worker (serve l'applicazione avviata)
+#   make job        accoda un lavoro, es. make job KIND=paese COUNTRY=IT (KIND: paese, ember, riferimenti, entsoe)
 #   make backup     copia di sicurezza della base di dati in backup/dcmonitor-AAAAMMGG-HHMM.dump
 #                   (con DATA_ROOT: $DATA_ROOT/dc-monitor/backup/)
 #   make restore    ripristina la base di dati da un file, es. make restore FILE=backup/dcmonitor-....dump
@@ -46,7 +48,7 @@ BACKUP_DIR := $(DATA_DIR)/backup
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build run down test pipeline backup restore logs smoke tiles check-data data-init data-move
+.PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move
 
 help:
 	@sed -n 's/^#   //p' $(MAKEFILE_LIST)
@@ -82,7 +84,7 @@ else
 endif
 
 run: check-data build
-	$(COMPOSE) up -d
+	$(COMPOSE) up -d --remove-orphans
 	@echo "dc-monitor avviato: https://$${DC_MONITOR_DOMAIN:-localhost} (diretto: http://127.0.0.1:$(WEB_PORT))"
 
 down:
@@ -96,6 +98,14 @@ test:
 pipeline: check-data build
 	$(COMPOSE) run --rm pipeline --country $(COUNTRY) $(if $(NATIONAL_MW),--national-mw $(NATIONAL_MW)) --export-files $(ARGS)
 
+jobs:
+	$(COMPOSE) exec -T worker python -m pipeline.jobs list
+
+# Il paese si passa solo al lavoro "paese": gli altri non ne vogliono.
+job:
+	@test -n "$(KIND)" || { echo "indica il tipo: make job KIND=paese COUNTRY=IT"; exit 1; }
+	$(COMPOSE) exec -T worker python -m pipeline.jobs add --kind $(KIND) $(if $(filter paese,$(KIND)),--country $(COUNTRY))
+
 backup: check-data
 	mkdir -p "$(BACKUP_DIR)"
 	$(COMPOSE) exec -T db pg_dump -U dcmonitor -d dcmonitor -Fc > "$(BACKUP_DIR)/dcmonitor-$$(date +%Y%m%d-%H%M).dump"
@@ -104,9 +114,9 @@ backup: check-data
 restore:
 	@test -n "$(FILE)" || (echo "indica il file: make restore FILE=backup/...dump" && exit 1)
 	@test -f "$(FILE)" || { echo "file non trovato: $(FILE)"; exit 1; }
-	$(COMPOSE) stop web scheduler
+	$(COMPOSE) stop web worker
 	$(COMPOSE) exec -T db pg_restore -U dcmonitor -d dcmonitor --clean --if-exists --no-owner < "$(FILE)"
-	$(COMPOSE) start web scheduler
+	$(COMPOSE) start web worker
 
 logs:
 	$(COMPOSE) logs -f

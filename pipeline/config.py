@@ -170,6 +170,22 @@ CRITICALITY = {
 # Esecuzione pianificata (issue #10): una volta al mese, perché i dati di base cambiano lentamente.
 SCHEDULE = {"day": 1, "hour_utc": 3}
 
+# Worker con coda dei lavori (issue #89). Sono scelte operative, non misure.
+WORKER = {
+    # Secondi di attesa fra un controllo della coda e il successivo quando non c'è nulla da fare.
+    "poll_s": 30,
+    # Tentativi massimi per un lavoro, compresi quelli interrotti da un riavvio.
+    "max_attempts": 3,
+    # Ore di attesa dopo il primo e dopo il secondo tentativo fallito: crescente, per superare un guasto di un servizio.
+    "retry_wait_h": (1, 6),
+    # Mese e giorno da cui partono i lavori annuali: Ember e ISPRA pubblicano l'edizione dell'anno prima entro l'estate.
+    "annual_month": 10,
+    "annual_day": 1,
+}
+
+# Anno dei fattori ISPRA regionali in data_reference/regional_ci_IT.csv (issue #14): va aggiornato insieme al file.
+REGIONAL_CI = {"year": 2024}
+
 # Riferimento mondiale per il controllo dall'alto (issue #9): IEA, Energy and AI (aprile 2025), stima del
 # consumo elettrico dei data center nel 2024. Licenza CC BY 4.0. Il valore del 2025 (485 TWh) citato nella
 # issue non compare nelle pagine lette il 16/12/2026: si usa il 2024 e si dichiara la differenza di anno.

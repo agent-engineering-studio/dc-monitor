@@ -261,7 +261,7 @@ def test_migrations_are_applied_once(db_url):
             await conn.close()
     assert asyncio.run(go()) == []
     assert [r["version"] for r in query(db_url, "SELECT version FROM schema_migrations")] == ["001_schema", "002_observation_month",
-                                                                                         "003_no2_area"]
+                                                                                         "003_no2_area", "004_job"]
 
 
 @needs_db
