@@ -107,3 +107,12 @@ def test_pages_ask_the_api_only_through_the_helper():
         text = js.read_text(encoding="utf-8")
         assert not re.search(r'fetch\("/api', text), js.name
         assert not re.search(r'\.href = "/api', text), js.name
+
+
+def test_pages_workflow_builds_only_from_the_snapshot():
+    path = bp.ROOT / ".github" / "workflows" / "pages.yml"
+    if not path.is_file():                                   # l'immagine dei test non contiene .github
+        pytest.skip("flusso non presente")
+    flow = path.read_text(encoding="utf-8")
+    assert "secrets." not in flow and "pipeline.run" not in flow and "schedule:" not in flow
+    assert flow.index("pipeline.publish") < flow.index("build_pages map --data pages/data")   # prima il controllo

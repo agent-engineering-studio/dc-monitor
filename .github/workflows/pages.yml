@@ -1,8 +1,6 @@
 # Sito GitHub Pages (issue #69): documentazione Zensical e mappa in sola lettura sotto mappa/.
-# Dati della mappa: con i segreti CDSE_CLIENT_ID e CDSE_CLIENT_SECRET il flusso esegue la pipeline per l'Italia
-# (OpenStreetMap, verifica Copernicus e livello NO2), a ogni push su main e una volta al mese; il registro delle
-# osservazioni resta nella cache delle azioni, così si chiedono solo i mesi nuovi. Senza segreti, nelle pull request
-# o se la pipeline fallisce, usa l'istantanea in pages/data/. Il pacchetto dei risultati non si pubblica (#72).
+# Dati della mappa: solo l'istantanea in pages/data/ (issue #86). Il flusso non chiama Copernicus né OpenStreetMap e
+# non ha segreti: i dati si calcolano altrove, passano da pipeline.publish e arrivano qui con una pull request.
 # Lo sfondo della mappa è un asset della release BASEMAP_TAG (Italia fino allo zoom 10, ~116 MB).
 # Serve, una volta: Settings → Pages → Source: "GitHub Actions".
 name: pages
@@ -11,18 +9,15 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: ["docs/**", "pages/**", "web/**", "api/**", "scripts/build_pages.py", "zensical.toml",
+    paths: ["docs/**", "pages/**", "web/**", "api/**", "pipeline/**", "scripts/build_pages.py", "zensical.toml",
             "requirements-docs.txt", "README*.md", "MANIFESTO*.md", "LICENZA_DATI*.md", ".github/workflows/pages.yml"]
-  # il 2 di ogni mese, quando il mese chiuso ha quasi tutte le osservazioni Sentinel-5P
-  schedule:
-    - cron: "0 4 2 * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Su main un'esecuzione non si annulla: la pipeline Copernicus dura minuti e un push successivo la interromperebbe
-# sempre, senza salvare il registro. La nuova esecuzione aspetta in coda; nelle pull request si annulla la vecchia.
+# Su main un'esecuzione non si annulla, per non interrompere una pubblicazione a metà: la nuova aspetta in coda.
+# Nelle pull request si annulla la vecchia.
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -33,10 +28,6 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # vuoti nelle pull request e finché i segreti non sono impostati: allora si usa l'istantanea
-      CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
-      CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -44,6 +35,12 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt -r requirements-docs.txt httpx==0.29.0
+      - name: Controllo dell'istantanea
+        run: |
+          for m in pages/data/manifest_*.json; do
+            cc=$(basename "$m" .json)
+            python -m pipeline.publish --country "${cc#manifest_}" --check pages/data
+          done
       - name: Documentazione
         run: |
           python -m scripts.build_pages docs --out build/docs
@@ -52,30 +49,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$BASEMAP_TAG" --pattern basemap.pmtiles --dir build/tiles
-      - name: Registro delle osservazioni Copernicus
-        if: env.CDSE_CLIENT_ID != '' && github.event_name != 'pull_request'
-        uses: actions/cache@v6
-        with:
-          path: |
-            build/data/cache/cdse
-            build/data/no2
-            build/data/no2_IT.json
-          key: cdse-${{ github.run_id }}
-          restore-keys: cdse-
-      - name: Dati con la verifica Copernicus
-        id: pipeline
-        if: env.CDSE_CLIENT_ID != '' && github.event_name != 'pull_request'
-        continue-on-error: true
-        run: |
-          mw=$(python -c "from pipeline import national; print(national.reference_mw('IT'))")
-          python -m pipeline.run --country IT --national-mw "$mw" --out build/data \
-            --verify --verify-from 2018-07-01 --verify-to "$(date -u +%Y-%m-01)" --no2-layer
       - name: Mappa in sola lettura
-        run: |
-          data=pages/data
-          if [ "${{ steps.pipeline.outcome }}" = "success" ]; then data=build/data; fi
-          echo "dati della mappa: $data"
-          python -m scripts.build_pages map --data "$data" --out site/mappa --tiles build/tiles/basemap.pmtiles
+        run: python -m scripts.build_pages map --data pages/data --out site/mappa --tiles build/tiles/basemap.pmtiles
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/
