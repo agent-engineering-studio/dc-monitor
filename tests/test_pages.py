@@ -120,7 +120,7 @@ def test_pages_workflow_builds_only_from_the_snapshot():
 
 
 def test_full_version_box_is_only_for_the_static_page_and_its_links_exist():
-    """Issue #87: il riquadro parte nascosto, e i collegamenti al README puntano a titoli che esistono."""
+    """Issue #87: il riquadro parte nascosto, e i collegamenti al README e alla guida puntano a cose che esistono."""
     root = WEB.parent
     assert re.search(r'<section id="full-version"[^>]* hidden>', (WEB / "index.html").read_text(encoding="utf-8"))
     assert '$("full-version").hidden = !isStatic' in (WEB / "app.js").read_text(encoding="utf-8")
@@ -131,3 +131,10 @@ def test_full_version_box_is_only_for_the_static_page_and_its_links_exist():
             name, anchor = texts[key].removeprefix(bp.REPO + "/blob/main/").split("#")
             titles = re.findall(r"^## (.+)$", (root / name).read_text(encoding="utf-8"), re.M)
             assert anchor in {t.lower().replace(" ", "-") for t in titles}, (key, anchor)
+        # issue #90: la voce MCP porta alla guida pubblicata, nella lingua della pagina
+        page = "guida" if lang == "it" else "en/guida"
+        assert texts["full.mcpHref"] == f"https://agentengineering.it/dc-monitor/{page}/"
+        assert (root / "docs" / f"{page}.md").is_file()
+        assert "full.mcpSoon" not in texts
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert 'data-i18n-href="full.mcpHref"' in html and "full.mcpSoon" not in html
