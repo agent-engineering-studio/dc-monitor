@@ -37,7 +37,7 @@ Il modello propone, una persona approva. Un modello linguistico (`pipeline/ai.py
 - `api/main.py`: API FastAPI di sola lettura e file statici, con salute, cache e limite di richieste.
 - `compose.yaml`, `Dockerfile`, `proxy/`, `.env.example`: messa in esercizio (issue #13); nessun segreto nei file tracciati.
 - `web/dati-aperti.html` e `web/open-data.html`: pagina di civic hacking (issue #66) su fonti, lacune, a chi chiedere i dati e come contribuire su OpenStreetMap; ogni norma citata ha il link al testo ufficiale.
-- `scripts/build_pages.py`, `docs/`, `zensical.toml`, `pages/data/` e `.github/workflows/pages.yml`: sito GitHub Pages (issue #69), documentazione e mappa in sola lettura dalle risposte dell'API salvate come file; con i segreti CDSE il flusso esegue la pipeline e la verifica, altrimenti usa l'istantanea; il pacchetto dei risultati non si pubblica.
+- `scripts/build_pages.py`, `docs/`, `zensical.toml`, `pages/data/` e `.github/workflows/pages.yml`: sito GitHub Pages (issue #69), documentazione e mappa in sola lettura dalle risposte dell'API salvate come file; il flusso usa solo l'istantanea in `pages/data/`, senza Copernicus né segreti (issue #86); il pacchetto dei risultati non si pubblica.
 - `web/`: mappa MapLibre GL JS senza build, con sfondo PMTiles servito in proprio; librerie in `web/vendor/`, testi in `web/i18n/`.
 
 ## Comandi

@@ -77,7 +77,7 @@
   "links.report": "Country report",
   "full.title": "This is the demo version",
   "full.updated": "Data updated on {date}.",
-  "full.text": "It shows data already computed. The full version installs on a server or a Mac and runs the calculations: other countries, the history of every run, hourly grid intensity.",
+  "full.text": "It shows data already computed. The full version installs on a server or a Mac and runs the calculations: other countries, the history of every run, hourly grid intensity with a personal ENTSO-E token.",
   "full.run": "Install it on your computer",
   "full.runHref": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/README.en.md#how-to-run-it",
   "full.server": "Install it on a server",

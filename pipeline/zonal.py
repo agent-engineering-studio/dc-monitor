@@ -197,8 +197,8 @@ __all__ = ["enabled", "load_zones", "parse", "hourly_intensity", "summarize", "r
 # Decisione del maintainer del 23/12/2026: sul sito pubblico, non commerciale, vanno solo aggregati calcolati da noi,
 # cioè la media annua e le medie mensili di ogni zona. Niente serie orarie né dati di produzione, che restano in
 # data/personal/. Le medie stanno in data_reference/zonal_IT_<anno>.json, generato in locale con il token
-# (python -m pipeline.zonal --year 2025) e letto dalla pipeline anche senza token, per esempio nel flusso di GitHub
-# Pages. Rischio dichiarato: le note legali di Terna autorizzano la riproduzione solo per uso personale e non commerciale.
+# (python -m pipeline.zonal --year 2025) e letto dalla pipeline anche senza token.
+# Rischio dichiarato: le note legali di Terna autorizzano la riproduzione solo per uso personale e non commerciale.
 
 REFERENCE_DIR = Path(__file__).resolve().parent.parent / "data_reference"
 ATTRIBUTION = ("Fonte: ENTSO-E Transparency Platform, produzione effettiva per tipo (dati Terna); "

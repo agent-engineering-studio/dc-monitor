@@ -202,8 +202,37 @@ class _Resp:
         return self._payload
 
 
+def test_fetch_skips_a_server_with_an_old_copy_of_osm():
+    """Osservato il 24/12/2026: un server di riserva rispondeva con dati fermi al 28 luglio, senza alcun errore."""
+    from datetime import UTC, datetime, timedelta
+    old = {"osm3s": {"timestamp_osm_base": "2026-07-28T02:16:18Z"}, "elements": []}
+    recent = {"osm3s": {"timestamp_osm_base": (datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")}, "elements": []}
+    replies = {"vecchio": old, "aggiornato": recent}
+
+    def post(url, **kw):
+        return _Resp(payload=replies[url])
+
+    assert osm.fetch("IT", servers=["vecchio", "aggiornato"], backoff_s=0, post=post) is recent
+    with pytest.raises(osm.OverpassError, match="fermi al 2026-07-28"):
+        osm.fetch("IT", servers=["vecchio"], retries=1, backoff_s=0, post=post)
+
+
+@pytest.mark.parametrize(("stamp", "ok"), [
+    ("2026-12-22T12:00:00Z", True), ("2026-12-21T12:00:00Z", False), ("2026-12-24T10:00:00", True), ("2026-07-28", False), (None, True)])
+def test_check_age_limit_and_formats(stamp, ok):
+    from datetime import UTC, datetime
+    now = datetime(2026, 12, 24, 12, tzinfo=UTC)
+    if ok:
+        osm.check_age({"osm3s": {"timestamp_osm_base": stamp}}, "u", now)
+    else:
+        with pytest.raises(osm.OverpassError, match="fermi al"):
+            osm.check_age({"osm3s": {"timestamp_osm_base": stamp}}, "u", now)
+
+
 def test_fetch_does_not_mistake_refusals_for_empty_results(overpass):
     """Casi osservati dal vivo: rifiuto con HTTP 200 + JSON di errore, ed errore del server in XML con HTTP 200."""
+    from datetime import UTC, datetime
+    overpass = {**overpass, "osm3s": {"timestamp_osm_base": datetime.now(UTC).isoformat()}}
     replies = {
         "a": _Resp(payload={"error": "Your queries are permanently banned"}),
         "b": _Resp(text="<?xml ...> runtime error: open64"),
