@@ -576,7 +576,7 @@ I dati della mappa sono l'istantanea in `pages/data/`: siti, riepilogo, analisi,
 **Controllo di uscita (issue #85).** `pipeline/publish.py` è l'unico passaggio fra chi calcola i dati e il sito. Copia solo da un elenco chiuso: siti, riepilogo, analisi, serie per i grafici, candidati, livello NO2 con le immagini citate dal suo indice, report approvato in entrambe le lingue. Tutto il resto resta fuori, compresi `data/personal/` e il pacchetto della verifica. Se un controllo non passa non scrive nulla:
 
 - ogni sito e ogni totale ha la sua forbice ordinata, e ogni sito la sua affidabilità;
-- riepilogo, analisi e siti vengono dalla stessa esecuzione, e non sono più vecchi dei dati pubblicati;
+- riepilogo, analisi e siti vengono dalla stessa esecuzione, e non sono più vecchi dei dati pubblicati, compresa la data dei dati di OpenStreetMap;
 - nessun file contiene il valore di un segreto presente nell'ambiente;
 - rispetto all'istantanea pubblicata i siti non cambiano di oltre il 10% e il totale di oltre il 15%, e non spariscono la verifica o il livello NO2. Altrimenti una persona legge le differenze e ripete il comando con `--accept-changes`. Le soglie stanno in `PUBLISH` in `pipeline/config.py`.
 
@@ -747,7 +747,7 @@ La densità di potenza varia di un ordine di grandezza tra una sala di colocatio
 
 Il fattore di rete è una media annua nazionale. Non distingue le zone di mercato, le ore del giorno, né chi compra energia rinnovabile.
 
-Le istanze Overpass pubbliche sono pensate per uso leggero. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto elaborato con osmium e letto con `--osm-geojson`.
+Le istanze Overpass pubbliche sono pensate per uso leggero. Una risposta con dati di OpenStreetMap più vecchi di 2 giorni (`OVERPASS_MAX_AGE_DAYS`) si rifiuta e si passa al server successivo: il 24 dicembre 2026 un server di riserva ha restituito una copia ferma al 28 luglio. Per una copertura mondiale ricorrente serve un'istanza propria oppure un estratto elaborato con osmium e letto con `--osm-geojson`.
 
 I server di tile di openstreetmap.org non sono adatti a un sito con traffico: la mappa usa in produzione tile vettoriali serviti in proprio (vedi «Sfondo della mappa»).
 

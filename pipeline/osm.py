@@ -9,10 +9,11 @@ import math
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 
 import requests
 
-from .config import GRID_PLANT_MIN_MW, ONSITE_MAX_DISTANCE_M
+from .config import GRID_PLANT_MIN_MW, ONSITE_MAX_DISTANCE_M, OVERPASS_MAX_AGE_DAYS
 
 OVERPASS_SERVERS = [
     "https://overpass-api.de/api/interpreter",
@@ -89,6 +90,17 @@ def _validated(payload: object, url: str) -> dict:
     return payload
 
 
+def check_age(payload: dict, url: str, now: datetime) -> None:
+    """Rifiuta una copia di OSM troppo vecchia. Osservato il 24/12/2026: con overpass-api.de in errore 502, un server di
+    riserva ha risposto regolarmente con dati fermi al 28/07/2026, e cinque siti italiani risultavano spariti."""
+    stamp = (payload.get("osm3s") or {}).get("timestamp_osm_base")
+    if not stamp:
+        return
+    age = now - datetime.fromisoformat(stamp)
+    if age > timedelta(days=OVERPASS_MAX_AGE_DAYS):
+        raise OverpassError(f"{url}: dati OSM fermi al {stamp[:10]}, più vecchi di {OVERPASS_MAX_AGE_DAYS} giorni")
+
+
 def fetch(iso2: str, servers: list[str] | None = None, retries: int = 3, backoff_s: float = 5, post=requests.post) -> dict:
     """Interroga Overpass con backoff esponenziale e server di riserva.
 
@@ -110,7 +122,9 @@ def fetch_query(query: str, servers: list[str] | None = None, retries: int = 3, 
                 r = post(url, data={"data": query}, headers={"User-Agent": USER_AGENT}, timeout=180)
                 if r.status_code != 200:
                     raise OverpassError(f"{url}: HTTP {r.status_code}")
-                return _validated(r.json(), url)
+                payload = _validated(r.json(), url)
+                check_age(payload, url, datetime.now(UTC))
+                return payload
             except (requests.RequestException, ValueError, OverpassError) as e:
                 errors[url] = str(e)[:300] if isinstance(e, OverpassError) else f"{url}: {type(e).__name__}: {str(e)[:200]}"
                 if "banned" in errors[url].lower():

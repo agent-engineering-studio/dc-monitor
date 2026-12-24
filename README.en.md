@@ -578,7 +578,7 @@ The map data is the snapshot in `pages/data/`: sites, summary, analysis, NO2 lay
 **Exit check (issue #85).** `pipeline/publish.py` is the only passage between whoever computes the data and the site. It copies only from a closed list: sites, summary, analysis, chart series, candidates, the NO2 layer with the images its index cites, and the report approved in both languages. Everything else stays out, including `data/personal/` and the check results package. If a check fails it writes nothing:
 
 - every site and every total has its ordered range, and every site its reliability label;
-- summary, analysis and sites come from the same run, and are not older than the published data;
+- summary, analysis and sites come from the same run, and are not older than the published data, including the date of the OpenStreetMap data;
 - no file contains the value of a secret present in the environment;
 - compared with the published snapshot, sites do not change by more than 10% or the total by more than 15%, and neither the check nor the NO2 layer disappears. Otherwise a person reads the differences and repeats the command with `--accept-changes`. The thresholds are in `PUBLISH` in `pipeline/config.py`.
 
@@ -749,7 +749,7 @@ Power density varies by an order of magnitude between a colocation hall and an A
 
 The grid factor is a national annual average. It does not distinguish market zones, hours of the day, or who buys renewable energy.
 
-Public Overpass instances are meant for light use. Recurring worldwide coverage needs its own instance or an extract processed with osmium and read with `--osm-geojson`.
+Public Overpass instances are meant for light use. A reply with OpenStreetMap data more than 2 days old (`OVERPASS_MAX_AGE_DAYS`) is refused and the next server is tried: on 24 December 2026 a fallback server returned a copy frozen at 28 July. Recurring worldwide coverage needs its own instance or an extract processed with osmium and read with `--osm-geojson`.
 
 The tile servers of openstreetmap.org are not suited to a site with traffic: in production the map uses self-hosted vector tiles (see "Map background").
 
