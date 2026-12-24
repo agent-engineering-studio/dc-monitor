@@ -66,6 +66,44 @@ On Linux the data folder and `pages/data/` must be writable by user 1000.
 
 The database stays in the Docker volume.
 
+### Mac with Colima and an external disk (optional)
+
+With [Colima](https://github.com/abiosoft/colima) dc-monitor runs in a virtual machine of its own, which lives entirely on the external disk, database included. You turn it on only when needed: to compute the data, prepare the static site or use Claude. Docker Desktop can stay off.
+
+The disk must be in APFS format. About 5 GB of free space are needed.
+
+1. Install Colima and the Docker commands:
+
+        brew install colima docker docker-compose docker-buildx
+
+2. In `.env` write the disk and enable Colima, for example:
+
+        DATA_ROOT=/Volumes/DiskName
+        DC_MONITOR_COLIMA=1
+
+3. On first use prepare the folder and copy the data already collected:
+
+        make data-init
+        make data-move
+
+4. Turn it on. The first time it downloads the images and takes a few minutes:
+
+        make mac-start
+
+5. When you are done, turn it off. Always do this before ejecting the disk:
+
+        make mac-stop
+
+The other `make` commands work as before and talk to this machine. To use `docker compose` by hand, for example to approve a report, first run in the same window:
+
+    eval "$(make -s mac-env)"
+
+The monthly calculations start only while the machine is on: at startup the worker catches up with those due.
+
+**Do you already have a database in Docker Desktop?** Colima starts with an empty database. To bring the history over, before step 2 make a copy with `make backup` and stop everything with `make down`. After step 4 restore it with `make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump`, with the date of your copy. If you already had `DATA_ROOT`, the copy is in `$DATA_ROOT/dc-monitor/backup/`: write the full path. The Docker Desktop volume stays where it is.
+
+Anyone who can read the disk can also read the database and the keys passed to the containers: if you carry it around, encrypt it.
+
 ## 3. The first calculation
 
 ### Initial load
@@ -328,6 +366,7 @@ When Claude uses a tool, the answer goes to the model provider, together with wh
 ## 10. Common problems
 
 - **Docker asks for `DC_MONITOR_DB_PASSWORD`.** The value is missing in `.env`.
+- **"Cannot connect to the Docker daemon" on a Mac with Colima.** The machine is off: `make mac-start`.
 - **"cartella dei dati non trovata" (data folder not found).** The disk named in `DATA_ROOT` is not connected. On first use run `make data-init`.
 - **A port is taken.** Change `WEB_PORT`, `HTTP_PORT`, `HTTPS_PORT` or `MCP_PORT` in `.env`, then `make run`.
 - **Claude does not connect.** Check the containers and the server:

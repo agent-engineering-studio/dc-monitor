@@ -15,6 +15,10 @@
 #   make tiles      scarica lo sfondo della mappa (PMTiles) per l'area BBOX fino a MAXZOOM
 #   make data-init  prepara $DATA_ROOT/dc-monitor al primo uso (DATA_ROOT dall'ambiente o da .env)
 #   make data-move  copia ./data in $DATA_ROOT/dc-monitor senza sovrascrivere né cancellare
+#   make mac-start  su un Mac con DC_MONITOR_COLIMA=1: accende la macchina Colima sul disco esterno e avvia
+#   make mac-stop   ferma applicazione e macchina; dati e base di dati restano
+#   make mac-status macchina, contenitori e spazio sul disco
+#   make mac-env    variabili per usare docker a mano: eval "$(make -s mac-env)"
 
 COMPOSE     ?= docker compose
 COUNTRY     ?= IT
@@ -34,9 +38,28 @@ PMTILES_IMAGE   ?= protomaps/go-pmtiles:v1.31.2
 # Cartella dei dati (issue #88). DATA_ROOT arriva dall'ambiente o, se manca, dalla sua riga in .env: .env non
 # va incluso per intero, contiene password. Si tolgono le virgolette e gli eventuali commenti in coda.
 HASH := \#
-ifeq ($(origin DATA_ROOT),undefined)
-DATA_ROOT := $(shell test -f .env && tr -d '\r' < .env | sed -nE 's/^[[:space:]]*(export[[:space:]]+)?DATA_ROOT[[:space:]]*=[[:space:]]*//p' | tail -n 1 | \
+env_value = $(shell test -f .env && tr -d '\r' < .env | sed -nE 's/^[[:space:]]*(export[[:space:]]+)?$(1)[[:space:]]*=[[:space:]]*//p' | tail -n 1 | \
 	sed -e "s/^\"\([^\"]*\)\".*/\1/;t" -e "s/^'\([^']*\)'.*/\1/;t" -e 's/[[:space:]]$(HASH).*//' -e 's/[[:space:]]*$$//')
+ifeq ($(origin DATA_ROOT),undefined)
+DATA_ROOT := $(call env_value,DATA_ROOT)
+endif
+ifeq ($(origin DC_MONITOR_COLIMA),undefined)
+DC_MONITOR_COLIMA := $(call env_value,DC_MONITOR_COLIMA)
+endif
+
+# Mac con Colima (issue #101): tutti i comandi make parlano con la macchina di dc-monitor, mai con un altro Docker.
+# PostGIS nativo per arm64 solo qui: altrove l'immagine non cambia sotto una base di dati esistente.
+ifeq ($(strip $(DC_MONITOR_COLIMA)),1)
+ifeq ($(strip $(DATA_ROOT)),)
+$(error DC_MONITOR_COLIMA=1 richiede DATA_ROOT in .env, il percorso del disco esterno)
+endif
+export DATA_ROOT DC_MONITOR_COLIMA
+export COLIMA_HOME := $(DATA_ROOT)/dc-monitor-colima
+export COLIMA_CACHE_HOME := $(COLIMA_HOME)/cache
+unexport LIMA_HOME
+export DOCKER_HOST := unix://$(COLIMA_HOME)/dc-monitor/docker.sock
+export DC_MONITOR_DB_IMAGE := imresamu/postgis:17-3.5
+export DC_MONITOR_DB_PLATFORM := linux/arm64
 endif
 
 ifeq ($(strip $(DATA_ROOT)),)
@@ -48,7 +71,8 @@ BACKUP_DIR := $(DATA_DIR)/backup
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move
+.PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move \
+	mac-start mac-stop mac-status mac-env
 
 help:
 	@sed -n 's/^#   //p' $(MAKEFILE_LIST)
@@ -126,6 +150,13 @@ tiles: check-data
 	mkdir -p "$(DATA_DIR)/tiles"
 	docker run --rm -v "$$(cd "$(DATA_DIR)/tiles" && pwd):/out" $(PMTILES_IMAGE) extract \
 		https://build.protomaps.com/$(PROTOMAPS_BUILD).pmtiles /out/basemap.pmtiles --bbox=$(BBOX) --maxzoom=$(MAXZOOM)
+
+mac-start: check-data
+	@scripts/mac.sh start
+	@$(MAKE) --no-print-directory run
+
+mac-stop mac-status mac-env:
+	@scripts/mac.sh $(@:mac-%=%)
 
 # Controllo rapido che il sito risponda tramite il proxy e sulla porta diretta: pagina e salute dell'API.
 smoke:

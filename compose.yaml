@@ -54,9 +54,10 @@ services:
 
   # Base di dati: nessuna porta verso l'esterno.
   db:
-    image: postgis/postgis:17-3.5
+    image: ${DC_MONITOR_DB_IMAGE:-postgis/postgis:17-3.5}
     container_name: dc-monitor-db
-    platform: linux/amd64                # l'immagine ufficiale esiste solo per amd64
+    # l'immagine ufficiale esiste solo per amd64; il Makefile ne usa una nativa sui Mac con Colima (issue #101)
+    platform: ${DC_MONITOR_DB_PLATFORM:-linux/amd64}
     user: postgres
     environment:
       POSTGRES_DB: dcmonitor

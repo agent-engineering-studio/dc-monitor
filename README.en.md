@@ -565,7 +565,7 @@ The package for a server is in `compose.yaml` (issue #13): application, PostGIS,
 - No container runs as administrator: the application, the worker and the MCP server as `app`, PostGIS as `postgres`, Caddy as an unprivileged user on 8080 and 8443, published on the host's 80 and 443.
 - Every container has a fixed, unique name: `dc-monitor-web`, `dc-monitor-db`, `dc-monitor-proxy`, `dc-monitor-worker`, `dc-monitor-mcp`, plus `dc-monitor-test` and `dc-monitor-pipeline` for the tools. These are the names to use with `docker logs` or `docker exec`. Two copies of the project on the same machine must therefore be started one at a time. Runs with `docker compose run` (for example `make pipeline`) get a name of their own each time.
 - The map and the API also answer directly, without proxy or HTTPS, on `http://127.0.0.1:8000`. The port is changed with `WEB_PORT`. It stays bound to 127.0.0.1 (`WEB_BIND`): the API trusts the `X-Forwarded-For` header for the rate limit, and a port open to the network would let anyone get around it. From outside, traffic goes through the proxy.
-- The database has no published ports: only the services of Compose's internal network reach it. The official `postgis/postgis` image exists only for amd64; on ARM processors it runs under emulation.
+- The database has no published ports: only the services of Compose's internal network reach it. The official `postgis/postgis` image exists only for amd64; on ARM processors it runs under emulation, except on Macs with Colima (see below).
 - `/api/health` reports the date of the latest run and the number of countries; it answers 503 if the database cannot be reached.
 - Cache headers: libraries in `vendor/` for a week, tiles for a day, API data for five minutes, pages and scripts always revalidated. The proxy compresses responses with zstd or gzip, except tiles, and adds HSTS.
 - The API's interactive documentation (`/api/docs`) is off; it turns on only with `DC_MONITOR_API_DOCS=1`, not to be used in production.
@@ -596,17 +596,29 @@ Database backup and restore:
 
 The restore stops the application, the worker and the MCP server, replaces the content with `pg_restore --clean` and restarts them. The `backup/` folder is excluded from the repository: copies must be taken off the server. The files in `data/` (analysis, candidates, reports) are saved by copying the folder.
 
-**Data on an external disk (issue #88).** `DATA_ROOT` names a root shared between projects; this project's data are in `$DATA_ROOT/dc-monitor`: OSM extracts (`osm/`), caches and the Copernicus register (`cache/`), the background (`tiles/`), NO2 images (`no2/`), results and database copies (`backup/`). Without `DATA_ROOT` everything stays in `data/`, and copies in `backup/`. PostGIS always stays in the `dbdata` Docker volume. For first use, with the disk connected, write the absolute path in `.env` (`~` is not expanded) and then:
+**Data on an external disk (issue #88).** `DATA_ROOT` names a root shared between projects; this project's data are in `$DATA_ROOT/dc-monitor`: OSM extracts (`osm/`), caches and the Copernicus register (`cache/`), the background (`tiles/`), NO2 images (`no2/`), results and database copies (`backup/`). Without `DATA_ROOT` everything stays in `data/`, and copies in `backup/`. PostGIS stays in the `dbdata` Docker volume, which with Colima is also on the external disk. For first use, with the disk connected, write the absolute path in `.env` (`~` is not expanded) and then:
 
     make data-init     # creates dc-monitor under DATA_ROOT, which must already exist
     make data-move     # copies ./data, including the Copernicus register; overwrites and deletes nothing
     make run
 
-- If the disk is not connected, `make` says so and stops, and Docker refuses to start the application containers instead of creating an empty folder. The database does not depend on the disk.
+- If the disk is not connected, `make` says so and stops, and Docker refuses to start the application containers instead of creating an empty folder. The database does not depend on the disk, except with Colima.
 - With PostGIS the containers read the Copernicus register from the database, not from `cache/cdse`. A register collected in files is loaded from the results package, otherwise the months are requested again: `docker compose run --rm --entrypoint python pipeline -m pipeline.verification_bundle import data/verification_IT.json --country IT`.
 - With `DATA_ROOT` a restore reads from there: `make restore FILE="$DATA_ROOT/dc-monitor/backup/dcmonitor-YYYYMMDD-HHMM.dump"`, with the variable exported in the shell.
 - Python commands run by hand do not read `.env`: `DATA_ROOT` must be exported. `DC_MONITOR_DATA`, if set, names the folder directly and takes precedence.
 - On Linux the folder must be writable by user 1000; with Docker Desktop the path must be among the shared ones.
+
+**Mac with Colima (issue #101).** With `DC_MONITOR_COLIMA=1` and `DATA_ROOT` in `.env`, every `make` command uses a Colima virtual machine of its own, turned on only when needed. The steps are in the [guide](https://agentengineering.it/dc-monitor/en/guida/).
+
+    make mac-start     # turns the machine on, creating it the first time, and starts the application
+    make mac-stop      # stops everything; to be done before ejecting the disk
+    make mac-status    # machine, containers and space
+    eval "$(make -s mac-env)"     # to use docker by hand in the same window
+
+- The machine and the database are in `$DATA_ROOT/dc-monitor-colima`, outside the data folder, which the containers see. The disk must be APFS and the path of the machine cannot exceed 52 characters.
+- The machine sees only the data folder and the repository's `pages/data`. Docker Desktop, the active Docker context and the other Colima profiles do not change.
+- Chosen sizes: 4 processors, 6 GB of memory and a virtual disk of up to 60 GB, which takes only what it uses. Change them by exporting `DC_MONITOR_MAC_CPU`, `DC_MONITOR_MAC_MEMORY_GB` and `DC_MONITOR_MAC_DISK_GB` before `make mac-start`. The virtual disk can only grow.
+- Here PostGIS is the image `imresamu/postgis:17-3.5`, native for arm64. It is not the official one, which stays in use elsewhere. A database moves from one to the other with `make backup` and `make restore`.
 
 Logs: `make logs` for all services, `docker compose logs -f web` for the API, `docker compose logs -f worker` for the worker. State and outcome of the jobs are read with `make jobs`; the outcome of each monthly run is also in the `run_log` table and in `data/run_log.jsonl`.
 
