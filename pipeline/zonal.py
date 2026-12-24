@@ -20,7 +20,8 @@ Comportamento del servizio osservato il 23/12/2026 (collaudo con il token del ma
 - serie di consumo (outBiddingZone_Domain) per pompaggio e accumuli, escluse dal calcolo;
 - una risposta 527 «Unexpected interruption of server connection» del gateway, riuscita alla ripetizione;
 - un anno di una zona pesa da 16 a 41 MB e richiede 40-50 secondi; le 7 zone circa 5 minuti;
-- ore senza alcuna fonte fossile nei dati (124 in Sicilia, 80 in CNOR, 14 in Calabria nel 2025): probabili lacune.
+- curva A03: un valore uguale al precedente manca nella risposta e va ricostruito. Prima del 24/12/2026 non lo si
+  faceva: alcune ore restavano senza fonti fossili e la media di CNOR risultava 162,7 invece di 135,7.
 """
 from __future__ import annotations
 
@@ -73,6 +74,9 @@ def parse(xml_text: str) -> dict[str, dict[str, float]]:
     Contano solo le serie con inBiddingZone_Domain (produzione); quelle con outBiddingZone_Domain sono consumi (per
     esempio il pompaggio). Le quantità sono potenze medie in MW per intervallo: l'energia di un'ora è la media delle
     potenze degli intervalli che cadono in quell'ora, in MWh.
+
+    Con la curva A03 (blocchi di durata variabile, quella che il servizio usa) un punto vale fino al successivo, o
+    fino alla fine del Period: le posizioni uguali alla precedente mancano nella risposta e qui si ricostruiscono.
     """
     root = ET.fromstring(xml_text)
     ns = {"n": root.tag[1:root.tag.index("}")]} if root.tag.startswith("{") else {"n": ""}
@@ -85,14 +89,20 @@ def parse(xml_text: str) -> dict[str, dict[str, float]]:
         if psr_el is None:
             continue
         psr = psr_el.text.strip()
+        curve = tsr.find(q("n:curveType"), ns)
+        blocks = curve is not None and curve.text.strip() == "A03"
         for period in tsr.findall(q("n:Period"), ns):
             start = _ts(period.find(q("n:timeInterval/n:start"), ns).text.strip())
             step = RESOLUTION_MIN[period.find(q("n:resolution"), ns).text.strip()]
-            for pt in period.findall(q("n:Point"), ns):
-                pos = int(pt.find(q("n:position"), ns).text)
-                mw = float(pt.find(q("n:quantity"), ns).text)
-                t = start + timedelta(minutes=step * (pos - 1))
-                sums[t.strftime("%Y-%m-%dT%H")][psr].append(mw)
+            end = _ts(period.find(q("n:timeInterval/n:end"), ns).text.strip())
+            points = sorted((int(pt.find(q("n:position"), ns).text), float(pt.find(q("n:quantity"), ns).text))
+                            for pt in period.findall(q("n:Point"), ns))
+            after_last = int((end - start) / timedelta(minutes=step)) + 1
+            for i, (pos, mw) in enumerate(points):
+                until = (points[i + 1][0] if i + 1 < len(points) else after_last) if blocks else pos + 1
+                for k in range(pos, until):
+                    t = start + timedelta(minutes=step * (k - 1))
+                    sums[t.strftime("%Y-%m-%dT%H")][psr].append(mw)
     return {h: {p: sum(v) / len(v) for p, v in by.items()} for h, by in sums.items()}
 
 
