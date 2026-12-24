@@ -121,8 +121,9 @@ def archive_approved(country: str, out_dir: Path) -> list[Path]:
 
 def write_draft(country: str, out_dir: Path) -> list[Path]:
     """Bozza del report con i testi fissi. Un report approvato viene prima archiviato."""
-    archive_approved(country, out_dir)
-    return report.write(country, out_dir)
+    with paths.exclusive(out_dir):          # un solo blocco: nessuna approvazione fra la copia e la riscrittura
+        archive_approved(country, out_dir)
+        return report.write_unlocked(country, out_dir)
 
 
 def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=scheduler.once,

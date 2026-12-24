@@ -370,7 +370,7 @@ def test_without_archive_no_draft_and_the_job_is_partial(files_only, monkeypatch
     def broken(*a, **k):
         raise OSError("disco pieno")
 
-    monkeypatch.setattr(report, "write", broken)
+    monkeypatch.setattr(report, "write_unlocked", broken)
     state, message, _ = worker.run_country("IT", out, osm_dir)
     assert state == "parziale" and "disco pieno" in message
 

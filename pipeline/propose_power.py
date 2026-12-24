@@ -5,15 +5,17 @@ delle fonti resta manuale. Ogni proposta va in <dati>/proposals/proposed_power.c
 passaggio a data_reference/declared_power.csv lo fa una persona, in una pull request, dopo aver aperto la fonte: la
 pipeline di stima legge solo declared_power.csv.
 
-Una proposta si scarta se la citazione non compare alla lettera nel documento o se il numero non compare nella
-citazione. Se il documento non dice che è potenza IT (MW elettrici, MVA, potenza totale del campus o non indicata)
-la proposta è «ambigua»: si scrive senza valore in MW e non si converte.
+Una riga si scarta se la citazione non compare alla lettera nel documento o se il numero non compare nella
+citazione. Se il documento non dice che è potenza IT (MW elettrici, MVA, potenza totale del campus o non indicata),
+se accanto al numero non c'è l'unità dichiarata o se la frase non parla di IT, la riga è «ambigua»: si scrive senza
+valore in MW e non si converte.
 
 Qui stanno le funzioni pure, la scrittura delle proposte e la lettura della fonte. L'indirizzo della fonte lo
 decide il client: si leggono solo pagine https pubbliche, collegandosi all'indirizzo IP appena controllato.
 """
 from __future__ import annotations
 
+import codecs
 import csv
 import html
 import http.client
@@ -26,6 +28,7 @@ import ssl
 import stat
 import threading
 import time
+import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote as url_quote
@@ -45,6 +48,12 @@ POWER_HEADER = ("# Proposte di potenza lette da un modello (issue #20). NON usat
 SOURCES_DIR = "sources"
 SOURCE_NAME = re.compile(r"[A-Za-z0-9._-]+\.txt")
 NAT64 = ipaddress.ip_network("64:ff9b::/96")
+RELAY_6TO4 = ipaddress.ip_network("192.88.99.0/24")          # anycast dei relay 6to4, dismesso
+# codifiche accettate, con il nome canonico di Python: le altre (punycode, idna, ...) non sono di un documento
+CHARSETS = ("utf-8", "ascii", "iso8859-1", "iso8859-15", "cp1250", "cp1252", "utf-16")
+# l'unità dichiarata, come deve comparire subito dopo il numero
+UNITS = {"MW": r"(?:MW|megawatts?)(?![A-Za-z])", "kW": r"(?:kW|(?:k|ch)ilowatts?)(?![A-Za-z])",
+         "MVA": r"(?:MVA|megavolt[ -]?amp\w*)(?![A-Za-z])", "MWe": r"(?:MWe|megawatts? electric\w*)(?![A-Za-z])"}
 PROMPT_VERSION = "potenza-v1"
 TASK = "potenza dichiarata di un data center"
 INSTRUCTIONS = (
@@ -90,33 +99,50 @@ def site_id(ref: str) -> str:
 
 
 def html_to_text(page: str) -> str:
-    """Testo leggibile da una pagina HTML: niente script, stili e tag; entità sciolte; spazi compattati."""
-    # un blocco non chiuso arriva in fondo alla pagina e un tag non contiene «<»: così il tempo resta lineare
-    page = re.sub(r"(?is)<(script|style|noscript|template)\b.*?(?:</\1>|\Z)", " ", page)
+    """Testo leggibile da una pagina HTML: niente commenti, script, stili e tag; entità sciolte; spazi compattati.
+
+    Limite: il testo di elementi nascosti (attributo hidden, CSS) resta, perché servirebbe interpretare la pagina.
+    """
+    # un commento o un blocco non chiuso arriva in fondo alla pagina e un tag non contiene «<»: il tempo resta lineare
+    page = re.sub(r"(?is)<!--(?:>|->|.*?(?:-->|\Z))|<(script|style|noscript|template)\b.*?(?:</\1>|\Z)", " ", page)
     page = re.sub(r"(?i)<br\s*/?>|</(p|div|li|h\d|tr)>", "\n", page)
     text = html.unescape(re.sub(r"<[^<>]+>", " ", page))
     return "\n".join(re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines() if ln.strip())
 
 
 def numbers_in(text: str) -> set[float]:
-    """Numeri di una frase, letti sia con la virgola sia con il punto come decimale o come migliaia."""
-    out = set()
-    for tok in re.findall(r"\d+(?:[.,]\d+)*", text):
-        out.add(float(re.sub(r"[.,]", "", tok)))                       # 1.200 → 1200
-        parts = re.split(r"[.,]", tok)
-        if len(parts) == 2:
-            out.add(float(parts[0] + "." + parts[1]))                    # 48,5 → 48.5
-    return out
+    """Numeri di una frase, in tutte le letture possibili (ai.readings)."""
+    return {n for tok in ai.NUM_TOKEN.findall(text) for n in ai.readings(tok)}
+
+
+def unit_beside(quote: str, value: float, unit: str) -> bool:
+    """Subito dopo il numero la frase riporta quell'unità, anche attaccata: «48MW+», «48 megawatt»."""
+    text = unicodedata.normalize("NFKC", quote)
+    after = re.compile(r"\s*\+?[\s-]*" + UNITS[unit], re.I)
+    return any(any(abs(n - value) < 1e-9 for n in ai.readings(m[0])) and after.match(text, m.end())
+               for m in ai.NUM_TOKEN.finditer(text))
+
+
+def says_it(quote: str) -> bool:
+    """La frase parla di potenza IT (espressioni in ASSISTED)."""
+    text = " ".join(unicodedata.normalize("NFKC", quote).split())
+    return any(re.search(p, text) for p in ASSISTED["it_phrases"])
 
 
 def check_figure(fig: dict) -> tuple[str, str, float | None]:
-    """(stato, motivo, MW IT). Stati: proposta, ambigua, scartata. La citazione è già controllata da ai.check."""
+    """(stato, motivo, MW IT). Stati: proposta, ambigua, scartata. La citazione nel documento la controlla review."""
     if not any(abs(n - fig["value"]) < 1e-9 for n in numbers_in(fig["quote"])):
         return "scartata", "numero_assente_dalla_citazione", None
     if fig["pue"] is not None and not (fig["pue_quote"] and any(abs(n - fig["pue"]) < 1e-9 for n in numbers_in(fig["pue_quote"]))):
         return "scartata", "pue_assente_dalla_citazione", None
     if fig["power_kind"] != "it":
         return "ambigua", f"potenza_{fig['power_kind']}", None
+    if fig["unit"] not in UNITS:
+        return "ambigua", f"unita_{fig['unit']}", None
+    if not unit_beside(fig["quote"], fig["value"], fig["unit"]):
+        return "ambigua", "unita_assente_dalla_citazione", None
+    if not says_it(fig["quote"]):
+        return "ambigua", "potenza_it_non_citata", None
     if fig["unit"] == "MW":
         return "proposta", "", fig["value"]
     if fig["unit"] == "kW":
@@ -124,11 +150,17 @@ def check_figure(fig: dict) -> tuple[str, str, float | None]:
     return "ambigua", f"unita_{fig['unit']}", None
 
 
-def to_rows(osm_id: str, data: dict, prov: dict, source_title: str, now: datetime) -> list[dict]:
-    """Proposte in righe del CSV, con la provenienza. Le scartate tornano con il motivo ma non si scrivono."""
+def to_rows(osm_id: str, data: dict, prov: dict, source_title: str, now: datetime,
+            absent: frozenset[int] = frozenset()) -> list[dict]:
+    """Proposte in righe del CSV, con la provenienza. Le scartate tornano con il motivo ma non si scrivono.
+
+    `absent` sono le posizioni delle righe la cui citazione non è nel documento.
+    """
+    origin = f"; {prov['source_note']}" if prov.get("source_note") else ""
     rows = []
-    for fig in data["figures"]:
-        status, reason, mw = check_figure(fig)
+    for i, fig in enumerate(data["figures"]):
+        status, reason, mw = (("scartata", "citazione_assente_dal_documento", None) if i in absent
+                              else check_figure(fig))
         ref = fig["reference_date"] if fig["reference_date"] and DATE_RE.match(fig["reference_date"]) else ""
         rows.append({
             "osm_id": osm_id, "it_mw": "" if mw is None else round(mw, 3),
@@ -136,7 +168,7 @@ def to_rows(osm_id: str, data: dict, prov: dict, source_title: str, now: datetim
             "pue": "" if fig["pue"] is None or status == "scartata" else fig["pue"],
             "reference_date": ref, "published_date": "", "source_url": prov["source_url"], "source_title": source_title,
             "quote": fig["quote"], "read_at": prov["source_read_at"],
-            "note": f"letto nel documento: {fig['value']} {fig['unit']}, data «{fig['reference_date'] or ''}»",
+            "note": f"letto nel documento: {fig['value']} {fig['unit']}, data «{fig['reference_date'] or ''}»{origin}",
             "status": status, "reason": reason, "model": f"{prov['model']} (dichiarato, non verificato)",
             "prompt_version": prov["prompt_version"],
             "proposed_at": now.isoformat(timespec="seconds"),
@@ -145,16 +177,21 @@ def to_rows(osm_id: str, data: dict, prov: dict, source_title: str, now: datetim
 
 
 def review(osm_id: str, figures: list, document: str, source_url: str, source_title: str, read_at: str,
-           model: str, now: datetime | None = None) -> dict:
-    """Schema, citazioni alla lettera nel documento e controllo di ogni numero. Una citazione inventata fa scartare
-    tutta la proposta, come lo schema non rispettato."""
+           model: str, now: datetime | None = None, source_file: str = "") -> dict:
+    """Schema, citazioni alla lettera nel documento e controllo di ogni numero. Lo schema non rispettato respinge
+    tutta la chiamata; una citazione inventata fa scartare la sua riga. `source_file` è il nome del file in sources/
+    da cui viene il testo: l'indirizzo in quel caso l'ha solo dichiarato il client."""
     now = now or datetime.now(UTC)
     data = {"figures": figures}
-    errs = ai.check(data, SCHEMA, document)
+    errs = ai.validate(data, SCHEMA)
     if errs:
         return {"status": "discarded", "errors": errs, "rows": []}
-    prov = ai.provenance(TASK, PROMPT_VERSION, source_url, read_at, model, ai.quotes(data), now)
-    return {"status": "ok", "provenance": prov, "rows": to_rows(osm_id, data, prov, source_title, now)}
+    absent = frozenset(i for i, fig in enumerate(figures) if ai.check_quotes(fig, document))
+    quoted = [q for i, fig in enumerate(figures) if i not in absent for q in ai.quotes(fig)]
+    prov = ai.provenance(TASK, PROMPT_VERSION, source_url, read_at, model, quoted, now)
+    if source_file:
+        prov["source_note"] = f"testo da {SOURCES_DIR}/{source_file}, indirizzo dichiarato"
+    return {"status": "ok", "provenance": prov, "rows": to_rows(osm_id, data, prov, source_title, now, absent)}
 
 
 # ---------- file delle proposte ----------
@@ -169,19 +206,55 @@ def power_key(row: dict) -> tuple:
     return row["osm_id"], row["source_url"], row["it_mw"], row["note"].split(", data")[0], row["quote"]
 
 
+class ProposalsError(ValueError):
+    """Il file delle proposte che c'è già non è quello atteso: non si tocca."""
+
+
+def read_rows(old: str, columns: tuple, name: str) -> list[dict] | None:
+    """Righe di un file di proposte; None se non ha ancora l'intestazione (vuoto o di soli commenti)."""
+    def refuse(what: str) -> ProposalsError:
+        return ProposalsError(f"{PROPOSALS_DIR}/{name} {what}: spostalo altrove e ripeti, ne verrà scritto uno nuovo. "
+                              "Niente è stato scritto")
+
+    if old.startswith("\ufeff"):
+        raise refuse("inizia con un BOM (salvato da un foglio di calcolo?)")
+    # commenti e righe vuote si tolgono solo fuori da un campo fra virgolette
+    data, quoted = [], False
+    for line in io.StringIO(old):
+        if not quoted and (line.startswith("#") or not line.strip()):
+            continue
+        data.append(line)
+        quoted ^= line.count('"') % 2 == 1
+    if not data:
+        return None
+    header = data[0].rstrip("\r\n")
+    if header != ",".join(columns):
+        raise refuse("usa «;» invece della virgola" if ";" in header else "non ha l'intestazione attesa")
+    try:
+        return list(csv.DictReader(data, restval=""))
+    except csv.Error:
+        raise refuse("non si legge come CSV") from None
+
+
 def append_rows(path: Path, rows: list[dict], columns: tuple, header: str, key) -> int:
     """Aggiunge le righe non ancora presenti e restituisce quante. Una scrittura alla volta, sostituendo il file."""
     if not rows:
         return 0
     path.parent.mkdir(exist_ok=True)         # la cartella dei dati deve esistere già: non si crea un disco scollegato
     with paths.exclusive(path.parent):
-        old = path.read_text(encoding="utf-8") if path.is_file() else ""
-        data_lines = [ln for ln in old.splitlines() if not ln.startswith("#")]
-        seen = {key(r) for r in csv.DictReader(data_lines)}
+        try:
+            old = path.read_text(encoding="utf-8") if path.is_file() else ""
+        except UnicodeDecodeError:
+            raise ProposalsError(f"{PROPOSALS_DIR}/{path.name} non è testo UTF-8: spostalo altrove e ripeti. "
+                                 "Niente è stato scritto") from None
+        present = read_rows(old, columns, path.name)
+        seen = {key(r) for r in present or []}
         out = io.StringIO()
         w = csv.DictWriter(out, fieldnames=columns, lineterminator="\n")
-        if not old:
-            out.write(header)
+        if present is None:
+            if not old.strip():
+                old = ""
+                out.write(header)
             w.writeheader()
         added = 0
         for row in rows:
@@ -191,6 +264,8 @@ def append_rows(path: Path, rows: list[dict], columns: tuple, header: str, key) 
                 w.writerow(clean)
                 added += 1
         if added:
+            if old and not old.endswith("\n"):
+                old += "\n"
             paths.replace_text(path, old + out.getvalue())
     return added
 
@@ -231,7 +306,12 @@ def public_ip(address: str) -> bool:
     """Solo indirizzi pubblici: niente reti private, loopback, link-local (compresi i metadata 169.254.169.254),
     multicast o riservati, anche quando un IPv4 è scritto dentro un IPv6."""
     ip = ipaddress.ip_address(address.split("%")[0])
+    if ip.version == 4 and ip in RELAY_6TO4:
+        return False
     if ip.version == 6:
+        # site-local (dismesso) e ISATAP, che porta un IPv4 negli ultimi 32 bit
+        if ip.is_site_local or (int(ip) >> 32) & 0xFFFFFFFF in (0x00005EFE, 0x02005EFE):
+            return False
         inner = ip.ipv4_mapped or ip.sixtofour or (ip.teredo[1] if ip.teredo else None)
         if inner is None and ip in NAT64:
             inner = ipaddress.ip_address(int(ip) & 0xFFFFFFFF)
@@ -288,9 +368,12 @@ def _decode(body: bytes, content_type: str) -> str:
         raise SourceError("tipo di documento non gestito: serve HTML o testo. Salvalo come testo nella cartella sources")
     m = re.search(r"charset\s*=\s*\"?([A-Za-z0-9._-]+)", content_type, re.I)
     try:
-        text = body.decode(m[1] if m else "utf-8", "replace")
+        charset = codecs.lookup(m[1]).name if m else "utf-8"
     except LookupError:
-        text = body.decode("utf-8", "replace")
+        charset = None
+    if charset not in CHARSETS:
+        raise SourceError("codifica del documento non gestita: salvalo come testo UTF-8 nella cartella sources")
+    text = body.decode(charset, "replace")
     return html_to_text(text) if "html" in kind else text
 
 

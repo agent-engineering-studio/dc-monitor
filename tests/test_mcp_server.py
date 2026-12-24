@@ -6,6 +6,7 @@ import csv
 import json
 import re
 import shutil
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
 from starlette.testclient import TestClient
 
-from pipeline import coverage, jobs, mcp_server, publish, report, store
+from pipeline import coverage, jobs, mcp_server, paths, publish, report, store
 from pipeline import propose_power as power
 from pipeline.config import ASSISTED, MCP
 from tests.test_store import db_url, needs_db  # noqa: F401  (db_url è una fixture)
@@ -497,7 +498,6 @@ def test_read_source_in_pieces(assisted, monkeypatch):
 
 
 @pytest.mark.parametrize("change, reason", [
-    ({"figures": [{**FIGURES[0], "quote": "Il campus ha 24 MW certificati."}]}, "citazione assente"),
     ({"figures": [{**FIGURES[0], "extra": 1}]}, "campo non previsto"),
     ({"figures": FIGURES * 6}, "troppi elementi"),
     ({"model": "=1+1"}, "model"), ({"model": ""}, "model"), ({"model": "x" * 61}, "model"),
@@ -510,6 +510,61 @@ def test_propose_power_refusals_write_nothing(assisted, change, reason):
     server, data = assisted
     [(error, text)] = calls(server, propose(**change))
     assert error and reason in text and not (data / "proposals").exists()
+
+
+def test_an_invented_quote_discards_only_its_row(assisted):
+    server, data = assisted
+    invented = {**FIGURES[0], "quote": "Il campus ha 24 MW IT certificati."}
+    [(error, out)] = calls(server, propose(figures=[invented, FIGURES[0]]))
+    assert not error and out["written"] == 1 and out["rows"][0]["reason"] == "citazione_assente_dal_documento"
+    assert [r["quote"] for r in proposals(data)] == [FIGURES[0]["quote"]]
+    assert proposals(data)[0]["note"].endswith("testo da sources/doc.txt, indirizzo dichiarato")
+    assert out["provenance"]["source_note"] == "testo da sources/doc.txt, indirizzo dichiarato"
+
+
+def test_an_unexpected_proposals_file_is_a_clear_error(assisted):
+    server, data = assisted
+    (data / "proposals").mkdir()
+    f = data / "proposals" / "proposed_power.csv"
+    f.write_text("osm_id;it_mw\n", encoding="utf-8")
+    [(error, text)] = calls(server, propose())
+    assert error and "proposed_power.csv" in text and "spostalo" in text and f.read_text() == "osm_id;it_mw\n"
+
+
+def test_read_from_offset_zero_reads_again(assisted):
+    server, data = assisted
+    args = {"osm_id": SITE, "source": "doc.txt", "source_url": URL}
+    [(_, first)] = calls(server, ("read_source", args))
+    (data / "sources" / "doc.txt").write_text("Testo nuovo.", encoding="utf-8")
+    r = calls(server, ("read_source", args), ("read_source", args))
+    assert first["text"] != "Testo nuovo." and [c["text"] for _, c in r] == ["Testo nuovo."] * 2
+
+
+def test_document_cache_is_limited_and_keyed_by_address(assisted, monkeypatch):
+    server, data = assisted
+    loaded = []
+    real = mcp_server.load_source
+    monkeypatch.setattr(mcp_server, "load_source", lambda *a: (loaded.append(a[1:]), real(*a))[1])
+    limit = mcp_server.ASSISTED["source_cache"]
+    for i in range(limit + 1):
+        (data / "sources" / f"{i}.txt").write_text(DOC, encoding="utf-8")
+    reads = [("read_source", {"osm_id": SITE, "source": f"{i}.txt", "source_url": URL}) for i in range(limit + 1)]
+    r = calls(server, *reads, propose(source=f"{limit}.txt"))
+    assert not any(e for e, _ in r) and len(loaded) == limit + 1         # l'ultimo è in memoria
+    other = "https://example.org/altro"
+    r = calls(server, propose(source=f"{limit}.txt", source_url=other))
+    assert len(loaded) == limit + 2 and r[0][1]["provenance"]["source_url"] == other      # altro indirizzo, si rilegge
+    calls(server, propose(source="0.txt"))
+    assert len(loaded) == limit + 3                                      # il più vecchio è uscito
+
+
+def test_review_runs_outside_the_event_loop(assisted, monkeypatch):
+    server, _ = assisted
+    threads = []
+    real = power.review
+    monkeypatch.setattr(power, "review", lambda *a, **k: (threads.append(threading.current_thread()), real(*a, **k))[1])
+    calls(server, propose())
+    assert threads and threads[0] is not threading.main_thread()
 
 
 def test_number_absent_from_the_quote_is_reported_and_not_written(assisted):
@@ -526,7 +581,8 @@ def test_the_client_cannot_supply_or_alter_the_document(assisted, monkeypatch):
     forged = [{**FIGURES[0], "value": 99, "quote": fake, "pue": None, "pue_quote": None}]
     r = calls(server, propose(figures=forged), propose(figures=forged, document=fake, text=fake),
               propose(figures=forged, title=fake))
-    assert [error for error, _ in r] == [True] * 3 and all("citazione assente" in text for _, text in r)
+    assert all(not error and out["written"] == 0
+               and out["rows"][0]["reason"] == "citazione_assente_dal_documento" for error, out in r), r
     tools = {t.name: t for t in asyncio.run(server.list_tools())}
     assert not {"text", "document"} & set(tools["propose_power"].input_schema["properties"])
     # un indirizzo diverso non riusa la copia di un altro documento
@@ -539,7 +595,7 @@ def test_the_client_cannot_supply_or_alter_the_document(assisted, monkeypatch):
     monkeypatch.setattr(power, "fetch_source", fetch)
     r = calls(server, ("read_source", {"osm_id": SITE, "source": URL}), propose(source=URL, source_url=None, figures=forged),
               propose(source=URL, source_url=None))
-    assert not r[0][0] and r[1][0] and "citazione assente" in r[1][1] and r[2][1]["written"] == 2
+    assert not r[0][0] and r[1][1]["rows"][0]["reason"] == "citazione_assente_dal_documento" and r[2][1]["written"] == 2
     assert fetched == [URL]                                     # la proposta usa la copia del testo letto
 
 
@@ -628,6 +684,11 @@ def comment(rep, **changes):
                               "data_generated_at": rep["data_generated_at"], **changes}
 
 
+def approve(data):
+    read_codes = [report.read_code(read(data, report.file_name("IT", x))["sections"]) for x in report.LANGS]
+    report.main(["--country", "IT", "--data", str(data), "--approve", "Revisore di prova", "--read", *read_codes])
+
+
 def report_bytes(data):
     return {p.name: p.read_bytes() for p in data.glob("report_IT*")}
 
@@ -640,7 +701,8 @@ def test_get_report_and_comment(drafted):
     assert got["status"] == "bozza" and got["data_generated_at"] == rep["data_generated_at"] and got["schema"] == report.SCHEMA
     assert "forbice" in got["instructions"] and en["lang"] == "en"
     assert done["accepted"] == list(GOOD) and done["rejected"] == {} and done["status"] == "bozza"
-    assert "--approve" in done["next"]
+    assert "--approve" in done["next"] and "--read CODICE_IT CODICE_EN" in done["next"]
+    assert done["content_hash"][:12] not in done["next"]
     new = read(data, "report_IT.json")
     assert new["content_hash"] == done["content_hash"] != rep["content_hash"] and new["status"] == "bozza"
     assert "non verificato" in (data / "report_IT.md").read_text(encoding="utf-8")
@@ -683,10 +745,41 @@ def test_comment_report_refusals(drafted, change, reason):
 
 def test_approved_report_is_not_touched(drafted):
     server, data, rep = drafted
-    report.main(["--country", "IT", "--data", str(data), "--approve", "Revisore di prova"])
+    approve(data)
     before = report_bytes(data)
     r = calls(server, comment(rep), comment(rep, lang="en"))
     assert all(error and "approvato" in text for error, text in r) and report_bytes(data) == before
+
+
+def test_a_report_approved_in_the_other_language_is_not_touched(drafted):
+    server, data, rep = drafted
+    path = data / "report_IT.en.json"
+    report.save(report.approve(read(data, path.name), "Revisore di prova"), data)
+    before = report_bytes(data)
+    [(error, text)] = calls(server, comment(rep))
+    assert error and "approvato" in text and report_bytes(data) == before
+
+
+def test_comments_are_written_under_the_lock(drafted, monkeypatch):
+    server, data, rep = drafted
+    held, seen = [], []
+    real_lock, real_read, real_replace = paths.exclusive, mcp_server.read_json, paths.replace_text
+
+    @contextlib.contextmanager
+    def lock(folder):
+        with real_lock(folder):
+            held.append(folder)
+            try:
+                yield
+            finally:
+                held.pop()
+
+    monkeypatch.setattr(paths, "exclusive", lock)
+    monkeypatch.setattr(mcp_server, "read_json", lambda p: (seen.append(("r", p.name, list(held))), real_read(p))[1])
+    monkeypatch.setattr(paths, "replace_text", lambda p, t: (seen.append(("w", p.name, list(held))), real_replace(p, t)))
+    [(error, _)] = calls(server, comment(rep))
+    drafts_seen = [s for s in seen if s[1].startswith("report_")]
+    assert not error and {s[0] for s in drafts_seen} == {"r", "w"} and all(s[2] == [data] for s in drafts_seen)
 
 
 def test_no_tool_approves(drafted):

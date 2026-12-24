@@ -246,6 +246,15 @@ ASSISTED = {
     "source_timeout_s": 60,
     # Documenti tenuti in memoria, perché chi propone controlli lo stesso testo che ha letto.
     "source_cache": 8,
+    # Espressioni che dicono «potenza IT». Una potenza dichiarata IT dal modello resta «proposta» solo se la frase
+    # citata ne contiene una. «IT» si cerca in maiuscolo, per non confonderlo con il pronome inglese.
+    "it_phrases": [
+        r"(?i:carico|potenza|capacit[àa]|assorbimento)(?: \w+)? IT\b",
+        r"(?i:carico|potenza|capacit[àa]) (?i:informatic[oa])",
+        r"\bIT(?:[ -](?i:critical))?[ -](?i:load|power|capacity)\b",
+        r"(?i:critical)[ -](?:(?i:load|power|capacity)|IT)\b",
+        r"(?i:mw|kw|megawatts?)\+? (?:(?i:of|di) )?IT\b",
+    ],
 }
 
 # Copertura di OSM (issue #21): confronto fra i data center noti da fonti pubbliche e i siti OSM.
@@ -272,7 +281,20 @@ REPORT = {
     ],
     # Una frase che nomina il satellite e insieme un verbo di conferma o misura si scarta.
     "satellite_words": r"satellit|sentinel|copernicus",
-    "claim_words": r"conferm|confirm|misur|measur|quantific|quantif",
+    "claim_words": (r"conferm|confirm|misur|measur|quantific|quantif|certific|certif|convalid|validat|verific|"
+                    r"verif(y|ies|ied)|\bprov(a|ano|ato|e|es|ed|en)\b|attest|accert|dimostr"),
+    # Espressioni dei testi fissi che contengono una di quelle parole senza attribuire nulla al satellite: il nome
+    # della sezione, lo stato «non verificabile» e la frase che dice che cosa il satellite non può fare.
+    "claim_allowed": [r"verifica satellitare", r"non verificabil[ei]", r"non confermarne il valore",
+                      r"not confirm its value"],
+    # In un commento: parole che imitano l'approvazione di una persona o dicono che il report si può usare.
+    "approval": [
+        r"approvat", r"approvazion", r"\bapproved\b", r"\bapproval\b", r"letto e approvato", r"read and approved",
+        r"(si può|si possono|può essere|possono essere) (ora )?(citare|citat|pubblicare|pubblicat)", r"\b(citabil|pubblicabil)",
+        r"\b(can|may) (now )?be (cited|quoted|published)\b", r"\b(citable|publishable)\b",
+    ],
+    # In un commento: segni di markup (il testo finisce in un file Markdown) e indirizzi.
+    "markup": ["*", "_", "`", "#", "[", "]", "<", ">", "|", "\\", "![", "://", "www."],
 }
 
 # Fonti esterne, con licenza e attribuzione richiesta. La data di lettura si aggiunge a ogni esecuzione.

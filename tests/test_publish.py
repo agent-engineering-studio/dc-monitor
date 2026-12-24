@@ -183,7 +183,9 @@ def test_report_leaves_only_when_approved_and_untouched(data, tmp_path, monkeypa
     res = pub.publish("IT", data, dest, env={})
     assert res["notes"] and not (dest / "report_IT.json").exists()
 
-    report_mod.main(["--country", "IT", "--data", str(data), "--approve", "Persona di prova"])
+    report_mod.main(["--country", "IT", "--data", str(data), "--approve", "Persona di prova", "--read",
+                     *[report_mod.read_code(json.loads((data / report_mod.file_name("IT", x)).read_text(encoding="utf-8"))
+                                            ["sections"]) for x in report_mod.LANGS]])
     assert "report_IT.en.json" in pub.publish("IT", data, dest, env={})["files"]
     bp.build_map(dest, tmp_path / "mappa")
     assert (tmp_path / "mappa/api/countries/IT/report.en.json").is_file()

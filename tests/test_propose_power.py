@@ -1,9 +1,12 @@
 """Proposte di potenza (issues #20 e #91) e lettura della fonte. Documenti in fixture, rete e DNS sempre finti."""
+import contextlib
 import csv
 import io
 import json
 import os
 import socket
+import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -95,9 +98,170 @@ def test_number_absent_from_the_quote_is_discarded():
     assert (row["status"], row["reason"], row["it_mw"]) == ("scartata", "numero_assente_dalla_citazione", "")
 
 
-def test_invented_quote_discards_the_whole_reply():
-    res = review("chiaro", "citazione_inventata")
-    assert res["status"] == "discarded" and res["rows"] == [] and "citazione assente" in res["errors"][0]
+def test_invented_quote_discards_only_its_row(tmp_path):
+    good = figures("chiaro")[0]
+    invented = {**good, "quote": "Il campus ha una potenza IT di 99 MW.", "value": 99}
+    pue = {**good, "pue_quote": "Il PUE è 1,25 secondo il gestore."}
+    document = (FIXTURES / "potenza_doc_chiaro.txt").read_text(encoding="utf-8")
+    res = pp.review("w1", [invented, good, pue], document, "https://example.org/doc", "", "2026-12-16", "m", now=NOW)
+    assert [(r["status"], r["reason"]) for r in res["rows"]] == [
+        ("scartata", "citazione_assente_dal_documento"), ("proposta", ""), ("scartata", "citazione_assente_dal_documento")]
+    assert res["rows"][0]["it_mw"] == "" and invented["quote"] not in res["provenance"]["quotes"]
+    assert pp.append_power(tmp_path, res["rows"]) == 1
+    assert [r["quote"] for r in written(tmp_path)] == [good["quote"]]
+    (row,) = review("chiaro", "citazione_inventata")["rows"]
+    assert (row["status"], row["reason"]) == ("scartata", "citazione_assente_dal_documento")
+
+
+def test_a_wrong_schema_still_rejects_the_whole_call():
+    res = pp.review("w1", [figures("chiaro")[0], {"value": 1}], "x", "https://example.org/doc", "", "2026-12-16", "m")
+    assert res["status"] == "discarded" and res["rows"] == []
+
+
+# ---------- numeri, unità e «potenza IT» ----------
+
+def one(document, quote, value, unit="MW", kind="it"):
+    fig = {"value": value, "unit": unit, "power_kind": kind, "value_type": "installata", "perimeter": "campus",
+           "reference_date": None, "pue": None, "pue_quote": None, "quote": quote}
+    (row,) = pp.review("w1", [fig], document, "https://example.org/doc", "", "2026-12-16", "m", now=NOW)["rows"]
+    return row["status"], row["reason"], row["it_mw"]
+
+
+@pytest.mark.parametrize("document, value, unit, mw", [
+    ("IT load of 1,200.5 kW.", 1200.5, "kW", 1.2), ("Potenza IT di 1.200,5 kW.", 1200.5, "kW", 1.2),
+    ("Potenza IT di 1 200 kW.", 1200, "kW", 1.2), ("Potenza IT di 1\u00a0200 kW.", 1200, "kW", 1.2),
+    ("Potenza IT di 1\u202f200 kW.", 1200, "kW", 1.2), ("IT load of 1'200 kW.", 1200, "kW", 1.2),
+    ("IT load of 1’200 kW.", 1200, "kW", 1.2),
+    ("The campus aims to support 48MW+ of IT load with construction to begin in 2023.", 48, "MW", 48),
+    ("Critical load: 48 megawatts.", 48, "MW", 48), ("A 48-megawatt critical IT campus.", 48, "MW", 48),
+    ("Il sito offre 30MW di potenza IT.", 30, "MW", 30), ("Sono 24 MW IT installati.", 24, "MW", 24),
+    ("Un carico informatico di 24 MW.", 24, "MW", 24),
+])
+def test_proposed(document, value, unit, mw):
+    assert one(document, document, value, unit) == ("proposta", "", mw)
+
+
+@pytest.mark.parametrize("quote, value, unit", [
+    ("La potenza IT è 48,5 MW.", 485, "MW"), ("IT load of 1,36 MW.", 136, "MW"),
+])
+def test_a_decimal_is_not_thousands(quote, value, unit):
+    assert one(quote, quote, value, unit)[1] == "numero_assente_dalla_citazione"
+
+
+@pytest.mark.parametrize("document, quote, value, unit", [
+    ("La potenza IT è 48,5 MW.", ",5 MW", 5, "MW"), ("La potenza IT è 48,5 MW.", "La potenza IT è 48,", 48, "MW"),
+    ("La potenza IT è 1 200 kW.", "200 kW", 200, "kW"), ("IT load of 1'200 kW.", "200 kW", 200, "kW"),
+    ("IT load of 1\u00a0200 kW.", "200 kW", 200, "kW"), ("La potenza IT è 1 200 kW.", "La potenza IT è 1", 1, "kW"),
+])
+def test_a_quote_cannot_cut_a_number(document, quote, value, unit):
+    assert one(document, quote, value, unit) == ("scartata", "citazione_assente_dal_documento", "")
+
+
+def test_a_year_before_the_number_is_not_a_thousands_group():
+    assert one("Nel 2024 100 MW di potenza IT.", "100 MW di potenza IT", 100) == ("proposta", "", 100)
+
+
+@pytest.mark.parametrize("quote, value, unit", [
+    ("Aperto nel 2024, potenza IT 48 MW.", 2024, "MW"), ("IT load 48 kW.", 48, "MW"), ("IT load 48 MW.", 48, "kW"),
+    ("IT load 48 MWh.", 48, "MW"), ("IT load 48 MWe.", 48, "MW"), ("Potenza IT: 48, in tre fasi da MW.", 48, "MW"),
+    ("IT load 48 MVA.", 48, "MW"),
+])
+def test_unit_must_be_beside_the_number(quote, value, unit):
+    assert one(quote, quote, value, unit) == ("ambigua", "unita_assente_dalla_citazione", "")
+
+
+@pytest.mark.parametrize("quote", [
+    "Il sito ha una potenza di 48 MW.", "The site offers 48 MW, it is said.", "Potenza elettrica 48 MW.",
+    "At 48 MW it is the largest.",
+])
+def test_it_power_must_be_said_in_the_quote(quote):
+    assert one(quote, quote, 48) == ("ambigua", "potenza_it_non_citata", "")
+
+
+def test_a_source_file_is_named_in_note_and_provenance(tmp_path):
+    document = (FIXTURES / "potenza_doc_chiaro.txt").read_text(encoding="utf-8")
+    res = pp.review("w1", figures("chiaro"), document, "https://example.org/doc", "", "2026-12-16", "m", now=NOW,
+                    source_file="doc.txt")
+    origin = "testo da sources/doc.txt, indirizzo dichiarato"
+    assert res["provenance"]["source_note"] == origin and all(r["note"].endswith(origin) for r in res["rows"])
+    assert pp.append_power(tmp_path, res["rows"]) == 2 and written(tmp_path)[0]["note"].endswith(origin)
+    assert "source_note" not in review("chiaro", "chiaro")["provenance"]
+
+
+def test_html_comments_are_dropped():
+    assert pp.html_to_text("<p>a</p><!-- <p>120 MW IT</p> --><p>b</p><!----><p>c</p><!-->d") == "a\nb\nc\nd"
+    assert pp.html_to_text("<p>a</p><!-- mai chiuso <p>99 MW</p>") == "a"
+    assert pp.html_to_text("<script>var s='<!--'</script><p>b</p>") == "b"
+    pp.html_to_text("<!--" * 100_000)
+
+
+# ---------- il file delle proposte che c'è già ----------
+
+def csv_after(tmp_path, change):
+    rows = review("chiaro", "chiaro")["rows"]
+    pp.append_power(tmp_path, rows[:1])
+    f = tmp_path / "proposals" / "proposed_power.csv"
+    f.write_text(change(f.read_text(encoding="utf-8")), encoding="utf-8")
+    return f, rows
+
+
+@pytest.mark.parametrize("change, reason", [
+    (lambda s: s.replace(",", ";"), "«;»"), (lambda s: "\ufeff" + s, "BOM"),
+    (lambda s: s.replace("osm_id,it_mw", "it_mw,osm_id"), "intestazione"),
+    (lambda s: s.replace(",proposed_at\n", "\n"), "intestazione"),
+    (lambda s: "a,b,c\n", "intestazione"),
+])
+def test_an_unexpected_file_is_left_alone(tmp_path, change, reason):
+    f, rows = csv_after(tmp_path, change)
+    before = f.read_bytes()
+    with pytest.raises(pp.ProposalsError, match=reason) as e:
+        pp.append_power(tmp_path, rows)
+    assert "proposed_power.csv" in str(e.value) and "spostalo" in str(e.value) and f.read_bytes() == before
+
+
+@pytest.mark.parametrize("change", [lambda s: s.rstrip("\n"), lambda s: pp.POWER_HEADER, lambda s: "",
+                                    lambda s: pp.POWER_HEADER.rstrip("\n"), lambda s: "\n"])
+def test_the_header_is_added_and_lines_stay_apart(tmp_path, change):
+    f, rows = csv_after(tmp_path, change)
+    kept = len(written(tmp_path)) if "osm_id," in f.read_text(encoding="utf-8") else 0
+    assert pp.append_power(tmp_path, rows) == 2 - kept
+    out = written(tmp_path)
+    assert len(out) == 2 and tuple(out[0]) == pp.PROPOSED_COLUMNS and f.read_text(encoding="utf-8").startswith("# ")
+
+
+def test_hand_edited_fields_with_quotes_and_new_lines_are_read(tmp_path):
+    f, rows = csv_after(tmp_path, lambda s: s)
+    edited = written(tmp_path)[0] | {"quote": 'detta "prima riga\n# seconda riga"', "source_title": 'il "campus"'}
+    with f.open("w", encoding="utf-8", newline="") as out:
+        out.write(pp.POWER_HEADER)
+        w = csv.DictWriter(out, fieldnames=pp.PROPOSED_COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerow(edited)
+        out.write("# un appunto\n")
+    assert pp.append_power(tmp_path, rows) == 2 and pp.append_power(tmp_path, rows) == 0
+
+
+def test_appending_holds_the_lock(tmp_path, monkeypatch):
+    held, seen = [], []
+    real = pp.paths.exclusive
+
+    @contextlib.contextmanager
+    def lock(folder):
+        with real(folder):
+            held.append(folder)
+            try:
+                yield
+            finally:
+                held.pop()
+
+    monkeypatch.setattr(pp.paths, "exclusive", lock)
+    replace = pp.paths.replace_text
+    monkeypatch.setattr(pp.paths, "replace_text", lambda path, text: (seen.append(list(held)), replace(path, text)))
+    rows = review("chiaro", "chiaro")["rows"]
+    for i in range(2):
+        pp.append_rows(tmp_path / "proposals" / "p.csv", [rows[i]], pp.PROPOSED_COLUMNS, pp.POWER_HEADER,
+                       lambda r: (seen.append(list(held)), r["quote"])[1])
+    assert seen and all(s == [tmp_path / "proposals"] for s in seen)
 
 
 # ---------- file delle proposte ----------
@@ -325,3 +489,82 @@ def test_links_directories_pipes_and_big_files_are_refused(sources):
     os.symlink(folder, other / "sources")
     with pytest.raises(pp.SourceError, match="simbolici"):
         pp.read_file(other, "doc.txt")
+
+
+# ---------- rete: codifiche, indirizzi, tempo, indirizzo successivo ----------
+
+@pytest.mark.parametrize("charset", ["utf-8", "UTF8", "us-ascii", "ascii", "iso-8859-1", "latin1", "iso-8859-15",
+                                     "latin9", "windows-1250", "cp1252", "utf-16"])
+def test_accepted_charsets(charset):
+    assert pp._decode("24 MW".encode(charset), f"text/plain; charset={charset}") == "24 MW"
+
+
+@pytest.mark.parametrize("charset", ["punycode", "idna", "undefined", "unicode_escape", "utf-7", "cp037", "hex", "boh"])
+def test_other_charsets_are_refused(charset):
+    with pytest.raises(pp.SourceError, match="codifica"):
+        pp._decode(b"abc-def", f"text/plain; charset={charset}")
+
+
+@pytest.mark.parametrize("ip", ["fec0::1", "feff::1", "2606:4700::5efe:7f00:1", "2606:4700::200:5efe:a00:1",
+                                "2606:4700::5efe:808:808", "192.88.99.1", "::ffff:192.88.99.1"])
+def test_more_addresses_that_are_not_public(ip):
+    assert not pp.public_ip(ip)
+
+
+class Slow(Response):
+    """Legge solo quando lo dice il test: fino all'interruzione, oppure oltre il tempo totale."""
+
+    def __init__(self, wait):
+        super().__init__(body=b"24 MW")
+        self.stopped, self.wait = threading.Event(), wait
+
+    def read1(self, n):
+        if not self.stopped.wait(self.wait) or not self.stopped.is_set():
+            return super().read1(n)
+        raise OSError("connessione chiusa")
+
+
+def slow_web(web, monkeypatch, response, obeys):
+    web.pages["https://example.org/a"] = response
+    fake = pp.open_connection
+    aborted = []
+
+    def connect(host, ip, timeout):
+        conn = fake(host, ip, timeout)
+        conn.abort = lambda: (aborted.append(True), response.stopped.set()) if obeys else None
+        return conn
+
+    monkeypatch.setattr(pp, "open_connection", connect)
+    return aborted
+
+
+def test_total_time_interrupts_a_stalled_read(web, monkeypatch):
+    aborted = slow_web(web, monkeypatch, Slow(2), obeys=True)
+    started = time.monotonic()
+    with pytest.raises(pp.SourceError, match="tempo scaduto"):
+        pp.fetch_source("https://example.org/a", {**ASSISTED, "source_timeout_s": 0.05})
+    assert aborted and time.monotonic() - started < 1
+
+
+def test_total_time_is_checked_even_if_the_read_ends(web, monkeypatch):
+    slow_web(web, monkeypatch, Slow(0.1), obeys=False)
+    with pytest.raises(pp.SourceError, match="tempo scaduto"):
+        pp.fetch_source("https://example.org/a", {**ASSISTED, "source_timeout_s": 0.05})
+
+
+def test_the_next_address_is_tried(web, monkeypatch):
+    web.dns["example.org"] = ["2606:4700::1111", "93.184.215.14"]
+    web.pages["https://example.org/a"] = Response(body=b"ok")
+    fake = pp.open_connection
+
+    def connect(host, ip, timeout):
+        conn = fake(host, ip, timeout)
+        if ":" in ip:
+            def refuse():
+                raise OSError("senza rotta")
+            conn.connect = refuse
+        return conn
+
+    monkeypatch.setattr(pp, "open_connection", connect)
+    assert pp.fetch_source("https://example.org/a")[0] == "ok"
+    assert web.seen == [("example.org", "93.184.215.14", "/a")]

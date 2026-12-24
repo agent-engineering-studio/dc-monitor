@@ -540,10 +540,15 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
             raise ToolError("title: al massimo 300 caratteri")
         await known_site(osm_id)
         doc = await document(source, source_url)
-        result = power.review(osm_id, figures, doc["text"], doc["source_url"], title, doc["read_at"], model)
+        source_file = "" if "://" in source else source
+        result = await asyncio.to_thread(power.review, osm_id, figures, doc["text"], doc["source_url"], title,
+                                         doc["read_at"], model, source_file=source_file)
         if result["status"] != "ok":
             raise ToolError("proposta scartata: " + "; ".join(result["errors"][:10]))
-        written = await asyncio.to_thread(power.append_power, data_dir, result["rows"])
+        try:
+            written = await asyncio.to_thread(power.append_power, data_dir, result["rows"])
+        except power.ProposalsError as e:
+            raise ToolError(str(e)) from None
         shown = ("status", "reason", "it_mw", "power_kind", "value_type", "perimeter", "reference_date", "quote", "note")
         return {"osm_id": osm_id, "rows": [{k: r[k] for k in shown} for r in result["rows"]], "written": written,
                 "file": f"{power.PROPOSALS_DIR}/{power.POWER_FILE}", "provenance": result["provenance"],
@@ -585,9 +590,12 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
                "source_url": candidate["source_url"], "read_at": candidate["read_at"],
                "model": f"{model} (dichiarato, non verificato)", "prompt_version": coverage.MATCH_PROMPT,
                "proposed_at": now.isoformat(timespec="seconds")}
-        written = await asyncio.to_thread(
-            power.append_rows, data_dir / power.PROPOSALS_DIR / "proposed_matches.csv", [row], MATCH_COLUMNS, MATCH_HEADER,
-            lambda r: (r["ref_id"], r["osm_id"], r["source_url"], r["same_site"], r["quote"]))
+        try:
+            written = await asyncio.to_thread(
+                power.append_rows, data_dir / power.PROPOSALS_DIR / "proposed_matches.csv", [row], MATCH_COLUMNS,
+                MATCH_HEADER, lambda r: (r["ref_id"], r["osm_id"], r["source_url"], r["same_site"], r["quote"]))
+        except power.ProposalsError as e:
+            raise ToolError(str(e)) from None
         return {"ref_id": ref_id, "osm_id": candidate["osm_id"], "same_site": same_site, "written": written,
                 "file": f"{power.PROPOSALS_DIR}/proposed_matches.csv", "provenance": provenance,
                 "next": "Serve una persona che controlli il sito. La copertura e la stima non cambiano."}
@@ -621,8 +629,9 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
             raise ToolError("commento fuori schema: " + "; ".join(errors[:10]))
         result = await asyncio.to_thread(write_comments, data_dir, country, lang, comments, model, data_generated_at)
         return {"country": country, "lang": lang, **result,
-                "next": "Una persona legge la bozza e, se va bene, la approva con: docker compose exec mcp python -m "
-                        f"pipeline.report --country {country} --approve \"Nome Cognome\""}
+                "next": "Una persona legge la bozza in italiano e in inglese: il codice da indicare per approvarla è "
+                        "scritto nella bozza (pagina del report e file .md). Se va bene: docker compose exec mcp python "
+                        f"-m pipeline.report --country {country} --approve \"Nome Cognome\" --read CODICE_IT CODICE_EN"}
 
     return server
 

@@ -261,6 +261,7 @@
   "report.missing": "Report non disponibile per questo paese.",
   "report.draft": "BOZZA: questo report non è ancora stato letto da una persona e non va citato.",
   "report.approved": "Letto e approvato da {who} il {date}.",
+  "report.code": "Codice del testo, da indicare per approvarlo: {code}.",
   "report.meta": "Dati della pipeline del {date}. Le emissioni sono stimate, non misurate: ogni numero ha la sua forbice.",
   "report.aiNote": "Paragrafo scritto da un modello (dichiarato dal client: {model}, {date}) e controllato automaticamente; da rileggere.",
   "world.option": "Mondo (paesi elaborati)",

@@ -82,13 +82,53 @@ def quotes(value) -> list[str]:
     return []
 
 
+# un numero scritto: cifre a gruppi di tre separate da spazio o apostrofo (con un eventuale decimale), oppure
+# cifre separate da punti e virgole
+NUM_TOKEN = re.compile(r"(?<![\d.,])\d{1,3}(?:[ \u00a0\u2009\u202f'\u2019]\d{3}(?!\d))+(?:[.,]\d+)?|\d+(?:[.,]\d+)*")
+
+
+def readings(tok: str) -> set[float]:
+    """Letture possibili di un numero scritto. Punto o virgola valgono come decimale; come separatore delle migliaia
+    solo davanti a gruppi di tre cifre: «48,5» non è 485 e «1,36» non è 136."""
+    plain = re.sub(r"[ \u00a0\u2009\u202f'\u2019]", "", tok)
+    if plain != tok:                                     # migliaia già separate: ciò che resta è il decimale
+        return {float(plain.replace(",", "."))}
+    parts, seps = re.split(r"[.,]", tok), re.findall(r"[.,]", tok)
+    if not seps:
+        return {float(tok)}
+
+    def thousands(groups: list[str]) -> bool:
+        return bool(re.fullmatch(r"[1-9]\d{0,2}", groups[0])) and all(len(g) == 3 for g in groups[1:])
+
+    out = {float(".".join(parts))} if len(seps) == 1 else set()
+    if len(set(seps)) == 1:
+        if thousands(parts):
+            out.add(float("".join(parts)))               # 1.200 → 1200
+    elif seps[-1] not in seps[:-1] and len(set(seps[:-1])) == 1 and thousands(parts[:-1]):
+        out.add(float("".join(parts[:-1]) + "." + parts[-1]))        # 1,200.5 e 1.200,5
+    return out
+
+
 def _whole(quote: str, document: str) -> bool:
     """La citazione compare senza tagliare a metà una parola o un numero: «20 MW» non è in «120 MW» né in «1,20 MW»."""
     pattern = re.escape(quote)
     if quote[0].isalnum():
-        pattern = r"(?<!\w)" + (r"(?<!\d[.,])" if quote[0].isdigit() else "") + pattern
+        before = r"(?<!\w)"
+        if quote[0].isdigit():
+            before += r"(?<!\d[.,])"
+            if re.match(r"\d{3}(?!\d)", quote):          # «200» in «1 200»: è un gruppo delle migliaia
+                before += "".join(rf"(?<!(?<![\d.,]){d}[ '])" for d in (r"\d", r"\d\d", r"\d\d\d"))
+        pattern = before + pattern
+    elif quote[0] in ".,'" and quote[1:2].isdigit():      # «,5 MW» in «48,5 MW»
+        pattern = r"(?<!\d)" + pattern
     if quote[-1].isalnum():
-        pattern += r"(?!\w)" + (r"(?![.,]\d)" if quote[-1].isdigit() else "")
+        pattern += r"(?!\w)"
+        if quote[-1].isdigit():
+            pattern += r"(?![.,]\d)"
+            if re.search(r"(?<!\d)\d{1,3}$", quote):
+                pattern += r"(?![ ']\d{3}(?!\d))"
+    elif quote[-1] in ".,'" and quote[-2:-1].isdigit():    # «48,» in «48,5»
+        pattern += r"(?!\d)"
     return re.search(pattern, document) is not None
 
 
