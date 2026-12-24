@@ -239,11 +239,23 @@ async def summary(country: str = Country) -> JSONResponse:
     return JSONResponse(_load(f"summary_{country.upper()}.json"))
 
 
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _published_history(country: str) -> dict:
+    """Storico delle istantanee pubblicate (issue #85), scritto da pipeline/publish.py."""
+    path = DATA / f"history_{country}.json"
+    if not path.is_file():
+        raise HTTPException(404, NO_DB)
+    return _read_json(path)
+
+
 @app.get("/api/countries/{country}/history")
 async def country_history(country: str = Country) -> list[dict]:
-    """Storico del totale del paese, un elemento per esecuzione (issue #10)."""
+    """Storico del totale del paese, un elemento per esecuzione (issue #10). Senza archivio, le istantanee pubblicate."""
     if POOL is None:
-        raise HTTPException(404, NO_DB)
+        return _published_history(country.upper())["runs"]
     async with POOL.acquire() as conn:
         return await store.country_history(conn, country.upper())
 
@@ -252,9 +264,13 @@ async def country_history(country: str = Country) -> list[dict]:
 async def site_history(osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$")) -> list[dict]:
     """Storico di un sito: stima con forbice, affidabilità e stato di verifica a ogni esecuzione."""
     if POOL is None:
-        raise HTTPException(404, NO_DB)
-    async with POOL.acquire() as conn:
-        rows = await store.site_history(conn, osm_id)
+        files = sorted(DATA.glob("history_??.json"))
+        if not files:
+            raise HTTPException(404, NO_DB)
+        rows = next((h["sites"][osm_id] for h in map(_read_json, files) if osm_id in h["sites"]), None)
+    else:
+        async with POOL.acquire() as conn:
+            rows = await store.site_history(conn, osm_id)
     if not rows:
         raise HTTPException(404, "Sito sconosciuto")
     return rows

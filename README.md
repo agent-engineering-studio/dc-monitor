@@ -188,6 +188,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Copertura edificata di un campus: 30%.
 - Distanza massima per associare un generatore a un sito: 300 m dal perimetro.
 - Modalità personale: fattori ISPRA 2024 per fonte (carbone 862,4, gas 370,6, petroliferi e gas di sintesi 497,2, biomassa 188,8, rifiuti 1592,5 g CO2/kWh; altre fonti zero), media semplice delle ore, scambi fra zone esclusi.
+- Istantanea pubblica: oltre il 10% di variazione nel numero di siti o il 15% nel totale delle emissioni, rispetto ai dati pubblicati, serve la lettura di una persona.
 - Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, opacità da 40/255 fino a piena da 120 µmol/m², dodici mesi per esecuzione.
 - Tipi di valore dichiarato che fanno da tetto alla stima di un sito: obiettivo di progetto, a regime, autorizzata. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 2. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
@@ -553,16 +554,25 @@ Il sito del progetto è https://agentengineering.it/dc-monitor/ (issue #69). Ha 
 - **Documentazione**, con Zensical (`zensical.toml`, dipendenza in `requirements-docs.txt`). Le pagine di presentazione stanno in `docs/`, in italiano e in inglese. README, manifesto e licenza dei dati non si riscrivono: `python -m scripts.build_pages docs` li copia in `build/docs` e porta i collegamenti agli altri file del repository verso GitHub.
 - **Mappa in sola lettura**, sotto `/dc-monitor/mappa/`. Sono le pagine di `web/` più le risposte dell'API salvate come file. `python -m scripts.build_pages map` chiede ogni risposta all'API vera, in memoria, sui dati dell'istantanea: i numeri sono quelli della pipeline, senza un secondo codice che li ricopi. La pagina statica ha `<meta name="dc-monitor-static">` e legge i file al posto dell'API (`web/api.js`). La Content-Security-Policy, che Pages non permette di mandare come intestazione, sta in un `<meta>`.
 
-I dati della mappa sono l'istantanea in `pages/data/`: siti, riepilogo, analisi e serie Copernicus per i grafici della scheda dell'Italia, con le date di lettura nel riepilogo. Il pacchetto dei risultati non si pubblica (decisione del 23 dicembre 2026, sopra): lo script non lo copia nemmeno se è nella cartella. Senza segreti il flusso non chiama Overpass né Copernicus. Per aggiornarla si esegue la pipeline con la verifica e si copiano i file:
+I dati della mappa sono l'istantanea in `pages/data/`: siti, riepilogo, analisi e serie Copernicus per i grafici della scheda dell'Italia, con le date di lettura nel riepilogo. Il pacchetto dei risultati non si pubblica (decisione del 23 dicembre 2026, sopra): lo script non lo copia nemmeno se è nella cartella. Senza segreti il flusso non chiama Overpass né Copernicus. Per aggiornarla si esegue la pipeline con la verifica e poi il comando che prepara l'istantanea:
 
     python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to AAAA-MM-01
-    cp /tmp/dc/{sites,summary,analysis,observations,candidates}_IT.* pages/data/
+    python -m pipeline.publish --country IT --from /tmp/dc --to pages/data
+
+**Controllo di uscita (issue #85).** `pipeline/publish.py` è l'unico passaggio fra chi calcola i dati e il sito. Copia solo da un elenco chiuso: siti, riepilogo, analisi, serie per i grafici, candidati, livello NO2 con le immagini citate dal suo indice, report approvato in entrambe le lingue. Tutto il resto resta fuori, compresi `data/personal/` e il pacchetto della verifica. Se un controllo non passa non scrive nulla:
+
+- ogni sito e ogni totale ha la sua forbice ordinata, e ogni sito la sua affidabilità;
+- riepilogo, analisi e siti vengono dalla stessa esecuzione, e non sono più vecchi dei dati pubblicati;
+- nessun file contiene il valore di un segreto presente nell'ambiente;
+- rispetto all'istantanea pubblicata i siti non cambiano di oltre il 10% e il totale di oltre il 15%, e non spariscono la verifica o il livello NO2. Altrimenti una persona legge le differenze e ripete il comando con `--accept-changes`. Le soglie stanno in `PUBLISH` in `pipeline/config.py`.
+
+Il comando scrive anche `manifest_IT.json`, con data dei dati, versione del codice e impronta SHA-256 di ogni file, e `history_IT.json`, lo storico delle istantanee pubblicate: una voce per pubblicazione, non per esecuzione locale. L'API lo serve quando non c'è PostGIS. `python -m pipeline.publish --country IT --check pages/data` controlla un'istantanea già scritta, e un test lo fa a ogni pull request.
 
 Lo sfondo è un estratto dell'Italia fino allo zoom 10 (circa 116 MB), ricavato dal file di `make tiles` con `pmtiles extract --maxzoom=10` e pubblicato come asset della release `basemap-20261212-z10`. Il file da 585 MB non sta su Pages. Oltre lo zoom 10 la mappa ingrandisce gli stessi tile, con meno dettaglio.
 
 **Dati calcolati dal flusso.** Se il repository ha i segreti `CDSE_CLIENT_ID` e `CDSE_CLIENT_SECRET` (Settings → Secrets and variables → Actions), il flusso non usa l'istantanea: esegue la pipeline per l'Italia, con OpenStreetMap letto dal vivo, la verifica Copernicus dal luglio 2018 al mese in corso e il livello NO2 degli ultimi dodici mesi. Lo fa a ogni push su `main` e il 2 di ogni mese alle 4 UTC. Il registro delle osservazioni e le immagini NO2 restano nella cache delle azioni, quindi un'esecuzione chiede solo i mesi nuovi: alla prima circa 130 unità di elaborazione per la verifica e 37 per il livello NO2, poi poche unità al mese, contro una quota gratuita di 10.000. Le pull request non ricevono i segreti e usano sempre l'istantanea. Se la pipeline fallisce, per esempio perché Overpass non risponde, il sito si costruisce dall'istantanea. In ogni caso il pacchetto dei risultati non si pubblica (#72): sul sito vanno gli esiti, le serie dei grafici e le immagini NO2, con l'attribuzione «Contains modified Copernicus Sentinel data».
 
-Nella versione statica non ci sono lo storico delle esecuzioni, che richiede PostGIS, né il report, finché non è approvato da una persona. La pagina li tratta come assenti, come fa senza base di dati.
+Costruita dall'istantanea, la versione statica ha lo storico delle pubblicazioni, che la scheda disegna da due voci in poi. Non ce l'ha quando i dati li calcola il flusso, finché la issue #86 non lo farà partire sempre dall'istantanea. Il report compare solo se approvato da una persona. Ciò che manca la pagina lo tratta come assente.
 
 ## Stato delle verifiche
 

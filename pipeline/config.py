@@ -322,6 +322,14 @@ SOURCES = {
     },
 }
 
+# Istantanea pubblica (issue #85): oltre queste differenze rispetto ai dati già pubblicati serve la lettura di una
+# persona. Sono scelte prudenti, non valori misurati: fra due letture di OSM a tre giorni di distanza i siti italiani
+# sono passati da 71 a 72 e il totale è rimasto uguale.
+PUBLISH = {
+    "max_sites_change": 0.10,      # variazione relativa del numero di siti
+    "max_total_change": 0.15,      # variazione relativa del totale centrale delle emissioni
+}
+
 # Licenze di ciò che questo progetto pubblica. Il file dei siti deriva da OpenStreetMap: per la
 # clausola share-alike della ODbL va rilasciato sotto ODbL.
 DATA_LICENSE = {

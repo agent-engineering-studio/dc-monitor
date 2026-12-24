@@ -146,8 +146,15 @@ def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROO
             save(c, base + "/analysis", required=False)
             # il pacchetto dei risultati non si pubblica (decisione del 23/12/2026, #72): resta d'uso locale
             save(c, base + "/download", ext=".zip")
-            for lang in ("it", "en"):
-                save(c, f"{base}/report?lang={lang}", required=False)
+            for lang in ("it", "en"):       # una bozza non letta da una persona non si pubblica (#23)
+                url = f"{base}/report?lang={lang}"
+                r = c.get(url)
+                if r.status_code == 200 and r.json()["public"]:
+                    save(c, url)
+            if (data / f"history_{cc}.json").is_file():
+                save(c, base + "/history")
+                for f in sites["features"]:
+                    save(c, f"/api/sites/{f['properties']['id']}/history")
             if (data / f"observations_{cc}.json").is_file():
                 for f in sites["features"]:
                     save(c, f"{base}/sites/{f['properties']['id']}/observations")
