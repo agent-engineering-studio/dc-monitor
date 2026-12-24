@@ -262,8 +262,7 @@ def write_comments(data_dir: Path, country: str, lang: str, texts: dict, model: 
         accepted = [k for k in texts if k not in rejected]
         if accepted:
             report.save(new, data_dir)
-    return {"accepted": accepted, "rejected": rejected, "status": "bozza",
-            "content_hash": new["content_hash"] if accepted else rep["content_hash"]}
+    return {"accepted": accepted, "rejected": rejected, "status": "bozza"}
 
 
 def guard(fn):

@@ -245,6 +245,7 @@ RANGE = re.compile(rf"{_N}{_UNIT} ?[–—-] ?{_N}|\b(?:da|from) {_N}{_UNIT} (?:
 
 def check_ranges(text: str) -> list[str]:
     """Ogni valore di emissione deve avere la forbice, con i suoi due numeri, nella stessa frase."""
+    text = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "(data)", text)          # una data non è una forbice
     return [f"valore di emissione senza forbice: {s[:80]!r}" for s in re.split(r"(?<=[.!?;])\s+", text)
             if EMISSION.search(s) and not RANGE.search(s)]
 

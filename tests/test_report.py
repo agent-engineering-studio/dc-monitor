@@ -79,6 +79,7 @@ def test_neutral_sentences_pass(text):
 
 def test_emission_value_needs_its_range():
     assert report.check_ranges("Il totale è 1,37 Mt CO₂.")
+    assert report.check_ranges("Al 2026-12-24 il totale è 1,37 Mt CO₂.")        # una data non è una forbice
     assert report.check_ranges("Il totale è 1,37 Mt CO₂, forbice 0,73–2,19 Mt.") == []
     assert report.check_ranges("Il totale va da 0,91 a 1,82 Mt CO₂.") == []
     assert report.check_ranges("La Lombardia pesa per il 70% del totale.") == []

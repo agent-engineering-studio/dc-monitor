@@ -702,9 +702,10 @@ def test_get_report_and_comment(drafted):
     assert "forbice" in got["instructions"] and en["lang"] == "en"
     assert done["accepted"] == list(GOOD) and done["rejected"] == {} and done["status"] == "bozza"
     assert "--approve" in done["next"] and "--read CODICE_IT CODICE_EN" in done["next"]
-    assert done["content_hash"][:12] not in done["next"]
+    # il codice si prende dalla bozza, non dallo strumento
+    assert report.read_code(read(data, "report_IT.json")["sections"]) not in json.dumps(done)
     new = read(data, "report_IT.json")
-    assert new["content_hash"] == done["content_hash"] != rep["content_hash"] and new["status"] == "bozza"
+    assert new["content_hash"] != rep["content_hash"] and new["status"] == "bozza"
     assert "non verificato" in (data / "report_IT.md").read_text(encoding="utf-8")
     assert not list(data.glob("*.nuovo"))
 
@@ -728,7 +729,7 @@ def test_all_paragraphs_rejected_writes_nothing(drafted):
     server, data, rep = drafted
     before = report_bytes(data)
     [(error, out)] = calls(server, comment(rep, comments=dict.fromkeys(GOOD, "Sono 123456 siti.")))
-    assert not error and out["accepted"] == [] and out["content_hash"] == rep["content_hash"] and report_bytes(data) == before
+    assert not error and out["accepted"] == [] and report_bytes(data) == before
 
 
 @pytest.mark.parametrize("change, reason", [
