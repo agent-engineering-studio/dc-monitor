@@ -310,6 +310,29 @@ Un report già approvato non si commenta più. Un nuovo lavoro `paese` riscrive 
 
 ## 8. Pubblicare un'istantanea
 
+### Con la skill di Claude Code
+
+Il progetto contiene una skill che fa tutto il giro. Servono `gh` ([GitHub CLI](https://cli.github.com)) già collegato al tuo account e il permesso di aprire pull request sul repository.
+
+1. Apri Claude Code nella cartella del progetto.
+2. Chiedi: «Aggiorna i dati del sito». Oppure scrivi `/dc-monitor`.
+
+Claude controlla se serve, accende dc-monitor, attende i calcoli, ti spiega le differenze e apre la pull request. Alla fine spegne ciò che ha acceso. I tuoi file e il tuo ramo non cambiano. Se una differenza supera le soglie, si ferma e ti chiede. Il merge lo fai tu.
+
+### Ogni settimana, da solo (facoltativo, su un Mac)
+
+    make -s site-weekly-plist > ~/Library/LaunchAgents/dc-monitor.weekly.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dc-monitor.weekly.plist
+
+Ogni lunedì alle 9 il Mac controlla se i dati pubblicati sono di un mese precedente. Se non lo sono, finisce subito senza accendere nulla. Altrimenti Claude esegue il giro e una notifica ti dice se c'è una pull request da rileggere. Il disco deve essere collegato, e il progetto deve essere sul ramo `main` senza modifiche: prima di calcolare, il controllo lo aggiorna con `git pull`. Il registro è in `~/Library/Logs/dc-monitor-weekly.log`. Se il Mac chiede di accedere al disco esterno, consentilo.
+
+Per provarlo subito: `make site-weekly`. Per toglierlo:
+
+    launchctl bootout gui/$(id -u)/dc-monitor.weekly
+    rm ~/Library/LaunchAgents/dc-monitor.weekly.plist
+
+### A mano
+
 L'istantanea è l'insieme dei file da cui si costruisce il sito pubblico. Sta in `pages/data/`, nella cartella del progetto che hai scaricato. Per proporla serve il permesso di aprire una pull request sul repository.
 
 1. Crea un ramo:
