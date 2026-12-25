@@ -11,7 +11,7 @@ import io
 
 from .declared import DATE_RE, URL_RE
 
-COLUMNS = ("scope", "datum", "status", "url", "checked_at", "note", "note_en")      # scope: id OSM, o * per tutto il paese
+COLUMNS = ("scope", "datum", "status", "url", "checked_at", "note", "note_en")      # scope: id OSM, codice di regione, o * per il paese
 DATA = ("power", "energy", "operator", "generators", "size", "opening", "ground_air", "list")
 STATUSES = ("pubblico_non_riusabile", "non_trovato")
 

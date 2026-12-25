@@ -32,13 +32,102 @@ def site(region=None, town=None, checks=None, **p):
                            "place": area if region else None, "verification": v, **p}}
 
 
+SUMMARY = {"cited_facts": {}, "air_stations": {"performed": True}, "source_searches": [
+    {"scope": "*", "datum": "energy", "status": "pubblico_non_riusabile", "url": "https://e.org/e", "note": "n"},
+    {"scope": "w1", "datum": "energy", "status": "non_trovato", "url": "https://e.org/t", "note": "t"},
+    {"scope": "w2", "datum": "energy", "status": "non_trovato", "url": "https://e.org/t", "note": "t"},
+    {"scope": "*", "datum": "list", "status": "non_trovato", "url": "https://e.org/l", "note": "l"}],
+    "sources": [{"url": "https://www.openstreetmap.org/copyright", "name": "OSM", "read_at": "2026-12-25"},
+                {"url": "https://example.org/data_reference/declared_power.csv", "name": "P", "read_at": "2026-12-25"}]}
+
+
 def test_gaps_are_counted_from_the_sites():
     feats = [site(checks=("non_verificabile", "non_verificabile"), kind="point", operator=None),
              site(checks=("compatibile", "non_verificabile"), declared={"status": "used"},
                   onsite_generation={"by_class": {"combustione": 1}}),
-             site(declared={"status": "excluded"})]
-    assert node("m.gaps(a[0], 'IT')", feats) == {
-        "sites": 3, "checked": 2, "n": {"power": 2, "energy": 3, "operator": 1, "size": 1, "generators": 2, "building": 1, "air": 2}}
+             site(id="w1", declared={"status": "excluded", "source_url": "https://e.org/p"})]
+    g = node("m.gaps(a[0], a[1])", feats, SUMMARY)
+    assert (g["sites"], g["checked"], g["building"], g["air"]) == (3, 2, 1, 2)
+    assert {k: v["missing"] for k, v in g["data"].items()} == {
+        "power": 2, "energy": 3, "generators": 3, "ground_air": 3, "size": 1, "opening": 3, "operator": 1, "list": 1}
+    assert g["data"]["power"]["states"] == {"partial": 1, "unsearched": 1}
+    assert g["data"]["energy"]["states"] == {"closed": 2, "notfound": 1}
+    assert g["data"]["list"]["states"] == {"notfound": 1}
+
+
+def test_an_old_snapshot_says_neither_searched_nor_missing_what_it_never_read():
+    g = node("m.gaps(a[0], {})", [site(kind="point")])
+    assert set(g["data"]) == {"power", "energy", "generators", "size", "operator", "list"}
+    assert all(v["states"] == {} for v in g["data"].values())
+
+
+def test_where_we_looked_is_listed_once_and_only_for_these_sites():
+    feats = [site(id="w1"), site(id="w2")]
+    assert node("m.searchesFor(a[1], 'energy', a[0]).map((r) => r.url)", feats, SUMMARY) == ["https://e.org/e", "https://e.org/t"]
+    assert node("m.searchesFor(a[1], 'energy', a[0]).map((r) => r.url)", [site(id="w9")], SUMMARY) == ["https://e.org/e"]
+
+
+def test_available_data_carry_their_source():
+    feats = [site(declared={"status": "used"}), site(kind="point", operator=None)]
+    got = {x["datum"]: (x["n"], [s["name"] for s in x["sources"]]) for x in node("m.available(a[0], a[1])", feats, SUMMARY)}
+    assert got == {"position": (2, ["OSM"]), "size": (1, ["OSM"]), "operator": (1, ["OSM"]), "power": (1, ["P"])}
+
+
+def ask(feats, chosen, place=None, pack="IT", lang="it"):
+    return node("m.letters(a[0])", {"pack": PACKS[pack], "summary": SUMMARY, "feats": feats, "chosen": chosen, "place": place,
+                                    "country": "Italia", "lang": lang})
+
+
+SITES = [site("Lombardia", "Voghera", id="w1", name="Uno", operator="TIM", osm_url="https://www.openstreetmap.org/way/1"),
+         site("Lombardia", "Siziano", id="w2", name="", operator="Aruba", osm_url="https://www.openstreetmap.org/way/2"),
+         site("Lombardia", "Siziano", id="w3", name="Tre", operator=None, osm_url="https://www.openstreetmap.org/way/3")]
+
+
+def test_each_datum_goes_to_its_recipient():
+    got = ask(SITES, ["power", "energy", "generators"])
+    assert [(x["recipient"], x["data"]) for x in got] == [("operator", ["power", "energy"]), ("authority", ["generators"])]
+    one, two = (x["letters"][0]["text"] for x in got)
+    assert "131/2024" in one and "195/2005" not in one and "potenza" in one
+    assert "195/2005" in two and "131/2024" not in two and "potenza termica" in two
+    assert "nel territorio di vostra competenza" in two and "Uno" not in one + two
+    assert one.split("\n")[0] == two.split("\n")[0] and one.split("\n")[-1] == two.split("\n")[-1]
+
+
+def test_with_an_area_each_operator_gets_only_its_own_sites():
+    [x] = ask(SITES, ["power"], "Lombardia")
+    assert [y["name"] for y in x["letters"]] == ["Aruba", "TIM"] and x["skipped"] == 1
+    aruba, tim = (y["text"] for y in x["letters"])
+    assert "way/2" in aruba and "way/1" not in aruba and "senza nome (Siziano)" in aruba
+    assert "Uno (Voghera)" in tim and "way/3" not in aruba + tim
+
+
+def test_a_municipality_is_asked_only_about_its_own_sites():
+    [x] = ask(SITES, ["opening"], "Lombardia")
+    assert [y["name"] for y in x["letters"]] == ["Siziano", "Voghera"] and x["skipped"] == 0
+    assert "way/1" not in x["letters"][0]["text"]
+
+
+def test_only_what_is_missing_is_asked():
+    known = site("Lombardia", "Voghera", id="w4", name="Quattro", operator="TIM", declared={"status": "used"})
+    [x] = ask([known, SITES[0]], ["power", "energy"], "Lombardia")
+    assert "Quattro" in x["letters"][0]["text"]                       # manca il consumo
+    assert ask([known], ["power"], "Lombardia") == []
+    assert ask(SITES, ["operator"], "Lombardia") == [] and ask(SITES, []) == []
+
+
+def test_a_cited_operator_can_be_written_to():
+    f = site("Lombardia", "Voghera", operator="", operator_cited={"value": "Eni", "source_url": "https://e.org/x"})
+    [x] = ask([f], ["power"], "Lombardia")
+    assert x["letters"][0]["name"] == "Eni" and x["skipped"] == 0
+
+
+@pytest.mark.parametrize("pack", sorted(PACKS))
+@pytest.mark.parametrize("place", [None, "Lombardia"])
+def test_no_letter_has_anything_left_to_fill_in(pack, place):
+    data = list(PACKS[pack]["data"])
+    for lang in LANGS:
+        got = ask(SITES, data, place, pack, lang)
+        assert got and all(not re.search(r"[\[\]{}]|undefined|null", y["text"]) for x in got for y in x["letters"])
 
 
 def test_areas_are_grouped_by_code_or_name():
@@ -103,20 +192,18 @@ def test_pack_is_complete_and_cites_official_texts(name):
         for text in (t[lang].lower() for t in _texts(p)):
             for m in re.finditer(r"conferm|misur|confirm|measur", text):
                 assert any(n in text[max(0, m.start() - 40):m.start()] for n in no), text
-    laws = [law for h in p["holders"] for law in h.get("request_laws", []) + [x for i in h["items"] for x in i.get("laws", [])]]
+    laws = [x for part in ("recipients", "data") for h in p[part].values() for x in h.get("laws", [])]
     official = r"https://(www\.normattiva\.it|eur-lex\.europa\.eu|va\.mite\.gov\.it)/"
     for law in laws:
         for url in [law["url"]] if isinstance(law["url"], str) else law["url"].values():
             assert re.match(official, url), url
     assert bool(laws) == (name != "other")
-    for h in p["holders"]:
-        r = h["request"]
-        if isinstance(r, str):
-            assert p["lang"] and p["country"] not in ("EU", "other")          # testo nella lingua dell'ente
-        else:
-            assert set(re.findall(r"\{\w+\}", r["it"])) == set(re.findall(r"\{\w+\}", r["en"]))
-        for text in [r] if isinstance(r, str) else r.values():
-            assert set(re.findall(r"\{(\w+)\}", text)) <= {"region", "municipality", "country"}
+    known = set(node("m.DATA")) | {"list"}
+    assert set(p["data"]) <= known - {"operator"} and {d["recipient"] for d in p["data"].values()} == set(p["recipients"])
+    # testo della richiesta: nella lingua dell'ente, o nelle due lingue dove il paese non ha un pacchetto proprio
+    asked = [*p["request"].values(), *(d["ask"] for d in p["data"].values()),
+             *(r[k] for r in p["recipients"].values() for k in ("everywhere", "basis") if k in r)]
+    assert all(isinstance(x, str) for x in asked) if p.get("lang") else all(set(x) == set(LANGS) for x in asked)
 
 
 def test_a_public_register_always_has_its_proof():
@@ -135,3 +222,19 @@ def test_an_unverified_register_is_never_called_absent():
 def test_page_is_linked_from_map_and_card():
     assert 'href="lacune.html"' in (WEB / "index.html").read_text(encoding="utf-8")
     assert '"lacune.html" + siteHash(p' in (WEB / "app.js").read_text(encoding="utf-8")
+
+
+def test_every_datum_and_state_has_its_texts():
+    for lang in LANGS:
+        d = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        for k in [*node("m.DATA"), "list"]:
+            assert {"datum." + k, "gaps.weight." + k} <= set(d)
+        assert "datum.position" in d
+        states = " ".join(d["state.datum." + x] for x in ("partial", "closed", "notfound", "unsearched")).lower()
+        assert "esist" not in states and "exist" not in states
+
+
+def test_the_repealed_air_quality_decree_is_no_longer_cited():
+    """Il D.Lgs 229/2026 abroga il D.Lgs 155/2010 dal 29 dicembre 2026."""
+    for f in [*WEB.glob("*.html"), *(WEB / "countries").glob("*.json")]:
+        assert "2010-08-13;155" not in f.read_text(encoding="utf-8"), f.name

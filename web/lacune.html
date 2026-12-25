@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title data-i18n="gaps.title">Che cosa manca nel tuo territorio</title>
+  <title data-i18n="gaps.title">Quali dati mancano sui data center</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -27,35 +27,51 @@
   </header>
   <main class="gaps">
     <div class="gaps-intro">
-      <h1 data-i18n="gaps.title">Che cosa manca nel tuo territorio</h1>
-      <p data-i18n="gaps.lead">Senza questi dati nessuno può dire quanto pesa un data center, né per allarmare né per rassicurare. Scegli un territorio: vedi che cosa manca, chi ha il dato e come chiederlo.</p>
+      <h1 data-i18n="gaps.title">Quali dati mancano sui data center</h1>
+      <p data-i18n="gaps.lead">Senza questi dati nessuno può dire quanto pesa un data center, né per allarmare né per rassicurare. Qui trovi quelli che ci sono già, quelli che mancano davvero e una richiesta pronta per chi li ha.</p>
     </div>
     <p id="gaps-state" class="gaps-note" role="status" aria-live="polite">Carico i dati…</p>
     <button id="gaps-retry" class="button" type="button" data-i18n="state.retry" hidden>Riprova</button>
     <div id="gaps-body" class="gaps-body" hidden>
-      <nav id="regions" class="gaps-regions" aria-label="Territori" data-i18n-aria="gaps.regions"></nav>
-      <section class="gaps-main" aria-labelledby="place">
-        <div class="gaps-head">
-          <h2 id="place" tabindex="-1"></h2>
-          <div id="town-box" class="field" hidden>
-            <label for="town" data-i18n="gaps.town">Comune</label>
-            <select id="town"></select>
-          </div>
+      <div class="gaps-filter" role="group" aria-label="Territorio" data-i18n-aria="gaps.filter">
+        <div id="region-box" class="field">
+          <label for="region" data-i18n="gaps.filter">Territorio</label>
+          <select id="region"></select>
         </div>
-        <p id="gaps-estimate"></p>
-        <p id="gaps-reliability" class="gaps-note"></p>
-        <h3 data-i18n="gaps.missing">Dati che mancano</h3>
-        <div id="counts" class="gaps-counts"></div>
-        <h3 data-i18n="gaps.ask">A chi chiederli</h3>
-        <p id="pack-note" class="gaps-note" hidden></p>
-        <div id="holders" class="gaps-tabs" role="group" aria-label="A chi chiederli" data-i18n-aria="gaps.ask"></div>
-        <div id="holder" class="gaps-box"></div>
-        <div class="gaps-says">
-          <div class="gaps-box"><h3 data-i18n="gaps.can">I dati permettono di dire</h3><p id="can"></p></div>
-          <div class="gaps-box"><h3 data-i18n="gaps.cannot">Non permettono di dire</h3><p data-i18n="gaps.cannotText"></p></div>
+        <div id="town-box" class="field" hidden>
+          <label for="town" data-i18n="gaps.town">Comune</label>
+          <select id="town"></select>
         </div>
-        <p class="gaps-note"><span id="pack-date"></span> <a href="dati-aperti.html" data-i18n="gaps.more" data-i18n-href="links.openDataHref">Le fonti, i segnali della mappa e come contribuire</a></p>
+      </div>
+      <h2 id="place" tabindex="-1"></h2>
+      <p id="gaps-estimate"></p>
+      <p id="gaps-reliability" class="gaps-note"></p>
+      <p id="gaps-lost" class="gaps-note" hidden></p>
+      <section aria-labelledby="have-title">
+        <h3 id="have-title" data-i18n="gaps.have">Già disponibile</h3>
+        <ul id="have" class="gaps-have"></ul>
       </section>
+      <section aria-labelledby="missing-title">
+        <h3 id="missing-title" data-i18n="gaps.missing">Manca davvero</h3>
+        <p id="pack-note" class="gaps-note" hidden></p>
+        <div id="missing" class="gaps-missing"></div>
+      </section>
+      <section aria-labelledby="request-title">
+        <h3 id="request-title" data-i18n="gaps.request">La richiesta</h3>
+        <p data-i18n="gaps.requestLead">Scegli i dati da chiedere: il testo si prepara da solo, uno per ogni tipo di destinatario.</p>
+        <fieldset id="choose" class="gaps-choose"><legend data-i18n="gaps.choose">Dati da chiedere</legend></fieldset>
+        <div id="letters" aria-live="polite"></div>
+      </section>
+      <section id="satellite" aria-labelledby="satellite-title">
+        <h3 id="satellite-title" data-i18n="gaps.satellite">Che cosa il satellite non può controllare</h3>
+        <p class="gaps-note" data-i18n="gaps.satelliteLead">Non sono dati da chiedere: sono limiti del controllo da satellite.</p>
+        <div id="blind" class="gaps-says"></div>
+      </section>
+      <div class="gaps-says">
+        <div class="gaps-box"><h3 data-i18n="gaps.can">I dati permettono di dire</h3><p id="can"></p></div>
+        <div class="gaps-box"><h3 data-i18n="gaps.cannot">Non permettono di dire</h3><p data-i18n="gaps.cannotText"></p></div>
+      </div>
+      <p class="gaps-note"><span id="pack-date"></span> <a href="dati-aperti.html" data-i18n="gaps.more" data-i18n-href="links.openDataHref">Le fonti, i segnali della mappa e come contribuire</a></p>
     </div>
   </main>
   <script type="module" src="lacune.js"></script>

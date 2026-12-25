@@ -108,3 +108,10 @@ def test_a_zone_does_not_show_national_counts(tmp_path, quiet):
 
 def test_declared_module_is_the_only_reader_of_the_energy_file():
     assert run_mod.ENERGY_FILE.name == "declared_energy.csv" and declared.parse_energy(run_mod.ENERGY_FILE.read_text(encoding="utf-8"))
+
+
+def test_a_zone_keeps_the_searches_about_its_regions():
+    from pipeline import zone
+    rows = [{"scope": x, "datum": "ground_air"} for x in ("*", "IT-25", "IT-62", "w9")]
+    here = [{"id": "w1", "place": {"region": {"code": "IT-25"}}}, {"id": "w2", "place": None}, {"id": "w3"}]
+    assert [r["scope"] for r in zone.searches_for(rows, here)] == ["*", "IT-25"]

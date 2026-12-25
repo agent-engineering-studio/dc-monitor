@@ -18,18 +18,18 @@ def check(building, air):
 FULL = {"kind": "building", "operator": "X", "onsite_generation": {"by_class": {"combustione": 1}}, "declared": {"status": "used"}}
 CASES = [
     ({**FULL, "verification": check("compatibile", "nessuna_anomalia")},
-     ["say.building.compatibile", "say.air.nessuna_anomalia", "say.notProof"], ["say.unknown.energy"]),
+     ["say.building.compatibile", "say.air.nessuna_anomalia", "say.notProof"], ["say.unknown.energy", "say.unknown.generatorsUse"]),
     # un punto senza gestore, con una potenza dichiarata che non è usata nella stima
     ({"kind": "point", "operator": None, "onsite_generation": None, "declared": {"status": "excluded"},
       "verification": check("non_verificabile", "non_verificabile")},
      ["say.building.non_verificabile", "say.air.non_verificabile", "say.notProof"],
      ["say.unknown.power", "say.unknown.energy", "say.unknown.size", "say.unknown.operator", "say.unknown.generators"]),
     ({**FULL, "verification": check("non_costruito", "anomalia")},
-     ["say.building.non_costruito", "say.air.anomalia", "say.notProof"], ["say.unknown.energy"]),
+     ["say.building.non_costruito", "say.air.anomalia", "say.notProof"], ["say.unknown.energy", "say.unknown.generatorsUse"]),
     # accanto c'è solo una centrale di rete: dei generatori del sito non si sa nulla
     ({**FULL, "onsite_generation": {"by_class": {}, "nearby_grid_plants": [{}]}, "verification": None},
      ["say.notRun"], ["say.unknown.energy", "say.unknown.generators"]),
-    ({**FULL, "verification": None}, ["say.notRun"], ["say.unknown.energy"]),
+    ({**FULL, "verification": None}, ["say.notRun"], ["say.unknown.energy", "say.unknown.generatorsUse"]),
 ]
 
 
@@ -45,7 +45,7 @@ def test_card_sentences():
     *site, abroad = json.loads(r.stdout)
     assert abroad["who"] == "say.whoElsewhere" and "say.whoElsewhere" in IT      # fuori dall'UE l'obbligo non vale
     for got, (_, seen, unknown) in zip(site, CASES, strict=True):
-        assert got == {"seen": seen, "unknown": unknown, "who": "say.who"}
+        assert got == {"seen": seen, "unknown": unknown, "who": "say.who", "states": []}      # istantanea senza ricerche
         assert set(seen + unknown) <= set(IT) & set(EN)
 
 
@@ -140,3 +140,42 @@ def test_a_used_consumption_is_no_longer_unknown():
     known = {**ENI, "declared_energy": {"status": "used"}}
     assert "say.unknown.energy" not in run("m.siteFacts(a[0], 'IT').unknown", known)
     assert "say.unknown.energy" in run("m.siteFacts(a[0], 'IT').unknown", {**ENI, "declared_energy": {"status": "excluded"}})
+
+
+SEARCHES = {"cited_facts": {}, "air_stations": {"performed": True}, "source_searches": [
+    {"scope": "*", "datum": "energy", "status": "pubblico_non_riusabile"}, {"scope": "*", "datum": "generators", "status": "non_trovato"},
+    {"scope": "w1", "datum": "energy", "status": "non_trovato"}, {"scope": "IT-25", "datum": "ground_air", "status": "non_trovato"}]}
+SRC = {"source_url": "https://example.org/x"}
+
+
+@pytest.mark.parametrize(("site", "datum", "state"), [
+    ({"declared": {"status": "used"}}, "power", "known"),
+    ({"declared": {"status": "excluded", **SRC}}, "power", "partial"),
+    ({"declared": {"status": "excluded"}}, "power", "unsearched"),                  # senza una fonte da mostrare non è pubblicato
+    ({"declared_energy": {"status": "used"}}, "energy", "known"),
+    ({"declared_energy": {"status": "excluded", **SRC}}, "energy", "partial"),
+    ({}, "energy", "closed"), ({"id": "w1"}, "energy", "notfound"),                  # la ricerca sul sito vale più di quella generale
+    ({"onsite_generation": {"by_class": {"combustione": 1}}}, "generators", "partial"),
+    ({"onsite_generation": {"by_class": {"rinnovabile": 1}}}, "generators", "notfound"),
+    ({"air_station": {"no2_ug_m3": 20.1}}, "ground_air", "known"), ({"air_station": {"no2_ug_m3": None}}, "ground_air", "partial"),
+    ({"place": {"region": {"code": "IT-25"}}}, "ground_air", "notfound"),
+    ({"place": {"region": {"code": "IT-62"}}}, "ground_air", "unsearched"),
+    ({"kind": "building"}, "size", "known"), ({"kind": "point"}, "size", "unsearched"),
+    ({"opening_cited": SRC}, "opening", "known"), ({}, "opening", "unsearched"),
+    ({"operator": "X"}, "operator", "known"), ({"operator_cited": SRC}, "operator", "known"), ({"declared": SRC}, "operator", "known"),
+    ({}, "operator", "unsearched"),
+])
+def test_state_of_each_datum(site, datum, state):
+    assert run("m.datumState(a[0], a[1], a[2])", site, datum, SEARCHES) == state
+    old = run("m.datumState(a[0], a[1], {})", site, datum)            # istantanea vecchia: mai «non ancora cercato»
+    assert old == (state if state in ("known", "partial") else None)
+
+
+def test_the_card_uses_the_same_states_and_the_cited_operator():
+    p = {"kind": "building", "operator_cited": SRC, "declared": {"status": "excluded", **SRC}}
+    got = run("m.siteFacts(a[0], 'IT', a[1])", p, SEARCHES)
+    assert got["states"] == [["say.unknown.power", "partial"], ["say.unknown.energy", "closed"], ["say.unknown.generators", "notfound"],
+                             ["say.unknown.opening", "unsearched"]]
+    assert got["unknown"] == [k for k, _ in got["states"]]
+    for texts in (IT, EN):
+        assert {"state.datum." + x for x in ("partial", "closed", "notfound", "unsearched")} | set(got["unknown"]) <= set(texts)

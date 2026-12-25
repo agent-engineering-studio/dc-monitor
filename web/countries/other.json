@@ -1,100 +1,140 @@
 {
   "country": "other",
   "checked_at": "2026-12-25",
-  "placeholders": {
-    "region": {
-      "it": "[TERRITORIO]",
-      "en": "[TERRITORY]"
+  "request": {
+    "open": {
+      "it": "Buongiorno,\nper stimare con dati aperti i consumi e le emissioni dei centri dati {where} chiedo:",
+      "en": "Good morning,\nto estimate the energy use and emissions of the data centers {where} with open data, I request:"
     },
-    "municipality": {
-      "it": "[COMUNE]",
-      "en": "[MUNICIPALITY]"
+    "where": {
+      "it": "in questo territorio, {place},",
+      "en": "in this area, {place},"
+    },
+    "sites": {
+      "it": "I centri interessati, come risultano su OpenStreetMap:",
+      "en": "The centres concerned, as mapped on OpenStreetMap:"
+    },
+    "unnamed": {
+      "it": "senza nome",
+      "en": "unnamed"
+    },
+    "close": {
+      "it": "Chiedo i dati in un formato aperto e riutilizzabile. Se sono già pubblicati, basta l'indirizzo internet. Se li ha un altro ente, chiedo di indicarmelo. Grazie.",
+      "en": "Please send the data in an open and reusable format. If they are already published, the web address is enough. If another body holds them, please tell me which one. Thank you."
     }
   },
-  "holders": [
-    {
-      "id": "authority",
-      "title": {
-        "it": "All'autorità ambientale",
-        "en": "The environmental authority"
-      },
-      "items": [
-        {
-          "title": {
-            "it": "Generatori e centrali sul posto",
-            "en": "Generators and plants on site"
-          },
-          "why": {
-            "it": "La stima conta solo l'elettricità di rete. Con potenza termica, combustibile e ore di funzionamento si possono stimare anche le emissioni dirette. Di solito questi dati sono presso l'ente che autorizza le emissioni in atmosfera.",
-            "en": "The estimate counts grid electricity only. With thermal power, fuel and running hours, direct emissions could be estimated too. These data are usually held by the body that authorises emissions into the air."
-          },
-          "laws": []
-        }
-      ],
-      "request": {
-        "it": "Chiedo, per i centri dati in questo territorio, {region} ({country}), l'elenco degli impianti di combustione autorizzati, gruppi elettrogeni di emergenza compresi, con gestore, posizione, potenza termica, combustibile e ore di funzionamento previste, in formato aperto.",
-        "en": "For the data centers in {region} ({country}) I request the list of authorised combustion plants, including emergency generators, with operator, location, thermal power, fuel and expected running hours, in an open format."
-      },
-      "how": {
-        "it": "Traduci la richiesta e aggiungi la legge del paese sull'accesso alle informazioni pubbliche o ambientali, che qui manca ancora.",
-        "en": "Translate the request and add the country's law on access to public or environmental information, still missing here."
-      }
-    },
-    {
-      "id": "operator",
+  "recipients": {
+    "operator": {
       "title": {
         "it": "Al gestore",
         "en": "The operator"
       },
-      "items": [
-        {
-          "title": {
-            "it": "Potenza installata e prestazioni",
-            "en": "Installed power and performance"
-          },
-          "why": {
-            "it": "È il dato che pesa di più: sostituisce la stima della potenza con un valore dichiarato.",
-            "en": "This is the figure that weighs most: it replaces the estimated power with a declared value."
-          },
-          "laws": []
-        }
-      ],
-      "request": {
-        "it": "Vi chiedo la potenza IT installata, il consumo elettrico annuo e la data di entrata in funzione dei vostri centri dati in questo territorio, {region} ({country}), o l'indirizzo internet in cui sono pubblicati.",
-        "en": "Please tell me the installed IT power, the yearly electricity consumption and the date of entry into operation of your data centers in {region} ({country}), or the web address where they are published."
+      "by": "operator",
+      "everywhere": {
+        "it": "che gestite in questo paese ({country})",
+        "en": "you run in this country ({country})"
       },
       "how": {
         "it": "Un gestore privato può non rispondere.",
         "en": "A private operator may not answer."
       }
     },
-    {
-      "id": "municipality",
+    "authority": {
+      "title": {
+        "it": "All'autorità ambientale",
+        "en": "The environmental authority"
+      },
+      "everywhere": {
+        "it": "nel territorio di vostra competenza ({country})",
+        "en": "in the area under your responsibility ({country})"
+      },
+      "how": {
+        "it": "Traduci la richiesta e aggiungi la legge del paese sull'accesso alle informazioni pubbliche o ambientali, che qui manca ancora.",
+        "en": "Translate the request and add the country's law on access to public or environmental information, still missing here."
+      }
+    },
+    "municipality": {
       "title": {
         "it": "Al Comune",
         "en": "The municipality"
       },
-      "items": [
-        {
-          "title": {
-            "it": "Che cosa è stato autorizzato, e quando ha aperto",
-            "en": "What has been authorised, and when it opened"
-          },
-          "why": {
-            "it": "Superficie e piani stringono la forbice della stima. Per i siti di potenza maggiore la data di apertura serve a confrontare l'aria prima e dopo.",
-            "en": "Floor area and storeys narrow the range of the estimate. For sites of greater power the opening date is needed to compare the air before and after."
-          },
-          "laws": []
-        }
-      ],
-      "request": {
-        "it": "Chiedo, per i centri dati nel territorio di {municipality} ({country}), i permessi di costruire rilasciati, la superficie autorizzata, il numero di piani e la data di entrata in funzione, in formato aperto.",
-        "en": "For the data centers in {municipality} ({country}) I request the building permits issued, the authorised floor area, the number of storeys and the date of entry into operation, in an open format."
+      "by": "municipality",
+      "everywhere": {
+        "it": "nel territorio del vostro Comune ({country})",
+        "en": "in your municipality ({country})"
       },
       "how": {
         "it": "Traduci la richiesta e aggiungi la legge del paese sull'accesso alle informazioni pubbliche o ambientali, che qui manca ancora.",
         "en": "Translate the request and add the country's law on access to public or environmental information, still missing here."
       }
     }
-  ]
+  },
+  "data": {
+    "power": {
+      "recipient": "operator",
+      "why": {
+        "it": "È il dato che pesa di più: sostituisce la stima della potenza con un valore dichiarato.",
+        "en": "This is the figure that weighs most: it replaces the estimated power with a declared value."
+      },
+      "ask": {
+        "it": "la potenza IT installata di ogni centro, in kW, con la data a cui si riferisce",
+        "en": "the installed IT power of each centre, in kW, with the date it refers to"
+      }
+    },
+    "energy": {
+      "recipient": "operator",
+      "why": {
+        "it": "Con il consumo vero non servono ipotesi su utilizzo dei server e raffreddamento.",
+        "en": "With the true consumption no assumptions on server use and cooling are needed."
+      },
+      "ask": {
+        "it": "il consumo elettrico annuo di ogni centro, in kWh, e il PUE (energia totale divisa per energia dei computer) dell'ultimo anno",
+        "en": "the yearly electricity consumption of each centre, in kWh, and the PUE (total energy divided by the energy of the computers) of the last year"
+      }
+    },
+    "generators": {
+      "recipient": "authority",
+      "why": {
+        "it": "La stima conta solo l'elettricità di rete. Con potenza termica, combustibile e ore di funzionamento si possono stimare anche le emissioni dirette. Di solito questi dati sono presso l'ente che autorizza le emissioni in atmosfera.",
+        "en": "The estimate counts grid electricity only. With thermal power, fuel and running hours, direct emissions could be estimated too. These data are usually held by the body that authorises emissions into the air."
+      },
+      "ask": {
+        "it": "gli impianti di combustione al servizio dei centri dati, gruppi elettrogeni di emergenza compresi: gestore, posizione, potenza termica nominale, combustibile, ore di funzionamento e data di autorizzazione",
+        "en": "the combustion plants serving the data centers, emergency generators included: operator, location, rated thermal power, fuel, running hours and date of authorisation"
+      }
+    },
+    "ground_air": {
+      "recipient": "authority",
+      "why": {
+        "it": "Il satellite vede la colonna d'aria intera; una centralina dice che cosa si respira a terra. È l'aria della zona, non l'emissione del sito.",
+        "en": "The satellite sees the whole column of air; a station says what people breathe on the ground. It is the air of the area, not the site's emissions."
+      },
+      "ask": {
+        "it": "le medie annue e i valori orari di biossido di azoto (NO₂) delle centraline più vicine ai centri dati, con la posizione di ciascuna centralina",
+        "en": "the yearly means and hourly values of nitrogen dioxide (NO₂) from the stations nearest to the data centers, with the location of each station"
+      }
+    },
+    "size": {
+      "recipient": "municipality",
+      "why": {
+        "it": "Superficie e piani stringono la forbice della stima, soprattutto dove la mappa ha solo un punto. Li conosce chi rilascia i titoli edilizi.",
+        "en": "Floor area and storeys narrow the range of the estimate, above all where the map only has a point. Whoever issues building permits knows them."
+      },
+      "ask": {
+        "it": "la superficie autorizzata e il numero di piani degli edifici",
+        "en": "the authorised floor area and number of storeys of the buildings"
+      }
+    },
+    "opening": {
+      "recipient": "municipality",
+      "why": {
+        "it": "Dice da quando contare i consumi. Per i siti di potenza maggiore serve anche a confrontare l'aria prima e dopo.",
+        "en": "It says from when to count consumption. For sites of greater power it is also needed to compare the air before and after."
+      },
+      "ask": {
+        "it": "la data di fine lavori o di entrata in funzione",
+        "en": "the date of completion or of entry into operation"
+      }
+    }
+  }
 }

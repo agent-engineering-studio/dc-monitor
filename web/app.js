@@ -615,6 +615,12 @@ import * as territory from "./territory.js";
     if (origin) h.append(" ", el("span", t("origin." + origin), "origin o-" + origin));
     return h;
   }
+  // A che punto è la ricerca di ciascun dato, con le stesse parole della pagina «Lacune» (issue #127).
+  function searchedLines(states) {
+    const by = new Map();
+    states.forEach(([k, state]) => by.set(state, (by.get(state) || []).concat(t("datum." + k.slice("say.unknown.".length).replace("Use", "")).toLocaleLowerCase(locale()))));
+    return [...by].map(([state, names]) => el("p", t("say.searched", { state: t("state.datum." + state), list: names.join("; ") }), "note"));
+  }
   function say(key, origin, ...nodes) {
     const box = el("section", undefined, "card-say");
     box.append(heading(key, origin), ...nodes);
@@ -635,7 +641,7 @@ import * as territory from "./territory.js";
     const body = $("card-body"), v = p.verification;
     const opened = new Set([...body.querySelectorAll("details[open]")].map((d) => d.dataset.k));   // resta aperto ciò che si leggeva
     body.replaceChildren();
-    const facts0 = siteFacts(p, current && current.summary.country);
+    const facts0 = siteFacts(p, current && current.summary.country, current && current.summary);
     const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
 
     // un sito smentito vale zero perché escluso dal calcolo: non è una stima di zero emissioni
@@ -670,6 +676,7 @@ import * as territory from "./territory.js";
         el("p", t(declaredRole(p)), "say"), line));
     }
     body.append(say("card.unknown", null, el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say"),
+      ...searchedLines(facts0.states),
       el("p", t(facts0.who), "say"), why));
 
     // --- numeri della stima
