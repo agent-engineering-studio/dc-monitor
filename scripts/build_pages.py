@@ -122,6 +122,7 @@ def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROO
     from api import main as api_main
 
     api_main.DATA, api_main.TILES = data, data / "tiles"
+    api_main.ZONE = None                                  # il sito pubblico mostra tutta la nazione (issue #115)
     api_main.AUTOLOAD, api_main.BASEMAP, api_main.RATE_LIMIT = "", "pmtiles", 0
 
     if out.exists():

@@ -2,8 +2,8 @@
 sui valori e confronto con l'esecuzione precedente.
 
 Tutte funzioni pure: ricevono siti, stime e ipotesi e restituiscono dizionari. Nessun modello entra
-qui: l'analisi è calcolo. Ogni somma usa la regola del totale nazionale di estimate.py, così la somma
-degli aggregati coincide con il totale, anche nella forbice.
+qui: l'analisi è calcolo. I valori centrali degli aggregati sommano al totale dei siti mappati; quelli bassi e alti
+no, perché ogni gruppo tiene conto di quanto può muoversi il resto del paese (subset_powers, issue #115).
 """
 from __future__ import annotations
 

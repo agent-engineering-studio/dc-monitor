@@ -19,6 +19,7 @@ from .estimate import total_energy
 
 COUNTRY_ENV, BBOX_ENV, NAME_ENV = "DC_MONITOR_COUNTRY", "DC_MONITOR_BBOX", "DC_MONITOR_ZONE_NAME"
 NAME_MAX = 80        # caratteri del nome mostrato nella pagina
+MARGIN_DEG = 0.25    # circa 25 km attorno al riquadro, solo per il controllo di touches
 
 
 class ZoneError(ValueError):
@@ -81,13 +82,18 @@ def _points(coords):
 
 
 def touches(zone: Zone, regions: dict | None) -> bool:
-    """Il riquadro tocca il territorio del paese? Senza confini nel progetto non si può dire: vale sì."""
+    """Il riquadro sta sul territorio del paese, o a meno di MARGIN_DEG? Senza confini nel progetto non si può dire: vale sì.
+
+    Serve a scoprire coordinate invertite o di un altro paese. Il margine lascia passare coste e isole, che i confini
+    semplificati possono non avere: un riquadro valido non deve fermare l'avvio.
+    """
     if not regions:
         return True
-    if any(zone.contains(p[0], p[1]) for f in regions["features"] for p in _points(f["geometry"]["coordinates"])):
-        return True
-    w, s, e, n = zone.bbox       # riquadro tutto dentro una regione: nessun vertice del confine, ma il centro sì
-    return bool(analysis.region_of((w + e) / 2, (s + n) / 2, regions))
+    w, s, e, n = zone.bbox
+    wide = Zone(zone.country, (w - MARGIN_DEG, s - MARGIN_DEG, e + MARGIN_DEG, n + MARGIN_DEG))
+    if any(wide.contains(p[0], p[1]) for f in regions["features"] for p in _points(f["geometry"]["coordinates"])):
+        return True              # con questo margine un confine che attraversa il riquadro ha sempre un vertice dentro
+    return bool(analysis.region_of((w + e) / 2, (s + n) / 2, regions))       # tutto dentro una regione
 
 
 def check(zone: Zone | None, regions: dict | None) -> None:
@@ -130,8 +136,12 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
     twh = total_energy(powers, {f["properties"]["id"]: analysis.declared_pue(f) for f in inside}, a, False).scale(1e-6)
     props = [f["properties"] for f in inside]
     ids = {p["id"] for p in props}
+    # il totale nazionale rifatto dai siti, non quello arrotondato del riepilogo
+    rest = [analysis.unattributed_feature(s["unattributed_it_mw"])] if s.get("unattributed_it_mw") else []
+    nation = analysis.subtotal(features + rest, a, ci, cal)["tco2_y"]["central"]
     out = {
-        **s,
+        # conteggi della lettura di tutto il paese: in una zona direbbero il falso
+        **{k: v for k, v in s.items() if k not in ("osm_elements", "dropped_duplicates", "onsite_generators")},
         "sites": len(inside),
         "sites_by_kind": {k: sum(p["kind"] == k for p in props) for k in ("building", "campus", "point")},
         "total_it_mw": tot["it_mw"], "total_twh_y": twh.round(4),
@@ -145,17 +155,24 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
             # quello che serve alla pagina per la forbice di un elenco filtrato
             "outside_it_mw": analysis.power_sum(outside),
             "national": {"sites": len(features), "total_mtco2_y": s["total_mtco2_y"],
-                         "share": round(tot["tco2_y"]["central"] / 1e6 / s["total_mtco2_y"]["central"], 4)
-                         if s["total_mtco2_y"]["central"] else None},
+                         "share": round(tot["tco2_y"]["central"] / nation, 4) if nation else None},
         },
     }
     if (s.get("verification") or {}).get("performed"):
         st = [(p.get("verification") or {}).get("status", "non verificabile") for p in props]
-        out["verification"] = {**s["verification"], "by_status": {k: st.count(k) for k in s["verification"]["by_status"]}}
+        out["verification"] = {**s["verification"], "by_status": {k: st.count(k) for k in s["verification"]["by_status"]},
+                               "openings_used": [i for i in s["verification"].get("openings_used") or [] if i in ids]}
     if (s.get("criticality") or {}).get("performed"):
         sig = [[x["code"] for x in (p.get("criticality") or {}).get("signals", [])] for p in props]
         out["criticality"] = {**s["criticality"], "by_signal": {k: sum(k in x for x in sig) for k in s["criticality"]["by_signal"]},
                               "none": sum(not x for x in sig)}
+    if s.get("declared_power"):
+        used = [p for p in props if (p.get("declared") or {}).get("status") == "used"]
+        out["declared_power"] = {"reference_date": s["declared_power"].get("reference_date"), "sites_used": len(used),
+                                 "it_mw": round(sum(p["it_mw"]["central"] for p in used), 1)}
+    if (s.get("carbon_intensity_regional") or {}).get("performed"):
+        here = sum(bool(analysis.region_code_of(*f["geometry"]["coordinates"], regions)) for f in inside)
+        out["carbon_intensity_regional"] = {**s["carbon_intensity_regional"], "sites": here, "outside_regions": len(inside) - here}
     if s.get("changes"):         # di un sito sparito da OSM non resta la posizione: nella zona non si può contare
         kinds = [(p.get("change") or {}).get("kind") for p in props]
         out["changes"] = {**s["changes"], "new": kinds.count("nuovo"), "status_changed": kinds.count("stato_cambiato"), "gone": None}

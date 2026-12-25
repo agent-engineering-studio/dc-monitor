@@ -381,5 +381,9 @@
   "zone.share": "They are {share} of the emissions estimated for the whole country.",
   "zone.empty": "No site mapped in OpenStreetMap in this box.",
   "state.noSitesZone": "OpenStreetMap has no sites with data center tags in this box. There may be data centers not mapped yet.",
-  "changes.valueZone": "new {new} · status changes {changed}"
+  "changes.valueZone": "new {new} · status changes {changed}",
+  "reliability.zone": "An estimate, not a measurement. The national power is known, that of this area is not: the range comes from how it is shared among the sites, from server utilisation and from cooling overhead (PUE).",
+  "calibration.zone": "The estimate for the whole country is calibrated on {ref} MW of installed IT capacity: OSM geometry alone would give {raw} (correction factor {k}). The total of this area is the share of its sites, not a measurement.",
+  "open.liveSitesZone": "Today the map counts {n} data centers in the area of this installation, read from OpenStreetMap on {date}.",
+  "open.liveSitesOther": "Today the map counts {n} data centers, read from OpenStreetMap on {date}."
 }

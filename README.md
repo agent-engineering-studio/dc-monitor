@@ -477,7 +477,7 @@ Il modo più semplice è con i contenitori. Serve Docker; la procedura completa 
     make pipeline COUNTRY=IT NATIONAL_MW=609     # rigenera i dati di un paese
     make down       # ferma tutto; i dati restano nei volumi
 
-Al primo avvio non ci sono dati: l'API esegue da sola la pipeline per l'Italia, leggendo OpenStreetMap da Overpass, e la pagina mostra l'attesa finché i dati non sono pronti. Ci vuole circa un minuto. Il paese caricato all'avvio si sceglie con la variabile `DC_MONITOR_AUTOLOAD` (vuota per non caricare nulla); il totale nazionale usato per la calibrazione sta in `data_reference/national_it_mw.csv`. Il caricamento parte solo all'avvio e solo se i dati mancano: nessuna richiesta alla pagina può farlo ripartire.
+Al primo avvio non ci sono dati: l'API esegue da sola la pipeline per l'Italia, leggendo OpenStreetMap da Overpass, e la pagina mostra l'attesa finché i dati non sono pronti. Ci vuole circa un minuto. Il paese caricato all'avvio si sceglie con la variabile `DC_MONITOR_COUNTRY`; con `DC_MONITOR_AUTOLOAD` impostata e vuota non si carica nulla; il totale nazionale usato per la calibrazione sta in `data_reference/national_it_mw.csv`. Il caricamento parte solo all'avvio e solo se i dati mancano: nessuna richiesta alla pagina può farlo ripartire.
 
 Senza contenitori:
 
@@ -550,7 +550,7 @@ Un'installazione può mostrare solo una parte del territorio (issue #115). La zo
 - `DC_MONITOR_BBOX` decide che cosa si vede: ovest, sud, est, nord in gradi, separati da virgola. Vuoto, si vede tutta la nazione.
 - `DC_MONITOR_ZONE_NAME` è il nome nel titolo, facoltativo.
 
-Il calcolo resta nazionale, perché la stima ripartisce fra tutti i siti la potenza IT del paese. L'API filtra i risultati già calcolati: cambiare zona chiede solo un riavvio. Mappa, elenco, totale, analisi e scarico contengono i siti nel riquadro. Report, storico del totale, sensibilità alle ipotesi e vista mondiale riguardano numeri nazionali e in una zona non ci sono. Il server MCP, che lavora solo in locale, continua a vedere tutta la nazione.
+Il calcolo resta nazionale, perché la stima ripartisce fra tutti i siti la potenza IT del paese. L'API filtra i risultati già calcolati: cambiare zona chiede solo un riavvio. Mappa, elenco, totale, analisi e scarico contengono i siti nel riquadro. Report, storico del totale, sensibilità alle ipotesi, pacchetto della verifica e vista mondiale riguardano numeri nazionali e in una zona non ci sono. Il server MCP, che lavora solo in locale, continua a vedere tutta la nazione.
 
 Un rettangolo non segue i confini. Sui dati del 24 dicembre 2026 quello della Lombardia contiene 39 siti, di cui 32 lombardi; quello del Piemonte 30, di cui 7 piemontesi. Per questo la pagina dice quanti siti sono di ogni regione e quanto pesano sulla stima nazionale.
 

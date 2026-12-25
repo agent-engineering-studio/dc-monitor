@@ -479,7 +479,7 @@ The simplest way is with containers. Docker is required; the full procedure for 
     make pipeline COUNTRY=IT NATIONAL_MW=609     # regenerates the data of a country
     make down       # stops everything; data stay in the volumes
 
-On first start there are no data: the API runs the pipeline for Italy by itself, reading OpenStreetMap from Overpass, and the page shows a waiting message until the data are ready. It takes about a minute. The country loaded at start is chosen with the variable `DC_MONITOR_AUTOLOAD` (empty to load nothing); the national total used for calibration is in `data_reference/national_it_mw.csv`. Loading starts only at start-up and only if the data are missing: no request to the page can restart it.
+On first start there are no data: the API runs the pipeline for Italy by itself, reading OpenStreetMap from Overpass, and the page shows a waiting message until the data are ready. It takes about a minute. The country loaded at start is chosen with the variable `DC_MONITOR_COUNTRY`; with `DC_MONITOR_AUTOLOAD` set and empty nothing is loaded; the national total used for calibration is in `data_reference/national_it_mw.csv`. Loading starts only at start-up and only if the data are missing: no request to the page can restart it.
 
 Without containers:
 
@@ -552,7 +552,7 @@ An installation can show only part of the territory (issue #115). The area is se
 - `DC_MONITOR_BBOX` decides what is shown: west, south, east, north in degrees, separated by commas. Empty, the whole country is shown.
 - `DC_MONITOR_ZONE_NAME` is the name in the title, optional.
 
-The calculation stays national, because the estimate shares out the country's IT power among all sites. The API filters results already calculated: changing the area only needs a restart. Map, list, total, analysis and download contain the sites in the box. Report, history of the total, sensitivity to the assumptions and world view concern national figures and are not available for an area. The MCP server, which works only locally, still sees the whole country.
+The calculation stays national, because the estimate shares out the country's IT power among all sites. The API filters results already calculated: changing the area only needs a restart. Map, list, total, analysis and download contain the sites in the box. Report, history of the total, sensitivity to the assumptions, results package of the check and world view concern national figures and are not available for an area. The MCP server, which works only locally, still sees the whole country.
 
 A rectangle does not follow borders. On the data of 24 December 2026 the one for Lombardy contains 39 sites, 32 of them in Lombardy; the one for Piedmont 30, 7 of them in Piedmont. So the page says how many sites belong to each region and how much they weigh in the national estimate.
 

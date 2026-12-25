@@ -335,6 +335,7 @@ import { subtotal, outsideOf } from "./sums.js";
     $("mt-zone").textContent = "";
     $("mt-basis").textContent = t("headline.world", { n: n0.format(w.countries_done) });
     $("mt-reliability").textContent = t("world.reliability", { n: n0.format(w.countries_done), cal: n0.format(w.countries_calibrated) });
+    ["f-mw", "f-twh"].forEach((id) => { $(id).closest("div").hidden = false; });
     $("f-sites").textContent = n0.format(w.sites);
     $("f-kinds").textContent = t("world.countries", { n: n0.format(w.countries_done) });
     $("f-mw").textContent = n0.format(w.total_it_mw.central) + " MW";
@@ -1268,12 +1269,14 @@ import { subtotal, outsideOf } from "./sums.js";
     title(s.country, s.zone);
     $("mt-zone").textContent = s.zone ? zoneText(s) : "";
     $("mt-basis").textContent = t(s.national_it_mw_reference ? "headline.calibrated" : "headline.uncalibrated");
-    $("mt-reliability").textContent = t(s.national_it_mw_reference ? "reliability.calibrated" : "reliability.uncalibrated");
+    $("mt-reliability").textContent = none ? "" : t(!s.national_it_mw_reference ? "reliability.uncalibrated"
+      : s.zone ? "reliability.zone" : "reliability.calibrated");
+    ["f-mw", "f-twh"].forEach((id) => { $(id).closest("div").hidden = none; });
     $("f-sites").textContent = n0.format(s.sites);
     $("f-kinds").textContent = ["building", "campus", "point"]
       .filter((kind) => k[kind]).map((kind) => t("facts.kind." + kind, { n: n0.format(k[kind]) })).join(" · ");
     $("f-mw").textContent = n0.format(s.total_it_mw.central) + " MW";
-    $("f-mw-range").textContent = spread(s.total_it_mw, n0, "MW") || (s.national_it_mw_reference ? t("facts.mwReference") : "");
+    $("f-mw-range").textContent = spread(s.total_it_mw, n0, "MW") || (s.national_it_mw_reference && !s.zone ? t("facts.mwReference") : "");
     $("f-twh").textContent = n2.format(s.total_twh_y.central) + " " + t("unit.twhYear");
     $("f-twh-range").textContent = spread(s.total_twh_y, n2, "TWh");
     // Cambi rispetto all'esecuzione precedente (issue #10).
@@ -1297,7 +1300,7 @@ import { subtotal, outsideOf } from "./sums.js";
       + (rc && rc.performed ? "; " + t("facts.ciRegional", { year: rc.reference_year }) : "");
     $("method").textContent = pick(s, "method_note");
     $("calibration").textContent = s.national_it_mw_reference
-      ? t("calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })
+      ? t(s.zone ? "calibration.zone" : "calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })
         + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length }) : "")
       : t("calibration.none");
     const v = s.verification || { performed: false };

@@ -1,8 +1,10 @@
 """Zona dell'installazione (issue #115): configurazione, forbice di una parte dei siti, API filtrata."""
 import io
 import json
+import os
 import shutil
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -46,6 +48,8 @@ def test_wrong_settings_say_what_to_fix(env, says):
 
 @pytest.mark.parametrize("box, ok", [
     ((8.498, 44.679, 11.421, 46.627), True), ((9.18, 45.46, 9.19, 45.47), True),   # il secondo sta tutto dentro Milano
+    ((13.786985, 43.195864, 13.796985, 43.205864), True), ((14.19, 40.53, 14.27, 40.56), True),   # costa; Capri
+    ((16.2181, 41.2822, 16.2681, 41.5822), True), ((12.5, 35.45, 12.65, 35.55), True),             # costa; Lampedusa
     ((44.679, 8.498, 46.627, 11.421), False), ((2.2, 48.8, 2.4, 48.9), False),      # latitudine per prima; Parigi
 ])
 def test_box_must_touch_the_country(box, ok):
@@ -117,8 +121,11 @@ def test_api_serves_only_the_zone(client):
     assert client.get("/api/sites?bbox=12,41,13,42").json()["features"] == []
     assert client.get("/api/countries").json() == ["IT"]
     for url in ("/api/countries/FR/sites", base + "/report", base + "/history", "/api/world/summary", "/api/world/sites",
-                f"/api/sites/{out}/history", f"{base}/sites/{out}/observations"):
+                base + "/verification", f"/api/sites/{out}/history", f"{base}/sites/{out}/observations"):
         assert client.get(url).status_code == 404, url
+    text = json.dumps(s)
+    assert not [f["properties"]["id"] for f in national if f["properties"]["id"] not in inside and f["properties"]["id"] in text]
+    assert "osm_elements" not in s and s["carbon_intensity_regional"]["sites"] == len(inside)
     one = sorted(inside)[0]
     assert client.get(f"/api/sites/{one}/history").status_code == 200
     with zipfile.ZipFile(io.BytesIO(client.get(base + "/download").content)) as pack:
@@ -126,7 +133,56 @@ def test_api_serves_only_the_zone(client):
 
 
 def test_empty_box_is_zero_sites_not_an_error(client, monkeypatch):
-    monkeypatch.setattr(api_main, "ZONE", zone.Zone("IT", (15.0, 40.0, 15.01, 40.01), ""))
+    monkeypatch.setattr(api_main, "ZONE", zone.Zone("IT", (16.0, 40.5, 16.05, 40.55), ""))
     s = client.get("/api/countries/IT/summary").json()
     assert s["sites"] == 0 and s["total_mtco2_y"] == {"low": 0.0, "central": 0.0, "high": 0.0}
     assert s["zone"]["by_region"] == [] and client.get("/api/countries/IT/analysis").status_code == 200
+
+
+def test_routes_with_the_database_are_filtered_too(client, monkeypatch):
+    data = ROOT / "pages" / "data"
+    fc, s = (json.loads((data / n).read_text(encoding="utf-8")) for n in ("sites_IT.geojson", "summary_IT.json"))
+
+    async def latest(country):
+        return {"summary": json.dumps(s), "id": 7}, fc
+    monkeypatch.setattr(api_main, "_latest", latest)
+    files = client.get("/api/countries/IT/summary").json()
+    monkeypatch.setattr(api_main, "POOL", object())
+    try:
+        db = client.get("/api/countries/IT/summary").json()
+        assert db["run_id"] == 7 and db["sites"] == files["sites"] == len(client.get("/api/countries/IT/sites").json()["features"])
+        assert len(client.get("/api/sites?bbox=-10,30,30,60").json()["features"]) == db["sites"]
+    finally:
+        monkeypatch.setattr(api_main, "POOL", None)
+
+
+@pytest.mark.parametrize("env, out, err", [
+    ({"DC_MONITOR_COUNTRY": "FR", "DC_MONITOR_AUTOLOAD": "IT"}, "FR None", ""),
+    ({"DC_MONITOR_AUTOLOAD": "FR"}, "FR None", ""), ({"DC_MONITOR_COUNTRY": "FR", "DC_MONITOR_AUTOLOAD": ""}, " None", ""),
+    ({}, "IT None", ""), ({"DC_MONITOR_COUNTRY": "ITA"}, "", "Zona non valida"),
+    ({"DC_MONITOR_BBOX": "44.679,8.498,46.627,11.421"}, "", "Zona non valida"),
+])
+def test_start(env, out, err, tmp_path):
+    clean = {k: v for k, v in os.environ.items() if not k.startswith("DC_MONITOR_")}
+    r = subprocess.run([sys.executable, "-c", "import api.main as m; print(m.AUTOLOAD, m.ZONE)"], cwd=ROOT,  # noqa: S603
+                       env={**clean, "DC_MONITOR_DATA": str(tmp_path), **env}, capture_output=True, text=True, timeout=60)
+    assert r.stdout.rstrip("\n") == out and err in r.stderr and "Traceback" not in r.stderr
+    assert (r.returncode == 0) is not bool(err)
+
+
+def test_public_site_ignores_the_zone_of_the_shell(tmp_path, monkeypatch):
+    from scripts import build_pages
+    for name in ("DATA", "TILES", "AUTOLOAD", "BASEMAP", "RATE_LIMIT"):
+        monkeypatch.setattr(api_main, name, getattr(api_main, name))
+    monkeypatch.setattr(api_main, "ZONE", zone.from_env(LOMBARDIA))
+    monkeypatch.setenv("DC_MONITOR_DATA", str(tmp_path))
+    build_pages.build_map(ROOT / "pages" / "data", tmp_path / "mappa")
+    s = json.loads((tmp_path / "mappa" / "api" / "countries" / "IT" / "summary.json").read_text(encoding="utf-8"))
+    assert "zone" not in s
+
+
+def test_page_explains_the_zone_and_not_the_national_total():
+    it = json.loads((ROOT / "web" / "i18n" / "it.json").read_text(encoding="utf-8"))
+    assert "quella di questa zona no" in it["reliability.zone"] and "tutto il paese" in it["calibration.zone"]
+    js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert 's.zone ? "reliability.zone"' in js and 's.zone ? "calibration.zone"' in js

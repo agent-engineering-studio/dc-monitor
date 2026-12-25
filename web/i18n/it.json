@@ -381,5 +381,9 @@
   "zone.share": "Sono il {share} delle emissioni stimate per tutto il paese.",
   "zone.empty": "Nessun sito mappato in OpenStreetMap in questo riquadro.",
   "state.noSitesZone": "OpenStreetMap non contiene siti con i tag dei data center in questo riquadro. Potrebbero esserci data center non ancora mappati.",
-  "changes.valueZone": "nuovi {new} · cambi di stato {changed}"
+  "changes.valueZone": "nuovi {new} · cambi di stato {changed}",
+  "reliability.zone": "Stima, non misura. La potenza nazionale è nota, quella di questa zona no: la forbice viene da come si ripartisce fra i siti, dall'utilizzo dei server e dai consumi di raffreddamento (PUE).",
+  "calibration.zone": "La stima di tutto il paese è calibrata su {ref} MW IT installati: la geometria OSM da sola ne darebbe {raw} (fattore di correzione {k}). Il totale di questa zona è la parte che tocca ai suoi siti, non una misura.",
+  "open.liveSitesZone": "Oggi la mappa conta {n} data center nella zona di questa installazione, letti da OpenStreetMap il {date}.",
+  "open.liveSitesOther": "Oggi la mappa conta {n} data center, letti da OpenStreetMap il {date}."
 }

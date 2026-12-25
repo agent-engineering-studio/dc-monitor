@@ -29,8 +29,6 @@ from pipeline import zone as zone_mod
 ROOT = Path(__file__).resolve().parent.parent
 DATA = paths.data_dir()
 
-# Paese da caricare all'avvio se i suoi dati mancano. Stringa vuota: nessun caricamento automatico.
-AUTOLOAD = os.environ.get("DC_MONITOR_AUTOLOAD", zone_mod.country_from_env()).strip().upper()
 
 
 @lru_cache(maxsize=4)
@@ -42,12 +40,16 @@ def _regions(country: str) -> dict | None:
 # Zona dell'installazione (issue #115): un riquadro di coordinate, oppure None per tutta la nazione. Un valore
 # sbagliato ferma l'avvio: una mappa vuota sembrerebbe un territorio senza data center.
 try:
+    COUNTRY = zone_mod.country_from_env()
     ZONE = zone_mod.from_env()
     zone_mod.check(ZONE, _regions(ZONE.country) if ZONE else None)
 except zone_mod.ZoneError as e:
     raise SystemExit(f"Zona non valida. {e}") from None
-if ZONE and AUTOLOAD:
-    AUTOLOAD = ZONE.country
+# Paese da caricare all'avvio se i suoi dati mancano: DC_MONITOR_COUNTRY se c'è, altrimenti DC_MONITOR_AUTOLOAD.
+# DC_MONITOR_AUTOLOAD impostata e vuota: nessun caricamento automatico.
+AUTOLOAD = os.environ.get("DC_MONITOR_AUTOLOAD", COUNTRY).strip().upper()
+if AUTOLOAD and os.environ.get(zone_mod.COUNTRY_ENV, "").strip():
+    AUTOLOAD = COUNTRY
 
 
 def only_zone(request: Request) -> None:
@@ -394,6 +396,8 @@ def verification_bundle(country: str = Country) -> JSONResponse:
     Le installazioni senza credenziali lo leggono indicando DC_MONITOR_VERIFICATION_URL, per esempio
     https://questo-sito/api/countries/{country}/verification. Contiene osservazioni, non verdetti.
     """
+    if ZONE:            # serve ad altre installazioni, che calcolano su tutto il paese: a metà le ingannerebbe
+        raise HTTPException(404, "Pacchetto della verifica non disponibile per una zona")
     return JSONResponse(_load(f"verification_{country.upper()}.json"))
 
 

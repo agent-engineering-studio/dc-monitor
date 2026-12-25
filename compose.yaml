@@ -42,7 +42,7 @@ services:
       <<: *app-env
       DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD-IT}
       # Zona dell'installazione (issue #115): paese per i calcoli, riquadro da mostrare, nome mostrato.
-      DC_MONITOR_COUNTRY: ${DC_MONITOR_COUNTRY:-IT}
+      DC_MONITOR_COUNTRY: ${DC_MONITOR_COUNTRY:-}
       DC_MONITOR_BBOX: ${DC_MONITOR_BBOX:-}
       DC_MONITOR_ZONE_NAME: ${DC_MONITOR_ZONE_NAME:-}
       DC_MONITOR_API_DOCS: ${DC_MONITOR_API_DOCS:-0}
