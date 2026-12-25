@@ -7,9 +7,9 @@ Nobody publishes how much each Italian data centre pollutes. dc-monitor works it
 ## The path in five steps
 
 1. **Find the sites.** [OpenStreetMap](dati/openstreetmap.md), the free map made by volunteers, says where the data centres are and how big each building is.
-2. **Estimate the power.** The power of single sites is almost never public: it is worked out from the floor area. The estimates are rescaled so that they add up to the known [national total](dati/potenza-nazionale.md), {{s:national_it_mw_reference|0}} MW. A [power declared](dati/potenze-dichiarate.md) by the operator, if it meets the requirements, replaces the estimate.
-3. **Turn it into CO₂.** Power becomes the electricity used in a year, and electricity becomes CO₂ through the grid intensity: the national value from [Ember](dati/ember.md), adjusted region by region with the [ISPRA](dati/ispra.md) factors.
-4. **Check from space.** [Copernicus](dati/copernicus.md) looks at whether there is a building on the ground and whether nitrogen dioxide rose after opening.
+2. **Estimate the power.** The power of single sites is almost never public: [it is worked out from the floor area](algoritmi/potenza.md). The estimates [are rescaled](algoritmi/calibrazione.md) so that they add up to the known [national total](dati/potenza-nazionale.md), {{s:national_it_mw_reference|0}} MW. A [power declared](dati/potenze-dichiarate.md) by the operator, if it meets the requirements, replaces the estimate.
+3. **Turn it into CO₂.** Power [becomes the electricity](algoritmi/emissioni.md) used in a year, and electricity becomes CO₂ through the grid intensity: the national value from [Ember](dati/ember.md), adjusted region by region with the [ISPRA](dati/ispra.md) factors.
+4. **Check from space.** [Copernicus](dati/copernicus.md) looks at whether there is a building on the ground and whether nitrogen dioxide rose after opening. The [rules](algoritmi/satellite.md) are public.
 5. **Have a person read it.** The program prepares the data and shows what changed. They go on the site only after a person has read and approved them.
 
 ## The two columns do not mix
@@ -49,6 +49,8 @@ The emissions calculation does not use artificial intelligence. An assistant suc
 
 ## Read on
 
+- [One site, step by step](algoritmi/esempio.md): the calculation redone with a calculator.
+- [Critical issues](algoritmi/criticita.md) and [the analysis](algoritmi/analisi.md): where to look more closely.
 - [All the sources](dati/index.md), one page each.
 - [The keys](dati/chiavi.md): which ones you need and how to get them.
 - [The map](https://agentengineering.it/dc-monitor/?lang=en) with the results.
