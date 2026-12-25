@@ -65,3 +65,72 @@ def test_total_says_estimate_and_that_nothing_is_measured():
     top = html[:html.index('<details id="more"')]
     assert 'data-i18n="headline.estimate"' in top and 'id="mt-range"' in top and 'id="mt-measured"' in top
     assert re.search(r"Nessun sito.*0 su \{n\}", IT["headline.measured"])
+
+
+def run(expr, *args):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("serve Node")
+    script = f"import(process.argv[1]).then((m) => {{ const a = JSON.parse(process.argv[2]); console.log(JSON.stringify({expr})); }})"
+    r = subprocess.run([node, "-e", script, (WEB / "facts.js").as_uri(), json.dumps(args)],  # noqa: S603
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+ENI = {"kind": "building", "operator": None, "calibration": {"factor": 3.339, "capped_at_mw": 30, "range_limit_mw": 30},
+       "declared": {"status": "excluded", "reason": "potenza_a_regime", "value_type": "a_regime", "cap": True,
+                    "bound_kind": "superiore", "it_mw": 30, "source_url": "https://example.org"}}
+
+
+def test_estimate_says_where_the_power_comes_from():
+    """Stimato e dichiarato restano distinti: un massimo della fonte ferma il calcolo, non diventa un dato installato."""
+    assert run("m.basis(a[0])", ENI) == {"key": "say.how.capped", "mw": 30, "scaled": False}
+    assert run("m.declaredRole(a[0])", ENI) == "say.declared.max"
+    target = {**ENI, "calibration": None, "declared": {**ENI["declared"], "cap": False, "bound_kind": "inferiore",
+                                                       "value_type": "obiettivo", "reason": "obiettivo_di_progetto"}}
+    assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", target) == ["say.how.building", "say.declared.target"]
+    assert run("a.map((p) => m.basis(p).key)", {"kind": "point"}, {"kind": "campus"}, FULL) == [
+        "say.how.point", "say.how.campus", "say.how.declared"]
+    # con una fonte citata la scheda non dice «chi lo gestisce» fra i dati ignoti; la potenza installata resta ignota
+    unknown = run("m.siteFacts(a[0], 'IT').unknown", ENI)
+    assert "say.unknown.operator" not in unknown and "say.unknown.power" in unknown
+    # la superficie di Eni dà meno di 30 MW: a superarli è il calcolo riportato al totale nazionale
+    assert "totale nazionale" in IT["say.how.capped"] and "national total" in EN["say.how.capped"]
+    assert run("a.map((p) => m.basis(p).scaled)", {"calibration": {"factor": 3.3}}, {"calibration": {"factor": 1}}, {}) == [
+        True, False, False]
+    old = {**ENI, "declared": {**ENI["declared"], "bound_kind": None}}
+    assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", old) == ["say.how.cappedOld", "say.declared.old"]
+    # un collegamento che la pagina non mostra non vale come fonte citata
+    unsafe = {**ENI, "declared": {**ENI["declared"], "source_url": "http://example.org"}}
+    assert "say.unknown.operator" in run("m.siteFacts(a[0], 'IT').unknown", unsafe)
+    for key in ("building", "campus", "point", "capped", "cappedOld", "declared", "scaled"):
+        assert "say.how." + key in IT and "say.how." + key in EN
+    for key in ("used", "max", "target", "other", "old"):
+        assert "say.declared." + key in IT and "say.declared." + key in EN
+
+
+def test_nothing_useful_from_the_satellite_is_not_called_measured():
+    cases = [("non_verificabile", "non_verificabile"), ("compatibile", "non_verificabile"),
+             ("non_verificabile", "nessuna_anomalia"), ("compatibile", "anomalia")]
+    got = run("a.map(m.satellite)", {}, *[{"verification": check(*c)} for c in cases])
+    assert got == ["nomeas", "nomeas", "ground", "air", "meas"]
+    for key in set(got) - {"nomeas"}:
+        assert "say.copernicus." + key in IT and "say.copernicus." + key in EN
+
+
+def test_history_is_unchanged_only_if_value_and_range_are():
+    def rows(*v):
+        return [{"tco2_y": dict(zip(("low", "central", "high"), x, strict=True))} for x in v]
+    a, b, wide = (1, 2, 3), (1, 4, 5), (0, 2, 9)
+    got = run("a.map(m.historyKey)", rows(a, a), rows(wide, a), rows(a, b, a), rows(a, wide, a))
+    assert got == ["history.same", "history.range", "history.caption", "history.range"]
+    assert set(got) <= set(IT) & set(EN)
+
+
+def test_every_origin_has_a_label_and_the_page_says_its_purpose():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    used = set(re.findall(r'(?:heading|say)\([^,()]+(?:\([^)]*\))?, "(\w+)"', js)) | {"meas", "ground", "air", "nomeas"}
+    assert {"est", "decl", "open"} <= used and all("origin." + k in IT and "origin." + k in EN for k in used)
+    assert 'data-i18n="purpose.text"' in (WEB / "index.html").read_text(encoding="utf-8")
+    assert "stime, non misure" in IT["purpose.values"] and "estimates, not measurements" in EN["purpose.values"]

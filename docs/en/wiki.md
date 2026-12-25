@@ -6,6 +6,25 @@ How much do Italian data centres pollute? dc-monitor **estimates** it, site by s
 
 [Open the map](https://agentengineering.it/dc-monitor/?lang=en){ .md-button .md-button--primary } [How it works](come-funziona.md){ .md-button }
 
+## What it is for
+
+Data centres use a lot of electricity, and for the Italian sites we found no public data on how much CO₂ that causes, site by site. Without data one can only alarm or reassure. This project helps to:
+
+- **understand** the order of magnitude, with an open calculation and its uncertainty;
+- **see** what is missing in your municipality or region;
+- **ask** those who hold the data, with the law to cite and a ready-made text.
+
+It is useful to people who live near a data centre, to public administrators, to journalists and researchers.
+
+## Estimated, measured, declared
+
+On every site's card a label says where the data come from:
+
+- **Our estimate**: power, consumption and CO₂ emissions. It is a calculation, with its range. We found no measurements of the emissions of single sites.
+- **Measured by satellite**: the vegetation on the ground and nitrogen dioxide (NO₂) in the air. Never the data centre's CO₂.
+- **Declared by a source**: for example the maximum power written in a press release, with the link.
+- **Public data**: floor area from OpenStreetMap, grid intensity from Ember and ISPRA.
+
 ## Today's figures
 
 - **{{s:sites}} sites** found on OpenStreetMap in Italy.
@@ -23,6 +42,8 @@ Most of a data centre's emissions come from the electricity it uses. They are re
 Every figure comes with its range and its reliability label.
 
 The European Copernicus satellites check two inputs of the calculation: whether there really is a building on the ground, and whether the air around it changed after opening, a comparison possible for only a few sites. They can contradict an estimate or flag it as incomplete, not confirm its value.
+
+The satellite data come from Copernicus, the European Union's Earth observation programme: "Contains modified Copernicus Sentinel data". This project is independent: the European Union has not endorsed or certified it. See [Copernicus](dati/copernicus.md).
 
 ## Where to start
 

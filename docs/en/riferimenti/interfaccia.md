@@ -33,21 +33,23 @@ At the top of the box you choose a Region, a Province or a Municipality (issue #
 
 ### Site card
 
-Clicking a circle opens the site card: on the right on wide screens, in place of the box, with the NO2 scale moving to the left; as a bottom sheet on narrow ones. If needed the map moves the site into the free part, and marks it with a double light and dark ring, visible on any background. The card answers four questions in words:
+Clicking a circle opens the site card: on the right on wide screens, in place of the box, with the NO2 scale moving to the left; as a bottom sheet on narrow ones. If needed the map moves the site into the free part, and marks it with a double light and dark ring, visible on any background. Next to each title a label says where the data come from, always in words and not only with colour:
 
-- **Estimated**: the emissions with their range, and the reliability with its meaning;
-- **Seen by the satellite**: whether the building is there and whether the air changed after opening, with the fixed sentence that the satellite does not confirm the estimate;
-- **Not known**: the data missing for that site, chosen by `web/facts.js`;
-- **Who can tell**: the operator and the legal obligation, with the link to how to ask for the data.
+- **CO₂ emissions, "our estimate"**: the value with its range, how the power was derived and the reliability. The sentence says it is a calculation and that we found no measurements of the site's emissions;
+- **Ground and air, "measured by satellite"**: what Sentinel-2 and Sentinel-5P show, with the fixed sentence that the satellite does not measure the site's CO₂ and does not confirm the estimate. If only one check worked the label is "only the ground measured" or "only the air measured"; if neither, "no useful measurement";
+- **Power, "declared by a source"**, only if there is a source: the value, what it means (maximum, target or installed power) and the link;
+- **Missing data**: chosen by `web/facts.js`, with who can give them, the legal obligation and the link to how to ask.
+
+A site without a name takes that of its municipality, for example "Data center in Ferrera Erbognone".
 
 Below, on request, open:
 
-- "Figures behind the estimate", with everything that follows up to the satellite;
+- "All estimated values and where they come from", with everything that follows up to the satellite;
 - estimated emissions and IT power, each with its range drawn: the bar runs from the low to the high value and the tick marks the central one, so it shows on which side the range is wider;
 - declared power, if any, with its source and the reason why it is used or not;
-- estimated consumption, mapping type and floor area, on-site generation mapped in OSM and the related warnings;
+- estimated consumption with its range and, under "Data used in the calculation", grid intensity, mapping type and floor area. "Other data, not used in the calculation" holds the on-site generation mapped in OSM, the market zone intensity and the related warnings;
 - "How the estimate changed": the site's estimated emissions over successive runs, with the range as an area, from the PostGIS archive (`/api/sites/<id>/history`). Without an archive the card says the history is not available; with only one run, that it will appear from the next one;
-- "What the satellite saw": outcome and reason of the two checks, and the fixed sentence that the satellite checks the surface and the air around the site and does not measure the data center's emissions;
+- "The satellite, month by month": outcome and reason of the two checks, and the fixed sentence that the satellite checks the surface and the air around the site and does not measure the data center's emissions;
 - below, the charts of the monthly series (issue #57). The first shows the Sentinel-2 NDVI inside the footprint, with the two thresholds (vegetated 0.40, built or bare soil 0.25) and the month in which the vegetation appears removed. The second shows the Sentinel-5P site/background NO2 ratio with the before and after windows used by the comparison and the "same as surroundings" line. The months the rules do not use, because cloudy or with fewer than 5 observed days, stay visible as hollow points. Below the charts appears the latest month with satellite data. Every chart has a sentence summarising its content, read by screen readers too. The charts are SVG drawn by the page, without libraries, with the colours of the light and dark theme. The pipeline writes the series with `--verify` in `data/observations_XX.json`, and the page reads them from `/api/countries/XX/sites/<id>/observations`. Without a check the section says there are no observations;
 - "Critical issues": the site's signals, with the link to how to fill each gap;
 - the link to OpenStreetMap, shown only if it has the form `https://www.openstreetmap.org/node|way|relation/<number>`. Name and operator come from OpenStreetMap and enter the page only as text.

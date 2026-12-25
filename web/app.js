@@ -7,7 +7,7 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
-import { siteFacts } from "./facts.js";
+import { basis, cited, declaredRole, historyKey, satellite, siteFacts } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
 import { subtotal, outsideOf } from "./sums.js";
 import * as territory from "./territory.js";
@@ -534,8 +534,7 @@ import * as territory from "./territory.js";
       const k = "onsite." + c, s = t(k, { n });
       return s === k ? n + " " + c : s;
     });
-    if (g.nearby_grid_plants) parts.push(t("onsite.gridPlant", { n: g.nearby_grid_plants.length }));
-    return parts.join(", ");
+    return parts.join(", ") || t("site.onsiteNone");     // una centrale di rete accanto non è un generatore del sito
   };
 
   // ---------- scheda del sito (issue #17) ----------
@@ -610,11 +609,18 @@ import * as territory from "./territory.js";
     if (after !== undefined) box.append(el("strong", v), after);
     return box;
   }
-  function say(key, cls, ...nodes) {
-    const box = el("section", undefined, "card-say " + cls);
-    box.append(el("h3", t(key)), ...nodes);
+  // Ogni blocco dice da dove viene il dato: stimato da noi, misurato dal satellite, dichiarato da una fonte, pubblico.
+  function heading(key, origin) {
+    const h = el("h3", t(key));
+    if (origin) h.append(" ", el("span", t("origin." + origin), "origin o-" + origin));
+    return h;
+  }
+  function say(key, origin, ...nodes) {
+    const box = el("section", undefined, "card-say");
+    box.append(heading(key, origin), ...nodes);
     return box;
   }
+  const siteName = (p) => p.name || (p.place && p.place.municipality ? t("site.noNameIn", { place: p.place.municipality.name }) : t("site.noName"));
   function fold2(key, nodes, open) {
     const d = el("details", undefined, "disclosure card-more");
     d.open = !!open;
@@ -622,10 +628,10 @@ import * as territory from "./territory.js";
     return d;
   }
 
-  // La scheda risponde a quattro domande in parole (issue #113); numeri, grafici e fonti si aprono a richiesta.
+  // La scheda separa ciò che è stimato, misurato, dichiarato e mancante (issue #113); numeri, grafici e fonti si aprono a richiesta.
   function renderCard(p) {
-    $("card-title").textContent = p.name || t("site.noName");
-    $("card-operator").textContent = p.operator || t("site.noOperator");
+    $("card-title").textContent = siteName(p);
+    $("card-operator").textContent = p.operator || t(cited(p.declared) ? "site.noOperatorSource" : "site.noOperator");
     const body = $("card-body"), v = p.verification;
     const opened = new Set([...body.querySelectorAll("details[open]")].map((d) => d.dataset.k));   // resta aperto ciò che si leggeva
     body.replaceChildren();
@@ -634,11 +640,15 @@ import * as territory from "./territory.js";
 
     // un sito smentito vale zero perché escluso dal calcolo: non è una stima di zero emissioni
     const zeroed = !!v && v.status === "smentito";
-    const est = say("card.estimated", "is-estimate", zeroed ? el("p", t("say.zeroed"), "say")
+    const est = say("card.estimated", "est", zeroed ? el("p", t("say.zeroed"), "say")
       : phrase("say.estimate", n0.format(p.tco2_y.central) + " " + t("unit.tYear"), spanOf(p.tco2_y, n0)));
     const rel = el("p", undefined, "card-rel");
     rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t("confidenceHelp." + p.confidence)));
-    if (!zeroed) est.append(rel);
+    if (!zeroed) {
+      const how = basis(p);
+      est.append(el("p", t("say.calculated") + " " + t(how.key, { mw: n1.format(how.mw || 0) })
+        + (how.scaled ? " " + t("say.how.scaled") : ""), "say"), rel);
+    }
     if (p.change) {
       est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
         : t("changes.cardStatus", { before: label("status", p.change.status_before) }), "note strong"));
@@ -647,15 +657,25 @@ import * as territory from "./territory.js";
     const why = el("a", t("card.ask"), "button card-ask");
     why.href = "lacune.html" + siteHash(p, current ? current.summary.country : "");   // si apre sul territorio del sito
     body.append(est,
-      say("card.seen", "is-seen", el("p", facts0.seen.map((k) => t(k)).join(" "), "say")),
-      say("card.unknown", "is-unknown", el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say")),
-      say("card.who", "is-who", el("p", t(facts0.who), "say"), why));
+      say("card.seen", satellite(p), ...facts0.seen.map((k) => el("p", t(k), "say")),
+        ...(satellite(p) !== "nomeas" ? [el("p", t("say.copernicus." + satellite(p)), "note")] : [])));
+    if (p.declared) {
+      const d0 = p.declared, line = el("p", undefined, "card-link");
+      const src0 = safeLink(d0.source_url, d0.source_title || t("declared.source"));
+      if (src0) { line.append(src0); if (d0.published_date) line.append(el("span", " · " + t("declared.published", { date: day(d0.published_date) }))); }
+      body.append(say("card.declared", "decl",
+        phrase("say.declared", t(declaredView(d0, p.calibration).value, { mw: n1.format(d0.it_mw) }),
+          { kind: label("declaredKind", d0.power_kind), type: label("declaredType", d0.value_type) }),
+        el("p", t(declaredRole(p)), "say"), line));
+    }
+    body.append(say("card.unknown", null, el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say"),
+      el("p", t(facts0.who), "say"), why));
 
     // --- numeri della stima
     const em = el("section", undefined, "card-block");
-    em.append(el("h3", t("site.emissions")), rangeBar(p.tco2_y, n0, t("unit.tYear")));
+    em.append(heading("site.emissions", "est"), rangeBar(p.tco2_y, n0, t("unit.tYear")));
     const pw = el("section", undefined, "card-block");
-    pw.append(el("h3", t("site.power")), rangeBar(p.it_mw, n1, "MW"));
+    pw.append(heading("site.power", "est"), rangeBar(p.it_mw, n1, "MW"));
     // Da dove viene il numero (Fase A): geometria, fattore di calibrazione nazionale, eventuale tetto dichiarato.
     const cb = p.calibration;
     if (cb) {
@@ -672,7 +692,7 @@ import * as territory from "./territory.js";
       const dec = el("section", undefined, "card-block");
       const view = declaredView(d, p.calibration), mw = n1.format(d.it_mw);
       const scen = ((current && current.summary.declared_power) || {}).reference_date;
-      dec.append(el("h3", t(view.title)));
+      dec.append(heading(view.title));      // il titolo dice già che è un valore dichiarato o annunciato
       dec.append(facts([
         [t("declared.value"), t(view.value, { mw }), label("declaredType", d.value_type) + " · " + label("declaredKind", d.power_kind)],
         [t("declared.perimeter"), label("declaredPerimeter", d.perimeter),
@@ -711,36 +731,41 @@ import * as territory from "./territory.js";
 
     const det = el("section", undefined, "card-block");
     const g = p.onsite_generation;
-    det.append(el("h3", t("card.details")), facts([
-      [t("site.energy"), n0.format(p.mwh_y.central) + " " + t("unit.mwhYear"), range(p.mwh_y, n0)],
+    const use = el("section", undefined, "card-block");
+    use.append(heading("site.energy", "est"), rangeBar(p.mwh_y, n0, t("unit.mwhYear")));
+    numbers.splice(2, 0, use);
+    det.append(heading("card.details", "open"), facts([
       ...(p.ci_g_kwh ? [[t("site.ci"), n0.format(p.ci_g_kwh) + " g CO₂/kWh",
         current && current.summary.carbon_intensity_regional && current.summary.carbon_intensity_regional.performed
           ? t("site.ciRegional") : t("site.ciNational")]] : []),
       [t("site.mappedAs"), label("kind", p.kind), p.footprint_m2 ? n0.format(p.footprint_m2) + " m²" : ""],
-      [t("site.onsite"), g ? onsiteText(g) : t("site.onsiteNone")],
     ]));
+    // Ciò che non entra nel calcolo sta in un blocco suo: accanto ai dati usati sembrerebbe usato.
+    const ctx = el("section", undefined, "card-block");
+    ctx.append(heading("card.context"), facts([[t("site.onsite"), g ? onsiteText(g) : t("site.onsiteNone")]]));
     // Modalità personale (issue #73): intensità per zona calcolata in locale da dati non ripubblicabili.
     // Media annua della zona di mercato, pubblicata (issue #81): solo cifre aggregate calcolate da noi.
     const cz = p.ci_zone;
     if (cz) {
-      det.append(facts([[t("site.ciZone"), n0.format(cz.mean_g_kwh) + " g CO₂/kWh", t("site.ciZoneSub", { zone: cz.zone, year: cz.year })]]));
-      det.append(el("p", t("note.ciZone"), "note"));
+      ctx.append(facts([[t("site.ciZone"), n0.format(cz.mean_g_kwh) + " g CO₂/kWh", t("site.ciZoneSub", { zone: cz.zone, year: cz.year })]]));
+      ctx.append(el("p", t("note.ciZone"), "note"));
     }
     const pz = !cz && personalZonal && personalZonal.sites && personalZonal.sites[p.id];
     if (pz) {
-      det.append(facts([[t("site.ciZonal"), n0.format(pz.ci_g_kwh) + " g CO₂/kWh",
+      ctx.append(facts([[t("site.ciZonal"), n0.format(pz.ci_g_kwh) + " g CO₂/kWh",
         t("site.ciZonalSub", { zone: pz.zone, year: personalZonal.year })]]));
-      det.append(el("p", t("note.personal"), "note strong"));
+      ctx.append(el("p", t("note.personal"), "note strong"));
     }
-    if (g && g.combustion) det.append(el("p", t("note.combustion"), "note"));
+    if (g && g.combustion) ctx.append(el("p", t("note.combustion"), "note"));
     if (g && g.nearby_grid_plants) {
-      det.append(el("p", t("note.gridPlant", { plants: g.nearby_grid_plants.map((c) => c.output || c.source).join(", ") }), "note"));
+      ctx.append(el("p", t("note.gridPlant", { plants: g.nearby_grid_plants.map((c) => c.output || c.source).join(", ") }), "note"));
     }
-    if (!g) det.append(el("p", t("note.noGenerators"), "note"));
-    numbers.push(det);
+    if (!g) ctx.append(el("p", t("note.noGenerators"), "note"));
+    numbers.push(det, ctx);
 
     // --- che cosa ha visto il satellite, con i motivi e le serie
     const sat = el("section", undefined, "card-block");
+    sat.append(heading("card.seen", satellite(p)));
     if (v) {
       sat.append(facts([
         [t("site.s2"), label("building", v.building.result), pick(v.building, "reason")],
@@ -922,8 +947,9 @@ import * as territory from "./territory.js";
       area: rows.map((r) => ({ x: Date.parse(r.generated_at), low: r.tco2_y.low, high: r.tco2_y.high })),
       xTicks: [{ x: pts[0].x, text: day(first.generated_at), anchor: "start" },
         { x: pts[pts.length - 1].x, text: day(last.generated_at), anchor: "end" }],
-      caption: t("history.caption", { n: rows.length, from: day(first.generated_at), to: day(last.generated_at),
-        a: n0.format(first.tco2_y.central), b: n0.format(last.tco2_y.central) }),
+      caption: t(historyKey(rows), { n: rows.length, from: day(first.generated_at), to: day(last.generated_at),
+        a: n0.format(first.tco2_y.central), b: n0.format(last.tco2_y.central),
+        low: n0.format(last.tco2_y.low), high: n0.format(last.tco2_y.high) }),
     }));
   }
 
@@ -1134,7 +1160,7 @@ import * as territory from "./territory.js";
     if (shownCache) return shownCache;
     const q = fold(view.q.trim());
     shownCache = scope().filter(({ properties: p }) =>
-      (!q || fold(p.name).includes(q) || fold(p.operator).includes(q)) &&
+      (!q || fold(siteName(p)).includes(q) || fold(p.operator).includes(q)) &&
       (!view.stato || statusOf(p) === view.stato) &&
       (!view.crit || critOf(p).includes(view.crit)) &&
       (!view.aff || p.confidence === view.aff) &&
@@ -1199,7 +1225,7 @@ import * as territory from "./territory.js";
 
   const collator = () => new Intl.Collator(locale(), { sensitivity: "base" });
   function sorted(feats) {
-    const c = collator(), name = (p) => p.name || "\uffff";      // i siti senza nome in fondo
+    const c = collator(), name = (p) => p.name || "\uffff" + siteName(p);      // i siti senza nome in fondo, per Comune
     const by = {
       emissioni: (a, b) => b.properties.tco2_y.central - a.properties.tco2_y.central,
       potenza: (a, b) => b.properties.it_mw.central - a.properties.it_mw.central,
@@ -1213,7 +1239,7 @@ import * as territory from "./territory.js";
     b.type = "button";
     b.dataset.id = p.id;
     const main = el("span", undefined, "sr-main");
-    main.append(el("span", p.name || t("site.noName"), "sr-name"), el("span", p.operator || t("site.noOperator"), "sr-op"));
+    main.append(el("span", siteName(p), "sr-name"), el("span", p.operator || t("site.noOperator"), "sr-op"));
     const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
     const rel = el("span", undefined, "sr-rel");
     rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) })));

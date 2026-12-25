@@ -162,9 +162,28 @@ def test_every_key_used_by_the_pages_exists():
 
 def test_dictionaries_never_claim_that_emissions_are_confirmed_or_measured():
     """Ogni «conferma» o «misura» nei testi dell'interfaccia deve essere negata nella stessa frase."""
-    negations = {"it": ("non ", "nessun"), "en": ("not ", "cannot", "no ", "never")}
+    negations = {"it": ("non ", "nessun"), "en": ("not ", "cannot", "no ", "never", "nobody")}
+    # Uniche eccezioni, con il testo esatto: le etichette di «Terreno e aria», che il satellite misura davvero.
+    allowed = {"it": {"origin.meas": "misurati dal satellite", "origin.ground": "misurato solo il terreno",
+                      "origin.air": "misurata solo l'aria"},
+               "en": {"origin.meas": "measured by satellite", "origin.ground": "only the ground measured",
+                      "origin.air": "only the air measured"}}
+    for lang, words in _dicts().items():
+        assert {k: words[k] for k in allowed[lang]} == allowed[lang]
+        assert words["card.seen"] == {"it": "Terreno e aria", "en": "Ground and air"}[lang]
+    # quelle etichette arrivano solo da satellite(p), e solo accanto a quel titolo
+    for path in [*WEB.glob("*.js"), *WEB.glob("*.html")]:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"origin\.(meas|ground|air)", text), path.name
+        assert path.name == "app.js" or '"origin.' not in text, path.name
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert len(re.findall(r'"card\.seen", satellite\(p\)[,)]', js)) == 2
+    assert not re.search(r'"(meas|ground|air)"', js)
+    assert len(re.findall(r'"origin\.', js)) == 1 and 't("origin." + origin)' in js
     for lang, words in _dicts().items():
         for k, v in words.items():
+            if k in allowed[lang]:
+                continue
             for m in re.finditer(r"conferm|misur|confirm|measur", v.lower()):
                 before = v.lower()[max(0, m.start() - 40):m.start()]
                 assert any(n in before for n in negations[lang]), (lang, k, v)
@@ -182,7 +201,7 @@ def test_site_card_replaces_popup_and_keeps_link_check():
     # dall'indirizzo si accettano solo id OSM o id brevi alfanumerici: niente testo arbitrario
     assert r"/^(node|way|relation)\/(\d+)$/" in js and r"/^[a-z]\w{0,40}$/" in js
     # nome e operatore del sito entrano come testo
-    assert '$("card-title").textContent = p.name' in js and '$("card-operator").textContent = p.operator' in js
+    assert '$("card-title").textContent = siteName(p)' in js and '$("card-operator").textContent = p.operator' in js
 
 
 # ---------- elenco dei siti (issue #18) ----------
@@ -191,7 +210,7 @@ def test_site_list_reads_only_expected_values_from_address():
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert '(h.get("q") || "").slice(0, 80)' in js                        # ricerca troncata
     assert 'if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k)' in js  # filtri solo fra i valori previsti
-    assert 'el("span", p.name || t("site.noName"), "sr-name")' in js       # nome del sito come testo
+    assert 'el("span", siteName(p), "sr-name")' in js       # nome del sito come testo
     assert 'el("span", p.operator || t("site.noOperator"), "sr-op")' in js
 
 

@@ -8,10 +8,20 @@ How much CO₂ do data centers emit? Nobody publishes it. dc-monitor maps them w
 
 ![Map of data centers in Italy with the estimated total and its range](docs/immagini/mappa-en.jpg)
 
+## What it is for
+
+To understand the order of magnitude of the emissions, see which data are missing in your area and ask those who hold them. It is meant for people who live near a data center, public administrators, journalists and researchers.
+
+Every figure says where it comes from:
+
+- **estimated by us**: power, consumption and CO₂ emissions, with their range;
+- **measured by satellite**: vegetation on the ground and NO₂ in the air, never the data center's CO₂;
+- **declared by a source**: for example a maximum power in a press release.
+
 ## What you will find
 
 - **The map.** Every Italian data center on OpenStreetMap, with estimated emissions, range and reliability. You can choose a Region, a Province or a Municipality and share its address.
-- **A site's card.** What is estimated, what the satellite saw, what is not known and who can tell.
+- **A site's card.** What is estimated, what the satellite measured, what a source declares, which data are missing and who can give them.
 - **[The gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en).** Region by region and municipality by municipality: which data are missing, who holds them, which law applies and a ready-made request to copy.
 - **[How it works](https://agentengineering.it/dc-monitor/en/come-funziona/).** The sources, the algorithms and one site calculated step by step.
 
@@ -22,6 +32,8 @@ How much CO₂ do data centers emit? Nobody publishes it. dc-monitor maps them w
 ## What these figures are not
 
 Emissions are **estimated, never measured**. The Copernicus satellite checks whether the ground looks built and, for the largest sites, whether the air of the area changed after opening: it can refute an estimate or flag it as incomplete, not confirm it. The power of single sites is almost never public, so the value of one site is far more uncertain than the national total. Data from operators and public bodies are needed: that is what the gaps page is for.
+
+The satellite data come from [Copernicus](https://agentengineering.it/dc-monitor/en/dati/copernicus/), the European Union's Earth observation programme: Sentinel-2 for the ground, Sentinel-5P for the air. The project is independent and the European Union has not endorsed or certified it.
 
 ## Try it on your computer
 
