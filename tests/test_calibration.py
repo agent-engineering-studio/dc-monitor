@@ -22,7 +22,7 @@ def test_every_reference_row_has_source_quote_and_read_date():
     rows = list(csv.DictReader(io.StringIO("\n".join(x for x in REF_TEXT.splitlines() if not x.startswith("#")))))
     assert len(rows) >= 40
     for r in rows:
-        assert r["source_url"].startswith("https://") and r["quote"] and r["read_at"] in ("2026-12-23", "2026-12-25"), r
+        assert r["source_url"].startswith("https://") and r["quote"] and r["read_at"] in ("2026-12-23", "2026-12-25", "2026-12-26"), r
         if r["field"] in ("works_start", "in_service"):
             assert r["precision"] in ("esatta", "entro", "prevista") and len(r["value"]) == 7, r
     # almeno 15 siti con una storia documentata
@@ -31,7 +31,9 @@ def test_every_reference_row_has_source_quote_and_read_date():
 
 def test_noviglio_opening_is_the_documented_one():
     assert calibration.declared_openings(REF_TEXT)["w945724439"] == "2026-09"
-    assert "w1269297685" in calibration.declared_openings(REF_TEXT)               # Aruba Roma, inaugurato 2024-10
+    openings = calibration.declared_openings(REF_TEXT)
+    assert openings["w1269297686"] == "2024-10"               # Aruba Roma, Data Center A
+    assert "w1269297685" not in openings                      # Data Center B: era in costruzione, nessuna apertura documentata
     assert "w1482049978" not in calibration.declared_openings(REF_TEXT)           # Equinix ML5: solo data prevista
 
 

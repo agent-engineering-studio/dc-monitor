@@ -56,14 +56,16 @@ Un sito con dato idoneo ha affidabilità **alta**: usa il valore dichiarato come
 
 Un dato non idoneo non sostituisce nulla: il sito resta una stima esplorativa, mai uno zero, e la scheda mostra la fonte con il motivo dell'esclusione. Il riepilogo elenca i dati esclusi con il motivo e le righe che non trovano un sito.
 
-Il file contiene oggi dieci dati. Uno solo è una potenza IT installata con perimetro e data, e sostituisce la stima:
+Il file contiene oggi tredici dati. Quattro sono potenze IT installate con perimetro e data, e sostituiscono la stima:
 
 - **CINECA** di Casalecchio di Reno (node 10648561696): 1.850 kW IT installati nel 2025, con PUE 1,3502, dalla rendicontazione per la direttiva europea sull'efficienza energetica. La fonte dà l'anno, non il giorno: vale il 31 dicembre 2025. Nel 2024 la fonte escludeva la sala F; per il 2025 non dice se è compresa. Su OpenStreetMap il punto si chiama «Leonardo»: il maintainer ha deciso il 25 dicembre 2026 che indica questo centro. La potenza conta per la calibrazione degli altri siti; energia ed emissioni vengono dal [consumo dichiarato](#dati-pubblici-citati-e-aria-al-suolo) nella stessa fonte.
+- **Aruba**: 2.000 kW nel centro IT1 e 1.200 nell'IT2 di Arezzo (way 182828550 e 45840658), 3.000 nel Data Center A di Roma (way 1269297686). Vengono dagli indicatori 2025 pubblicati per l'articolo 16 del D.L. 131/2024, letti il 26 dicembre 2026. Aruba chiama il dato «potenza installata» e lo calcola «come la massima potenza IT erogabile dai moduli». Il documento non dà né consumo né PUE: energia ed emissioni restano calcolate con le ipotesi generali di carico e PUE. I tre centri di Ponte San Pietro (12.000, 8.000 e 3.000 kW) non hanno un sito tra quelli letti da OpenStreetMap.
+- **Quale edificio di Roma.** I documenti della verifica di assoggettabilità a VIA (procedura 13164, [parere n. 922 del 2026](https://va.mite.gov.it/File/Documento/1410650)) dicono che il Data Center A è l'edificio «maggiormente distante da Via di Salone»: su OpenStreetMap è quello a nord-est, a circa 360 m dalla via contro i 300 dell'altro. Il Data Center B (way 1269297685) lì è «in fase di costruzione», e Aruba non lo elenca per il 2025. La sua stima, calcolata dalla superficie, può essere quindi troppo alta.
 
 Otto non toccano la stima e si mostrano soltanto: Noviglio (sotto), STACK MIL01A (19 MW, annunciati nel 2015) e MIL02 (10 MW), Aruba Roma (30 MW a regime per il campus intero, su due edifici), Avalon 3 (3,2 MW), Quadrivium QGEN01 (12 MW, annunciati) e Data Felix DF01 (1 MW). Quello di Eni la limita. I due più importanti:
 
 - **Noviglio** (way 945724439). Il comunicato di Compass dell'8 agosto 2022, riletto il 24 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023». È un obiettivo per l'intero campus, e il «+» ne fa un minimo: non sostituisce la stima e non la limita. La potenza installata a fine 2025 non è documentata, e il data center è in esercizio solo da settembre 2026, dopo la data dello scenario: i MW che la calibrazione gli assegna vengono dall'area disegnata in OSM e possono essere troppi. I documenti della VIA per l'ampliamento (procedura 13383, letti 10 su 161) riportano le potenze termiche dei gruppi di emergenza, circa 113 MW per il primo edificio e 226 MW con il secondo: non sono potenza IT.
-- **Eni Green Data Center** di Ferrera Erbognone. Il comunicato del 29 ottobre 2013, riletto il 24 dicembre 2026, lo descrive con «5.200 mq utili, fino a 30MW di potenza IT». È un massimo di progetto, non la potenza installata, e limita la stima. Il poligono OSM w1361440709, un edificio senza nome, sta dentro la relazione OSM 18908415 «Eni Data Center»: il massimo del centro intero vale anche per una sua parte. La configurazione però è cambiata: nel gennaio 2024 Eni ha annunciato il «potenziamento» con HPC6, in un'area dedicata del centro con un nuovo raffreddamento a liquido e un assorbimento massimo di 10,17 MVA. Il comunicato non dà un nuovo massimo per il centro, e nessuna fonte letta ne riporta uno sopra 30 MW. È un'assenza di prove contrarie, non una conferma dell'operatore: chi non la ritiene sufficiente toglie `verificato` dalla riga, e l'edificio torna alla stima calibrata, circa 52 MW.
+- **Eni Green Data Center** di Ferrera Erbognone. Il comunicato del 29 ottobre 2013, riletto il 24 dicembre 2026, lo descrive con «5.200 mq utili, fino a 30MW di potenza IT». È un massimo di progetto, non la potenza installata, e limita la stima. Il poligono OSM w1361440709, un edificio senza nome, sta dentro la relazione OSM 18908415 «Eni Data Center»: il massimo del centro intero vale anche per una sua parte. La configurazione però è cambiata: nel gennaio 2024 Eni ha annunciato il «potenziamento» con HPC6, in un'area dedicata del centro con un nuovo raffreddamento a liquido e un assorbimento massimo di 10,17 MVA. Il comunicato non dà un nuovo massimo per il centro, e nessuna fonte letta ne riporta uno sopra 30 MW. È un'assenza di prove contrarie, non una conferma dell'operatore: chi non la ritiene sufficiente toglie `verificato` dalla riga, e l'edificio torna alla stima calibrata, circa 53 MW.
 
 Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
 
@@ -85,7 +87,7 @@ Sullo stesso input, i 71 siti OSM del 13 dicembre 2026 con 609 MW nazionali, la 
 
 **Scenario di sensibilità.** Che cosa cambierebbe se Noviglio valesse proprio 48 MW? È un'ipotesi di dc-monitor, non un massimo dell'operatore: sta in `SCENARIOS` in `pipeline/config.py`, con identificativo e versione, e la stima principale non la legge. L'analisi rifà il calcolo con gli stessi dati e ipotesi e scrive il confronto in `scenarios`: 68,2 MW passerebbero alla quota non attribuita, che salirebbe a 90,1. La scheda del sito mostra lo scenario in un riquadro a parte.
 
-Resta spento un secondo limite, il fattore massimo di calibrazione per sito (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). Con k = 3,35, un limite a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati. Non c'è ancora un dato che giustifichi un valore, perché il fattore k mescola due cause che non si possono separare con i dati di oggi: densità ipotizzate troppo basse e siti mancanti in OSM. Il valore va scelto e documentato prima di accenderlo.
+Resta spento un secondo limite, il fattore massimo di calibrazione per sito (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). Con k = 3,42, un limite a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati. Non c'è ancora un dato che giustifichi un valore, perché il fattore k mescola due cause che non si possono separare con i dati di oggi: densità ipotizzate troppo basse e siti mancanti in OSM. Il valore va scelto e documentato prima di accenderlo.
 
 ### Proposte lette da un modello
 
@@ -161,7 +163,7 @@ Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
     609 MW × 0,6 × 1,5 × 8760 h = 4,80 TWh/anno
     4,80 TWh × 284,78 g/kWh    = 1,37 Mt CO2/anno   (forbice 0,73 – 2,19)
 
-Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,36 Mt CO2/anno (forbice 0,72 – 2,17), compreso il consumo dichiarato dal CINECA, con la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
+Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,36 Mt CO2/anno (forbice 0,73 – 2,17), compreso il consumo dichiarato dal CINECA, con la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
 
 ## Regione, provincia e comune di ogni sito
 
@@ -234,11 +236,11 @@ Le soglie stanno in `ANALYSIS` in `pipeline/config.py`:
 
 Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
 
-- la Lombardia raccoglie 32 siti su 71 e il 69% delle emissioni stimate, poi Emilia-Romagna (11%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
-- i primi dieci siti fanno il 61% del totale;
-- i 31 siti senza operatore in OSM portano il 46% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
-- con la calibrazione densità, copertura del campus e potenza dei punti cambiano poco il totale, molto la ripartizione: la quota dei primi dieci va dal 56% al 63% con la densità e dal 52% al 64% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,91 a 1,81 Mt e da 1,09 a 1,63 Mt;
-- senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,17 a 0,74 Mt;
+- la Lombardia raccoglie 32 siti su 71 e il 70% delle emissioni stimate, poi Emilia-Romagna (11%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
+- i primi dieci siti fanno il 62% del totale;
+- i 31 siti senza operatore in OSM portano il 47% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
+- con la calibrazione densità, copertura del campus e potenza dei punti cambiano poco il totale, molto la ripartizione: la quota dei primi dieci va dal 57% al 64% con la densità e dal 53% al 65% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,91 a 1,81 Mt e da 1,09 a 1,63 Mt;
+- senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,18 a 0,73 Mt;
 - i controlli segnalano un'impronta di 14,5 ettari, il campus di Noviglio già noto, e due gruppi di edifici a 3-23 m l'uno dall'altro, da verificare in OSM.
 
 ## Limiti da conoscere prima di pubblicare numeri
