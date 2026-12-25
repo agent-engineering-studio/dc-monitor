@@ -102,6 +102,23 @@ def test_every_page_is_in_the_menu():
     assert len(listed) == len(set(listed))
 
 
+@pytest.mark.parametrize("page", ["dati/file.md", "en/dati/file.md"])
+@pytest.mark.parametrize("name", ["sites_IT.geojson", "summary_IT.json", "analysis_IT.json"])
+def test_every_published_field_is_explained(page, name):
+    """Un campo nuovo nei file pubblicati va spiegato nella pagina dei file, nella sezione del suo file."""
+    text = (DOCS / page).read_text(encoding="utf-8")
+    common, section = (text.split(h, 1)[1].split("\n## ", 1)[0]
+                       for h in (re.search(r"## (Regole comuni|Common rules)", text)[0], f"`{name}`\n"))
+    data = json.loads((bp.ROOT / "pages" / "data" / name).read_text(encoding="utf-8"))
+    rows = [f["properties"] for f in data["features"]] if "features" in data else [data]
+    explained = set(re.findall(r"`(\w+)`", common + section))
+    fields = {k.removesuffix("_en") for row in rows for k in row}
+    if "features" in data:                                       # nei siti anche i campi dentro un blocco
+        fields |= {k.removesuffix("_en") for row in rows for block in ("calibration", "place", "declared", "criticality",
+                   "onsite_generation", "verification", "ci_zone") for k in row.get(block) or {}}
+    assert not fields - explained
+
+
 def test_pages_have_no_tables_and_no_foreign_images():
     for page in DOCS.rglob("*.md"):
         text = page.read_text(encoding="utf-8")
