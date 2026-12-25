@@ -388,3 +388,14 @@ def test_the_worker_archives_and_rewrites_under_one_lock(drafts, locks):
     locks.clear()
     worker.write_draft("IT", drafts)
     assert one_lock(locks) and {s[0] for s in locks} == {"r", "w"}
+
+
+@pytest.mark.parametrize(("lang", "line"), [
+    ("it", "- Consumi dichiarati usati: 1."), ("en", "- Declared electricity use figures used: 1.")])
+def test_the_report_says_that_a_declared_consumption_is_in_the_total(data, lang, line):
+    s, an = load(data)[:2]
+    numbers = next(x for x in report.build(s, an, lang)["sections"] if x["id"] == "numeri")["fixed"]
+    assert line in numbers
+    old = {k: v for k, v in s.items() if k != "declared_energy"}                     # dati di versioni precedenti
+    assert not any("onsumi dichiarati" in x or "electricity use figures" in x
+                   for x in next(x for x in report.build(old, an, lang)["sections"] if x["id"] == "numeri")["fixed"])

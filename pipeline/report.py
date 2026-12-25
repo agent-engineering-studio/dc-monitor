@@ -127,6 +127,9 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
                          "remove from the sites, and no data say where it is."))
     dp = s.get("declared_power") or {}
     numeri.append(f"- {'Potenze dichiarate usate' if it else 'Declared power figures used'}: {num(dp.get('sites_used', 0), 0, lang)}.")
+    if (s.get("declared_energy") or {}).get("used"):      # entrano nel totale al posto dell'energia calcolata (issue #126)
+        numeri.append(f"- {'Consumi dichiarati usati' if it else 'Declared electricity use figures used'}: "
+                      f"{num(s['declared_energy']['used'], 0, lang)}.")
     out["numeri"] = numeri
     rip: list[str] = []
     if an:

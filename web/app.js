@@ -733,13 +733,14 @@ import * as territory from "./territory.js";
     const det = el("section", undefined, "card-block");
     const g = p.onsite_generation;
     const use = el("section", undefined, "card-block");
-    use.append(heading("site.energy", "est"), rangeBar(p.mwh_y, n0, t("unit.mwhYear")));
+    use.append(heading("site.energy", p.declared_energy && p.declared_energy.status === "used" ? "decl" : "est"), rangeBar(p.mwh_y, n0, t("unit.mwhYear")));
     // Consumo dichiarato dal gestore (issue #126): usato o no, si mostra con la fonte e la nota.
     const de = p.declared_energy;
     if (de && de.energy_mwh) {
       use.append(el("p", t(de.status === "used" ? "energy.used" : "energy.excluded",
         { v: n0.format(de.energy_mwh), year: String(de.year || "?"), pue: de.pue ? n2.format(de.pue) : "?" }), "note strong"));
-      const why = pick(de, "scope_note");
+      if (de.reason) use.append(el("p", t("declaredReason." + de.reason), "note"));
+      const why = de.reason === "sito_smentito" ? null : pick(de, "scope_note");
       if (why) use.append(el("p", why, "note"));
       if (de.quote) use.append(el("blockquote", de.quote, "card-quote"));
       const a = safeLink(de.source_url, de.source_title || t("declared.source"));

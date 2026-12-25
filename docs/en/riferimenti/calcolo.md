@@ -6,7 +6,7 @@ Sources, formulas, assumptions and limits of the estimate, with the names of the
 
 The headline number is an **estimate**, not a measurement. A data center pollutes mainly through the electricity it uses, and those emissions come out of the power plants that feed the grid, not out of the building. No satellite sees them above the site. For this reason the model has two layers kept apart.
 
-**Layer 1, estimated.** For each site:
+**Layer 1, estimated.** For each site, except where the operator has [declared the yearly consumption](#cited-public-data-and-ground-level-air):
 
     emissions (t CO2/year) = IT power (MW) × load factor × PUE × 8760 h × grid intensity (g CO2/kWh) / 1000
 
@@ -233,7 +233,7 @@ On the Overpass data of 13 December 2026, calibrated on 609 MW:
 - Lombardy holds 32 of the 71 sites and 69% of the estimated emissions, followed by Emilia-Romagna (11%) and Piedmont (6%); no site falls outside the regions;
 - the top ten sites make up 61% of the total;
 - the 31 sites without an operator in OSM carry 46% of the power: the aggregate by operator says little until that information is there;
-- with calibration, density, campus coverage and point power do not change the total but the breakdown: the share of the top ten ranges from 56% to 63% with density and from 52% to 64% with point power. Load factor and PUE move the total from 0.90 to 1.81 Mt and from 1.08 to 1.63 Mt;
+- with calibration, density, campus coverage and point power change the total little and the breakdown a lot: the share of the top ten ranges from 56% to 63% with density and from 52% to 64% with point power. Load factor and PUE move the total from 0.91 to 1.81 Mt and from 1.09 to 1.63 Mt;
 - without calibration density is the assumption that weighs most: the total ranges from 0.17 to 0.74 Mt;
 - the checks flag a 14.5-hectare footprint, the already known Noviglio campus, and two groups of buildings 3-23 m from each other, to be verified in OSM.
 

@@ -1,4 +1,4 @@
-"""Consumi dichiarati (issue #126): quando descrivono davvero il sito, e perché oggi nessuno cambia la stima."""
+"""Consumi dichiarati (issue #126): quando descrivono davvero il sito e come entrano nella stima."""
 import csv
 import io
 import json
@@ -104,6 +104,11 @@ def test_every_reason_has_its_text(lang):
     texts = json.loads((REF.parent / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
     assert {"declaredReason.potenza_non_specificata", "declaredKind.non_indicata", "energy.used",
             "energy.excluded", "say.how.energy"} <= set(texts)
+    reasons = {declared.energy_eligibility(erow(**c), k, SCEN) for c, k in [
+        ({"year": 2023}, "building"), ({"year": 2026}, "building"), ({"year": None}, "building"), ({"energy_mwh": None}, "building"),
+        ({"quote": ""}, "building"), ({"perimeter": "campus"}, "building"), ({"perimeter": ""}, "building"),
+        ({"pue": 0.9}, "building"), ({"scope_check": ""}, "building")]} | {"sito_smentito"}
+    assert len(reasons) == 10 and {"declaredReason." + r for r in reasons} <= set(texts)
 
 
 @pytest.mark.parametrize(("d", "expected"), [

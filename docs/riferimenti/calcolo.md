@@ -6,7 +6,7 @@ Fonti, formule, ipotesi e limiti della stima, con i nomi dei file in cui stanno.
 
 Il numero principale è una **stima**, non una misura. Un data center inquina soprattutto attraverso l'elettricità che consuma, e quelle emissioni escono dalle centrali che alimentano la rete, non dall'edificio. Nessun satellite le vede sopra il sito. Per questo il modello ha due livelli tenuti separati.
 
-**Livello 1, stimato.** Per ogni sito:
+**Livello 1, stimato.** Per ogni sito, salvo dove il gestore ha [dichiarato il consumo annuo](#dati-pubblici-citati-e-aria-al-suolo):
 
     emissioni (t CO2/anno) = potenza IT (MW) × fattore di carico × PUE × 8760 h × intensità della rete (g CO2/kWh) / 1000
 
@@ -233,7 +233,7 @@ Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
 - la Lombardia raccoglie 32 siti su 71 e il 69% delle emissioni stimate, poi Emilia-Romagna (11%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
 - i primi dieci siti fanno il 61% del totale;
 - i 31 siti senza operatore in OSM portano il 46% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
-- con la calibrazione densità, copertura del campus e potenza dei punti non cambiano il totale ma la ripartizione: la quota dei primi dieci va dal 56% al 63% con la densità e dal 52% al 64% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,90 a 1,81 Mt e da 1,08 a 1,63 Mt;
+- con la calibrazione densità, copertura del campus e potenza dei punti cambiano poco il totale, molto la ripartizione: la quota dei primi dieci va dal 56% al 63% con la densità e dal 52% al 64% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,91 a 1,81 Mt e da 1,09 a 1,63 Mt;
 - senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,17 a 0,74 Mt;
 - i controlli segnalano un'impronta di 14,5 ettari, il campus di Noviglio già noto, e due gruppi di edifici a 3-23 m l'uno dall'altro, da verificare in OSM.
 
