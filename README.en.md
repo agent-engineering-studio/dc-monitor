@@ -227,6 +227,7 @@ To say whom to ask for a figure one must know which authority each site falls un
 - The `admin_level` values are in `PLACES` in `pipeline/config.py`: 4 for the region, 6 for the province, 8 for the municipality. A country with different levels is added there. A city that is also a region, such as Berlin, counts as a municipality.
 - Tried on 25 December 2026: all 72 Italian sites in 2.6 seconds, 80 French sites in 4.5, and one point each in Germany, Spain, the United Kingdom, Ireland and the Netherlands. In Ireland OpenStreetMap has no regional level: the "Gaps" page uses the county instead. In other countries the levels must be checked before use.
 - If OpenStreetMap does not answer, the places of the previous run stay, for the sites that have not moved, and the calculation goes on. With `--overpass-json` and `--osm-geojson`, which work offline, the place is not read.
+- `python -m pipeline.places --country IT --data FOLDER` adds the places to data already calculated, without redoing the estimate or the verification. If the reading fails it writes nothing.
 
 ## OpenStreetMap coverage
 

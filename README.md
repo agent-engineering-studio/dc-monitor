@@ -225,6 +225,7 @@ Per dire a chi chiedere un dato serve sapere in quale ente cade ogni sito (issue
 - I livelli di `admin_level` sono in `PLACES` in `pipeline/config.py`: 4 per la regione, 6 per la provincia, 8 per il comune. Un paese con livelli diversi si aggiunge lì. Una città che è anche regione, come Berlino, vale come comune.
 - Provato il 25 dicembre 2026: tutti i 72 siti italiani in 2,6 secondi, 80 siti francesi in 4,5, e un punto in Germania, Spagna, Regno Unito, Irlanda e Paesi Bassi. In Irlanda OpenStreetMap non ha un livello regionale: al suo posto la pagina «Lacune» usa la contea. Negli altri paesi i livelli vanno controllati prima dell'uso.
 - Se OpenStreetMap non risponde restano i luoghi dell'esecuzione precedente, per i siti che non si sono spostati, e il calcolo prosegue. Con `--overpass-json` e `--osm-geojson`, che lavorano senza rete, il luogo non si legge.
+- `python -m pipeline.places --country IT --data CARTELLA` aggiunge i luoghi a dati già calcolati, senza rifare la stima né la verifica. Se la lettura fallisce non scrive nulla.
 
 ## Copertura di OpenStreetMap
 
