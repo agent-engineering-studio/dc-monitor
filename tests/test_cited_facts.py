@@ -53,4 +53,6 @@ def test_the_repository_file_is_valid_and_names_eni_at_ferrera():
     assert site_facts.attach(sites, rows) == []
     ferrera = next(s["properties"] for s in sites if s["properties"]["id"] == "w1361440709")
     assert ferrera["operator_cited"]["value"] == "Eni" and ferrera["opening_cited"]["value"] == "2013-10"
+    # Aruba Roma: la fonte inaugura il primo dei due edifici e non dice quale sia
+    assert not {"w1269297685", "w1269297686"} & {r["osm_id"] for r in rows}
     assert not any("baxtel" in r["source_url"] or "datacentermap" in r["source_url"] for r in rows)

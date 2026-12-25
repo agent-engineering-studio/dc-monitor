@@ -41,6 +41,8 @@ SITE_PERIMETER = {"building": ("edificio",), "campus": ("campus",), "point": ("e
 CAP_PERIMETER = {**SITE_PERIMETER, "building": ("edificio", "campus")}
 ENERGY_COLUMNS = ("osm_id", "year", "energy_mwh", "pue", "perimeter", "source_url", "source_title", "quote", "read_at",
                   "scope_check", "scope_note", "scope_note_en")
+# «non_indicata»: la fonte non dice se sia potenza IT. Non si afferma che non lo è.
+POWER_KIND_REASON = {"elettrica": "non_potenza_it"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 URL_RE = re.compile(r"^https://[^\s\"<>]+$")
 
@@ -79,7 +81,7 @@ def eligibility(row: dict, site_kind: str | None, scenario_date: str, max_age_da
     if not URL_RE.match(row["source_url"]):
         return "fonte_non_valida"
     if row["power_kind"] != "it":
-        return "non_potenza_it"
+        return POWER_KIND_REASON.get(row["power_kind"], "potenza_non_specificata")
     if row["value_type"] != "installata":
         return {"obiettivo": "obiettivo_di_progetto", "autorizzata": "potenza_autorizzata",
                 "a_regime": "potenza_a_regime"}.get(row["value_type"], "tipo_non_indicato")
@@ -108,7 +110,7 @@ def cap_reason(row: dict, site_kind: str | None, value_types: tuple[str, ...]) -
     if not URL_RE.match(row["source_url"]):
         return "fonte_non_valida"
     if row["power_kind"] != "it":
-        return "non_potenza_it"
+        return POWER_KIND_REASON.get(row["power_kind"], "potenza_non_specificata")
     if row["bound_kind"] == "inferiore":
         return "minimo_annunciato"
     if row["bound_kind"] != "superiore":
@@ -175,7 +177,7 @@ def energy_eligibility(row: dict, site_kind: str | None, scenario_date: str) -> 
         return "sito_non_trovato"
     if not row["energy_mwh"] or row["energy_mwh"] <= 0:
         return "valore_non_valido"
-    if not URL_RE.match(row["source_url"]):
+    if not (URL_RE.match(row["source_url"]) and row["quote"] and DATE_RE.match(row["read_at"])):
         return "fonte_non_valida"
     if row["perimeter"] not in PERIMETERS:
         return "perimetro_non_indicato"

@@ -20,17 +20,23 @@ def fetch(year: int, get=requests.get) -> tuple[list[dict], dict[str, list[dict]
         r = get(f"{AIR_STATIONS['service']}/resource/{dataset}.json",
                 params={"$" + k: v for k, v in {**query, "limit": 5000}.items()}, timeout=60)
         r.raise_for_status()
-        return r.json()
+        rows = r.json()
+        # una risposta vuota o di altra forma non vuol dire «nessuna centralina»: è una lettura fallita
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"ARPA Lombardia: risposta senza dati da {dataset}")
+        return rows
 
     stations = ask(AIR_STATIONS["stations"], select="idsensore,nomestazione,comune,lat,lng",
                    where="nometiposensore='Biossido di Azoto' and datastop is null")
-    ids = ",".join(f"'{s['idsensore']}'" for s in stations if s["idsensore"].isdigit())
+    stations = [{**s, "idsensore": str(s["idsensore"])} for s in stations if str(s["idsensore"]).isdigit()]
+    if not stations:
+        raise ValueError("ARPA Lombardia: nessuna stazione con un identificativo valido")
+    ids = ",".join(f"'{s['idsensore']}'" for s in stations)
     means: dict[str, list[dict]] = {}
-    if ids:
-        for r in ask(AIR_STATIONS["values"], select="idsensore,stato,count(valore) as n,avg(valore) as media",
-                     where=f"data >= '{year}-01-01T00:00:00' and data < '{year + 1}-01-01T00:00:00' and idsensore in({ids})",
-                     group="idsensore,stato"):
-            means.setdefault(r["idsensore"], []).append(r)
+    for r in ask(AIR_STATIONS["values"], select="idsensore,stato,count(valore) as n,avg(valore) as media",
+                 where=f"data >= '{year}-01-01T00:00:00' and data < '{year + 1}-01-01T00:00:00' and idsensore in({ids})",
+                 group="idsensore,stato"):
+        means.setdefault(str(r["idsensore"]), []).append(r)
     return stations, means
 
 

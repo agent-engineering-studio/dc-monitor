@@ -64,7 +64,7 @@ One element per site, with the position of its central point or of its mark on t
 
 It is `null` for almost all sites. Where present, it contains:
 
-- `it_mw`, `power_kind`, `pue`: the power in MW, whether it is that of the computers (`it`) or the total electrical one (`elettrica`), and the declared PUE;
+- `it_mw`, `power_kind`, `pue`: the power in MW, whether it is that of the computers (`it`) or the total electrical one (`elettrica`) or the source does not say (`non_indicata`), and the declared PUE;
 - `value_type`: `installata` (installed), `a_regime` (at full build-out), `autorizzata` (authorised) or `obiettivo` (target);
 - `perimeter`: whether it covers the building, a phase or the whole campus;
 - `bound_kind`: whether the number is a minimum (`inferiore`), a maximum (`superiore`), an exact value (`puntuale`) or unknown (`non_noto`);
@@ -130,6 +130,7 @@ The country totals and everything needed to redo the calculation.
 - `onsite_generators`: the generators found and linked to sites;
 - `places`: for how many sites region, province and municipality were read (`read`), for how many the earlier ones were kept (`kept`), how many readings failed (`failed`) and how many sites have none (`missing`);
 - `air_stations`: whether the stations were read (`performed`), for which year (`year`) and for how many sites (`sites`);
+- `declared_energy`: how many sites have a declared consumption (`sites`) and the consumptions left without a site (`unmatched`);
 - `cited_facts`: how many sites have an operator or an opening from a cited source (`sites`) and the rows left without a site (`unmatched`);
 - `source_searches`: the searches for data already made: `scope` is the site, or `*` for the whole country, `datum` the figure looked for, `status` the outcome, `url` where, `checked_at` when, `note_en` what was found;
 - `coverage`: how many data centers known from other sources are also on OpenStreetMap. Of the known sites (`known`) it says how many are `presente` (present), how many only a `generico` (generic) building and how many `assente` (absent); `share_mapped` is the share of those present, `generic_checked` whether generic buildings were searched for, `limits` the distances used, `sources` the sources;

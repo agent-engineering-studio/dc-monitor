@@ -33,6 +33,7 @@ def row(**kw):
     ({"value_type": "autorizzata"}, "building", "potenza_autorizzata"),
     ({"value_type": "a_regime"}, "building", "potenza_a_regime"),
     ({"power_kind": "elettrica"}, "building", "non_potenza_it"),
+    ({"power_kind": "non_indicata"}, "building", "potenza_non_specificata"),
     ({"perimeter": "fase"}, "campus", "perimetro_diverso"),           # una fase usata per l'intero campus
     ({"perimeter": "edificio"}, "campus", "perimetro_diverso"),       # un edificio usato per l'intero campus
     ({"perimeter": "fase"}, "point", "perimetro_diverso"),

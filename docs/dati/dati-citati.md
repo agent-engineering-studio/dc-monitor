@@ -36,7 +36,7 @@ Un consumo è **idoneo** solo se l'anno è quello dello scenario o il precedente
 
 ## Se manca
 
-Il campo non c'è e la stima resta quella di sempre. Una riga senza fonte o con un campo sbagliato ferma il calcolo.
+Il campo non c'è e la stima resta quella di sempre. Una riga di gestori, aperture o ricerche senza fonte o con un campo sbagliato ferma il calcolo. Un consumo incompleto resta escluso, con il motivo.
 
 ## Limiti
 

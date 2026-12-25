@@ -72,3 +72,25 @@ def test_the_service_is_asked_for_the_active_stations_and_the_whole_year():
 def test_an_error_of_the_service_is_not_hidden():
     with pytest.raises(requests.HTTPError):
         air_stations.fetch(2025, get=lambda *a, **k: Reply([], ok=False))
+
+
+@pytest.mark.parametrize("bad", [[], {"error": True}, [{"idsensore": None, "lat": "45", "lng": "9"}]])
+def test_an_answer_without_stations_is_an_error_and_not_an_empty_result(bad):
+    with pytest.raises(ValueError, match="ARPA"):
+        air_stations.fetch(2025, get=lambda *a, **k: Reply(bad))
+
+
+def test_an_answer_without_measurements_is_an_error():
+    def get(url, params, timeout):
+        return Reply(DOC["stations"] if AIR_STATIONS["stations"] in url else [])
+    with pytest.raises(ValueError, match="ARPA"):
+        air_stations.fetch(2025, get=get)
+
+
+def test_numeric_ids_are_read_like_text():
+    def numbers(rows):
+        return [{**r, "idsensore": int(r["idsensore"])} for r in rows]
+    f = site()
+    air_stations.attach([f], *air_stations.fetch(2025, get=lambda url, params, timeout: Reply(
+        numbers(DOC["stations"] if AIR_STATIONS["stations"] in url else DOC["values"]))), 2025)
+    assert f["properties"]["air_station"]["no2_ug_m3"] == 14.4

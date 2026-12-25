@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from pipeline import air_stations, carbon, declared, osm, places
+from pipeline import air_stations, carbon, declared, osm, places, zone
 from pipeline import run as run_mod
 
 FIX = Path(__file__).parent / "fixtures"
@@ -64,7 +64,8 @@ def test_a_live_run_adds_the_stations_with_their_source(tmp_path, live, monkeypa
     assert any("ARPA" in x["name"] and x["license"] == "CC0 1.0" and x["read_at"] for x in s["sources"])
 
 
-@pytest.mark.parametrize("error", [requests.ConnectionError("giù"), KeyError("idsensore"), ValueError("non è JSON")])
+@pytest.mark.parametrize("error", [requests.ConnectionError("giù"), KeyError("idsensore"), ValueError("non è JSON"),
+                                   AttributeError("forma inattesa")])
 def test_the_run_ends_even_if_the_air_service_does_not_answer(tmp_path, live, monkeypatch, error):
     def fails(year):
         raise error
@@ -80,6 +81,21 @@ def test_a_row_for_a_site_that_left_osm_does_not_stop_the_run(tmp_path, quiet, m
                  "w1361440709,operator,Eni,https://e.org/x,t,q,2026-12-25\nw999,operator,X,https://e.org/x,t,q,2026-12-25\n")
     monkeypatch.setattr(run_mod, "FACTS_FILE", f)
     assert run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)["cited_facts"] == {"sites": 1, "unmatched": ["w999"]}
+
+
+def test_a_consumption_without_its_site_is_reported(tmp_path, quiet, monkeypatch):
+    f = tmp_path / "energy.csv"
+    f.write_text(run_mod.ENERGY_FILE.read_text(encoding="utf-8").replace("n10648561696", "n999"), encoding="utf-8")
+    monkeypatch.setattr(run_mod, "ENERGY_FILE", f)
+    assert run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)["declared_energy"] == {"sites": 0, "unmatched": ["n999"]}
+
+
+def test_a_zone_does_not_show_national_counts(tmp_path, quiet):
+    s = run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)
+    fs = json.loads((tmp_path / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
+    z = zone.summary(s, fs, zone.Zone("IT", (8.8, 45.0, 8.9, 45.2), "Ferrera"))
+    assert not {"cited_facts", "air_stations", "declared_energy"} & set(z)
+    assert {r["scope"] for r in z["source_searches"]} == {"*", "w1361440709"}
 
 
 def test_declared_module_is_the_only_reader_of_the_energy_file():

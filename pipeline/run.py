@@ -58,10 +58,11 @@ from .estimate import estimate
 ROOT = Path(__file__).resolve().parent.parent
 BOUNDARIES = Path(__file__).resolve().parent / "boundaries"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
-# Date di entrata in esercizio documentate (issue #4): nel controllo NO2 sostituiscono la data ricavata da Sentinel-2.
+# Dati pubblici citati (issue #126): stanno accanto alla stima, senza cambiarla.
 ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
 FACTS_FILE = ROOT / "data_reference" / "site_facts.csv"
 SEARCHES_FILE = ROOT / "data_reference" / "source_searches.csv"
+# Date di entrata in esercizio documentate (issue #4): nel controllo NO2 sostituiscono la data ricavata da Sentinel-2.
 OPENINGS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
@@ -361,7 +362,7 @@ def attach_open_facts(country: str, features: list[dict], live: bool) -> tuple[d
 
     props = {f["properties"]["id"]: f["properties"] for f in features}
     sources = []
-    energy, _ = declared.attach_energy({i: p["kind"] for i, p in props.items()}, declared.parse_energy(text(ENERGY_FILE)),
+    energy, no_site = declared.attach_energy({i: p["kind"] for i, p in props.items()}, declared.parse_energy(text(ENERGY_FILE)),
                                        DECLARED["reference_date"])
     for i, d in energy.items():
         props[i]["declared_energy"] = d
@@ -379,13 +380,14 @@ def attach_open_facts(country: str, features: list[dict], live: bool) -> tuple[d
         try:
             n = air_stations.attach(features, *air_stations.fetch(year), year)
             air = {"performed": True, "year": year, "sites": n}
-        except (requests.RequestException, KeyError, ValueError, TypeError) as e:     # un servizio in più: non ferma il calcolo
+        except (requests.RequestException, KeyError, ValueError, TypeError, AttributeError) as e:  # servizio in più: non ferma il calcolo
             for p in props.values():
                 p.pop("air_station", None)
             print(f"Aria al suolo: centraline non lette ({type(e).__name__}: {str(e)[:120]})")
         if air["performed"] and air["sites"]:
             sources.append({**SOURCES["air_stations"], "read_at": datetime.now(UTC).date().isoformat()})
     summary = {"source_searches": searches.load(text(SEARCHES_FILE), country), "air_stations": air,
+               "declared_energy": {"sites": len(energy), "unmatched": sorted({r["osm_id"] for r in no_site})},
                # il file vale per tutti i paesi: le righe senza sito si segnalano solo dove almeno una ha trovato il suo
                "cited_facts": {"sites": len({r["osm_id"] for r in facts} & set(props)),
                                "unmatched": sorted({r["osm_id"] for r in unmatched}) if len(unmatched) < len(facts) else []}}

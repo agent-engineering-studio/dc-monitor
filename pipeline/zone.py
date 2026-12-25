@@ -22,6 +22,11 @@ NAME_MAX = 80        # caratteri del nome mostrato nella pagina
 MARGIN_DEG = 0.25    # circa 25 km attorno al riquadro, solo per il controllo di touches
 
 
+# Conteggi del riepilogo che valgono per tutto il paese
+NATIONAL_COUNTS = ("osm_elements", "dropped_duplicates", "onsite_generators", "places", "cited_facts", "air_stations",
+                   "declared_energy")
+
+
 class ZoneError(ValueError):
     """Configurazione della zona non valida: il messaggio dice quale riga correggere."""
 
@@ -141,7 +146,8 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
     nation = analysis.subtotal(features + rest, a, ci, cal)["tco2_y"]["central"]
     out = {
         # conteggi della lettura di tutto il paese: in una zona direbbero il falso
-        **{k: v for k, v in s.items() if k not in ("osm_elements", "dropped_duplicates", "onsite_generators", "places")},
+        **{k: v for k, v in s.items() if k not in NATIONAL_COUNTS},
+        "source_searches": [r for r in s.get("source_searches") or [] if r["scope"] == "*" or r["scope"] in ids],
         "sites": len(inside),
         "sites_by_kind": {k: sum(p["kind"] == k for p in props) for k in ("building", "campus", "point")},
         "total_it_mw": tot["it_mw"], "total_twh_y": twh.round(4),

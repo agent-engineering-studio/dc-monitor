@@ -64,7 +64,7 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 
 Vale `null` per quasi tutti i siti. Dove c'è, contiene:
 
-- `it_mw`, `power_kind`, `pue`: la potenza in MW, se è quella dei computer (`it`) o quella elettrica totale (`elettrica`), e il PUE dichiarato;
+- `it_mw`, `power_kind`, `pue`: la potenza in MW, se è quella dei computer (`it`) o quella elettrica totale (`elettrica`) o se la fonte non lo dice (`non_indicata`), e il PUE dichiarato;
 - `value_type`: `installata`, `a_regime` (a pieno sviluppo), `autorizzata` o `obiettivo`;
 - `perimeter`: se riguarda l'edificio, una fase o tutto il campus;
 - `bound_kind`: se il numero è un minimo (`inferiore`), un massimo (`superiore`), un valore esatto (`puntuale`) o non si sa (`non_noto`);
@@ -130,6 +130,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `onsite_generators`: i generatori trovati e collegati ai siti;
 - `places`: per quanti siti si sono letti Regione, provincia e Comune (`read`), per quanti restano quelli di prima (`kept`), quante letture sono fallite (`failed`) e quanti siti ne sono senza (`missing`);
 - `air_stations`: se le centraline sono state lette (`performed`), per quale anno (`year`) e per quanti siti (`sites`);
+- `declared_energy`: quanti siti hanno un consumo dichiarato (`sites`) e i consumi rimasti senza sito (`unmatched`);
 - `cited_facts`: quanti siti hanno un gestore o un'apertura da una fonte citata (`sites`) e le righe rimaste senza sito (`unmatched`);
 - `source_searches`: le ricerche di dati già fatte: `scope` è il sito, o `*` per tutto il paese, `datum` il dato cercato, `status` l'esito, `url` dove, `checked_at` quando, `note` che cosa si è trovato;
 - `coverage`: quanti data center noti da altre fonti ci sono anche su OpenStreetMap. Dei siti noti (`known`) dice quanti sono `presente`, quanti solo un edificio `generico` e quanti `assente`; `share_mapped` è la quota dei presenti, `generic_checked` se si sono cercati gli edifici generici, `limits` le distanze usate, `sources` le fonti;

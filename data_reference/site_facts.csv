@@ -2,6 +2,7 @@
 # Non sostituiscono OpenStreetMap: la pagina li mostra accanto, con la fonte. Non entrano nella stima.
 # field: operator, oppure opening (AAAA-MM). quote = frase copiata alla lettera. Niente elenchi commerciali.
 # Leonardo (n10648561696) manca: la fonte parla del Tecnopolo di Bologna, il punto OSM sta a Casalecchio.
+# Aruba Roma (w1269297685, w1269297686) manca: nell'ottobre 2024 ha aperto il primo dei due edifici, e la fonte non dice quale.
 osm_id,field,value,source_url,source_title,quote,read_at
 w1361440709,operator,Eni,https://www.eni.com/it-IT/media/comunicati-stampa/2013/10/eni-inaugura-il-green-data-center-primo-al-mondo-per-efficienza-energetica-ospitera-tutti-i-sistemi-it-eni-ottimizzando-i-costi-e-riducendo-le-emissioni-di-co2.html,Eni inaugura il Green Data Center,Eni inaugura oggi a Ferrera Erbognone (Pavia) il Green Data Center,2026-12-25
 w1387957696,operator,Vantage,https://www.ilgiorno.it/milano/cronaca/il-data-center-a-melegnano-2273a5f6,Il data center a Melegnano (Il Giorno),L'intervento è ad opera del colosso americano Vantage.,2026-12-25
@@ -10,8 +11,6 @@ w524879451,opening,2016-12,https://www.corrierecomunicazioni.it/?p=107787,"Corri
 w1024899085,opening,2021-11,https://www.corrierecomunicazioni.it/digital-economy/data-center-supernap-rilancia-su-milano-via-al-nuovo-hub-hyperscale-a-milano/,"Data center, Supernap rilancia su Milano (Corriere Comunicazioni)",Supernap Italia annuncia l’apertura del suo secondo data center nel campus di Milano (Siziano).,2026-12-25
 w1368730489,opening,2024-06,https://corrierecomunicazioni.it/digital-economy/cloud/cloud-la-francese-data4-investira-2-miliardi-in-italia-nuovo-campus-ai-ready-alle-porte-di-milano,"Cloud, la francese Data4 investirà 2 miliardi in Italia (Corriere Comunicazioni)",taglio del nastro per l’inaugurazione del data center Dc09,2026-12-25
 n13398669438,opening,2022-05,https://www.corrierecomunicazioni.it/?p=224454,Genova diventa il più importante porto digitale del sud Europa (Corriere Comunicazioni),realizzato in collaborazione con Vodafone e battezzato oggi,2026-12-25
-w1269297685,opening,2024-10,https://www.punto-informatico.it/hyper-cloud-data-center-campus-tecnologico-aruba-roma/,Hyper Cloud Data Center: il campus tecnologico di Aruba a Roma (Punto Informatico),l’inaugurazione dell’Hyper Cloud Data Center di Roma,2026-12-25
-w1269297686,opening,2024-10,https://www.punto-informatico.it/hyper-cloud-data-center-campus-tecnologico-aruba-roma/,Hyper Cloud Data Center: il campus tecnologico di Aruba a Roma (Punto Informatico),l’inaugurazione dell’Hyper Cloud Data Center di Roma,2026-12-25
 w86005985,opening,2022-11,https://www.corrierecomunicazioni.it/?p=256835,"Corriere Comunicazioni, Avalon 3",è stato inaugurato a Milano il più grande data center certificato e iperconnesso del capoluogo lombardo,2026-12-25
 w149066780,opening,2022-10,https://www.ecmwf.int/en/newsletter/177/news/one-year-operational-service-bologna,ECMWF Newsletter 177: One year of operational service in Bologna,"On 18 October 2022, ECMWF successfully migrated all operational forecast services from its data centre in Reading (UK)",2026-12-25
 w919169883,opening,2020-12,https://hipert.unimore.it/?p=5684,"Inauguration of Modena Innovation Hub Data Center (HiPeRT Lab, UNIMORE)","on December 21, 2020 the Inauguration of the Data Center",2026-12-25

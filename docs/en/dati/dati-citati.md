@@ -36,7 +36,7 @@ A consumption is **eligible** only if its year is that of the scenario or the on
 
 ## If it is missing
 
-The field is not there and the estimate stays as it was. A row without a source or with a wrong field stops the calculation.
+The field is not there and the estimate stays as it was. A row of operators, openings or searches without a source or with a wrong field stops the calculation. An incomplete consumption stays excluded, with the reason.
 
 ## Limits
 

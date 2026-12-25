@@ -1,4 +1,5 @@
 """Consumi dichiarati (issue #126): quando descrivono davvero il sito, e perché oggi nessuno cambia la stima."""
+import json
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,7 @@ def erow(**kw):
     ({"year": None}, "building", "data_non_indicata"),
     ({"energy_mwh": None}, "building", "valore_non_valido"), ({"energy_mwh": 0.0}, "building", "valore_non_valido"),
     ({"source_url": "http://x.org"}, "building", "fonte_non_valida"),
+    ({"quote": ""}, "building", "fonte_non_valida"), ({"read_at": ""}, "building", "fonte_non_valida"),
     ({"perimeter": "campus"}, "building", "perimetro_diverso"), ({"perimeter": ""}, "building", "perimetro_non_indicato"),
     ({"pue": 0.9}, "building", "pue_non_valido"), ({"scope_check": ""}, "building", "applicabilita_non_verificata"),
     ({}, None, "sito_non_trovato"),
@@ -41,6 +43,7 @@ def test_cineca_is_shown_but_not_eligible_until_a_person_checks_it():
     rows = declared.parse_energy((REF / "declared_energy.csv").read_text(encoding="utf-8"))
     site, _ = declared.attach_energy({"n10648561696": "point"}, rows, SCEN)
     d = site["n10648561696"]
+    assert "17.631.071" in d["quote"]
     assert (d["energy_mwh"], d["pue"], d["status"], d["reason"]) == (
         17631.071, 1.4309, "excluded", "applicabilita_non_verificata")
 
@@ -52,3 +55,12 @@ def test_the_powers_added_from_known_sources_do_not_change_the_estimate():
     site, _ = declared.attach(kinds, rows, DECLARED["reference_date"], DECLARED["max_age_days"])
     assert set(site) == set(kinds)
     assert all(d["status"] == "excluded" and not d["cap"] and d["quote"] and d["read_at"] for d in site.values())
+    assert all(d["scope_note"] and d["scope_note_en"] for d in site.values())      # la scheda mostra queste, non `note`
+    # la fonte non dice se sia potenza IT: la scheda non deve affermare che non lo è
+    assert site["w86005985"]["reason"] == site["w1274052719"]["reason"] == "potenza_non_specificata"
+
+
+@pytest.mark.parametrize("lang", ["it", "en"])
+def test_every_reason_has_its_text(lang):
+    texts = json.loads((REF.parent / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+    assert {"declaredReason.potenza_non_specificata", "declaredKind.non_indicata"} <= set(texts)
