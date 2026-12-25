@@ -105,7 +105,8 @@ def test_share_uses_the_unrounded_total_and_the_box_is_said():
     s = {**SUMMARY, "total_mtco2_y": {"low": 0.0, "central": 0.0, "high": 0.01}, "unattributed_it_mw": 0}
     whole = node("m.summaryOf(a[0], a[1], a[2])", s, sites, every)
     assert whole["territory"]["share"] == pytest.approx(1) and whole["territory"]["boxed"] is False
-    zone = {"outside_it_mw": {"low": 0, "central": 0, "high": 0}, "national": {"total_mtco2_y": {"central": 2 * whole["total_mtco2_y"]["central"]}}}
+    double = {"central": 2 * whole["total_mtco2_y"]["central"]}
+    zone = {"outside_it_mw": {"low": 0, "central": 0, "high": 0}, "national": {"total_mtco2_y": double}}
     got = node("m.summaryOf(a[0], a[1], a[2])", {**s, "zone": zone}, sites, every)["territory"]
     assert got["share"] == pytest.approx(0.5) and got["boxed"] is True
 
