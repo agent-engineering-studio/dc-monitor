@@ -203,9 +203,41 @@
     "exceeds_national_total": false,
     "reference_date": "2025-12-31",
     "schema": 2,
-    "rows": 2,
+    "rows": 9,
     "unmatched": [],
     "excluded": [
+      {
+        "osm_id": "w1147199695",
+        "reason": "potenza_non_indicata",
+        "cap": false,
+        "cap_reason": "potenza_non_indicata",
+        "bound_kind": "puntuale",
+        "source_url": "https://baxtel.com/news/stack-launches-new-data-center-at-its-milan-campus"
+      },
+      {
+        "osm_id": "w1269297685",
+        "reason": "potenza_a_regime",
+        "cap": false,
+        "cap_reason": "massimo_non_dichiarato",
+        "bound_kind": "puntuale",
+        "source_url": "https://www.aruba.it/getdoc/158db7e1-0132-49e0-9cfc-a9025a59659b/Rome-campus-to-open-2023.aspx"
+      },
+      {
+        "osm_id": "w1269297686",
+        "reason": "potenza_a_regime",
+        "cap": false,
+        "cap_reason": "massimo_non_dichiarato",
+        "bound_kind": "puntuale",
+        "source_url": "https://www.aruba.it/getdoc/158db7e1-0132-49e0-9cfc-a9025a59659b/Rome-campus-to-open-2023.aspx"
+      },
+      {
+        "osm_id": "w1274052719",
+        "reason": "potenza_non_indicata",
+        "cap": false,
+        "cap_reason": "potenza_non_indicata",
+        "bound_kind": "puntuale",
+        "source_url": "https://www.datafelix.it"
+      },
       {
         "osm_id": "w1361440709",
         "reason": "potenza_a_regime",
@@ -213,6 +245,30 @@
         "cap_reason": null,
         "bound_kind": "superiore",
         "source_url": "https://www.eni.com/it-IT/media/comunicati-stampa/2013/10/eni-inaugura-il-green-data-center-primo-al-mondo-per-efficienza-energetica-ospitera-tutti-i-sistemi-it-eni-ottimizzando-i-costi-e-riducendo-le-emissioni-di-co2.html"
+      },
+      {
+        "osm_id": "w524879451",
+        "reason": "potenza_non_indicata",
+        "cap": false,
+        "cap_reason": "potenza_non_indicata",
+        "bound_kind": "puntuale",
+        "source_url": "https://www.datacenterknowledge.com/switches-routers/switch-expands-to-europe-with-300m-milan-data-center-build"
+      },
+      {
+        "osm_id": "w79191279",
+        "reason": "obiettivo_di_progetto",
+        "cap": false,
+        "cap_reason": "massimo_non_dichiarato",
+        "bound_kind": "puntuale",
+        "source_url": "https://retelit.it/en/news-events/press-releases/2025/quadrivium-digital-and-retelit-partner-to-launch-strategic-pop-in-genoa-enhancing-mediterranean-connectivity/"
+      },
+      {
+        "osm_id": "w86005985",
+        "reason": "potenza_non_indicata",
+        "cap": false,
+        "cap_reason": "potenza_non_indicata",
+        "bound_kind": "puntuale",
+        "source_url": "https://www.corrierecomunicazioni.it/?p=256835"
       },
       {
         "osm_id": "w945724439",
@@ -374,15 +430,15 @@
       "read_at": "2026-12-24"
     },
     {
-      "name": "Date di entrata in esercizio documentate, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
-      "name_en": "Documented entry-into-service dates, one public source per figure (data_reference/calibration_sites.csv)",
+      "name": "Gestori e date di entrata in esercizio documentati, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
+      "name_en": "Documented operators and entry-into-service dates, one public source per figure (data_reference/calibration_sites.csv)",
       "license": "dati citati con la loro fonte",
       "license_en": "figures cited with their source",
       "license_url": "",
       "attribution": "Fonti indicate sito per sito",
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv",
-      "read_at": "2026-12-23"
+      "read_at": "2026-12-25"
     },
     {
       "name": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (confini usati per gli aggregati per regione)",
@@ -426,7 +482,7 @@
       "attribution": "Fonti indicate sito per sito",
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
-      "read_at": "2026-12-24"
+      "read_at": "2026-12-25"
     },
     {
       "name": "Wikidata, data center con coordinate (elenco di riferimento per la copertura di OSM)",
@@ -481,5 +537,11 @@
     "kept": 0,
     "failed": 0,
     "missing": 0
+  },
+  "cited": {
+    "sites": 23,
+    "operator": 12,
+    "in_service": 14,
+    "read_at": "2026-12-25"
   }
 }
