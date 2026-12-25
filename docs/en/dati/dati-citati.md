@@ -17,7 +17,7 @@ Some operators publish how much energy their data centers use. The project colle
 
 It keeps us from calling "missing" a figure that can already be read.
 
-- **Consumption**: whoever runs a data centre with at least 500 kW of computer power must publish its data every year, under article 16 of Italian Decree-Law 131/2024. So far we use only one, CINECA's: 17,631 MWh in 2024 in Casalecchio di Reno. It takes the place of the calculated energy, with a range of ±{{c:DECLARED.energy_range|%}}. Emissions remain an estimate, because they depend on the grid intensity.
+- **Consumption**: whoever runs a data centre with at least 500 kW of computer power must publish its data every year, under article 16 of Italian Decree-Law 131/2024. So far we use only one, CINECA's: 15,725 MWh in 2025 in Casalecchio di Reno. It takes the place of the calculated energy, with a range of ±{{c:DECLARED.energy_range|%}}. Emissions remain an estimate, because they depend on the grid intensity.
 - **Searches made**: where we looked and what we found. "Not found" does not mean the figure is not there.
 
 ## How to get it
@@ -38,5 +38,5 @@ The field is not there and the estimate stays as it was. A row of searches witho
 
 ## Limits
 
-- CINECA's point on the map is called "Leonardo", which is in Bologna instead. The maintainer decided that it marks the centre in Casalecchio, where it is drawn. The figure leaves one room out.
+- CINECA's point on the map is called "Leonardo", which is in Bologna instead. The maintainer decided that it marks the centre in Casalecchio, where it is drawn. For 2024 the source left one room out; for 2025 it does not say whether it is included.
 - A source may talk about the whole campus, or about a building other than the one drawn: that is why consumption goes through a check.

@@ -42,9 +42,9 @@ def test_cited_data_change_only_the_site_with_a_declared_consumption(tmp_path, q
     a, b = props(tmp_path / "con"), props(tmp_path / "senza")
     assert [i for i in a if any(a[i][k] != b[i][k] for k in ESTIMATE)] == [CINECA]
     c = a[CINECA]
-    assert c["mwh_y"] == {"low": 15868.0, "central": 17631.0, "high": 19394.0}
+    assert c["mwh_y"] == {"low": 14152.0, "central": 15725.0, "high": 17297.0}
     assert all(c[k] == b[CINECA][k] for k in ("it_mw", "confidence", "operator"))
-    assert c["tco2_y"]["central"] == pytest.approx(17631.071 * c["ci_g_kwh"] / 1000, abs=2)
+    assert c["tco2_y"]["central"] == pytest.approx(15724.746 * c["ci_g_kwh"] / 1000, abs=2)
     assert s["total_it_mw"] == s0["total_it_mw"]
     # il totale pubblicato e quello dell'analisi sono la stessa somma
     an = json.loads((tmp_path / "con" / "analysis_IT.json").read_text(encoding="utf-8"))

@@ -67,6 +67,6 @@ Senza il file, o senza una riga per un sito, vale la stima dalla geometria calib
 
 ## Limiti
 
-- Oggi un solo dato è una potenza IT installata con perimetro e data: quello del CINECA, 1,638 MW nel 2024 a Casalecchio di Reno. Non comprende una sala.
+- Oggi un solo dato è una potenza IT installata con perimetro e data: quello del CINECA, 1,85 MW nel 2025 a Casalecchio di Reno. Nel 2024 la fonte escludeva una sala; per il 2025 non dice se è compresa.
 - Per Eni la configurazione è cambiata nel 2024, con l'annuncio di un potenziamento. Il comunicato non dà un nuovo massimo: l'assenza di prove contrarie non è un consenso dell'operatore. Chi non la ritiene sufficiente toglie `verificato` dalla riga.
 - Uno scenario a parte chiede che cosa cambierebbe se Noviglio valesse proprio {{es:noviglio.declared_it_mw|0}} MW. È un'ipotesi del progetto, fuori dalla stima principale.

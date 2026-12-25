@@ -17,7 +17,7 @@ Alcuni gestori pubblicano quanta energia consumano i loro data center. Il proget
 
 Serve a non chiamare «mancante» un dato che si può già leggere.
 
-- **Consumo**: chi gestisce un centro dati con almeno 500 kW di potenza dei computer deve pubblicarne ogni anno i dati, per l'articolo 16 del D.L. 131/2024. Finora ne usiamo uno solo, quello del CINECA: a Casalecchio di Reno 17.631 MWh nel 2024. Prende il posto dell'energia calcolata, con una forbice di ±{{c:DECLARED.energy_range|%}}. Le emissioni restano una stima, perché dipendono dall'intensità della rete.
+- **Consumo**: chi gestisce un centro dati con almeno 500 kW di potenza dei computer deve pubblicarne ogni anno i dati, per l'articolo 16 del D.L. 131/2024. Finora ne usiamo uno solo, quello del CINECA: a Casalecchio di Reno 15.725 MWh nel 2025. Prende il posto dell'energia calcolata, con una forbice di ±{{c:DECLARED.energy_range|%}}. Le emissioni restano una stima, perché dipendono dall'intensità della rete.
 - **Ricerche fatte**: dove abbiamo cercato e che cosa abbiamo trovato. «Non trovato» non vuol dire che il dato non ci sia.
 
 ## Come si ottiene
@@ -38,5 +38,5 @@ Il campo non c'è e la stima resta quella di sempre. Una riga di ricerche senza 
 
 ## Limiti
 
-- Il punto del CINECA sulla mappa si chiama «Leonardo», che sta invece a Bologna. Il maintainer ha deciso che indica il centro di Casalecchio, dove è disegnato. Il dato non comprende una sala.
+- Il punto del CINECA sulla mappa si chiama «Leonardo», che sta invece a Bologna. Il maintainer ha deciso che indica il centro di Casalecchio, dove è disegnato. Nel 2024 la fonte escludeva una sala; per il 2025 non dice se è compresa.
 - Una fonte può parlare dell'intero campus, o di un edificio diverso da quello disegnato: per questo il consumo passa da una verifica.

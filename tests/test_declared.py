@@ -235,11 +235,11 @@ def test_without_a_national_total_a_maximum_only_lowers_the_estimate():
 
 
 def test_an_installed_power_replaces_the_standard_value_of_a_point(tmp_path, monkeypatch):
-    """CINECA, Casalecchio di Reno: 1.638 kW IT installati nel 2024 (issue #126)."""
+    """CINECA, Casalecchio di Reno: 1.850 kW IT installati nel 2025 (issue #126)."""
     s, p = run(tmp_path / "con", monkeypatch, REAL)
     c = p[CINECA]
-    assert (c["declared"]["status"], c["declared"]["it_mw"], c["confidence"]) == ("used", 1.638, "alta")
-    assert c["it_mw"] == {"low": 1.474, "central": 1.638, "high": 1.802}
+    assert (c["declared"]["status"], c["declared"]["it_mw"], c["confidence"]) == ("used", 1.85, "alta")
+    assert c["it_mw"] == {"low": 1.665, "central": 1.85, "high": 2.035}
     assert s["declared_power"]["sites_used"] == 1 and s["declared_power"]["rows"] == 10
     assert s["total_it_mw"]["central"] == 609                      # il resto del totale nazionale si ripartisce fra gli altri
 

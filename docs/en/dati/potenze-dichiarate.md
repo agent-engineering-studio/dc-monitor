@@ -67,6 +67,6 @@ Without the file, or without a row for a site, the calibrated geometry estimate 
 
 ## Limits
 
-- Today only one figure is an installed IT power with perimeter and date: CINECA's, 1.638 MW in 2024 in Casalecchio di Reno. It leaves one room out.
+- Today only one figure is an installed IT power with perimeter and date: CINECA's, 1.85 MW in 2025 in Casalecchio di Reno. For 2024 the source left one room out; for 2025 it does not say whether it is included.
 - For Eni the configuration changed in 2024, with the announcement of an upgrade. The press release gives no new maximum: the absence of contrary evidence is not the operator's agreement. Whoever finds it insufficient removes `verificato` from the row.
 - A separate scenario asks what would change if Noviglio were exactly {{es:noviglio.declared_it_mw|0}} MW. It is an assumption of the project, outside the main estimate.
