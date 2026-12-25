@@ -198,7 +198,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Distanza massima per associare un generatore a un sito: 300 m dal perimetro.
 - Modalità personale: fattori ISPRA 2024 per fonte (carbone 862,4, gas 370,6, petroliferi e gas di sintesi 497,2, biomassa 188,8, rifiuti 1592,5 g CO2/kWh; altre fonti zero), media semplice delle ore, scambi fra zone esclusi.
 - Istantanea pubblica: oltre il 10% di variazione nel numero di siti o il 15% nel totale delle emissioni, rispetto ai dati pubblicati, serve la lettura di una persona.
-- Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, opacità da 40/255 fino a piena da 120 µmol/m², dodici mesi per esecuzione.
+- Livello NO2 sulla mappa: scala da 0 a 200 µmol/m², pixel di 0,05° (circa 5 km), qualità minima 75, almeno 3 orbite valide nel mese per colorare un pixel, trasparente fino a 30 µmol/m² e a piena opacità da 120 µmol/m², dodici mesi per esecuzione.
 - Tipi di valore dichiarato che possono limitare la stima di un sito, se la fonte li dà come massimo e una persona ne ha verificato l'applicabilità: a regime, autorizzata. Scenario di sensibilità: Noviglio a 48 MW, fuori dalla stima principale. Fattore massimo di calibrazione per sito: nessuno, finché non viene scelto un valore.
 - Mesi recenti da rileggere a ogni aggiornamento della verifica, se letti in un mese precedente: 3, compreso quello in corso. Dimensione massima di un pacchetto dei risultati scaricato: 50 MB. Inizio del periodo osservato nelle esecuzioni pianificate: luglio 2018.
 - Potenza oltre la quale un impianto è una centrale di rete e non generazione in loco: 100 MW.
@@ -297,7 +297,7 @@ Alla fine la pipeline scrive `data/summary_WORLD.json` e `data/sites_WORLD.geojs
 
 Il riferimento mondiale è la stima dell'IEA, Energy and AI (aprile 2025, CC BY 4.0), letta il 16 dicembre 2026: «Data centres accounted for around 1.5% of the world's electricity consumption in 2024, or 415 terawatt-hours (TWh)». La issue cita 485 TWh per il 2025, ma quel valore non compare nelle pagine lette: si usa il dato del 2024 e il riepilogo dichiara la differenza di anno.
 
-Se esiste il riepilogo mondiale, la mappa parte dalla vista «Mondo (paesi elaborati)». A bassa scala MapLibre raggruppa i cerchi vicini; un clic su un gruppo avvicina la mappa, un clic su un sito apre il suo paese e la sua scheda. Il pannello mostra il totale, la quota del riferimento e la classifica dei paesi, e una riga apre il paese. Controllato il 16 dicembre 2026 in Chromium con 20.001 siti sintetici su sei paesi: vista mondiale pronta in 2,8 secondi, 60 fotogrammi al secondo durante trascinamento e zoom. I siti di tutti i paesi arrivano in un solo file con campi ridotti, circa 7 MB per 20.000 siti; con molti più siti servirà il caricamento per riquadro visibile.
+Se esiste il riepilogo mondiale, la mappa parte dalla vista «Mondo (paesi elaborati)». A bassa scala MapLibre raggruppa i cerchi vicini; un clic su un gruppo avvicina la mappa, un clic su un sito apre il suo paese e la sua scheda. Il riquadro mostra il totale, «Altri numeri, fonti e dati» la quota del riferimento, e il pulsante «Paesi» la classifica: una riga apre il paese. Controllato il 16 dicembre 2026 in Chromium con 20.001 siti sintetici su sei paesi: vista mondiale pronta in 2,8 secondi, 60 fotogrammi al secondo durante trascinamento e zoom. I siti di tutti i paesi arrivano in un solo file con campi ridotti, circa 7 MB per 20.000 siti; con molti più siti servirà il caricamento per riquadro visibile.
 
 ## Aggiornamento mensile della verifica e pacchetto dei risultati
 
@@ -357,7 +357,7 @@ Il livello di accesso è `pipeline/store.py`, con `asyncpg`, senza ORM e con int
 - `/api/sites/{id}/history`: la stima con forbice, l'affidabilità e lo stato di verifica di un sito a ogni esecuzione;
 - `/api/sites?bbox=ovest,sud,est,nord`: i siti dell'ultima esecuzione di ogni paese dentro un riquadro, per la mappa mondiale. Funziona anche senza database, leggendo i file.
 
-La mappa mostra la variazione rispetto all'esecuzione precedente, presa dal database o dal file dei siti precedente: una riga del pannello conta i siti nuovi, i cambi di stato di verifica e i siti scomparsi da OSM; i siti cambiati hanno un anello azzurro; un filtro dell'elenco li isola e la scheda dice che cosa è cambiato. Al primo giro nessun sito è «nuovo».
+La mappa mostra la variazione rispetto all'esecuzione precedente, presa dal database o dal file dei siti precedente: una riga di «Altri numeri, fonti e dati» conta i siti nuovi, i cambi di stato di verifica e i siti scomparsi da OSM; i siti cambiati hanno un anello azzurro; un filtro dell'elenco li isola e la scheda dice che cosa è cambiato. Al primo giro nessun sito è «nuovo».
 
 I test dell'archivio girano contro un PostGIS avviato in contenitore, mai contro un servizio remoto: partono solo con `DC_MONITOR_TEST_DATABASE_URL`, creano un database con nome casuale e lo eliminano alla fine. In integrazione continua il PostGIS è un servizio del job di test. In locale, su un Mac con processore ARM, l'immagine ufficiale `postgis/postgis` va avviata con `--platform linux/amd64`.
 
@@ -732,27 +732,37 @@ Il tema scuro segue l'impostazione del sistema (`prefers-color-scheme`). Valgono
 Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mappa e nella legenda:
 
 - affidabilità alta, potenza dichiarata: cerchio pieno con un anello esterno;
-- stato «coerente» e affidabilità media: cerchio pieno;
-- stato «sottostimato»: cerchio pieno con un anello esterno;
-- stato «smentito» e affidabilità molto bassa: cerchio vuoto con tratto spesso;
-- stato «non verificabile» e affidabilità bassa: cerchio a riempimento tenue.
+- «edificio visto» (stato `coerente` nei dati) e affidabilità media: cerchio pieno;
+- «NO₂ in aumento» (`sottostimato`): cerchio pieno con un anello esterno;
+- «edificio non visto» (`smentito`) e affidabilità molto bassa: cerchio vuoto con tratto spesso;
+- «non controllabile» (`non verificabile`) e affidabilità bassa: cerchio a riempimento tenue.
 
-Il pannello parte dal numero principale con la forbice accanto e una riga che ricorda che è una stima. Seguono i fatti, ciascuno con la sua forbice o con la sua etichetta, poi la legenda. I testi lunghi su metodo, calibrazione e fonti sono in sezioni richiudibili. Caricamento, assenza di dati ed errore hanno ciascuno un riquadro nel pannello; in caso di errore c'è il pulsante «Riprova». Su schermo stretto la mappa occupa tutta l'altezza e il pannello diventa un foglio dal basso: chiuso mostra paese, numero e forbice, aperto mostra il resto. I controlli della mappa e l'attribuzione restano sempre sopra il foglio.
+La pagina dice che cosa ha visto il satellite con i fatti, non con la parola «coerente», che si leggeva come una conferma della stima (issue #113). Per lo stesso motivo «edificio visto» è color inchiostro e non verde. Nei dati, nell'API e nell'indirizzo gli stati conservano i loro nomi.
 
-Controllato il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su desktop 1280×800 e su mobile 390×844, nei due temi e in scala di grigi. Lo schema degli stati di verifica è stato provato su dati con stati sintetici, perché la verifica satellitare non è ancora stata eseguita.
+La mappa occupa quasi tutto lo schermo. La barra in alto porta a «Siti», «Lacune» (la pagina «Dati aperti»), «Come funziona» e al cambio di lingua; con più paesi c'è anche la scelta del paese. Un riquadro piccolo mostra il totale stimato con la forbice, la riga «Nessun sito ha emissioni misurate», la scelta dei colori con la legenda e la scala dell'NO2. Tutto il resto (potenza, consumo, metodo, calibrazione, fonti, scaricamento) si apre da «Altri numeri, fonti e dati». La legenda elenca solo le classi presenti. Caricamento, assenza di dati ed errore compaiono nel riquadro; in caso di errore c'è il pulsante «Riprova». Su schermo stretto il riquadro sta in basso con il totale e l'NO2, e un pulsante apre colori e legenda. L'attribuzione resta sempre visibile.
+
+Controllato il 25 dicembre 2026 con Chrome senza interfaccia sui dati pubblicati, a 1440×900, 900×700 e 390×844, nei due temi e nelle due lingue: nessun errore, nessuna richiesta a domini esterni, nessuno scorrimento orizzontale.
 
 ### Scheda del sito
 
-Il clic su un cerchio apre la scheda del sito: accanto al pannello su schermo largo, come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte che la scheda non copre, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. Nella scheda:
+Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al posto del riquadro, con la scala dell'NO2 che passa a sinistra; come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte libera, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. La scheda risponde a quattro domande, a parole:
 
-- nome, operatore, tipo di mappatura e superficie; nome e operatore arrivano da OpenStreetMap ed entrano solo come testo;
+- **Stimato**: le emissioni con la forbice, e l'affidabilità con il suo significato;
+- **Visto dal satellite**: se l'edificio c'è e se l'aria è cambiata dopo l'apertura, con la frase fissa che il satellite non conferma la stima;
+- **Non si sa**: i dati che mancano per quel sito, scelti da `web/facts.js`;
+- **Chi può dirlo**: il gestore e l'obbligo di legge, con il collegamento a come chiedere i dati.
+
+Sotto, a richiesta, si aprono:
+
+- «Numeri della stima», con tutto ciò che segue fino al satellite;
 - emissioni stimate e potenza IT, ciascuna con la forbice disegnata: la barra va dal valore basso al valore alto e la tacca segna il centrale, così si vede da che parte la forbice è più larga;
-- affidabilità della stima e stato di verifica come etichette, con lo stesso simbolo della legenda e una riga che dice che cosa significano;
-- consumo stimato, generazione in loco mappata in OSM e le relative avvertenze;
+- potenza dichiarata, se c'è, con la fonte e il motivo per cui è usata o no;
+- consumo stimato, tipo di mappatura e superficie, generazione in loco mappata in OSM e le relative avvertenze;
 - «Che cosa ha visto il satellite»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla la superficie e l'aria attorno al sito, non misura le emissioni del data center;
 - sotto, i grafici delle serie mensili (issue #57). Il primo mostra l'NDVI Sentinel-2 dentro l'impronta, con le due soglie (vegetato 0,40, costruito o suolo nudo 0,25) e il mese in cui la vegetazione risulta rimossa. Il secondo mostra il rapporto NO2 sito/sfondo Sentinel-5P con le finestre prima e dopo l'avvio usate dal confronto e la linea «come i dintorni». I mesi che le regole non usano, perché nuvolosi o con meno di 5 giorni osservati, restano visibili come punti vuoti. Sotto i grafici compare l'ultimo mese con un dato satellitare. Ogni grafico ha una frase che ne riassume il contenuto, letta anche dai lettori di schermo. I grafici sono SVG disegnati dalla pagina, senza librerie, con i colori del tema chiaro e scuro. Le serie le scrive la pipeline con `--verify` in `data/observations_XX.json`, e la pagina le legge da `/api/countries/XX/sites/<id>/observations`. Senza verifica la sezione dice che non ci sono osservazioni;
 - «Come è cambiata la stima»: le emissioni stimate del sito nelle esecuzioni successive, con la forbice come area, dall'archivio PostGIS (`/api/sites/<id>/history`). Senza archivio la scheda dice che lo storico non è disponibile; con una sola esecuzione, che comparirà dalla prossima;
-- il link a OpenStreetMap, mostrato solo se ha la forma `https://www.openstreetmap.org/node|way|relation/<numero>`.
+- «Criticità»: i segnali del sito, con il collegamento a come colmare ciascuna lacuna;
+- il link a OpenStreetMap, mostrato solo se ha la forma `https://www.openstreetmap.org/node|way|relation/<numero>`. Nome e operatore arrivano da OpenStreetMap ed entrano solo come testo.
 
 Il sito scelto si scrive nell'indirizzo, per esempio `#paese=IT&sito=way/945724439`: il link si può condividere e riapre la scheda al caricamento, e il tasto Indietro del browser la chiude. Un identificativo che non esiste nei dati, o un paese diverso, non apre nulla e l'indirizzo viene ripulito.
 
@@ -768,10 +778,10 @@ Il punto centrale riguarda l'articolo 12 della direttiva (UE) 2023/1791 e l'arti
 
 ### Elenco dei siti
 
-Sotto la legenda il pannello ha l'elenco dei siti, che rende ogni sito raggiungibile anche quando il suo cerchio è coperto da uno più grande, da tastiera e con un lettore di schermo. Ogni riga mostra nome, operatore, emissioni stimate con la forbice ed etichetta di affidabilità; nome e operatore entrano solo come testo. Il clic o Invio su una riga centra la mappa sul sito e apre la scheda; alla chiusura il fuoco torna sulla riga.
+«Siti», nella barra in alto, apre l'elenco dei siti, che rende ogni sito raggiungibile anche quando il suo cerchio è coperto da uno più grande, da tastiera e con un lettore di schermo. Ogni riga mostra nome, operatore, emissioni stimate con la forbice ed etichetta di affidabilità; nome e operatore entrano solo come testo. Il clic o Invio su una riga centra la mappa sul sito e apre la scheda; alla chiusura il fuoco torna sulla riga.
 
 - Ricerca per nome e operatore, senza distinzione fra maiuscole e accenti.
-- Filtri per stato di verifica (solo se la verifica è stata eseguita), affidabilità della stima e tipo di mappatura. I filtri valgono anche per la mappa e per i conteggi della legenda.
+- Filtri per esito del satellite (solo se la verifica è stata eseguita), affidabilità della stima e tipo di mappatura. I filtri valgono anche per la mappa e per i conteggi della legenda, e a elenco chiuso il pulsante dice quanti siti si vedono, per esempio «Siti (12 su 72)».
 - Ordinamento per emissioni stimate, potenza IT stimata o nome; i siti senza nome vanno in fondo.
 - Sopra l'elenco: quanti siti sono mostrati sul totale e la loro somma, con la forbice calcolata con la stessa regola del totale nazionale in `pipeline/estimate.py`. Con la calibrazione la potenza della somma è un dato e la forbice viene solo da fattore di carico e PUE; senza calibrazione si sommano anche i valori bassi e alti della potenza. La pagina legge le ipotesi dal riepilogo, quindi la regola non è ricopiata con altri numeri. Senza filtri la somma coincide con il totale nazionale.
 - L'elenco mostra 50 righe alla volta, con il pulsante «Mostra altri».
@@ -781,7 +791,7 @@ Controllato il 16 dicembre 2026 con Chromium senza interfaccia (Playwright) sui 
 
 ### Lingue
 
-La pagina è in italiano e in inglese. Il selettore sta nell'intestazione del pannello, accanto al titolo. La lingua si sceglie in quest'ordine: il parametro `?lang=it` o `?lang=en` nell'indirizzo, la scelta salvata nel browser, la lingua del browser (italiano se è quella preferita, altrimenti inglese). Il cambio non ricarica la pagina: aggiorna `<html lang>`, il formato dei numeri e delle date, i nomi dei paesi e le etichette della mappa.
+La pagina è in italiano e in inglese. Il selettore sta nella barra in alto. La lingua si sceglie in quest'ordine: il parametro `?lang=it` o `?lang=en` nell'indirizzo, la scelta salvata nel browser, la lingua del browser (italiano se è quella preferita, altrimenti inglese). Il cambio non ricarica la pagina: aggiorna `<html lang>`, il formato dei numeri e delle date, i nomi dei paesi e le etichette della mappa.
 
 I testi dell'interfaccia stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi, ed entrano nella pagina solo con `textContent`. La pipeline scrive in due lingue i testi che produce: accanto a `method_note` il riepilogo ha `method_note_en`; ogni fonte ha `name_en` e, dove serve, `license_en` e `attribution_en`; ogni motivo della verifica satellitare ha `reason_en` e la nota sulla generazione in loco ha `note_en`. L'italiano resta il campo principale. Con dati prodotti prima di questa modifica, la pagina inglese mostra il testo italiano dove manca quello inglese. La pagina di metodologia esiste come `metodologia.html` e `methodology.html`, collegate fra loro. Il README e gli altri documenti hanno la loro versione inglese nei file `.en.md`; fa fede la versione italiana finché la traduzione non è aggiornata.
 
@@ -789,15 +799,15 @@ I test controllano che i due dizionari abbiano le stesse chiavi e gli stessi seg
 
 ### Livello NO2 sulla mappa
 
-Nel pannello, sotto la legenda, l'interruttore «Mostra l'NO2 dell'aria» sovrappone alla mappa la media mensile della colonna troposferica di NO2 Sentinel-5P (issue #7). Si sceglie il mese e l'opacità. La legenda riporta la scala in µmol/m², il metodo, la risoluzione e l'attribuzione Copernicus. Accanto c'è la frase fissa: la mappa mostra l'NO2 dell'aria, prodotto soprattutto da traffico, riscaldamento e industria, non le emissioni dei data center. Il livello sta sotto i cerchi dei siti, che restano cliccabili.
+La mappa mostra sempre, senza interruttore (issue #113), la media mensile della colonna troposferica di NO2 Sentinel-5P (issue #7). Si sceglie il mese. Nel riquadro restano in vista la scala in µmol/m² e la frase fissa: è l'aria della zona, prodotta da traffico, riscaldamento e industria, non sono le emissioni dei data center. Risoluzione e attribuzione Copernicus completa stanno in «Altri numeri, fonti e dati». Il livello sta sotto i cerchi dei siti, che restano cliccabili.
 
 Le immagini le scrive la pipeline con `--no2-layer` (`pipeline/no2_layer.py`), che richiede le credenziali Copernicus. L'esecuzione mensile pianificata le aggiorna quando le credenziali ci sono. La pipeline chiede alla Process API un PNG per mese sul riquadro del paese, già proiettato in Web Mercator come la mappa. La media del mese è calcolata su tutte le orbite con dati validi, come nella verifica. L'API serve le immagini da `/api/countries/XX/no2/AAAA-MM.png`, e l'indice da `/api/countries/XX/no2`.
 
 - Il browser non parla mai con Copernicus e non riceve credenziali né identificativi di istanza. La Content-Security-Policy non cambia.
 - La quota si consuma una volta per mese e per paese, non a ogni visitatore. Un mese già scritto non si richiede. Si rileggono solo gli ultimi due mesi, se letti in un mese precedente.
-- Se il servizio non risponde, restano le immagini già scritte. Senza immagini l'interruttore è spento con il motivo, e il resto della mappa funziona.
+- Se il servizio non risponde, restano le immagini già scritte. Senza immagini il riquadro dice perché il livello manca, e il resto della mappa funziona.
 
-La scala è fissa, da 0 a 200 µmol/m², la stessa per tutti i mesi, così due mesi si confrontano a occhio. I colori sono cividis rovesciati, distinti dai verdi e dai rossi dei cerchi. Anche l'opacità cresce con il valore, così l'aria meno carica lascia vedere la mappa sotto.
+La scala è fissa, da 0 a 200 µmol/m², la stessa per tutti i mesi, così due mesi si confrontano a occhio. I colori sono cividis rovesciati, distinti dai cerchi. Fino a 30 µmol/m² l'immagine è trasparente, poi l'opacità cresce con il valore: la mappa resta pulita e risaltano le zone più cariche. Un pixel trasparente può quindi essere aria poco carica o assenza di dati. La trasparenza è scritta nelle immagini: quelle generate prima della issue #113 tingono anche l'aria pulita, finché non si rigenerano con `--no2-layer`.
 
 L'alternativa valutata era un'istanza WMS creata nella dashboard del Copernicus Data Space, con un tramite nell'API. Avrebbe richiesto una chiamata al servizio per ogni riquadro visto da ogni visitatore, e un identificativo di istanza da proteggere.
 

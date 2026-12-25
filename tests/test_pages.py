@@ -111,7 +111,7 @@ def test_the_map_is_the_first_page(snapshot, tmp_path):
     assert '<html lang="en" class' in (site / "en" / "wiki" / "index.html").read_text(encoding="utf-8")
     html = (site / "index.html").read_text(encoding="utf-8")
     assert html.index('<base href="mappa/">') < html.index("Content-Security-Policy") < html.index("<link")
-    assert 'id="map"' in html and 'class="docs-nav"' in html
+    assert 'id="map"' in html and 'class="topnav"' in html
     assert (site / "mappa" / "index.html").is_file() and "<base" not in (site / "mappa" / "index.html").read_text(encoding="utf-8")
     assert "url=../?lang=en" in (site / "en" / "index.html").read_text(encoding="utf-8")
     assert not re.search(r'href="#[^"]', html)                 # con <base> un'ancora uscirebbe dalla pagina

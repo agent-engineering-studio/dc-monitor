@@ -64,9 +64,9 @@ function color(x) {{
   }}
   return C[C.length - 1];
 }}
-const A0 = {int(NO2_LAYER["min_alpha"])}, AFULL = {float(NO2_LAYER["alpha_full_at"])!r};
+const A0 = {int(NO2_LAYER["min_alpha"])}, AFROM = {float(NO2_LAYER["alpha_from"])!r}, AFULL = {float(NO2_LAYER["alpha_full_at"])!r};
 function alpha(x) {{
-  return Math.round(A0 + (255 - A0) * Math.max(0, Math.min(1, x / AFULL)));
+  return Math.round(A0 + (255 - A0) * Math.max(0, Math.min(1, (x - AFROM) / (AFULL - AFROM))));
 }}
 function evaluatePixel(samples) {{
   let sum = 0, n = 0;
@@ -198,7 +198,7 @@ def render(token, country: str, bbox: list[float], months: list[str], out_dir: P
         prev = json.loads(ip.read_text(encoding="utf-8"))
         # immagini riusabili solo se riquadro e resa sono gli stessi: scala, opacità, risoluzione, qualità, orbite
         same = prev.get("bbox") == bbox and prev.get("stops") == [list(s) for s in cfg["stops"]] and all(
-            prev.get(k) == cfg[k] for k in ("min_alpha", "alpha_full_at", "res_deg", "min_qa", "min_orbits"))
+            prev.get(k) == cfg[k] for k in ("min_alpha", "alpha_from", "alpha_full_at", "res_deg", "min_qa", "min_orbits"))
         if same:
             old = {m["month"]: m for m in prev["months"]}
     recent = set(months[-refresh_months:]) if refresh_months else set()
@@ -224,7 +224,7 @@ def render(token, country: str, bbox: list[float], months: list[str], out_dir: P
     index = {
         "country": country, "bbox": bbox, "months": sorted(done, key=lambda m: m["month"]),
         "stops": [list(s) for s in cfg["stops"]], "unit": "mol/m²", "res_deg": cfg["res_deg"],
-        "min_alpha": cfg["min_alpha"], "alpha_full_at": cfg["alpha_full_at"],
+        "min_alpha": cfg["min_alpha"], "alpha_from": cfg["alpha_from"], "alpha_full_at": cfg["alpha_full_at"],
         "min_qa": cfg["min_qa"], "min_orbits": cfg["min_orbits"],
         "attribution": ATTRIBUTION.format(year=period), "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "failed": failed,

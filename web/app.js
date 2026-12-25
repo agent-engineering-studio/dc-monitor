@@ -7,6 +7,7 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
+import { siteFacts } from "./facts.js";
 
 (function () {
   "use strict";
@@ -203,20 +204,22 @@ import { declaredView } from "./declared.js";
     if (map && map.getLayer("no2")) map.removeLayer("no2");
     if (map && map.getSource("no2")) map.removeSource("no2");
   }
+  // Sempre acceso (issue #113): il livello c'è ogni volta che il paese ha le immagini. L'opacità è fissa e lascia
+  // leggere strade e nomi; quella di ogni pixel cresce con il valore ed è nell'immagine (config.NO2_LAYER).
+  const NO2_OPACITY = 0.7;
   function showNo2() {
     hideNo2();
-    if (!map || !no2 || !$("no2-on").checked || mode !== "country") return;
+    if (!map || !no2 || mode !== "country") return;
     const [w, s, e, n] = no2.bbox;
     map.addSource("no2", { type: "image", url: no2Url($("no2-month").value), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
     // sotto i cerchi dei siti, così restano cliccabili e leggibili
-    map.addLayer({ id: "no2", type: "raster", source: "no2", paint: { "raster-opacity": Number($("no2-opacity").value), "raster-fade-duration": 0 } },
+    map.addLayer({ id: "no2", type: "raster", source: "no2", paint: { "raster-opacity": NO2_OPACITY, "raster-fade-duration": 0 } },
       map.getLayer("sites-halo") ? "sites-halo" : undefined);
   }
   function no2Off(message) {
-    $("no2-on").checked = false;
-    $("no2-on").disabled = !no2;
-    $("no2-controls").hidden = true;
+    $("no2-month").hidden = $("no2-legend").hidden = true;
     $("no2-status").textContent = message || "";
+    $("no2-attr").textContent = "";
     hideNo2();
   }
   // Legenda: la stessa scala e la stessa opacità crescente dell'immagine, con unità, periodo e fonte.
@@ -225,7 +228,8 @@ import { declaredView } from "./declared.js";
     box.replaceChildren();
     const st = no2.stops, max = st[st.length - 1][0];
     const rgba = (v, c) => {
-      const a = (no2.min_alpha + (255 - no2.min_alpha) * Math.min(1, v / no2.alpha_full_at)) / 255;
+      const from = no2.alpha_from || 0;   // sotto questo valore l'immagine è trasparente; le istantanee vecchie non l'hanno
+      const a = (no2.min_alpha + (255 - no2.min_alpha) * Math.max(0, Math.min(1, (v - from) / (no2.alpha_full_at - from)))) / 255;
       return "rgba(" + [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join(",") + "," + a.toFixed(2) + ")";
     };
     const bar = el("div", undefined, "no2-bar");
@@ -233,7 +237,8 @@ import { declaredView } from "./declared.js";
     bar.setAttribute("aria-hidden", "true");
     const ticks = el("div", undefined, "no2-ticks");
     st.forEach(([v], i) => ticks.append(el("span", (i === st.length - 1 ? "≥ " : "") + n0.format(v * 1e6))));
-    box.append(el("p", t("no2.legendTitle"), "no2-legend-title"), bar, ticks);
+    ticks.lastChild.textContent += " µmol/m²";
+    box.append(bar, ticks);
     box.setAttribute("aria-label", t("no2.legendAria", { max: n0.format(max * 1e6) }));
   }
   async function loadNo2(country) {
@@ -248,25 +253,28 @@ import { declaredView } from "./declared.js";
       return;
     }
     no2 = idx;
-    $("no2-on").disabled = false;
     $("no2-status").textContent = "";
+    $("no2-month").hidden = $("no2-legend").hidden = false;
     const sel = $("no2-month");
     sel.replaceChildren(...idx.months.map((m) => { const o = el("option", monthName(m.month)); o.value = m.month; return o; }));
     sel.value = idx.months[idx.months.length - 1].month;
     $("no2-attr").textContent = t("no2.attribution") + " " + idx.attribution + ".";
     no2Legend();
+    await mapReady;
+    if (no2 === idx) showNo2();
+  }
+  // Cambio di lingua: mesi, scala e fonte con le parole nuove, senza cambiare il mese scelto.
+  function no2Texts() {
+    if (!no2) return;
+    [...$("no2-month").options].forEach((o) => { o.textContent = monthName(o.value); });
+    $("no2-attr").textContent = t("no2.attribution") + " " + no2.attribution + ".";
+    no2Legend();
   }
   function setupNo2() {
-    $("no2-on").addEventListener("change", () => {
-      $("no2-controls").hidden = !$("no2-on").checked;
-      showNo2();
-    });
     $("no2-month").addEventListener("change", () => {
+      $("no2-status").textContent = "";
       const src = map && map.getSource("no2");
       if (src) src.updateImage({ url: no2Url($("no2-month").value) }); else showNo2();
-    });
-    $("no2-opacity").addEventListener("input", () => {
-      if (map && map.getLayer("no2")) map.setPaintProperty("no2", "raster-opacity", Number($("no2-opacity").value));
     });
   }
 
@@ -295,7 +303,7 @@ import { declaredView } from "./declared.js";
     });
     map.getSource("world").setData({ type: "FeatureCollection", features: flat });
     setLayers();
-    if (fit && flat.length) map.fitBounds(bounds, { padding: 40, maxZoom: 6 });
+    if (fit && flat.length) map.fitBounds(bounds, { padding: room(), maxZoom: 6 });
     legend();
   }
   function countryName(c) {
@@ -303,7 +311,9 @@ import { declaredView } from "./declared.js";
   }
   function describeWorld(w) {
     $("mt").textContent = n2.format(w.total_mtco2_y.central);
-    $("mt-range").textContent = range(w.total_mtco2_y, n2) + " Mt";
+    $("mt-range").textContent = t("headline.range", spanOf(w.total_mtco2_y, n2));
+    $("mt-measured").textContent = t("headline.measured", { n: n0.format(w.sites) });
+    title(null);
     $("mt-reliability").textContent = t("world.reliability", { n: n0.format(w.countries_done), cal: n0.format(w.countries_calibrated) });
     $("f-sites").textContent = n0.format(w.sites);
     $("f-kinds").textContent = t("world.countries", { n: n0.format(w.countries_done) });
@@ -347,6 +357,12 @@ import { declaredView } from "./declared.js";
       ...w.skipped.map((f) => countryName(f.country) + " (" + t("world.skipped") + ")")];
     $("ranking-missing").textContent = t("world.missingNote") + (missing.length ? " " + t("world.notIncluded", { list: missing.join(", ") }) : "");
   }
+  const spanOf = (r, f) => ({ low: f.format(r.low), high: f.format(r.high) });
+  // «Data center in Italia» solo dove la frase è scritta nel dizionario: le preposizioni cambiano da paese a paese.
+  function title(country) {
+    const k = "title." + country, s = t(k);
+    $("page-title").textContent = country && s !== k ? s : t("page.title");
+  }
   // La pagina di metodologia mostra i valori di un paese: senza indicazione apre l'Italia.
   function methodologyLink(country) {
     document.querySelectorAll('[data-i18n-href="links.methodologyHref"]').forEach((a) => {
@@ -357,6 +373,7 @@ import { declaredView } from "./declared.js";
   function setPanel() {
     const w = mode === "world";
     $("ranking-block").hidden = !w;
+    listLabel();
     $("sites-block").hidden = w;
     $("f-world-row").hidden = !w;
     $("f-ci-row").hidden = w;
@@ -388,15 +405,15 @@ import { declaredView } from "./declared.js";
     map = new maplibregl.Map({
       container: "map", style: basemapStyle(cfg), center: [12.5, 42.5], zoom: 5, attributionControl: false,
     });
-    // Attribuzione sempre aperta, a ogni livello di zoom.
-    map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // Attribuzione sempre aperta, a ogni livello di zoom. Il testo completo di Copernicus sta in «Altri numeri, fonti e dati».
+    map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: "Copernicus Sentinel" }), "bottom-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-left");
     mapReady = new Promise((resolve) => map.once("load", resolve)).then(() => {
       addSiteLayers();
       addWorldLayers();
       // un'immagine NO2 che non si carica non deve fermare la mappa: il livello risulta non disponibile
       map.on("error", (e) => {
-        if (e && e.sourceId === "no2") { no2Off(t("no2.failed")); }
+        if (e && e.sourceId === "no2") { hideNo2(); $("no2-status").textContent = t("no2.failed"); }
       });
       map.on("click", "world-clusters", async (e) => {
         const f = e.features && e.features[0];
@@ -529,7 +546,6 @@ import { declaredView } from "./declared.js";
   // Criticità del sito (issue #82): ogni segnale con il suo simbolo, che cosa significa e dove si legge come colmarlo.
   function criticalityBlock(c) {
     const box = el("div", undefined, "crit-block");
-    box.append(el("h4", t("card.crit")));
     if (!c.signals.length) {
       box.append(el("p", t("card.critNone"), "note"));
       return box;
@@ -559,13 +575,53 @@ import { declaredView } from "./declared.js";
     return dl;
   }
 
+  // Una frase con un valore in evidenza: il segnaposto {v} diventa grassetto, il resto è testo.
+  function phrase(key, v, vars) {
+    const box = el("p", undefined, "say"), [before, after] = t(key, { ...vars, v: "\u0001" }).split("\u0001");
+    box.append(before);
+    if (after !== undefined) box.append(el("strong", v), after);
+    return box;
+  }
+  function say(key, cls, ...nodes) {
+    const box = el("section", undefined, "card-say " + cls);
+    box.append(el("h3", t(key)), ...nodes);
+    return box;
+  }
+  function fold2(key, nodes, open) {
+    const d = el("details", undefined, "disclosure card-more");
+    d.open = !!open;
+    d.append(el("summary", t(key)), ...nodes);
+    return d;
+  }
+
+  // La scheda risponde a quattro domande in parole (issue #113); numeri, grafici e fonti si aprono a richiesta.
   function renderCard(p) {
-    $("card-kind").textContent = label("kind", p.kind) + (p.footprint_m2 ? " · " + n0.format(p.footprint_m2) + " m²" : "");
     $("card-title").textContent = p.name || t("site.noName");
     $("card-operator").textContent = p.operator || t("site.noOperator");
-    const body = $("card-body");
+    const body = $("card-body"), v = p.verification;
+    const opened = new Set([...body.querySelectorAll("details[open]")].map((d) => d.dataset.k));   // resta aperto ciò che si leggeva
     body.replaceChildren();
+    const facts0 = siteFacts(p);
+    const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
 
+    const est = say("card.estimated", "is-estimate",
+      phrase("say.estimate", n0.format(p.tco2_y.central) + " " + t("unit.tYear"), spanOf(p.tco2_y, n0)));
+    const rel = el("p", undefined, "card-rel");
+    rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t("confidenceHelp." + p.confidence)));
+    est.append(rel);
+    if (p.change) {
+      est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
+        : t("changes.cardStatus", { before: label("status", p.change.status_before) }), "note strong"));
+    }
+    const list = new Intl.ListFormat(locale(), { type: "conjunction" });
+    const why = el("a", t("card.ask"), "button card-ask");
+    why.href = t("links.openDataHref") + (p.criticality && p.criticality.main ? "#gap-" + p.criticality.main : "");
+    body.append(est,
+      say("card.seen", "is-seen", el("p", facts0.seen.map((k) => t(k)).join(" "), "say")),
+      say("card.unknown", "is-unknown", el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say")),
+      say("card.who", "is-who", el("p", t("say.who"), "say"), why));
+
+    // --- numeri della stima
     const em = el("section", undefined, "card-block");
     em.append(el("h3", t("site.emissions")), rangeBar(p.tco2_y, n0, t("unit.tYear")));
     const pw = el("section", undefined, "card-block");
@@ -579,19 +635,7 @@ import { declaredView } from "./declared.js";
         pw.append(el("p", t(limit.key, { cap: n1.format(limit.mw), type: label("declaredType", p.declared && p.declared.value_type) }), "note strong"));
       }
     }
-    body.append(em, pw);
-
-    const tags = el("section", undefined, "card-block");
-    tags.append(el("h3", t("card.trust")));
-    const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
-    tags.append(tag(cf[1], cf[2], t("card.confidence", { value: label("confidence", p.confidence) }), t("confidenceHelp." + p.confidence)));
-    const v = p.verification;
-    if (v) {
-      const st = SCHEMES.verification.items.find((i) => i[0] === v.status) || FALLBACK;
-      tags.append(tag(st[1], st[2], t("card.status", { value: label("status", v.status) }), t("statusHelp." + v.status)));
-    }
-    body.append(tags);
-
+    const numbers = [em, pw];
     // Potenza dichiarata (issue #5): usata o no, la fonte si mostra sempre, con il motivo se non è usata.
     const d = p.declared;
     if (d) {
@@ -618,7 +662,7 @@ import { declaredView } from "./declared.js";
         if (link) line.append(link);
         dec.append(line);
       });
-      body.append(dec);
+      numbers.push(dec);
     }
 
     // Scenario di sensibilità (issue #103): un'ipotesi nostra, accanto alla stima principale e mai al suo posto.
@@ -632,15 +676,11 @@ import { declaredView } from "./declared.js";
       ]), el("p", pick(sc, "reason"), "note"));
       const link = safeLink(sc.source_url, t("sensitivity.source"));
       if (link) { const l = el("p", undefined, "card-link"); l.append(link); box.append(l); }
-      body.append(box);
+      numbers.push(box);
     }
 
     const det = el("section", undefined, "card-block");
     const g = p.onsite_generation;
-    if (p.change) {
-      det.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
-        : t("changes.cardStatus", { before: label("status", p.change.status_before) }), "note strong"));
-    }
     det.append(el("h3", t("card.details")), facts([
       [t("site.energy"), n0.format(p.mwh_y.central) + " " + t("unit.mwhYear"), range(p.mwh_y, n0)],
       ...(p.ci_g_kwh ? [[t("site.ci"), n0.format(p.ci_g_kwh) + " g CO₂/kWh",
@@ -667,10 +707,10 @@ import { declaredView } from "./declared.js";
       det.append(el("p", t("note.gridPlant", { plants: g.nearby_grid_plants.map((c) => c.output || c.source).join(", ") }), "note"));
     }
     if (!g) det.append(el("p", t("note.noGenerators"), "note"));
-    body.append(det);
+    numbers.push(det);
 
+    // --- che cosa ha visto il satellite, con i motivi e le serie
     const sat = el("section", undefined, "card-block");
-    sat.append(el("h3", t("card.satellite")));
     if (v) {
       sat.append(facts([
         [t("site.s2"), label("building", v.building.result), pick(v.building, "reason")],
@@ -681,13 +721,15 @@ import { declaredView } from "./declared.js";
       sat.append(el("p", t("card.satelliteNone"), "note"));
     }
     sat.append(el("p", t("note.satellite"), "note strong"));
-    if (p.criticality) sat.append(criticalityBlock(p.criticality));
     const charts = el("div", undefined, "card-charts");
     sat.append(charts);
-    body.append(sat);
     // Storico della stima fra esecuzioni (issue #10): c'è solo con l'archivio PostGIS.
     const hist = el("section", undefined, "card-block");
-    body.append(hist);
+    numbers.push(hist);
+
+    const folds = [["card.numbers", numbers], ["card.satellite", [sat]]];
+    if (p.criticality) folds.push(["card.crit", [criticalityBlock(p.criticality)]]);
+    folds.forEach(([k, nodes]) => { const d = fold2(k, nodes, opened.has(k)); d.dataset.k = k; body.append(d); });
     if (v) fillObservations(p.id, charts);
     fillHistory(p.id, hist);
 
@@ -888,6 +930,8 @@ import { declaredView } from "./declared.js";
     selected = id;
     renderCard(p);
     card.hidden = false;
+    document.body.classList.add("has-card");
+    if (window.innerWidth < 1100) toggleList(false, { focus: false });   // non c'è posto per elenco, scheda e NO2 insieme
     card.scrollTop = 0;
     markSelected();
     if (!fromHash) writeHash(id, true);
@@ -897,18 +941,46 @@ import { declaredView } from "./declared.js";
     return true;
   }
 
-  // Porta il sito nella parte di mappa che la scheda non copre: a destra su schermo largo, sopra su schermo stretto.
+  // Margini coperti da elenco, riquadro e scheda: su schermo largo stanno ai lati, su schermo stretto in basso.
+  function room(pad = 40) {
+    const m = map.getContainer().getBoundingClientRect(), r = { top: pad, right: pad, bottom: pad, left: pad };
+    ["drawer", "panel", "card"].forEach((id) => {
+      const e = $(id);
+      if (e.hidden) return;
+      const b = e.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+      if (b.width >= m.width - 1) { if (id !== "drawer") r.bottom = Math.max(r.bottom, m.bottom - b.top + pad / 2); }
+      else if (b.left - m.left < m.right - b.right) r.left = Math.max(r.left, b.right - m.left + pad / 2);
+      else r.right = Math.max(r.right, m.right - b.left + pad / 2);
+    });
+    // se i margini si mangiano la mappa, si torna al minimo: MapLibre rifiuta margini più grandi della vista
+    return r.left + r.right < m.width - 80 && r.top + r.bottom < m.height - 80 ? r : { top: pad, right: pad, bottom: pad, left: pad };
+  }
+  // Porta il sito nella parte di mappa che i riquadri non coprono.
   function showBeside(id, zoom) {
-    const c = $("card").getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
-    const narrow = c.width >= m.width - 1;
-    const free = narrow ? [m.left, m.top, m.right, c.top] : [c.right, m.top, m.right, m.bottom];   // x0, y0, x1, y1
-    const pt = map.project(coords.get(id)), x = pt.x + m.left, y = pt.y + m.top, pad = 32;
-    if (zoom === undefined && x > free[0] + pad && x < free[2] - pad && y > free[1] + pad && y < free[3] - pad) return;
+    const m = map.getContainer().getBoundingClientRect(), r = room(32), pt = map.project(coords.get(id));
+    if (zoom === undefined && pt.x > r.left && pt.x < m.width - r.right && pt.y > r.top && pt.y < m.height - r.bottom) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || zoom !== undefined;
     map.easeTo({
       center: coords.get(id), zoom: zoom === undefined ? map.getZoom() : zoom, duration: still ? 0 : 350,
-      offset: [(free[0] + free[2]) / 2 - (m.left + m.right) / 2, (free[1] + free[3]) / 2 - (m.top + m.bottom) / 2],
+      offset: [(r.left - r.right) / 2, (r.top - r.bottom) / 2],
     });
+  }
+
+  // ---------- elenco che si apre dalla barra (issue #113) ----------
+  function toggleList(open, { focus = true } = {}) {
+    const was = !$("drawer").hidden;
+    $("drawer").hidden = !open;
+    document.body.classList.toggle("has-list", open);
+    $("list-open").setAttribute("aria-expanded", String(open));
+    if (!focus || open === was) return;
+    if (open) $("list-close").focus(); else $("list-open").focus();
+  }
+  // Il pulsante dice anche quando la mappa mostra solo una parte dei siti.
+  function listLabel() {
+    const total = current ? current.sites.features.length : 0, n = current ? shown().length : 0;
+    $("list-open").textContent = mode === "world" ? t("nav.countries")
+      : current && n !== total ? t("nav.sitesFiltered", { n: n0.format(n), total: n0.format(total) }) : t("nav.sites");
   }
 
   function closeCard({ fromHash = false } = {}) {
@@ -916,11 +988,12 @@ import { declaredView } from "./declared.js";
     if (card.hidden) return;
     const hadFocus = card.contains(document.activeElement);
     card.hidden = true;
+    document.body.classList.remove("has-card");
     selected = null;
     markSelected();
     if (!fromHash) writeHash(null, false);
     if (hadFocus || !fromHash) {
-      const back = returnFocus && returnFocus.isConnected ? returnFocus : map && map.getCanvas();
+      const back = returnFocus && returnFocus.isConnected && returnFocus.offsetParent ? returnFocus : map && map.getCanvas();
       if (back) back.focus({ preventScroll: true });
     }
     returnFocus = null;
@@ -949,7 +1022,9 @@ import { declaredView } from "./declared.js";
     const ul = $("legend");
     ul.replaceChildren();
     const feats = mode === "world" && world ? world.sites.features : current ? shown() : [];
-    scheme().items.forEach(([key, cssVar, mark, textKey]) => {
+    const all = mode === "world" ? feats : current ? current.sites.features : [];
+    // solo le classi che esistono in questi dati; i filtri cambiano i conteggi, non le voci
+    scheme().items.filter(([key]) => all.some((f) => scheme().key(f.properties) === key)).forEach(([key, cssVar, mark, textKey]) => {
       const li = el("li"), text = el("span", t(textKey) + " ");
       text.append(el("span", "(" + n0.format(feats.filter((f) => scheme().key(f.properties) === key).length) + ")", "count"));
       li.append(markSvg(cssVar, mark), text);
@@ -982,7 +1057,7 @@ import { declaredView } from "./declared.js";
       };
     });
     map.getSource("sites").setData({ type: "FeatureCollection", features: flat });
-    if (fit && flat.length) map.fitBounds(bounds, { padding: 40, maxZoom: 12 });
+    if (fit && flat.length) map.fitBounds(bounds, { padding: room(), maxZoom: 12 });
     legend();
     markSelected();
   }
@@ -1118,6 +1193,7 @@ import { declaredView } from "./declared.js";
     const sum = tonnes(subtotal(feats, current.summary));
     $("list-count").textContent = t("list.count", { shown: n0.format(feats.length), total: n0.format(total) });
     $("list-sum").textContent = feats.length ? t("list.sum", sum) : t("list.empty");
+    listLabel();
     markSelected();
   }
 
@@ -1158,7 +1234,9 @@ import { declaredView } from "./declared.js";
   function describe(s) {
     $("mt").textContent = n2.format(s.total_mtco2_y.central);
     const k = s.sites_by_kind || {};
-    $("mt-range").textContent = range(s.total_mtco2_y, n2) + " Mt";
+    $("mt-range").textContent = t("headline.range", spanOf(s.total_mtco2_y, n2));
+    $("mt-measured").textContent = t("headline.measured", { n: n0.format(s.sites) });
+    title(s.country);
     $("mt-reliability").textContent = t(s.national_it_mw_reference ? "reliability.calibrated" : "reliability.uncalibrated");
     $("f-sites").textContent = n0.format(s.sites);
     $("f-kinds").textContent = ["building", "campus", "point"]
@@ -1194,8 +1272,8 @@ import { declaredView } from "./declared.js";
     const v = s.verification || { performed: false };
     const crit = s.criticality && s.criticality.performed;
     $("colorby-crit").hidden = !crit;
-    // le criticità sono la lettura che chiede attenzione: quando ci sono, la mappa parte da lì
-    if (!colorbyTouched) $("colorby").value = crit ? "criticality" : v.performed ? "verification" : "confidence";
+    // si parte da che cosa ha visto il satellite, la domanda più frequente (issue #113)
+    if (!colorbyTouched) $("colorby").value = v.performed ? "verification" : "confidence";
     $("colorby-box").hidden = !v.performed;
     $("verification").textContent = v.performed ? verificationText(v) : t("verification.none");
     $("updated").textContent = s.osm_timestamp
@@ -1295,7 +1373,7 @@ import { declaredView } from "./declared.js";
     }
   }
 
-  // Foglio dal basso su schermo stretto: si apre e si chiude, e i controlli della mappa restano sopra.
+  // Schermo stretto: il riquadro sta in basso e mostra totale e NO2; colori, legenda e resto si aprono a richiesta.
   function setupSheet() {
     const panel = $("panel"), toggle = $("sheet-toggle");
     toggle.addEventListener("click", () => {
@@ -1308,7 +1386,8 @@ import { declaredView } from "./declared.js";
     });
     const sync = () => document.documentElement.style.setProperty("--sheet-h", panel.getBoundingClientRect().height + "px");
     new ResizeObserver(sync).observe(panel);
-    panel.addEventListener("transitionend", sync);
+    const bar = $("topbar");
+    new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", bar.getBoundingClientRect().height + "px")).observe(bar);
   }
 
   // Nomi dei paesi nella lingua scelta.
@@ -1319,6 +1398,7 @@ import { declaredView } from "./declared.js";
     const names = new Intl.DisplayNames([currentLang()], { type: "region" });
     select.replaceChildren(...countries.map((c) => { const o = el("option", c === "WORLD" ? t("world.option") : names.of(c) || c); o.value = c; return o; }));
     if (value) select.value = value;
+    $("country-box").hidden = countries.length < 2;
   }
 
   // Cambio di lingua: testi fissi (in setLang), formati, testi calcolati, nomi dei paesi, etichette dello sfondo.
@@ -1333,6 +1413,8 @@ import { declaredView } from "./declared.js";
     if (selected && byId.has(selected)) renderCard(byId.get(selected));
     fillFilters();
     renderList();
+    listLabel();
+    no2Texts();
     legend();
     if (map) restyle();
   }
@@ -1347,7 +1429,11 @@ import { declaredView } from "./declared.js";
     fillFilters();
     setupList();
     setupNo2();
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) { e.preventDefault(); closeCard(); } });
+    document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return;
+      if (selected) { e.preventDefault(); closeCard(); } else if (!$("drawer").hidden) { e.preventDefault(); toggleList(false); }
+    });
+    $("list-open").addEventListener("click", () => toggleList($("drawer").hidden));
+    $("list-close").addEventListener("click", () => toggleList(false));
     window.addEventListener("popstate", syncFromHash);
     window.addEventListener("hashchange", syncFromHash);
     setState("loading", "state.loadingMap", "");

@@ -200,7 +200,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Maximum distance to attach a generator to a site: 300 m from the perimeter.
 - Personal mode: ISPRA 2024 factors per source (coal 862.4, gas 370.6, petroleum and syngas 497.2, biomass 188.8, waste 1592.5 g CO2/kWh; other sources zero), simple mean of the hours, exchanges between zones excluded.
 - Public snapshot: beyond a 10% change in the number of sites or 15% in total emissions, compared with the published data, a person has to read it.
-- NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, opacity from 40/255 up to full from 120 µmol/m², twelve months per run.
+- NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, transparent up to 30 µmol/m² and fully opaque from 120 µmol/m², twelve months per run.
 - Declared value types that can limit a site's estimate, if the source gives them as a maximum and a person has verified that they apply: full build-out, permitted. Sensitivity scenario: Noviglio at 48 MW, outside the main estimate. Maximum calibration factor per site: none, until a value is chosen.
 - Recent months to re-read at every update of the check, if read in an earlier month: 3, the current one included. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
@@ -299,7 +299,7 @@ At the end the pipeline writes `data/summary_WORLD.json` and `data/sites_WORLD.g
 
 The world reference is the IEA estimate, Energy and AI (April 2025, CC BY 4.0), read on 16 December 2026: "Data centres accounted for around 1.5% of the world's electricity consumption in 2024, or 415 terawatt-hours (TWh)". The issue cites 485 TWh for 2025, but that value does not appear in the pages read: the 2024 figure is used and the summary states the difference in year.
 
-If the world summary exists, the map starts from the "World (processed countries)" view. At low zoom MapLibre groups nearby circles; a click on a group zooms in, a click on a site opens its country and its card. The panel shows the total, the share of the reference and the ranking of the countries, and a row opens the country. Checked on 16 December 2026 in Chromium with 20,001 synthetic sites over six countries: world view ready in 2.8 seconds, 60 frames per second while panning and zooming. The sites of all countries come in a single file with reduced fields, about 7 MB for 20,000 sites; with many more sites, loading by visible area will be needed.
+If the world summary exists, the map starts from the "World (processed countries)" view. At low zoom MapLibre groups nearby circles; a click on a group zooms in, a click on a site opens its country and its card. The box shows the total, "More figures, sources and data" the share of the reference, and the "Countries" button the ranking: a row opens the country. Checked on 16 December 2026 in Chromium with 20,001 synthetic sites over six countries: world view ready in 2.8 seconds, 60 frames per second while panning and zooming. The sites of all countries come in a single file with reduced fields, about 7 MB for 20,000 sites; with many more sites, loading by visible area will be needed.
 
 ## Monthly update of the check and results package
 
@@ -359,7 +359,7 @@ The access layer is `pipeline/store.py`, with `asyncpg`, no ORM and always param
 - `/api/sites/{id}/history`: a site's estimate with range, reliability and check status at every run;
 - `/api/sites?bbox=west,south,east,north`: the sites of each country's latest run inside a box, for the world map. It works without a database too, reading the files.
 
-The map shows the change since the previous run, taken from the database or from the previous sites file: a panel row counts new sites, check status changes and sites gone from OSM; changed sites have a blue ring; a list filter isolates them and the card says what changed. On the first run no site is "new".
+The map shows the change since the previous run, taken from the database or from the previous sites file: a row in "More figures, sources and data" counts new sites, check status changes and sites gone from OSM; changed sites have a blue ring; a list filter isolates them and the card says what changed. On the first run no site is "new".
 
 The archive tests run against a PostGIS started in a container, never against a remote service: they start only with `DC_MONITOR_TEST_DATABASE_URL`, create a database with a random name and drop it at the end. In continuous integration PostGIS is a service of the test job. Locally, on a Mac with an ARM processor, the official `postgis/postgis` image must be started with `--platform linux/amd64`.
 
@@ -734,27 +734,37 @@ The dark theme follows the system setting (`prefers-color-scheme`). The dark tok
 Each class can be recognised without colour too, from the shape of the circle, on the map and in the legend:
 
 - high reliability, declared power: filled circle with an outer ring;
-- "consistent" status and medium reliability: filled circle;
-- "underestimated" status: filled circle with an outer ring;
-- "refuted" status and very low reliability: empty circle with a thick stroke;
-- "not checkable" status and low reliability: circle with a faint fill.
+- "building seen" (status `coerente` in the data) and medium reliability: filled circle;
+- "NO₂ rising" (`sottostimato`): filled circle with an outer ring;
+- "building not seen" (`smentito`) and very low reliability: empty circle with a thick stroke;
+- "not checkable" (`non verificabile`) and low reliability: circle with a faint fill.
 
-The panel starts with the headline number, its range next to it and a line reminding that it is an estimate. Then come the facts, each with its range or label, then the legend. Long texts on method, calibration and sources are in collapsible sections. Loading, no data and error each have a box in the panel; on error there is a "Retry" button. On narrow screens the map takes the full height and the panel becomes a bottom sheet: closed, it shows country, number and range; open, it shows the rest. Map controls and attribution always stay above the sheet.
+The page says what the satellite saw with facts, not with the word "consistent", which read as a confirmation of the estimate (issue #113). For the same reason "building seen" is ink-coloured, not green. In the data, the API and the address the statuses keep their names.
 
-Checked on 16 December 2026 with headless Chromium (Playwright), on desktop 1280×800 and mobile 390×844, in both themes and in greyscale. The check-status scheme was tried on data with synthetic statuses, because the satellite check has not been run yet.
+The map fills almost the whole screen. The top bar leads to "Sites", "Gaps" (the "Open data" page), "How it works" and the language switch; with more than one country it also has the country choice. A small box shows the estimated total with its range, the line "No site has measured emissions", the colour choice with the legend, and the NO2 scale. Everything else (power, consumption, method, calibration, sources, download) opens from "More figures, sources and data". The legend lists only the classes present. Loading, no data and errors appear in the box; on error there is a "Retry" button. On narrow screens the box sits at the bottom with the total and the NO2, and a button opens colours and legend. The attribution is always visible.
+
+Checked on 25 December 2026 with headless Chrome on the published data, at 1440×900, 900×700 and 390×844, in both themes and both languages: no errors, no requests to external domains, no horizontal scrolling.
 
 ### Site card
 
-Clicking a circle opens the site card: next to the panel on wide screens, as a bottom sheet on narrow ones. If needed the map moves the site into the part the card does not cover, and marks it with a double light and dark ring, visible on any background. The card shows:
+Clicking a circle opens the site card: on the right on wide screens, in place of the box, with the NO2 scale moving to the left; as a bottom sheet on narrow ones. If needed the map moves the site into the free part, and marks it with a double light and dark ring, visible on any background. The card answers four questions in words:
 
-- name, operator, mapping type and floor area; name and operator come from OpenStreetMap and enter the page only as text;
+- **Estimated**: the emissions with their range, and the reliability with its meaning;
+- **Seen by the satellite**: whether the building is there and whether the air changed after opening, with the fixed sentence that the satellite does not confirm the estimate;
+- **Not known**: the data missing for that site, chosen by `web/facts.js`;
+- **Who can tell**: the operator and the legal obligation, with the link to how to ask for the data.
+
+Below, on request, open:
+
+- "Figures behind the estimate", with everything that follows up to the satellite;
 - estimated emissions and IT power, each with its range drawn: the bar runs from the low to the high value and the tick marks the central one, so it shows on which side the range is wider;
-- reliability of the estimate and check status as labels, with the same symbol as the legend and a line saying what they mean;
-- estimated consumption, on-site generation mapped in OSM and the related warnings;
+- declared power, if any, with its source and the reason why it is used or not;
+- estimated consumption, mapping type and floor area, on-site generation mapped in OSM and the related warnings;
 - "What the satellite saw": outcome and reason of the two checks, and the fixed sentence that the satellite checks the surface and the air around the site and does not measure the data center's emissions;
 - below, the charts of the monthly series (issue #57). The first shows the Sentinel-2 NDVI inside the footprint, with the two thresholds (vegetated 0.40, built or bare soil 0.25) and the month in which the vegetation appears removed. The second shows the Sentinel-5P site/background NO2 ratio with the before and after windows used by the comparison and the "same as surroundings" line. The months the rules do not use, because cloudy or with fewer than 5 observed days, stay visible as hollow points. Below the charts appears the latest month with satellite data. Every chart has a sentence summarising its content, read by screen readers too. The charts are SVG drawn by the page, without libraries, with the colours of the light and dark theme. The pipeline writes the series with `--verify` in `data/observations_XX.json`, and the page reads them from `/api/countries/XX/sites/<id>/observations`. Without a check the section says there are no observations;
 - "How the estimate changed": the site's estimated emissions over successive runs, with the range as an area, from the PostGIS archive (`/api/sites/<id>/history`). Without an archive the card says the history is not available; with only one run, that it will appear from the next one;
-- the link to OpenStreetMap, shown only if it has the form `https://www.openstreetmap.org/node|way|relation/<number>`.
+- "Critical issues": the site's signals, with the link to how to fill each gap;
+- the link to OpenStreetMap, shown only if it has the form `https://www.openstreetmap.org/node|way|relation/<number>`. Name and operator come from OpenStreetMap and enter the page only as text.
 
 The chosen site is written into the address, for example `#paese=IT&sito=way/945724439`: the link can be shared and reopens the card on load, and the browser's Back button closes it. An identifier that does not exist in the data, or a different country, opens nothing and the address is cleaned.
 
@@ -770,10 +780,10 @@ The central point concerns Article 12 of Directive (EU) 2023/1791 and Article 16
 
 ### List of sites
 
-Below the legend the panel has the list of sites, which makes every site reachable even when its circle is covered by a larger one, with the keyboard and with a screen reader. Each row shows name, operator, estimated emissions with their range and the reliability label; name and operator enter only as text. Clicking a row or pressing Enter on it centres the map on the site and opens the card; on closing, focus returns to the row.
+"Sites", in the top bar, opens the list of sites, which makes every site reachable even when its circle is covered by a larger one, with the keyboard and with a screen reader. Each row shows name, operator, estimated emissions with their range and the reliability label; name and operator enter only as text. Clicking a row or pressing Enter on it centres the map on the site and opens the card; on closing, focus returns to the row.
 
 - Search by name and operator, ignoring case and accents.
-- Filters by check status (only if the check was run), reliability of the estimate and mapping type. The filters apply to the map and to the legend counts too.
+- Filters by satellite result (only if the check was run), reliability of the estimate and mapping type. The filters apply to the map and to the legend counts too, and with the list closed the button says how many sites are shown, for example "Sites (12 of 72)".
 - Sorting by estimated emissions, estimated IT power or name; sites without a name go last.
 - Above the list: how many sites are shown out of the total and their sum, with the range calculated with the same rule as the national total in `pipeline/estimate.py`. With calibration the power of the sum is a given and the range comes only from load factor and PUE; without calibration the low and high power values are summed too. The page reads the assumptions from the summary, so the rule is not copied with other numbers. Without filters the sum equals the national total.
 - The list shows 50 rows at a time, with a "Show more" button.
@@ -783,7 +793,7 @@ Checked on 16 December 2026 with headless Chromium (Playwright) on the 71 Italia
 
 ### Languages
 
-The page is available in Italian and English. The switch is in the panel header, next to the title. The language is chosen in this order: the `?lang=it` or `?lang=en` parameter in the address, the choice saved in the browser, the browser language (Italian if preferred, English otherwise). Changing language does not reload the page: it updates `<html lang>`, the number and date formats, country names and the map labels.
+The page is available in Italian and English. The switch is in the top bar. The language is chosen in this order: the `?lang=it` or `?lang=en` parameter in the address, the choice saved in the browser, the browser language (Italian if preferred, English otherwise). Changing language does not reload the page: it updates `<html lang>`, the number and date formats, country names and the map labels.
 
 The interface texts are in `web/i18n/it.json` and `web/i18n/en.json`, with the same keys, and enter the page only through `textContent`. The pipeline writes the texts it produces in both languages: next to `method_note`, the summary has `method_note_en`; every source has `name_en` and, where needed, `license_en` and `attribution_en`; every satellite check reason has `reason_en`, and the on-site generation note has `note_en`. Italian stays the main field; with data produced before this change the English page shows the Italian text where the English one is missing. The methodology page exists as `metodologia.html` and `methodology.html`, linked to each other.
 
@@ -791,15 +801,15 @@ Tests check that the two dictionaries have the same keys and the same placeholde
 
 ### NO2 layer on the map
 
-In the panel, below the legend, the "Show air NO2" switch overlays the monthly mean of the Sentinel-5P tropospheric NO2 column on the map (issue #7). You choose the month and the opacity. The legend gives the scale in µmol/m², the method, the resolution and the Copernicus attribution. Next to it is the fixed sentence: the map shows NO2 in the air, mostly from traffic, heating and industry, not data center emissions. The layer sits below the site circles, which stay clickable.
+The map always shows, with no switch (issue #113), the monthly mean of the Sentinel-5P tropospheric NO2 column (issue #7). You choose the month. The box keeps in view the scale in µmol/m² and the fixed sentence: this is the air of the whole area, from traffic, heating and industry, not the data centers' emissions. Resolution and the full Copernicus attribution are in "More figures, sources and data". The layer sits below the site circles, which stay clickable.
 
 The pipeline writes the images with `--no2-layer` (`pipeline/no2_layer.py`), which requires Copernicus credentials. The scheduled monthly run updates them when the credentials are there. The pipeline asks the Process API for one PNG per month over the country's box, already projected in Web Mercator like the map. The monthly mean is computed over all orbits with valid data, as in the check. The API serves the images from `/api/countries/XX/no2/YYYY-MM.png`, and the index from `/api/countries/XX/no2`.
 
 - The browser never talks to Copernicus and receives no credentials or instance identifiers. The Content-Security-Policy does not change.
 - The quota is used once per month and per country, not for every visitor. A month already written is not requested again. Only the last two months are re-read, if read in an earlier month.
-- If the service does not answer, the images already written stay. Without images the switch is off with the reason, and the rest of the map works.
+- If the service does not answer, the images already written stay. Without images the box says why the layer is missing, and the rest of the map works.
 
-The scale is fixed, from 0 to 200 µmol/m², the same for every month, so two months can be compared by eye. The colours are reversed cividis, distinct from the greens and reds of the circles. The opacity also grows with the value, so cleaner air lets the map underneath show through.
+The scale is fixed, from 0 to 200 µmol/m², the same for every month, so two months can be compared by eye. The colours are reversed cividis, distinct from the circles. Up to 30 µmol/m² the image is transparent, then the opacity grows with the value: the map stays clean and the most loaded areas stand out. A transparent pixel can therefore be lightly loaded air or missing data. The transparency is written in the images: those generated before issue #113 also tint clean air, until they are generated again with `--no2-layer`.
 
 The alternative considered was a WMS instance created in the Copernicus Data Space dashboard, with a relay in the API. It would have required a call to the service for every tile seen by every visitor, and an instance identifier to protect.
 

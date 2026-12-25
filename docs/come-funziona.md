@@ -19,7 +19,7 @@ La stima e la verifica restano separate. Il satellite non misura le tonnellate: 
 - **azzerare** la stima di un sito, se l'impronta è ancora un campo. La sua potenza si divide allora fra gli altri siti;
 - **segnalare** una stima come incompleta, se l'aria fa pensare a una combustione sul posto.
 
-Ogni sito riceve uno di quattro stati. Oggi sono: coerente {{s:verification.by_status.coerente}}, sottostimato {{s:verification.by_status.sottostimato}}, smentito {{s:verification.by_status.smentito}}, non verificabile {{s:verification.by_status.non verificabile}}. «Coerente» vuol dire che il satellite non ha trovato contraddizioni, non che il valore sia giusto. Spesso vuol dire anche che si è potuto controllare solo l'edificio: il confronto dell'aria è possibile per pochi siti grandi, con una data di apertura nota.
+Ogni sito riceve uno di quattro stati. Oggi sono: coerente {{s:verification.by_status.coerente}}, sottostimato {{s:verification.by_status.sottostimato}}, smentito {{s:verification.by_status.smentito}}, non verificabile {{s:verification.by_status.non verificabile}}. «Coerente» vuol dire che il satellite non ha trovato contraddizioni, non che il valore sia giusto. Spesso vuol dire anche che si è potuto controllare solo l'edificio: il confronto dell'aria è possibile per pochi siti grandi, con una data di apertura nota. Sulla mappa si leggono «edificio visto», «NO₂ in aumento», «edificio non visto» e «non controllabile».
 
 ## Quanto fidarsi di un numero
 

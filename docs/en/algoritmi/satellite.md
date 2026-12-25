@@ -6,7 +6,7 @@ The satellite does not see a data centre's CO₂: that is released at the power 
 
 {{svg:verifica}}
 
-The questions are asked in this order, and the first "yes" decides. Today the sites are: consistent {{s:verification.by_status.coerente}}, underestimated {{s:verification.by_status.sottostimato}}, refuted {{s:verification.by_status.smentito}}, not checkable {{s:verification.by_status.non verificabile}}.
+The questions are asked in this order, and the first "yes" decides. Today the sites are: consistent {{s:verification.by_status.coerente}}, underestimated {{s:verification.by_status.sottostimato}}, refuted {{s:verification.by_status.smentito}}, not checkable {{s:verification.by_status.non verificabile}}. On the map they read "building seen", "NO₂ rising", "building not seen" and "not checkable".
 
 - **Consistent** means "no contradiction found". It does not say that the estimated value is right. The building check is enough to get it: for most sites the air comparison is not possible.
 - **Refuted** zeroes the estimate, and the site's power is split among the others.

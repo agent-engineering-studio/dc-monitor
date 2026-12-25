@@ -18,7 +18,7 @@ Copernicus è il programma dell'Unione europea di osservazione della Terra. Sent
 - **Sentinel-2** legge l'NDVI, un indice di vegetazione, dentro il contorno preso da [OpenStreetMap](openstreetmap.md). Sopra {{s:verification.rules.ndvi_vegetated|2}} è terreno vegetato e la stima del sito si azzera. Sotto {{s:verification.rules.ndvi_built|2}} è costruito o suolo nudo.
 - **Sentinel-5P** confronta l'NO₂ sul sito con quello dei dintorni, prima e dopo l'apertura. Un aumento segnala una possibile combustione in loco. Vale solo da {{s:verification.rules.no2_min_it_mw|0}} MW stimati.
 
-Gli stati sono coerente, sottostimato, smentito e non verificabile. Nell'istantanea: {{s:verification.by_status.coerente|0}} coerenti, {{s:verification.by_status.non verificabile|0}} non verificabili, {{s:verification.by_status.sottostimato|0}} sottostimati, {{s:verification.by_status.smentito|0}} smentiti. Vedi [come funziona](../come-funziona.md).
+Gli stati sono coerente, sottostimato, smentito e non verificabile. Nell'istantanea: {{s:verification.by_status.coerente|0}} coerenti, {{s:verification.by_status.non verificabile|0}} non verificabili, {{s:verification.by_status.sottostimato|0}} sottostimati, {{s:verification.by_status.smentito|0}} smentiti. Vedi [come funziona](../come-funziona.md). Sulla mappa si leggono «edificio visto», «NO₂ in aumento», «edificio non visto» e «non controllabile».
 
 ## Come si ottiene
 

@@ -6,7 +6,7 @@ Il satellite non vede la CO₂ di un data center: quella esce dalle centrali ele
 
 {{svg:verifica}}
 
-Le domande si fanno in quest'ordine, e la prima risposta «sì» decide. Oggi i siti sono: coerenti {{s:verification.by_status.coerente}}, sottostimati {{s:verification.by_status.sottostimato}}, smentiti {{s:verification.by_status.smentito}}, non verificabili {{s:verification.by_status.non verificabile}}.
+Le domande si fanno in quest'ordine, e la prima risposta «sì» decide. Oggi i siti sono: coerenti {{s:verification.by_status.coerente}}, sottostimati {{s:verification.by_status.sottostimato}}, smentiti {{s:verification.by_status.smentito}}, non verificabili {{s:verification.by_status.non verificabile}}. Sulla mappa si leggono «edificio visto», «NO₂ in aumento», «edificio non visto» e «non controllabile».
 
 - **Coerente** vuol dire «nessuna contraddizione trovata». Non dice che il valore stimato sia giusto. Per averlo basta il controllo dell'edificio: per la maggior parte dei siti il confronto dell'aria non è possibile.
 - **Smentito** azzera la stima, e la potenza del sito si divide fra gli altri.
