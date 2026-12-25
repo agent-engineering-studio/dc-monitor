@@ -15,6 +15,7 @@ nav = [
     { "Mappa" = "https://agentengineering.it/dc-monitor/?lang=it" },
     { "Il progetto" = "wiki.md" },
     { "Come funziona" = "come-funziona.md" },
+    { "Glossario" = "glossario.md" },
     { "Algoritmi" = [
       { "Un sito passo per passo" = "algoritmi/esempio.md" },
       { "Potenza" = "algoritmi/potenza.md" },
@@ -26,6 +27,7 @@ nav = [
     ] },
     { "Dati" = [
       { "Tutte le fonti" = "dati/index.md" },
+      { "I file da scaricare" = "dati/file.md" },
       { "OpenStreetMap" = "dati/openstreetmap.md" },
       { "Ember" = "dati/ember.md" },
       { "ISPRA" = "dati/ispra.md" },
@@ -59,6 +61,7 @@ nav = [
     { "Map" = "https://agentengineering.it/dc-monitor/?lang=en" },
     { "The project" = "en/wiki.md" },
     { "How it works" = "en/come-funziona.md" },
+    { "Glossary" = "en/glossario.md" },
     { "Algorithms" = [
       { "One site, step by step" = "en/algoritmi/esempio.md" },
       { "Power" = "en/algoritmi/potenza.md" },
@@ -70,6 +73,7 @@ nav = [
     ] },
     { "Data" = [
       { "All the sources" = "en/dati/index.md" },
+      { "The files to download" = "en/dati/file.md" },
       { "OpenStreetMap" = "en/dati/openstreetmap.md" },
       { "Ember" = "en/dati/ember.md" },
       { "ISPRA" = "en/dati/ispra.md" },

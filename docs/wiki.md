@@ -29,6 +29,7 @@ I satelliti europei Copernicus controllano due ingredienti del conto: se sul ter
 - **Vuoi capire i numeri?** [Come funziona](come-funziona.md) spiega il percorso dai dati al sito, con uno schema.
 - **Vuoi rifare un conto a mano?** [Un sito passo per passo](algoritmi/esempio.md) mostra ogni passaggio su un caso vero.
 - **Vuoi sapere da dove vengono i dati?** [Le fonti](dati/index.md) hanno una scheda ciascuna: indirizzo, licenza, ruolo nel calcolo.
+- **Vuoi scaricare i dati?** [I file dei dati](dati/file.md) spiega ogni campo. Le parole tecniche sono nel [glossario](glossario.md).
 - **Vuoi calcolare tutto da te?** La [guida](guida.md) accompagna nell'installazione. Le [chiavi](dati/chiavi.md) che servono sono gratuite.
 - **Vuoi sapere che cosa manca nel tuo territorio?** La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) dice a chi chiedere i dati e prepara il testo della richiesta.
 - **Vuoi aiutare?** La pagina [Dati aperti](https://agentengineering.it/dc-monitor/mappa/dati-aperti.html) dice quali dati mancano e a chi chiederli.

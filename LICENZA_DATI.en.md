@@ -10,6 +10,8 @@ The Italian version of this document is the reference one. This translation is p
 
 The site files (`sites_XX.geojson`, the CSV and the downloadable package) are a database derived from OpenStreetMap. The Open Database License requires a derived database that is made public to be released under the same licence: these files are therefore published under **ODbL 1.0** (https://opendatacommons.org/licenses/odbl/1-0/). They may be used, modified and redistributed, including for commercial purposes, as long as the source is credited and the licence is kept.
 
+The averages by bidding zone are an exception (`ci_zone` in the sites, `carbon_intensity_zones` in the summary): they derive from ENTSO-E and Terna data, are not under ODbL and are not in the ZIP package.
+
 The national summary (`summary_XX.json`) is published under the same licence, for simplicity and because it contains counts derived from OpenStreetMap.
 
 The maps and images produced by the site are Produced Works under the ODbL: they require the attribution "© OpenStreetMap contributors", always visible on the map.
