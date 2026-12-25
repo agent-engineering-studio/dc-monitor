@@ -11,7 +11,7 @@ For a spreadsheet or a map, the [ZIP package for Italy](https://agentengineering
 - `riepilogo_IT.json`: totals, assumptions and sources;
 - `LICENZA.txt`: licence and attributions to reproduce.
 
-In the CSV `tipo` (kind) is `building`, `campus` or `point`. `potenza_dichiarata_limite` says whether the operator's value is a minimum or a maximum, `potenza_dichiarata_uso` whether in the estimate it replaces (`sostituisce`), limits (`limita`) or does not count (`nessuno`). `stato_verifica` (check status) can also be `non eseguita` (not run).
+In the CSV `tipo` (kind) is `building`, `campus` or `point`. `potenza_dichiarata_limite` says whether the operator's value is a minimum or a maximum, `potenza_dichiarata_uso` whether in the estimate it replaces (`sostituisce`), limits (`limita`) or does not count (`nessuno`). `consumo_dichiarato_uso` says the same of the yearly consumption. `stato_verifica` (check status) can also be `non eseguita` (not run).
 
 The package leaves out the averages by bidding zone, which cannot be distributed under the ODbL licence. They are in the single files below, in the fields `ci_zone` and `carbon_intensity_zones`: remove them before redistributing.
 
@@ -77,9 +77,9 @@ It is `null` for almost all sites. Where present, it contains:
 
 **The cited public data**
 
-These fields are there only where the figure was found. They do not enter the estimate.
+These fields are there only where the figure was found. Only a consumption with `status` equal to `used` enters the estimate.
 
-- `declared_energy`: the yearly consumption declared by the operator: `energy_mwh` in MWh, `pue`, `year`, `perimeter` what it covers, `status` (`eligible` if it describes this site, `excluded` if not) with the reason in `reason`, the note in `scope_note_en` and the source as in `declared`;
+- `declared_energy`: the yearly consumption declared by the operator: `energy_mwh` in MWh, `pue`, `year`, `perimeter` what it covers, `status` (`used` if it takes the place of the calculated energy, `excluded` if not) with the reason in `reason`, the note in `scope_note_en` and the source as in `declared`;
 - `operator_cited`: the operator according to a public source, only if missing on OpenStreetMap. `value` is the name, then `source_url`, `source_title`, `quote` and `read_at`;
 - `opening_cited`: the month of opening (`value`), in the same form;
 - `air_station`: the nearest air quality station: `name` and `municipality` say which one, `distance_km` how far, `no2_ug_m3` the NO₂ mean of the year `year` in µg/m³, `hours` the valid hours, `url` the source. It is the air at that point, not the emission of the site. Without enough valid hours the mean is `null`.
@@ -130,7 +130,7 @@ The country totals and everything needed to redo the calculation.
 - `onsite_generators`: the generators found and linked to sites;
 - `places`: for how many sites region, province and municipality were read (`read`), for how many the earlier ones were kept (`kept`), how many readings failed (`failed`) and how many sites have none (`missing`);
 - `air_stations`: whether the stations were read (`performed`), for which year (`year`) and for how many sites (`sites`);
-- `declared_energy`: how many sites have a declared consumption (`sites`) and the consumptions left without a site (`unmatched`);
+- `declared_energy`: how many sites have a declared consumption (`sites`), how many use it in the estimate (`used`) and the consumptions left without a site (`unmatched`);
 - `cited_facts`: how many sites have an operator or an opening from a cited source (`sites`) and the rows left without a site (`unmatched`);
 - `source_searches`: the searches for data already made: `scope` is the site, or `*` for the whole country, `datum` the figure looked for, `status` the outcome, `url` where, `checked_at` when, `note_en` what was found;
 - `coverage`: how many data centers known from other sources are also on OpenStreetMap. Of the known sites (`known`) it says how many are `presente` (present), how many only a `generico` (generic) building and how many `assente` (absent); `share_mapped` is the share of those present, `generic_checked` whether generic buildings were searched for, `limits` the distances used, `sources` the sources;

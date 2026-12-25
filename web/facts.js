@@ -42,7 +42,7 @@ export function siteFacts(p, country) {
   const seen = !v ? ["say.notRun"] : ["say.building." + v.building.result, "say.air." + v.no2.result, "say.notProof"];
   const unknown = [];
   if (!(d && d.status === "used")) unknown.push("say.unknown.power");
-  unknown.push("say.unknown.energy");                         // nessuna fonte del progetto dà il consumo di un sito
+  if (!(p.declared_energy && p.declared_energy.status === "used")) unknown.push("say.unknown.energy");
   if (p.kind === "point") unknown.push("say.unknown.size");
   // con una fonte citata nella scheda il gestore si legge lì: manca solo su OpenStreetMap
   if (!p.operator && !cited(d)) unknown.push("say.unknown.operator");

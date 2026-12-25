@@ -52,6 +52,9 @@ DECLARED = {
     # Forbice attorno a una potenza dichiarata idonea: ±10%, per arrotondamenti e differenze di
     # definizione fra operatori (per esempio potenza IT nominale o utilizzabile).
     "range": 0.10,
+    # Forbice attorno a un consumo annuo dichiarato idoneo (issue #126): ±10%, per la distanza fra l'anno del dato e
+    # quello dello scenario e per piccole differenze di perimetro.
+    "energy_range": 0.10,
 }
 
 # Aria al suolo (issue #126): la centralina NO2 di ARPA Lombardia più vicina a ogni sito. È l'aria della zona, non

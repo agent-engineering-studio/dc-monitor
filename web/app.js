@@ -647,7 +647,8 @@ import * as territory from "./territory.js";
     if (!zeroed) {
       const how = basis(p);
       est.append(el("p", t("say.calculated") + " " + t(how.key, { mw: n1.format(how.mw || 0) })
-        + (how.scaled ? " " + t("say.how.scaled") : ""), "say"), rel);
+        + (how.scaled ? " " + t("say.how.scaled") : "")
+        + (p.declared_energy && p.declared_energy.status === "used" ? " " + t("say.how.energy") : ""), "say"), rel);
     }
     if (p.change) {
       est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
@@ -733,6 +734,17 @@ import * as territory from "./territory.js";
     const g = p.onsite_generation;
     const use = el("section", undefined, "card-block");
     use.append(heading("site.energy", "est"), rangeBar(p.mwh_y, n0, t("unit.mwhYear")));
+    // Consumo dichiarato dal gestore (issue #126): usato o no, si mostra con la fonte e la nota.
+    const de = p.declared_energy;
+    if (de && de.energy_mwh) {
+      use.append(el("p", t(de.status === "used" ? "energy.used" : "energy.excluded",
+        { v: n0.format(de.energy_mwh), year: String(de.year || "?"), pue: de.pue ? n2.format(de.pue) : "?" }), "note strong"));
+      const why = pick(de, "scope_note");
+      if (why) use.append(el("p", why, "note"));
+      if (de.quote) use.append(el("blockquote", de.quote, "card-quote"));
+      const a = safeLink(de.source_url, de.source_title || t("declared.source"));
+      if (a) { const l = el("p", undefined, "card-link"); l.append(a); use.append(l); }
+    }
     numbers.splice(2, 0, use);
     det.append(heading("card.details", "open"), facts([
       ...(p.ci_g_kwh ? [[t("site.ci"), n0.format(p.ci_g_kwh) + " g CO₂/kWh",

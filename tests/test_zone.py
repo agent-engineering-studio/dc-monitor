@@ -78,9 +78,10 @@ def test_page_and_pipeline_use_the_same_rule():
     s = {"assumptions": {k: vars(getattr(A, k)) if hasattr(getattr(A, k), "__dict__") else
                          {x: getattr(getattr(A, k), x) for x in ("low", "central", "high")} for k in ("load_factor", "pue")},
          "carbon_intensity_g_kwh": 200}
-    fs = [feat("w1", 10), feat("w2", 90, ci_g_kwh=300), feat("w3", 40), feat("w4", 7, declared={"status": "used", "pue": 1.2})]
+    fs = [feat("w1", 10), feat("w2", 90, ci_g_kwh=300), feat("w3", 40), feat("w4", 7, declared={"status": "used", "pue": 1.2}),
+          feat("w5", 3, declared_energy={"status": "used"}, mwh_y={"low": 900, "central": 1000, "high": 1100})]
     away = [feat("w9", 25)]
-    cases = [(part, cal) for part in ([0], [1], [0, 3], [1, 2, 3], [0, 1, 2, 3], []) for cal in (609, None)]
+    cases = [(part, cal) for part in ([0], [4], [0, 4], [0, 1, 2, 3, 4], [1], [0, 3], [1, 2, 3], [0, 1, 2, 3], []) for cal in (609, None)]
     script = ("import(process.argv[1]).then((m) => { const [fs, s, away, cases] = JSON.parse(process.argv[2]);"
               "console.log(JSON.stringify(cases.map(([part, cal]) => { const shown = part.map((i) => fs[i]);"
               "const t = { ...s, national_it_mw_reference: cal, zone: { outside_it_mw: away } };"

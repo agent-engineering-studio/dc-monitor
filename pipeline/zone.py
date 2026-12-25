@@ -138,7 +138,8 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
     a, ci, cal = assumptions_of(s), s["carbon_intensity_g_kwh"], bool(s.get("national_it_mw_reference"))
     tot = analysis.subtotal(inside, a, ci, cal, outside)
     powers = analysis.subset_powers(inside, outside) if cal else {f["properties"]["id"]: Range(**f["properties"]["it_mw"]) for f in inside}
-    twh = total_energy(powers, {f["properties"]["id"]: analysis.declared_pue(f) for f in inside}, a, False).scale(1e-6)
+    twh = total_energy(powers, {f["properties"]["id"]: analysis.declared_pue(f) for f in inside}, a, False,
+                       analysis.declared_energies(inside)).scale(1e-6)
     props = [f["properties"] for f in inside]
     ids = {p["id"] for p in props}
     # il totale nazionale rifatto dai siti, non quello arrotondato del riepilogo

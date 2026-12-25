@@ -134,3 +134,9 @@ def test_every_origin_has_a_label_and_the_page_says_its_purpose():
     assert {"est", "decl", "open"} <= used and all("origin." + k in IT and "origin." + k in EN for k in used)
     assert 'data-i18n="purpose.text"' in (WEB / "index.html").read_text(encoding="utf-8")
     assert "stime, non misure" in IT["purpose.values"] and "estimates, not measurements" in EN["purpose.values"]
+
+
+def test_a_used_consumption_is_no_longer_unknown():
+    known = {**ENI, "declared_energy": {"status": "used"}}
+    assert "say.unknown.energy" not in run("m.siteFacts(a[0], 'IT').unknown", known)
+    assert "say.unknown.energy" in run("m.siteFacts(a[0], 'IT').unknown", {**ENI, "declared_energy": {"status": "excluded"}})

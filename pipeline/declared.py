@@ -200,7 +200,7 @@ def attach_energy(site_kinds: dict[str, str], rows: list[dict], scenario_date: s
     per_site, unmatched = {}, []
     for row in rows:
         reason = energy_eligibility(row, site_kinds.get(row["osm_id"]), scenario_date)
-        info = {**{k: row[k] for k in ENERGY_COLUMNS if k != "osm_id"}, "status": "excluded" if reason else "eligible",
+        info = {**{k: row[k] for k in ENERGY_COLUMNS if k != "osm_id"}, "status": "excluded" if reason else "used",
                 "reason": reason or None}
         if reason == "sito_non_trovato":
             unmatched.append({"osm_id": row["osm_id"], **info})
@@ -213,6 +213,11 @@ def refute(per_site: dict, refuted: set[str] | frozenset[str]) -> dict:
     """Un sito smentito dal satellite resta a zero: la sua potenza dichiarata non è usata e non limita nulla."""
     off = {"status": "excluded", "reason": "sito_smentito", "cap": False, "cap_reason": None}
     return {i: {**d, **off} if i in refuted else d for i, d in per_site.items()}
+
+
+def refute_energy(per_site: dict, refuted: set[str] | frozenset[str]) -> dict:
+    """Come `refute`, per i consumi: un sito smentito resta a zero."""
+    return {i: {**d, "status": "excluded", "reason": "sito_smentito"} if i in refuted else d for i, d in per_site.items()}
 
 
 def used(per_site: dict) -> dict:

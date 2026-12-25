@@ -58,7 +58,7 @@ from .estimate import estimate
 ROOT = Path(__file__).resolve().parent.parent
 BOUNDARIES = Path(__file__).resolve().parent / "boundaries"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
-# Dati pubblici citati (issue #126): stanno accanto alla stima, senza cambiarla.
+# Dati pubblici citati (issue #126): solo un consumo idoneo entra nella stima.
 ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
 FACTS_FILE = ROOT / "data_reference" / "site_facts.csv"
 SEARCHES_FILE = ROOT / "data_reference" / "source_searches.csv"
@@ -188,6 +188,10 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     per_site, unmatched = declared.attach({s.osm_id: s.kind for s in sites}, rows, DECLARED["reference_date"],
                                           DECLARED["max_age_days"])
     dec_read_at = declared_read_at(rows)
+    # Consumi dichiarati (issue #126): quelli idonei prendono il posto dell'energia calcolata.
+    energy_rows = declared.parse_energy(ENERGY_FILE.read_text(encoding="utf-8")) if ENERGY_FILE.is_file() else []
+    energy_site, energy_unmatched = declared.attach_energy({s.osm_id: s.kind for s in sites}, energy_rows, DECLARED["reference_date"])
+    energy = {i: d["energy_mwh"] for i, d in energy_site.items() if d["status"] == "used"}
 
     verification, refuted = {"performed": False}, set()
     criticality_summary = {"performed": False}
@@ -211,7 +215,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         buildings = verify.check_buildings(token, sites, verify_from, verify_to, rules, cache=cache, offline=offline)
         refuted = {i for i, b in buildings.items() if b["result"] == "non_costruito"}
         per_site = refute(per_site, refuted)
-        features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site, site_ci=site_ci)
+        energy_site = declared.refute_energy(energy_site, refuted)
+        features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site, site_ci=site_ci,
+                                     energy=energy)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         openings = calibration.declared_openings(OPENINGS_FILE.read_text(encoding="utf-8")) if OPENINGS_FILE.is_file() else {}
         no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
@@ -250,8 +256,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             {"country": country, "period": {"from": verify_from, "to": verify_to}, "last_month": verification["last_month"],
              "sites": verify.site_charts(cache, features, rules, verify_from, verify_to)}, ensure_ascii=False), encoding="utf-8")
     else:
-        features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci)
-
+        features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci, energy=energy)
 
     # media annua della zona di ogni sito (issue #81): informazione in più, la stima resta quella regionale
     for f in features:
@@ -259,12 +264,14 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         if z:
             f["properties"]["ci_zone"] = z
 
-    # Dati pubblici citati e aria al suolo (issue #126): si mostrano accanto alla stima, che non cambia.
-    open_facts, open_sources = attach_open_facts(country, features, live=not (overpass_json or osm_geojson))
+    # Dati pubblici citati e aria al suolo (issue #126). Solo un consumo idoneo entra nella stima, già fatta sopra.
+    open_facts, open_sources = attach_open_facts(country, features, energy_site, energy_unmatched,
+                                                 live=not (overpass_json or osm_geojson))
 
     # Scenari di sensibilità (issue #103): ipotesi separate, la stima principale resta quella calcolata sopra.
     scenario_rows = analysis.scenarios(SCENARIOS.get(country, ()), sites, features, summary, ci, a, national_mw,
-                                       frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw, rules.min_footprint_m2)
+                                       frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw, rules.min_footprint_m2,
+                                       energy=energy)
 
     # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
     no2_summary = {"performed": False}
@@ -337,7 +344,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     summary["changes"] = analysis.changes(previous, features, previous_at)
     report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),
                               declared=per_site, regions=regions, previous=previous, site_ci=site_ci,
-                              scenario_rows=scenario_rows)
+                              scenario_rows=scenario_rows, energy=energy)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
     (out_dir / f"analysis_{country}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     if candidates is not None:
@@ -353,17 +360,16 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     return summary
 
 
-def attach_open_facts(country: str, features: list[dict], live: bool) -> tuple[dict, list[dict]]:
+def attach_open_facts(country: str, features: list[dict], energy: dict, no_site: list[dict], live: bool) -> tuple[dict, list[dict]]:
     """Scrive nei siti consumo dichiarato, gestore e apertura citati, centralina vicina (issue #126).
 
-    Restituisce le voci del riepilogo e le fonti usate. Nessuno di questi campi entra nella stima."""
+    Restituisce le voci del riepilogo e le fonti usate. Qui la stima non si tocca: il consumo idoneo
+    è già entrato in `estimate`."""
     def text(path: Path) -> str:
         return path.read_text(encoding="utf-8") if path.is_file() else ""
 
     props = {f["properties"]["id"]: f["properties"] for f in features}
     sources = []
-    energy, no_site = declared.attach_energy({i: p["kind"] for i, p in props.items()}, declared.parse_energy(text(ENERGY_FILE)),
-                                       DECLARED["reference_date"])
     for i, d in energy.items():
         props[i]["declared_energy"] = d
     if energy:
@@ -387,7 +393,8 @@ def attach_open_facts(country: str, features: list[dict], live: bool) -> tuple[d
         if air["performed"] and air["sites"]:
             sources.append({**SOURCES["air_stations"], "read_at": datetime.now(UTC).date().isoformat()})
     summary = {"source_searches": searches.load(text(SEARCHES_FILE), country), "air_stations": air,
-               "declared_energy": {"sites": len(energy), "unmatched": sorted({r["osm_id"] for r in no_site})},
+               "declared_energy": {"sites": len(energy), "used": sum(d["status"] == "used" for d in energy.values()),
+                                   "unmatched": sorted({r["osm_id"] for r in no_site})},
                # il file vale per tutti i paesi: le righe senza sito si segnalano solo dove almeno una ha trovato il suo
                "cited_facts": {"sites": len({r["osm_id"] for r in facts} & set(props)),
                                "unmatched": sorted({r["osm_id"] for r in unmatched}) if len(unmatched) < len(facts) else []}}

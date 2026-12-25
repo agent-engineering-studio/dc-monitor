@@ -11,6 +11,7 @@ from pipeline import run as run_mod
 FIX = Path(__file__).parent / "fixtures"
 DUMP = FIX / "overpass_IT_2026-12-13.json"
 ARPA = json.loads((FIX / "arpa_lombardia_no2_2026-12-25.json").read_text(encoding="utf-8"))
+CINECA = "n10648561696"
 ESTIMATE = ("it_mw", "mwh_y", "tco2_y", "confidence", "operator")
 
 
@@ -33,16 +34,23 @@ def props(out):
     return {f["properties"]["id"]: f["properties"] for f in json.loads((out / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]}
 
 
-def test_cited_data_are_published_and_the_estimate_does_not_move(tmp_path, quiet, monkeypatch):
+def test_cited_data_change_only_the_site_with_a_declared_consumption(tmp_path, quiet, monkeypatch):
     s = run_mod.run("IT", 609, tmp_path / "con", overpass_json=DUMP)
     for name in ("ENERGY_FILE", "FACTS_FILE", "SEARCHES_FILE"):
         monkeypatch.setattr(run_mod, name, tmp_path / "manca.csv")
     s0 = run_mod.run("IT", 609, tmp_path / "senza", overpass_json=DUMP)
     a, b = props(tmp_path / "con"), props(tmp_path / "senza")
-    assert {i: [p[k] for k in ESTIMATE] for i, p in a.items()} == {i: [p[k] for k in ESTIMATE] for i, p in b.items()}
-    assert s["total_mtco2_y"] == s0["total_mtco2_y"]
+    assert [i for i in a if any(a[i][k] != b[i][k] for k in ESTIMATE)] == [CINECA]
+    c = a[CINECA]
+    assert c["mwh_y"] == {"low": 15868.0, "central": 17631.0, "high": 19394.0}
+    assert all(c[k] == b[CINECA][k] for k in ("it_mw", "confidence", "operator"))
+    assert c["tco2_y"]["central"] == pytest.approx(17631.071 * c["ci_g_kwh"] / 1000, abs=2)
+    assert s["total_it_mw"] == s0["total_it_mw"]
+    # il totale pubblicato e quello dell'analisi sono la stessa somma
+    an = json.loads((tmp_path / "con" / "analysis_IT.json").read_text(encoding="utf-8"))
+    assert an["total"]["tco2_y"]["central"] / 1e6 == pytest.approx(s["total_mtco2_y"]["central"], abs=0.006)
     assert a["w1361440709"]["operator_cited"]["value"] == "Eni" and a["w1361440709"]["opening_cited"]["value"] == "2013-10"
-    assert a["n10648561696"]["declared_energy"]["status"] == "excluded"
+    assert c["declared_energy"]["status"] == "used"
     assert {r["datum"] for r in s["source_searches"]} >= {"list", "energy", "generators"} and s0["source_searches"] == []
     assert s["air_stations"] == {"performed": False}                       # da un file già salvato la rete non si usa
     names = [x["name"] for x in s["sources"]]
@@ -87,7 +95,7 @@ def test_a_consumption_without_its_site_is_reported(tmp_path, quiet, monkeypatch
     f = tmp_path / "energy.csv"
     f.write_text(run_mod.ENERGY_FILE.read_text(encoding="utf-8").replace("n10648561696", "n999"), encoding="utf-8")
     monkeypatch.setattr(run_mod, "ENERGY_FILE", f)
-    assert run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)["declared_energy"] == {"sites": 0, "unmatched": ["n999"]}
+    assert run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)["declared_energy"] == {"sites": 0, "used": 0, "unmatched": ["n999"]}
 
 
 def test_a_zone_does_not_show_national_counts(tmp_path, quiet):
