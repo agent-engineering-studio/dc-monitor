@@ -2,7 +2,7 @@
    Restituisce chiavi dei testi. Il satellite racconta fatti (edificio visto, aria confrontata), mai una conferma
    della stima: per questo `seen` finisce sempre con la frase che lo dice. */
 // Stati dove vale l'obbligo di pubblicazione della direttiva (UE) 2023/1791.
-const EU = new Set("AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
+export const EU = new Set("AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
 
 export function siteFacts(p, country) {
   const v = p.verification, d = p.declared;

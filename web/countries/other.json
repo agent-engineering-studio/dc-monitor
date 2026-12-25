@@ -1,0 +1,100 @@
+{
+  "country": "other",
+  "checked_at": "2026-12-25",
+  "placeholders": {
+    "region": {
+      "it": "[TERRITORIO]",
+      "en": "[TERRITORY]"
+    },
+    "municipality": {
+      "it": "[COMUNE]",
+      "en": "[MUNICIPALITY]"
+    }
+  },
+  "holders": [
+    {
+      "id": "authority",
+      "title": {
+        "it": "All'autorità ambientale",
+        "en": "The environmental authority"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Generatori e centrali sul posto",
+            "en": "Generators and plants on site"
+          },
+          "why": {
+            "it": "La stima conta solo l'elettricità di rete. Con potenza termica, combustibile e ore di funzionamento si possono stimare anche le emissioni dirette. Di solito questi dati sono presso l'ente che autorizza le emissioni in atmosfera.",
+            "en": "The estimate counts grid electricity only. With thermal power, fuel and running hours, direct emissions could be estimated too. These data are usually held by the body that authorises emissions into the air."
+          },
+          "laws": []
+        }
+      ],
+      "request": {
+        "it": "Chiedo, per i centri dati in questo territorio, {region} ({country}), l'elenco degli impianti di combustione autorizzati, gruppi elettrogeni di emergenza compresi, con gestore, posizione, potenza termica, combustibile e ore di funzionamento previste, in formato aperto.",
+        "en": "For the data centers in {region} ({country}) I request the list of authorised combustion plants, including emergency generators, with operator, location, thermal power, fuel and expected running hours, in an open format."
+      },
+      "how": {
+        "it": "Traduci la richiesta e aggiungi la legge del paese sull'accesso alle informazioni pubbliche o ambientali, che qui manca ancora.",
+        "en": "Translate the request and add the country's law on access to public or environmental information, still missing here."
+      }
+    },
+    {
+      "id": "operator",
+      "title": {
+        "it": "Al gestore",
+        "en": "The operator"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Potenza installata e prestazioni",
+            "en": "Installed power and performance"
+          },
+          "why": {
+            "it": "È il dato che pesa di più: sostituisce la stima della potenza con un valore dichiarato.",
+            "en": "This is the figure that weighs most: it replaces the estimated power with a declared value."
+          },
+          "laws": []
+        }
+      ],
+      "request": {
+        "it": "Vi chiedo la potenza IT installata, il consumo elettrico annuo e la data di entrata in funzione dei vostri centri dati in questo territorio, {region} ({country}), o l'indirizzo internet in cui sono pubblicati.",
+        "en": "Please tell me the installed IT power, the yearly electricity consumption and the date of entry into operation of your data centers in {region} ({country}), or the web address where they are published."
+      },
+      "how": {
+        "it": "Un gestore privato può non rispondere.",
+        "en": "A private operator may not answer."
+      }
+    },
+    {
+      "id": "municipality",
+      "title": {
+        "it": "Al Comune",
+        "en": "The municipality"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Che cosa è stato autorizzato, e quando ha aperto",
+            "en": "What has been authorised, and when it opened"
+          },
+          "why": {
+            "it": "Superficie, piani e data di apertura stringono la forbice della stima e permettono di confrontare l'aria prima e dopo.",
+            "en": "Floor area, storeys and opening date narrow the range of the estimate and make it possible to compare the air before and after."
+          },
+          "laws": []
+        }
+      ],
+      "request": {
+        "it": "Chiedo, per i centri dati nel territorio di {municipality} ({country}), i permessi di costruire rilasciati, la superficie autorizzata, il numero di piani e la data di entrata in funzione, in formato aperto.",
+        "en": "For the data centers in {municipality} ({country}) I request the building permits issued, the authorised floor area, the number of storeys and the date of entry into operation, in an open format."
+      },
+      "how": {
+        "it": "Traduci la richiesta e aggiungi la legge del paese sull'accesso alle informazioni pubbliche o ambientali, che qui manca ancora.",
+        "en": "Translate the request and add the country's law on access to public or environmental information, still missing here."
+      }
+    }
+  ]
+}

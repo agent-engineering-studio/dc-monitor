@@ -1,0 +1,277 @@
+{
+  "country": "IT",
+  "lang": "it",
+  "checked_at": "2026-12-25",
+  "placeholders": {
+    "region": "[NOME DELLA REGIONE]",
+    "municipality": "[NOME DEL COMUNE]"
+  },
+  "holders": [
+    {
+      "id": "region",
+      "title": {
+        "it": "Alla Regione",
+        "en": "The Region"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Generatori e centrali sul posto",
+            "en": "Generators and plants on site"
+          },
+          "register": true,
+          "why": {
+            "it": "La stima conta solo l'elettricità di rete. Con potenza termica, combustibile e ore di funzionamento si possono stimare anche le emissioni dirette. Per gli impianti da 1 a 50 MW termici la legge prevede un registro, pubblicato su internet. Lo tiene l'autorità competente: la Regione, la Provincia autonoma o l'ente a cui la legge regionale dà il compito, spesso la Provincia.",
+            "en": "The estimate counts grid electricity only. With thermal power, fuel and running hours, direct emissions could be estimated too. For plants between 1 and 50 MW thermal the law requires a register, published online. The competent authority keeps it: the Region, the autonomous Province or the body appointed by regional law, often the Province."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "D.Lgs 152/2006, art. 273-bis, comma 11",
+                "en": "Legislative Decree 152/2006, art. 273-bis(11)"
+              },
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art273bis"
+            }
+          ]
+        },
+        {
+          "title": {
+            "it": "L'aria al suolo vicino ai siti",
+            "en": "Air at ground level near the sites"
+          },
+          "why": {
+            "it": "Il satellite vede la colonna d'aria intera. Le stazioni dell'agenzia regionale o provinciale per l'ambiente dicono che cosa si respira a terra.",
+            "en": "The satellite sees the whole column of air. The stations of the regional or provincial environment agency say what people breathe on the ground."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "D.Lgs 155/2010",
+                "en": "Legislative Decree 155/2010"
+              },
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2010-08-13;155"
+            }
+          ]
+        }
+      ],
+      "request": "Ai sensi degli articoli 3 e 5 del decreto legislativo 195/2005 chiedo, per i centri dati in questo territorio, {region}, i dati contenuti nel registro dei medi impianti di combustione previsto dall'articolo 273-bis, comma 11, del decreto legislativo 152/2006: gestore, posizione, potenza termica nominale, combustibile, ore di funzionamento previste e data di autorizzazione di ciascun impianto, gruppi elettrogeni di emergenza compresi. Chiedo i dati in formato aperto e l'indirizzo internet in cui il registro è pubblicato. Se il registro è tenuto da un altro ente, chiedo di trasmettere la richiesta a quell'ente e di informarmene.",
+      "how": {
+        "it": "Chiunque può chiedere, senza dichiarare un interesse. La risposta arriva entro 30 giorni, 60 per le richieste complesse. Se l'ente non ha il dato e sa chi lo ha, trasmette la richiesta e ti avvisa. Per le informazioni sulle emissioni nell'ambiente la riservatezza commerciale non basta a negare.",
+        "en": "Anyone can ask, without stating an interest. The answer is due within 30 days, 60 for complex requests. If the body does not hold the data and knows who does, it forwards the request and tells you. For information on emissions into the environment, commercial confidentiality is not enough to refuse."
+      },
+      "request_laws": [
+        {
+          "text": {
+            "it": "D.Lgs 195/2005, art. 3 e 5",
+            "en": "Legislative Decree 195/2005, arts. 3 and 5"
+          },
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-08-19;195~art3"
+        }
+      ]
+    },
+    {
+      "id": "municipality",
+      "title": {
+        "it": "Al Comune",
+        "en": "The Municipality"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Che cosa è stato autorizzato",
+            "en": "What has been authorised"
+          },
+          "why": {
+            "it": "Superficie, piani e fasi dell'edificio stringono la forbice della stima, soprattutto dove la mappa ha solo un punto.",
+            "en": "Floor area, storeys and building phases narrow the range of the estimate, above all where the map only has a point."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "D.Lgs 33/2013, art. 5",
+                "en": "Legislative Decree 33/2013, art. 5"
+              },
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5"
+            }
+          ]
+        },
+        {
+          "title": {
+            "it": "Quando ha aperto",
+            "en": "When it opened"
+          },
+          "why": {
+            "it": "Senza la data di entrata in funzione non si può confrontare l'aria prima e dopo l'apertura.",
+            "en": "Without the date it entered into operation, the air before and after the opening cannot be compared."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "D.Lgs 33/2013, art. 5",
+                "en": "Legislative Decree 33/2013, art. 5"
+              },
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5"
+            }
+          ]
+        },
+        {
+          "title": {
+            "it": "Che cosa chiedere prima di autorizzare un nuovo sito",
+            "en": "What to ask before authorising a new site"
+          },
+          "why": {
+            "it": "È una proposta, da valutare con gli uffici: potenza IT a regime e per fasi, consumo annuo atteso, uso di acqua, recupero del calore, generatori e ore d'uso, con l'impegno a pubblicare i dati ogni anno.",
+            "en": "This is a proposal, to be weighed with the municipal offices: IT power at full build and by phase, expected yearly consumption, water use, heat recovery, generators and running hours, with a commitment to publish the data every year."
+          }
+        }
+      ],
+      "request": "Ai sensi dell'articolo 5, comma 2, del decreto legislativo 33/2013 chiedo, per i centri dati nel territorio del Comune di {municipality}, i titoli edilizi rilasciati, la superficie autorizzata, il numero di piani e la data di fine lavori o di entrata in funzione, in formato aperto.",
+      "how": {
+        "it": "È l'accesso civico generalizzato: chiunque può usarlo, senza motivazione. La risposta arriva entro 30 giorni, che si sospendono se il Comune deve avvisare altri interessati. Il diniego va motivato e si può chiedere il riesame.",
+        "en": "This is generalised civic access: anyone can use it, without giving reasons. The answer is due within 30 days, suspended if the Municipality has to notify other parties. A refusal must state its reasons and can be reviewed."
+      },
+      "request_laws": [
+        {
+          "text": {
+            "it": "D.Lgs 33/2013, art. 5",
+            "en": "Legislative Decree 33/2013, art. 5"
+          },
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5"
+        }
+      ]
+    },
+    {
+      "id": "operator",
+      "title": {
+        "it": "Al gestore",
+        "en": "The operator"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Potenza installata e prestazioni",
+            "en": "Installed power and performance"
+          },
+          "why": {
+            "it": "È il dato che pesa di più. I gestori di centri dati da 500 kW di potenza IT in su devono già rendere pubblici, e aggiornare entro il 15 maggio di ogni anno, nome, gestore, Comune, data di entrata in funzione, superficie, potenza installata e indicatori di prestazione. Sono esclusi difesa, protezione civile e i dati coperti da segreto commerciale. Secondo il ministero li pubblicano sul proprio sito. L'articolo non prevede sanzioni.",
+            "en": "This is the figure that weighs most. Operators of data centers of 500 kW of IT power or more must already publish, and update by 15 May every year, name, operator, Municipality, date of entry into operation, floor area, installed power and performance indicators. Defence, civil protection and data covered by trade secrets are excluded. According to the ministry they publish them on their own website. The article sets no penalties."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "D.L. 131/2024, art. 16",
+                "en": "Decree-Law 131/2024, art. 16"
+              },
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16"
+            }
+          ]
+        }
+      ],
+      "request": "Ai sensi dell'articolo 16 del decreto-legge 131/2024, convertito dalla legge 166/2024, i gestori di centri dati con una potenza IT installata di almeno 500 kW rendono pubbliche ogni anno le informazioni sul centro. Vi chiedo l'indirizzo internet in cui sono pubblicate quelle dei vostri centri in questo territorio, {region}: denominazione, Comune, data di entrata in funzione, superficie, potenza installata e indicatori di prestazione dell'ultimo anno. Se un centro è sotto la soglia, vi chiedo di indicarlo.",
+      "how": {
+        "it": "Un gestore privato non è tenuto a rispondere alla lettera: il suo obbligo è pubblicare i dati. Se rispondono, segnala la pagina al progetto.",
+        "en": "A private operator does not have to answer the letter: its duty is to publish the data. If they answer, report the page to the project."
+      },
+      "request_laws": [
+        {
+          "text": {
+            "it": "D.L. 131/2024, art. 16",
+            "en": "Decree-Law 131/2024, art. 16"
+          },
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16"
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "title": {
+        "it": "Allo Stato",
+        "en": "The State"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Un elenco ufficiale dei siti",
+            "en": "An official list of sites"
+          },
+          "why": {
+            "it": "Non abbiamo trovato un elenco pubblico. Oggi si parte da OpenStreetMap: un sito che nessuno ha mappato non si vede. La banca dati europea pubblica solo valori aggregati per Stato, e tiene riservati quelli dei singoli centri.",
+            "en": "We found no public list. Today the starting point is OpenStreetMap: a site nobody has mapped is not visible. The European database publishes only aggregates per State, and keeps those of single centres confidential."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "D.L. 131/2024, art. 16",
+                "en": "Decree-Law 131/2024, art. 16"
+              },
+              "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16"
+            },
+            {
+              "text": {
+                "it": "Regolamento delegato (UE) 2024/1364, art. 5",
+                "en": "Delegated Regulation (EU) 2024/1364, art. 5"
+              },
+              "url": {
+                "it": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32024R1364",
+                "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1364"
+              }
+            }
+          ]
+        },
+        {
+          "title": {
+            "it": "Valutazioni ambientali dei siti più grandi",
+            "en": "Environmental assessments of the largest sites"
+          },
+          "why": {
+            "it": "Secondo le linee guida del ministero, sopra 50 MW termici di gruppi elettrogeni complessivi serve una verifica ambientale statale, sopra 150 MW una valutazione. I fascicoli possono contenere potenza e ore d'uso previste.",
+            "en": "Under the ministry's guidelines, above 50 MW thermal of generators in total a State environmental screening is needed, above 150 MW a full assessment. The files may contain planned power and running hours."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "Ministero dell'ambiente, linee guida sui data center",
+                "en": "Ministry of the Environment, data center guidelines"
+              },
+              "url": "https://va.mite.gov.it/it-IT/Comunicazione/DettaglioDirezione/4755"
+            }
+          ]
+        }
+      ],
+      "request": "Ai sensi dell'articolo 5, comma 2, del decreto legislativo 33/2013 chiedo al Ministero dell'ambiente e della sicurezza energetica l'elenco dei centri dati a cui si applica l'articolo 16 del decreto-legge 131/2024 in questo territorio, {region}, con denominazione, gestore, Comune e indirizzo internet in cui sono pubblicate le informazioni, in formato aperto. Se il Ministero non detiene l'elenco, chiedo di indicarlo nella risposta.",
+      "how": {
+        "it": "Anche la risposta «non abbiamo questo elenco» è un'informazione utile: dice quale dato pubblico manca.",
+        "en": "Even the answer “we do not hold this list” is useful: it says which public data are missing."
+      },
+      "request_laws": [
+        {
+          "text": {
+            "it": "D.Lgs 33/2013, art. 5",
+            "en": "Legislative Decree 33/2013, art. 5"
+          },
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5"
+        }
+      ]
+    }
+  ],
+  "registers": {
+    "IT-57": {
+      "status": "public",
+      "url": "https://www.provincia.ancona.it/ecologia/Home-Page/Emissioni-in-atmosfera/Registro-Documentale-MEDI-Impianti",
+      "checked_at": "2026-12-25",
+      "note": {
+        "it": "Solo per la Provincia di Ancona, con gli impianti attivi al 31 dicembre 2023. Le altre Province non sono verificate.",
+        "en": "Only for the Province of Ancona, with plants active on 31 December 2023. The other Provinces are not verified."
+      }
+    },
+    "IT-77": {
+      "status": "public",
+      "url": "https://www.regione.basilicata.it/?temi-ate=autorizzazione-ambientale/valutazione-degli-effetti-ambientali-v-a-s-v-i-a-v-inc-a-a-i-a/registro-medi-impianti-di-combustione",
+      "checked_at": "2026-12-25",
+      "note": {
+        "it": "Solo per le installazioni con autorizzazione integrata ambientale.",
+        "en": "Only for installations with an integrated environmental authorisation."
+      }
+    }
+  }
+}
