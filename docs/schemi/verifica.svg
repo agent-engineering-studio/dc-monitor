@@ -1,0 +1,31 @@
+<svg class="schema" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 350" role="img" aria-labelledby="verifica-titolo verifica-testo">
+<title id="verifica-titolo" data-en="How the state of a site is decided">Come si decide lo stato di un sito</title>
+<desc id="verifica-testo" data-en="Still vegetated: refuted. Otherwise, NO₂ increased after opening: underestimated. Otherwise, footprint built: consistent. Otherwise: not checkable.">Ancora vegetazione: smentito. Altrimenti, NO₂ aumentato dopo l’apertura: sottostimato. Altrimenti, impronta costruita: coerente. Altrimenti: non verificabile.</desc>
+<defs><marker id="punta-v" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="p" d="M0 0 8 4 0 8z"/></marker></defs>
+<rect class="b" x="10" y="4" width="250" height="52" rx="6"/>
+<text class="t" x="135" y="35" data-en="Is there still vegetation?">C’è ancora vegetazione?</text>
+<path class="l" d="M260 30H306" marker-end="url(#punta-v)"/>
+<text class="s" x="282" y="22" data-en="yes">sì</text>
+<rect class="b f" x="310" y="4" width="140" height="52" rx="6"/>
+<text class="t" x="380" y="35" data-en="Refuted">Smentito</text>
+<path class="l" d="M135 56V96" marker-end="url(#punta-v)"/>
+<text class="s" x="145" y="80" style="text-anchor:start" data-en="no, or not known">no, o non si sa</text>
+<rect class="b" x="10" y="100" width="250" height="52" rx="6"/>
+<text class="t" x="135" y="131" data-en="NO₂ up after opening?">NO₂ aumentato dopo l’apertura?</text>
+<path class="l" d="M260 126H306" marker-end="url(#punta-v)"/>
+<text class="s" x="282" y="118" data-en="yes">sì</text>
+<rect class="b f" x="310" y="100" width="140" height="52" rx="6"/>
+<text class="t" x="380" y="131" data-en="Underestimated">Sottostimato</text>
+<path class="l" d="M135 152V192" marker-end="url(#punta-v)"/>
+<text class="s" x="145" y="176" style="text-anchor:start" data-en="no, or not measurable">no, o non misurabile</text>
+<rect class="b" x="10" y="196" width="250" height="52" rx="6"/>
+<text class="t" x="135" y="227" data-en="Is the footprint built?">L’impronta è costruita?</text>
+<path class="l" d="M260 222H306" marker-end="url(#punta-v)"/>
+<text class="s" x="282" y="214" data-en="yes">sì</text>
+<rect class="b f" x="310" y="196" width="140" height="52" rx="6"/>
+<text class="t" x="380" y="227" data-en="Consistent">Coerente</text>
+<path class="l" d="M135 248V288" marker-end="url(#punta-v)"/>
+<text class="s" x="145" y="272" style="text-anchor:start" data-en="not known">non si sa</text>
+<rect class="b d" x="10" y="292" width="250" height="52" rx="6"/>
+<text class="t" x="135" y="323" data-en="Not checkable">Non verificabile</text>
+</svg>

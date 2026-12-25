@@ -3,6 +3,7 @@
 Nelle pagine di docs/ un numero che viene dall'istantanea o dalle ipotesi non si scrive a mano, ma con un segnaposto:
 
     {{s:total_mtco2_y.central|2}}          pages/data/summary_IT.json, con due decimali
+    {{a:by_region.0.label}}                pages/data/analysis_IT.json; un numero sceglie la voce di un elenco
     {{c:DECLARED.range|%}}                 pipeline/config.py, in percentuale
     {{es:noviglio.it_mw.central|0}}        docs/esempio.json, estratto fisso e datato per gli esempi su un sito
     {{s:national_it_mw_reference|cmd}}     numero per un comando: punto decimale, niente separatore delle migliaia
@@ -47,9 +48,12 @@ def lookup(tree: object, path: str) -> object:
     for step in path.split("."):
         if is_dataclass(tree) and not isinstance(tree, type):
             tree = asdict(tree)
-        if not isinstance(tree, dict) or step not in tree:
+        if isinstance(tree, (list, tuple)) and step.isdigit() and int(step) < len(tree):
+            tree = tree[int(step)]
+        elif isinstance(tree, dict) and step in tree:
+            tree = tree[step]
+        else:
             raise Absent(f"percorso inesistente: {path}")
-        tree = tree[step]
     if tree is None:
         raise Absent(f"valore assente: {path}")
     if isinstance(tree, (dict, list, tuple)):
@@ -91,8 +95,10 @@ def svg(source: str, lang: str) -> str:
 def filler(data: Path, docs: Path, lang: str, strict: bool = False) -> Callable[[str], str]:
     """Funzione che riempie i segnaposto di una pagina nella lingua indicata."""
     summary = json.loads((data / f"summary_{COUNTRY}.json").read_text(encoding="utf-8"))
+    file = data / f"analysis_{COUNTRY}.json"
+    analysis = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
     example = json.loads((docs / "esempio.json").read_text(encoding="utf-8"))
-    trees = {"s": summary, "es": example, "c": vars(config)}
+    trees = {"s": summary, "a": analysis, "es": example, "c": vars(config)}
 
     def fill(m: re.Match) -> str:
         kind, path, fmt = m.groups()
@@ -106,7 +112,7 @@ def filler(data: Path, docs: Path, lang: str, strict: bool = False) -> Callable[
         try:
             value = lookup(trees[kind], path)
         except Absent:
-            if strict or kind != "s":
+            if strict or kind not in ("s", "a"):
                 raise
             print(f"Avviso: nell'istantanea manca {path}")
             return ABSENT[lang]

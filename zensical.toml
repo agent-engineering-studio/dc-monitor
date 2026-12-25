@@ -15,6 +15,15 @@ nav = [
     { "Mappa" = "https://agentengineering.it/dc-monitor/?lang=it" },
     { "Il progetto" = "wiki.md" },
     { "Come funziona" = "come-funziona.md" },
+    { "Algoritmi" = [
+      { "Un sito passo per passo" = "algoritmi/esempio.md" },
+      { "Potenza" = "algoritmi/potenza.md" },
+      { "Calibrazione" = "algoritmi/calibrazione.md" },
+      { "Emissioni" = "algoritmi/emissioni.md" },
+      { "Verifica dal satellite" = "algoritmi/satellite.md" },
+      { "Criticità" = "algoritmi/criticita.md" },
+      { "Analisi" = "algoritmi/analisi.md" },
+    ] },
     { "Dati" = [
       { "Tutte le fonti" = "dati/index.md" },
       { "OpenStreetMap" = "dati/openstreetmap.md" },
@@ -42,6 +51,15 @@ nav = [
     { "Map" = "https://agentengineering.it/dc-monitor/?lang=en" },
     { "The project" = "en/wiki.md" },
     { "How it works" = "en/come-funziona.md" },
+    { "Algorithms" = [
+      { "One site, step by step" = "en/algoritmi/esempio.md" },
+      { "Power" = "en/algoritmi/potenza.md" },
+      { "Calibration" = "en/algoritmi/calibrazione.md" },
+      { "Emissions" = "en/algoritmi/emissioni.md" },
+      { "Satellite check" = "en/algoritmi/satellite.md" },
+      { "Critical issues" = "en/algoritmi/criticita.md" },
+      { "Analysis" = "en/algoritmi/analisi.md" },
+    ] },
     { "Data" = [
       { "All the sources" = "en/dati/index.md" },
       { "OpenStreetMap" = "en/dati/openstreetmap.md" },

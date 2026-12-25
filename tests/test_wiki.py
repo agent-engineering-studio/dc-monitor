@@ -42,6 +42,7 @@ def test_filler_reads_snapshot_config_and_site():
     assert fill("{{ c:DECLARED.range | % }} {{c:ONSITE_MAX_DISTANCE_M|0}}") == "10% 300"
     assert re.fullmatch(r"\d+ siti, \d,\d\d Mt", fill("{{s:sites}} siti, {{s:total_mtco2_y.central|2}} Mt"))
     assert fill("{{es:noviglio.kind}}") == "campus"
+    assert fill("{{c:ANALYSIS.campus_coverage_bounds.1|%}} {{a:concentration.top}}") == "50% 10"
 
 
 FIXED = bp.ROOT / "tests" / "fixtures" / "wiki"
