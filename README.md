@@ -8,10 +8,20 @@ Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa co
 
 ![Mappa dei data center in Italia con il totale stimato e la sua forbice](docs/immagini/mappa-it.jpg)
 
+## A che cosa serve
+
+A capire l'ordine di grandezza delle emissioni, a vedere quali dati mancano nel proprio territorio e a chiederli a chi li ha. È pensato per chi abita vicino a un data center, chi amministra, chi fa informazione o ricerca.
+
+Ogni dato dice da dove viene:
+
+- **stimato da noi**: potenza, consumo ed emissioni di CO₂, con la forbice;
+- **misurato dal satellite**: vegetazione sul terreno e NO₂ nell'aria, mai la CO₂ del data center;
+- **dichiarato da una fonte**: per esempio un massimo di potenza in un comunicato.
+
 ## Che cosa trovi
 
 - **La mappa.** Ogni data center italiano presente su OpenStreetMap, con le emissioni stimate, la forbice e l'affidabilità. Si può scegliere una Regione, una Provincia o un Comune e condividerne l'indirizzo.
-- **La scheda di un sito.** Che cosa è stimato, che cosa ha visto il satellite, che cosa non si sa e chi può dirlo.
+- **La scheda di un sito.** Che cosa è stimato, che cosa ha misurato il satellite, che cosa dichiara una fonte, quali dati mancano e chi può darli.
 - **[Le lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html).** Regione per Regione e Comune per Comune: quali dati mancano, chi li ha, quale legge vale e una richiesta pronta da copiare.
 - **[Come funziona](https://agentengineering.it/dc-monitor/come-funziona/).** Le fonti, gli algoritmi e un sito calcolato passo per passo.
 
@@ -22,6 +32,8 @@ Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa co
 ## Che cosa questi numeri non sono
 
 Le emissioni sono **stimate, mai misurate**. Il satellite Copernicus controlla se il terreno risulta costruito e, per i siti più grandi, se l'aria della zona è cambiata dopo l'apertura: può smentire una stima o segnalarla come incompleta, non confermarla. La potenza dei singoli siti quasi mai è pubblica, quindi il valore di un sito è molto più incerto del totale nazionale. Servono i dati dei gestori e degli enti pubblici: la pagina delle lacune esiste per questo.
+
+I dati satellitari vengono da [Copernicus](https://agentengineering.it/dc-monitor/dati/copernicus/), il programma dell'Unione europea di osservazione della Terra: Sentinel-2 per il terreno, Sentinel-5P per l'aria. Il progetto è indipendente e l'Unione europea non lo ha approvato né certificato.
 
 ## Provarlo sul tuo computer
 

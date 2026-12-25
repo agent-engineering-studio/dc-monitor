@@ -33,21 +33,23 @@ In cima al riquadro si sceglie una Regione, una Provincia o un Comune (issue #11
 
 ### Scheda del sito
 
-Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al posto del riquadro, con la scala dell'NO2 che passa a sinistra; come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte libera, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. La scheda risponde a quattro domande, a parole:
+Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al posto del riquadro, con la scala dell'NO2 che passa a sinistra; come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte libera, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. Accanto a ogni titolo un'etichetta dice da dove viene il dato, sempre a parole e non solo con il colore:
 
-- **Stimato**: le emissioni con la forbice, e l'affidabilità con il suo significato;
-- **Visto dal satellite**: se l'edificio c'è e se l'aria è cambiata dopo l'apertura, con la frase fissa che il satellite non conferma la stima;
-- **Non si sa**: i dati che mancano per quel sito, scelti da `web/facts.js`;
-- **Chi può dirlo**: il gestore e l'obbligo di legge, con il collegamento a come chiedere i dati.
+- **Emissioni di CO₂, «stimate da noi»**: il valore con la forbice, come è stata ricavata la potenza e l'affidabilità. La frase dice che nessuno ha misurato le emissioni del sito;
+- **Terreno e aria, «misurati dal satellite»**: che cosa risulta da Sentinel-2 e Sentinel-5P, con la frase fissa che il satellite non misura la CO₂ del sito e non conferma la stima. Se nessuno dei due controlli è riuscito l'etichetta è «nessuna misura utile»;
+- **Potenza, «dichiarata da una fonte»**, solo se una fonte c'è: il valore, che cosa significa (massimo, obiettivo o potenza installata) e il collegamento;
+- **Dati che mancano**: scelti da `web/facts.js`, con chi può darli, l'obbligo di legge e il collegamento a come chiederli.
+
+Un sito senza nome prende quello del Comune, per esempio «Data center a Ferrera Erbognone».
 
 Sotto, a richiesta, si aprono:
 
-- «Numeri della stima», con tutto ciò che segue fino al satellite;
+- «Tutti i valori stimati e da dove vengono», con tutto ciò che segue fino al satellite;
 - emissioni stimate e potenza IT, ciascuna con la forbice disegnata: la barra va dal valore basso al valore alto e la tacca segna il centrale, così si vede da che parte la forbice è più larga;
 - potenza dichiarata, se c'è, con la fonte e il motivo per cui è usata o no;
-- consumo stimato, tipo di mappatura e superficie, generazione in loco mappata in OSM e le relative avvertenze;
+- consumo stimato con la forbice e, sotto «Dati usati nel calcolo», intensità della rete, tipo di mappatura e superficie, generazione in loco mappata in OSM e le relative avvertenze;
 - «Come è cambiata la stima»: le emissioni stimate del sito nelle esecuzioni successive, con la forbice come area, dall'archivio PostGIS (`/api/sites/<id>/history`). Senza archivio la scheda dice che lo storico non è disponibile; con una sola esecuzione, che comparirà dalla prossima;
-- «Che cosa ha visto il satellite»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla la superficie e l'aria attorno al sito, non misura le emissioni del data center;
+- «Il satellite mese per mese»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla la superficie e l'aria attorno al sito, non misura le emissioni del data center;
 - sotto, i grafici delle serie mensili (issue #57). Il primo mostra l'NDVI Sentinel-2 dentro l'impronta, con le due soglie (vegetato 0,40, costruito o suolo nudo 0,25) e il mese in cui la vegetazione risulta rimossa. Il secondo mostra il rapporto NO2 sito/sfondo Sentinel-5P con le finestre prima e dopo l'avvio usate dal confronto e la linea «come i dintorni». I mesi che le regole non usano, perché nuvolosi o con meno di 5 giorni osservati, restano visibili come punti vuoti. Sotto i grafici compare l'ultimo mese con un dato satellitare. Ogni grafico ha una frase che ne riassume il contenuto, letta anche dai lettori di schermo. I grafici sono SVG disegnati dalla pagina, senza librerie, con i colori del tema chiaro e scuro. Le serie le scrive la pipeline con `--verify` in `data/observations_XX.json`, e la pagina le legge da `/api/countries/XX/sites/<id>/observations`. Senza verifica la sezione dice che non ci sono osservazioni;
 - «Criticità»: i segnali del sito, con il collegamento a come colmare ciascuna lacuna;
 - il link a OpenStreetMap, mostrato solo se ha la forma `https://www.openstreetmap.org/node|way|relation/<numero>`. Nome e operatore arrivano da OpenStreetMap ed entrano solo come testo.

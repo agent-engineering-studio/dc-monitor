@@ -6,6 +6,25 @@ Quanto inquinano i data center italiani? dc-monitor lo **stima**, sito per sito,
 
 [Apri la mappa](https://agentengineering.it/dc-monitor/?lang=it){ .md-button .md-button--primary } [Come funziona](come-funziona.md){ .md-button }
 
+## A che cosa serve
+
+I data center consumano molta elettricità, e in Italia nessuno pubblica sito per sito quanta CO₂ ne deriva. Senza dati si può solo allarmare o rassicurare. Questo progetto serve a:
+
+- **capire** l'ordine di grandezza, con un conto aperto e la sua incertezza;
+- **vedere** che cosa manca nel proprio Comune o nella propria Regione;
+- **chiedere** quei dati a chi li ha, con la legge da citare e un testo pronto.
+
+È utile a chi abita vicino a un data center, a chi amministra un territorio, a chi fa informazione o ricerca.
+
+## Stimato, misurato, dichiarato
+
+Sulla scheda di ogni sito un'etichetta dice da dove viene il dato:
+
+- **Stimato da noi**: potenza, consumo ed emissioni di CO₂. È un calcolo, con la sua forbice. Nessuno ha misurato le emissioni dei singoli siti.
+- **Misurato dal satellite**: la vegetazione sul terreno e il biossido di azoto (NO₂) nell'aria. Mai la CO₂ del data center.
+- **Dichiarato da una fonte**: per esempio il massimo di potenza scritto in un comunicato, con il collegamento.
+- **Dato pubblico**: superficie da OpenStreetMap, intensità della rete da Ember e ISPRA.
+
 ## I numeri di oggi
 
 - **{{s:sites}} siti** trovati su OpenStreetMap in Italia.
@@ -23,6 +42,8 @@ Un data center inquina soprattutto attraverso l'elettricità che consuma. Quelle
 Ogni numero porta la sua forbice e la sua etichetta di affidabilità.
 
 I satelliti europei Copernicus controllano due ingredienti del conto: se sul terreno c'è davvero un edificio, e se l'aria attorno è cambiata dopo l'apertura, un confronto possibile solo per pochi siti. Possono smentire una stima o segnalarla come incompleta, non confermarne il valore.
+
+I dati satellitari sono di Copernicus, il programma dell'Unione europea di osservazione della Terra: «Contains modified Copernicus Sentinel data». Questo progetto è indipendente: l'Unione europea non lo ha approvato né certificato. Vedi [Copernicus](dati/copernicus.md).
 
 ## Da dove cominciare
 

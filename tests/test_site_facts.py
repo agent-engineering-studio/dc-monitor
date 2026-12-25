@@ -65,3 +65,50 @@ def test_total_says_estimate_and_that_nothing_is_measured():
     top = html[:html.index('<details id="more"')]
     assert 'data-i18n="headline.estimate"' in top and 'id="mt-range"' in top and 'id="mt-measured"' in top
     assert re.search(r"Nessun sito.*0 su \{n\}", IT["headline.measured"])
+
+
+def run(expr, *args):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("serve Node")
+    script = f"import(process.argv[1]).then((m) => {{ const a = JSON.parse(process.argv[2]); console.log(JSON.stringify({expr})); }})"
+    r = subprocess.run([node, "-e", script, (WEB / "facts.js").as_uri(), json.dumps(args)],  # noqa: S603
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+ENI = {"kind": "building", "operator": None, "calibration": {"capped_at_mw": 30, "range_limit_mw": 30},
+       "declared": {"status": "excluded", "reason": "potenza_a_regime", "value_type": "a_regime", "cap": True,
+                    "bound_kind": "superiore", "it_mw": 30, "source_url": "https://example.org"}}
+
+
+def test_estimate_says_where_the_power_comes_from():
+    """Stimato e dichiarato restano distinti: un massimo della fonte ferma il calcolo, non diventa un dato installato."""
+    assert run("m.basis(a[0])", ENI) == {"key": "say.how.capped", "mw": 30}
+    assert run("m.declaredRole(a[0])", ENI) == "say.declared.max"
+    target = {**ENI, "calibration": None, "declared": {**ENI["declared"], "cap": False, "bound_kind": "inferiore",
+                                                       "value_type": "obiettivo", "reason": "obiettivo_di_progetto"}}
+    assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", target) == ["say.how.building", "say.declared.target"]
+    assert run("a.map((p) => m.basis(p).key)", {"kind": "point"}, {"kind": "campus"}, FULL) == [
+        "say.how.point", "say.how.campus", "say.how.declared"]
+    # con una fonte citata la scheda non dice «chi lo gestisce» fra i dati ignoti; la potenza installata resta ignota
+    unknown = run("m.siteFacts(a[0], 'IT').unknown", ENI)
+    assert "say.unknown.operator" not in unknown and "say.unknown.power" in unknown
+    for key in ("building", "campus", "point", "capped", "declared"):
+        assert "say.how." + key in IT and "say.how." + key in EN
+    for key in ("used", "max", "target", "other"):
+        assert "say.declared." + key in IT and "say.declared." + key in EN
+
+
+def test_nothing_useful_from_the_satellite_is_not_called_measured():
+    none, ground = check("non_verificabile", "non_verificabile"), check("compatibile", "non_verificabile")
+    assert run("a.map(m.measured)", {}, {"verification": none}, {"verification": ground}) == [False, False, True]
+
+
+def test_every_origin_has_a_label_and_the_page_says_its_purpose():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    used = set(re.findall(r'(?:heading|say)\([^,()]+(?:\([^)]*\))?, "(\w+)"', js)) | {"meas", "nomeas"}
+    assert {"est", "decl", "open"} <= used and all("origin." + k in IT and "origin." + k in EN for k in used)
+    assert 'data-i18n="purpose.text"' in (WEB / "index.html").read_text(encoding="utf-8")
+    assert "stime, non misure" in IT["purpose.text"] and "estimates, not measurements" in EN["purpose.text"]
