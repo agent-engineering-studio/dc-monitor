@@ -75,6 +75,15 @@ It is `null` for almost all sites. Where present, it contains:
 - `scope_check`, `scope_note`, `scope_source_url`: `verificato` if a person checked that the figure is about this very site, with explanation and source;
 - `others`: other values declared for the same site.
 
+**The cited public data**
+
+These fields are there only where the figure was found. They do not enter the estimate.
+
+- `declared_energy`: the yearly consumption declared by the operator: `energy_mwh` in MWh, `pue`, `year`, `perimeter` what it covers, `status` (`eligible` if it describes this site, `excluded` if not) with the reason in `reason`, the note in `scope_note_en` and the source as in `declared`;
+- `operator_cited`: the operator according to a public source, only if missing on OpenStreetMap. `value` is the name, then `source_url`, `source_title`, `quote` and `read_at`;
+- `opening_cited`: the month of opening (`value`), in the same form;
+- `air_station`: the nearest air quality station: `name` and `municipality` say which one, `distance_km` how far, `no2_ug_m3` the NO₂ mean of the year `year` in µg/m³, `hours` the valid hours, `url` the source. It is the air at that point, not the emission of the site. Without enough valid hours the mean is `null`.
+
 **The satellite checks: `verification`**
 
 - `status`: `coerente` (consistent), `sottostimato` (underestimated), `smentito` (refuted) or `non verificabile` (not checkable). None confirms the estimated emissions. A site marked `smentito` has its estimate set to zero;
@@ -120,6 +129,9 @@ The country totals and everything needed to redo the calculation.
 - `dropped_duplicates`: the duplicates removed, by kind;
 - `onsite_generators`: the generators found and linked to sites;
 - `places`: for how many sites region, province and municipality were read (`read`), for how many the earlier ones were kept (`kept`), how many readings failed (`failed`) and how many sites have none (`missing`);
+- `air_stations`: whether the stations were read (`performed`), for which year (`year`) and for how many sites (`sites`);
+- `cited_facts`: how many sites have an operator or an opening from a cited source (`sites`) and the rows left without a site (`unmatched`);
+- `source_searches`: the searches for data already made: `scope` is the site, or `*` for the whole country, `datum` the figure looked for, `status` the outcome, `url` where, `checked_at` when, `note_en` what was found;
 - `coverage`: how many data centers known from other sources are also on OpenStreetMap. Of the known sites (`known`) it says how many are `presente` (present), how many only a `generico` (generic) building and how many `assente` (absent); `share_mapped` is the share of those present, `generic_checked` whether generic buildings were searched for, `limits` the distances used, `sources` the sources;
 - `changes`: sites new (`new`), gone (`gone`) and with a changed status (`status_changed`) since the previous calculation, of `previous_generated_at`;
 - `run_id`: the number of the run in the archive.

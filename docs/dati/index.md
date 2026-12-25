@@ -19,6 +19,8 @@ dc-monitor usa solo dati che si possono citare, e per ognuno dichiara licenza e 
 ## Per dare contesto
 
 - **[ENTSO-E](entsoe.md):** le medie dell'intensità per zona di mercato. Non entrano nella stima. Quelle pubblicate sono già nel progetto; per ricalcolarle serve una **chiave gratuita**.
+- **[Consumi, gestori e aperture citati](dati-citati.md):** che cosa hanno già pubblicato gestori e giornali. Nessuna chiave: file già nel progetto.
+- **[ARPA Lombardia](arpa-lombardia.md):** l'aria misurata al suolo dalla centralina più vicina. Nessuna chiave.
 - **[Sfondo della mappa](sfondo-mappa.md):** strade, coste e nomi sotto i cerchi. Nessuna chiave.
 
 ## Come si combinano

@@ -146,6 +146,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
 - MCP server (`MCP`, issue #90): a list of sites has 50 rows unless more are asked for, at most 200; at most 50 jobs, 60 runs in the history and 15 operators in the summary; the comparison between two runs reports changed sites with the same threshold as the analysis (25%).
 - Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".
+- Ground-level air (`AIR_STATIONS`, issue #126): the nearest NO2 station within 10 km is attached; the yearly mean is published only with at least 75% of the hours of the year valid.
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ## First result: the Italian total
@@ -165,6 +166,15 @@ To say whom to ask for a figure one must know which authority each site falls un
 - Tried on 25 December 2026: all 72 Italian sites in 2.6 seconds, 80 French sites in 4.5, and one point each in Germany, Spain, the United Kingdom, Ireland and the Netherlands. In Ireland OpenStreetMap has no regional level: the "Gaps" page uses the county instead. In other countries the levels must be checked before use.
 - If OpenStreetMap does not answer, the places of the previous run stay, for the sites that have not moved, and the calculation goes on. With `--overpass-json` and `--osm-geojson`, which work offline, the place is not read.
 - `python -m pipeline.places --country IT --data FOLDER` adds the places to data already calculated, without redoing the estimate or the verification. If the reading fails it writes nothing.
+
+## Cited public data and ground-level air
+
+Next to the estimate each site carries the figures that others have already published (issue #126). None of these fields changes the estimate today.
+
+- **Declared consumption** (`declared_energy`): total yearly consumption and PUE published by the operator, for example under article 16 of Decree-Law 131/2024. The data are in `data_reference/declared_energy.csv`, with the sentence of the source and the read date. A consumption is eligible only if its year is that of the scenario or the one before, the perimeter is that of the site and a person has written `verificato` in `scope_check`. Today the only row is CINECA's in Casalecchio di Reno: 17,631 MWh in 2024, PUE 1.4309, read on 25 December 2026. It is not eligible: the point on OpenStreetMap is called "Leonardo", which is however at the Bologna Technopole, and the figure leaves one room out.
+- **Cited operator and opening** (`operator_cited`, `opening_cited`): from press releases and newspapers, in `data_reference/site_facts.csv`. The cited operator appears only where OpenStreetMap has none.
+- **Nearest station** (`air_station`): the yearly NO2 mean measured at ground level by ARPA Lombardia, licence CC0 1.0, read at every run with network access. The station measures the air at that point, traffic and heating included: it does not say how much a data center emits. Only the hours ARPA marks as valid (`VA`) count. Outside Lombardy and the sites close to its border the field is missing. If the service does not answer the calculation goes on, and the summary says `performed: false`.
+- **Searches made** (`source_searches` in the summary): where a figure was looked for and with what outcome, from `data_reference/source_searches.csv`. "Not found" says where we looked, not that the figure is not there.
 
 ## OpenStreetMap coverage
 

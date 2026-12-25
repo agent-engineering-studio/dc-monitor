@@ -146,6 +146,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 5 tentativi per lavoro, con 1, 6, 24 e 48 ore di attesa; lavori annuali dal 1° ottobre.
 - Server MCP (`MCP`, issue #90): un elenco di siti ha 50 righe se non se ne chiedono altre, al massimo 200; al massimo 50 lavori, 60 esecuzioni nello storico e 15 operatori nel riepilogo; il confronto fra due esecuzioni segnala i siti cambiati con la stessa soglia dell'analisi (25%).
 - Lettura di una fonte (`ASSISTED`, issue #91): documenti fino a 5 MB, 60.000 caratteri per risposta (il resto con una nuova richiesta), al massimo 3 reindirizzamenti, 60 secondi in tutto, 8 documenti tenuti in memoria. Nello stesso posto c'è l'elenco delle espressioni che dicono «potenza IT» (`it_phrases`), per esempio «carico IT» o «IT load»: se la frase citata non ne contiene una, la proposta è «ambigua».
+- Aria al suolo (`AIR_STATIONS`, issue #126): si associa la centralina NO2 più vicina entro 10 km; la media annua si pubblica solo con almeno il 75% delle ore dell'anno valide.
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ## Primo risultato: il totale italiano
@@ -165,6 +166,15 @@ Per dire a chi chiedere un dato serve sapere in quale ente cade ogni sito (issue
 - Provato il 25 dicembre 2026: tutti i 72 siti italiani in 2,6 secondi, 80 siti francesi in 4,5, e un punto in Germania, Spagna, Regno Unito, Irlanda e Paesi Bassi. In Irlanda OpenStreetMap non ha un livello regionale: al suo posto la pagina «Lacune» usa la contea. Negli altri paesi i livelli vanno controllati prima dell'uso.
 - Se OpenStreetMap non risponde restano i luoghi dell'esecuzione precedente, per i siti che non si sono spostati, e il calcolo prosegue. Con `--overpass-json` e `--osm-geojson`, che lavorano senza rete, il luogo non si legge.
 - `python -m pipeline.places --country IT --data CARTELLA` aggiunge i luoghi a dati già calcolati, senza rifare la stima né la verifica. Se la lettura fallisce non scrive nulla.
+
+## Dati pubblici citati e aria al suolo
+
+Accanto alla stima ogni sito porta i dati che altri hanno già pubblicato (issue #126). Nessuno di questi campi cambia oggi la stima.
+
+- **Consumo dichiarato** (`declared_energy`): consumo annuo totale e PUE che il gestore pubblica, per esempio per l'articolo 16 del D.L. 131/2024. I dati stanno in `data_reference/declared_energy.csv`, con frase della fonte e data di lettura. Un consumo è idoneo solo se l'anno è quello dello scenario o il precedente, il perimetro è quello del sito e una persona ha scritto `verificato` in `scope_check`. Oggi l'unica riga è quella del CINECA a Casalecchio di Reno: 17.631 MWh nel 2024, PUE 1,4309, letti il 25 dicembre 2026. Non è idonea: il punto su OpenStreetMap si chiama «Leonardo», che però sta al Tecnopolo di Bologna, e il dato esclude una sala.
+- **Gestore e apertura citati** (`operator_cited`, `opening_cited`): da comunicati e giornali, in `data_reference/site_facts.csv`. Il gestore citato compare solo dove OpenStreetMap non ne ha uno.
+- **Centralina più vicina** (`air_station`): la media annua di NO2 misurata al suolo da ARPA Lombardia, licenza CC0 1.0, letta a ogni esecuzione con la rete. La centralina misura l'aria di quel punto, traffico e riscaldamento compresi: non dice quanto emette un data center. Contano solo le ore che ARPA segna come valide (`VA`). Fuori dalla Lombardia e dai siti vicini al suo confine il campo manca. Se il servizio non risponde il calcolo prosegue, e il riepilogo scrive `performed: false`.
+- **Ricerche fatte** (`source_searches` nel riepilogo): dove si è cercato un dato e con quale esito, da `data_reference/source_searches.csv`. «Non trovato» dice dove abbiamo guardato, non che il dato non ci sia.
 
 ## Copertura di OpenStreetMap
 

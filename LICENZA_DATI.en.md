@@ -23,6 +23,8 @@ The maps and images produced by the site are Produced Works under the ODbL: they
 - Data Center Observatory of the Politecnico di Milano: a single value, the national IT power total, cited with its source.
 - Reference list for OSM coverage: Wikidata, CC0 1.0. PeeringDB is not used: its terms forbid republishing its data without permission.
 - Region boundaries for the aggregates of the analysis: Natural Earth, Admin 1 1:10m, version 5.1.2, public domain; optional attribution "Made with Natural Earth".
+- ARPA Lombardia, air quality stations and hourly measurements (NO2), from the Open Data Regione Lombardia portal: CC0 1.0.
+- Declared powers, consumption, operators and opening dates: single figures cited with their source, given site by site.
 - Copernicus Sentinel-2 and Sentinel-5P, only when the satellite check is run: "Contains modified Copernicus Sentinel data [years]".
 - Map background: Protomaps vector tiles derived from OpenStreetMap (ODbL 1.0), extracted from the build of 12 December 2026; attribution "Protomaps © OpenStreetMap contributors".
 - MapLibre GL JS, pmtiles and @protomaps/basemaps: three-clause BSD. Noto Sans fonts: SIL Open Font License. Background icons: derived from tangrams/icons, MIT. Licences and versions in `web/vendor/*/LICENSE*` and `web/vendor/*/VERSIONE`.
