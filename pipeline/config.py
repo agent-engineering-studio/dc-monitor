@@ -219,6 +219,16 @@ WORLD_REFERENCE = {
 
 # Analisi dei risultati (issue #22). Le soglie dei controlli segnalano valori da guardare a mano:
 # non cambiano la stima e non tolgono siti.
+# Luogo di ogni sito, dai confini amministrativi di OpenStreetMap (issue #113). Livelli di admin_level: vedi
+# https://wiki.openstreetmap.org/wiki/Tag:boundary%3Dadministrative. Quelli predefiniti valgono per Italia, Francia,
+# Spagna e Germania; un paese diverso si aggiunge con il suo codice, per esempio "XX": {"municipality": 7}.
+PLACES = {
+    "levels": {"default": {"region": 4, "province": 6, "municipality": 8}},
+    # Codice ufficiale dell'ente, il primo che c'è: ISO per regioni e province, poi i registri nazionali.
+    "code_tags": ("ISO3166-2", "ref:ISTAT", "ref:INSEE", "de:amtlicher_gemeindeschluessel", "ine:municipio", "ref"),
+    "batch": 80,           # siti per richiesta a Overpass: 80 siti, prova del 25/12/2026, 4,5 secondi e 2 MB
+}
+
 ANALYSIS = {
     # Quanti siti contano per la quota di concentrazione (quota delle emissioni dovuta ai primi n).
     "top_n": 10,

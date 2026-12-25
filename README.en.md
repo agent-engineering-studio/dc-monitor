@@ -220,6 +220,14 @@ With 609 MW of IT capacity, the central assumptions and the 2025 intensity of th
 
 This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.35 Mt CO2/year (range 0.72 – 2.17), with the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
 
+## Region, province and municipality of each site
+
+To say whom to ask for a figure one must know which authority each site falls under (issue #113). `pipeline/places.py` asks OpenStreetMap, through the administrative areas that contain the point: it works in every country and needs no boundary files. The place is in the site's `place` field, with name and official code (ISO 3166-2, ISTAT, INSEE and similar), and does not enter the estimate.
+
+- The `admin_level` values are in `PLACES` in `pipeline/config.py`: 4 for the region, 6 for the province, 8 for the municipality. A country with different levels is added there. A city that is also a region, such as Berlin, counts as a municipality.
+- Tried on 25 December 2026: all 72 Italian sites in 2.6 seconds, 80 French sites in 4.5, and one point each in Germany, Spain, the United Kingdom, Ireland and the Netherlands.
+- If OpenStreetMap does not answer, the places of the previous run stay, for the sites that have not moved, and the calculation goes on. With `--overpass-json` and `--osm-geojson`, which work offline, the place is not read.
+
 ## OpenStreetMap coverage
 
 OSM coverage is uneven: many data centers are not mapped, or are mapped as generic buildings. With calibration the national total stays right, but the power of the missing sites ends up on the ones present. To know how many are missing, the pipeline compares OSM with a list of data centers known from public sources (issue #21). Functions in `pipeline/coverage.py`.
