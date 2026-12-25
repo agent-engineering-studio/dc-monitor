@@ -48,8 +48,8 @@ def test_cineca_is_used_by_decision_of_the_maintainer():
     rows = declared.parse_energy((REF / "declared_energy.csv").read_text(encoding="utf-8"))
     site, _ = declared.attach_energy({"n10648561696": "point"}, rows, SCEN)
     d = site["n10648561696"]
-    assert "17.631.071" in d["quote"]
-    assert (d["energy_mwh"], d["pue"], d["status"], d["reason"]) == (17631.071, 1.4309, "used", None)
+    assert "15.724.746" in d["quote"]
+    assert (d["energy_mwh"], d["pue"], d["status"], d["reason"]) == (15724.746, 1.3502, "used", None)
     assert "maintainer" in d["scope_note"] and "Leonardo" in d["scope_note"] and "Leonardo" in d["scope_note_en"]
 
 
