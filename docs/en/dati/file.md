@@ -1,6 +1,6 @@
 # The data files
 
-All the numbers on the map can be downloaded and reused, under the ODbL 1.0 licence and with the attributions in the [data licence](../licenza-dati.md). This page says what each file holds and what every field means. The terms are explained in the [glossary](../glossario.md).
+The numbers on the map can be downloaded and reused under the ODbL 1.0 licence, with the attributions in the [data licence](../licenza-dati.md), except the averages by bidding zone. This page says what each file holds and what every field means. The terms are explained in the [glossary](../glossario.md).
 
 ## Where to start
 
@@ -11,7 +11,9 @@ For a spreadsheet or a map, the [ZIP package for Italy](https://agentengineering
 - `riepilogo_IT.json`: totals, assumptions and sources;
 - `LICENZA.txt`: licence and attributions to reproduce.
 
-The package leaves out the averages by bidding zone, which cannot be distributed under the ODbL licence.
+In the CSV `tipo` (kind) is `building`, `campus` or `point`. `potenza_dichiarata_limite` says whether the operator's value is a minimum or a maximum, `potenza_dichiarata_uso` whether in the estimate it replaces (`sostituisce`), limits (`limita`) or does not count (`nessuno`). `stato_verifica` (check status) can also be `non eseguita` (not run).
+
+The package leaves out the averages by bidding zone, which cannot be distributed under the ODbL licence. They are in the single files below, in the fields `ci_zone` and `carbon_intensity_zones`: remove them before redistributing.
 
 Those who write programs can read the single files, always at the same address:
 
@@ -21,14 +23,15 @@ Those who write programs can read the single files, always at the same address:
 - history: [countries/IT/history.json](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/history.json)
 - NO₂ images: [countries/IT/no2.json](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/no2.json)
 
-The same data, with the file names used below, are [in the repository](https://github.com/agent-engineering-studio/dc-monitor/tree/main/pages/data). Every past version can be consulted there.
+The history address gives only the country totals. The whole files, with the names used below and every past version, are [in the repository](https://github.com/agent-engineering-studio/dc-monitor/tree/main/pages/data).
 
 ## Common rules
 
 - `low`, `central`, `high`: low, central and high value of the range. Quoting the central one without the other two removes essential information.
-- `_en`: at the end of a field name, the English text. Without it the text is in Italian, and so are the codes: `coerente` (consistent), `molto bassa` (very low).
-- `null`: the figure is not there. It does not mean zero.
+- `_en`: at the end of a field name, the English text. Without it the text is in Italian, and so are many codes: `coerente` (consistent), `molto bassa` (very low).
+- `null`: no value. Usually the figure is missing; in some fields it means the case does not apply, for example no limit in `capped_at_mw`, or ground already built when observations began in `built_since`. It does not mean zero. A missing name or operator is an empty text instead.
 - `performed`: whether that step was run. With `false` the other fields of the block are missing.
+- `method`, `note`, `attribution`: at the top of a block: how it was calculated, a warning and the citation the source requires.
 - `generated_at`: date and time of the calculation, in UTC. Months are written YYYY-MM.
 
 ## The sites: `sites_IT.geojson`
@@ -38,9 +41,10 @@ One element per site, with the position of its central point or of its mark on t
 **What and where it is**
 
 - `id`: the OpenStreetMap identifier: `n` for a point, `w` for an outline, `r` for a relation, then the number;
-- `name`, `operator`: name and operator, as written on OpenStreetMap;
+- `name`, `operator`: name and operator, as written on OpenStreetMap. If the operator is missing, the owner is used;
 - `osm_url`: the page of the object on OpenStreetMap;
 - `kind`: what is drawn: `building`, `campus` for the land, `point`;
+- `change`: only if the site changed since the previous calculation: `kind` is `nuovo` (new) or `stato_cambiato` (status changed), `status_before` is the earlier status;
 - `footprint_m2`: area of the outline, zero for a point;
 - `levels`: number of floors, if written on the map;
 - `place`: where it is according to OpenStreetMap boundaries: `region`, `province` and `municipality`, each with name and code.
@@ -53,8 +57,8 @@ One element per site, with the position of its central point or of its mark on t
 - `ci_g_kwh`: grid intensity used for this site;
 - `ci_zone`: average of the bidding zone, for comparison only: it does not enter the estimate. `zone` is the zone, `mean_g_kwh` the average, `year` the year;
 - `confidence`: reliability: `alta` (high), `media` (medium), `bassa` (low), `molto bassa` (very low);
-- `calibration`: the steps of the calculation: `geometry_mw` is the power derived from the area, `factor` the multiplier, `calibrated_mw` the result before limits. `capped_at_mw` is the documented maximum that reduced the central value, `cap_value_type` its kind, `range_limit_mw` the maximum that stopped the range;
-- `sensitivity`: only if there is a scenario for the site: the assumed power, the reason and the values that would follow, in `scenario_it_mw` and `scenario_tco2_y`. It is not the estimate.
+- `calibration`: the steps of the calculation: `geometry_mw` is the power before calibration, from the area or, for a point, from a value equal for all, `factor` the multiplier, `calibrated_mw` the result before limits. `capped_at_mw` is the documented maximum that reduced the central value, `cap_value_type` its kind, `range_limit_mw` the maximum that stopped the range;
+- `sensitivity`: only if there is a scenario for the site: the assumed power (`it_mw`), the name (`name`), the reason (`reason`), the source (`source_url`) and the values that would follow, in `scenario_it_mw` and `scenario_tco2_y`. `moved_mw` is the power taken away from the site, `id` and `version` identify the scenario. It is not the estimate.
 
 **What the operator declared: `declared`**
 
@@ -73,9 +77,9 @@ It is `null` for almost all sites. Where present, it contains:
 
 **The satellite checks: `verification`**
 
-- `status`: `coerente` (consistent), `sottostimato` (underestimated), `smentito` (refuted) or `non verificabile` (not checkable). None confirms the estimated emissions;
+- `status`: `coerente` (consistent), `sottostimato` (underestimated), `smentito` (refuted) or `non verificabile` (not checkable). None confirms the estimated emissions. A site marked `smentito` has its estimate set to zero;
 - `building`: the check of the ground. `result` is `compatibile` (compatible), `non_costruito` (not built) or `non_verificabile` (not checkable), with the cause in `reason`. `ndvi_recent` is the recent average NDVI, `built_since` the month in which the ground stopped being vegetated;
-- `no2`: the comparison of the air before and after opening. `result` is `anomalia` (anomaly), `nessuna_anomalia` (no anomaly) or `non_verificabile` (not checkable). `change` is the ratio of after to before: 1 means no change. `months_before` and `months_after` are the months used, `opened` the opening and `opened_source` where the date comes from: `dichiarata`, from a document, or `sentinel2`, seen by the satellite;
+- `no2`: the comparison of the air before and after opening. `result` is `anomalia` (anomaly), `nessuna_anomalia` (no anomaly) or `non_verificabile` (not checkable), with the cause in `reason`. `change` compares, after and before, the ratio of NO₂ over the site to that of the surroundings: 1 means the site did not change relative to its surroundings. `months_before` and `months_after` say how many months were used. `opened` is the month taken as the opening and `opened_source` where it comes from: `dichiarata`, from a document, or `sentinel2`, the month in which the satellite sees the vegetation disappear, that is the start of works;
 - `note`: a warning, if needed.
 
 **Signals and nearby plants**
@@ -90,41 +94,41 @@ The country totals and everything needed to redo the calculation.
 **The totals**
 
 - `country`, `sites`, `sites_by_kind`: the country, how many sites and how many of each kind;
-- `total_it_mw`: total IT power, in MW;
+- `total_it_mw`: total IT power, in MW. With calibration the three values are equal: the national total is taken as given, which does not mean it is certain;
 - `total_twh_y`: electricity of one year, in TWh;
 - `total_mtco2_y`: emissions of one year, in millions of tonnes of CO₂;
 - `method_note`: in two lines, what is included and what is not.
 
 **The calibration**
 
-- `raw_it_mw_from_geometry`: the sum of the sites from the area alone;
+- `raw_it_mw_from_geometry`: the sum of the sites' powers before calibration;
 - `national_it_mw_reference`: the known national total, from a cited source;
 - `calibration_factor_k`: the factor k that leads from one to the other;
 - `sites_capped`, `max_site_factor`: the sites stopped by a documented maximum and the limit on the multiplier, if set;
 - `unattributed_it_mw`, `unattributed_by_reason`: the power not attributed to any site, and why;
-- `declared_power`: how many declared values were read (`rows`), used (`sites_used`) and excluded (`excluded`), how much power they cover (`it_mw`) and how much is left (`residual_it_mw`).
+- `declared_power`: how many declared values were read (`rows`), used (`sites_used`) and excluded (`excluded`), how much power they cover (`it_mw`), how much is left (`residual_it_mw`) and whether they exceed the national total (`exceeds_national_total`). `unmatched` lists those without a site on the map, `reference_date` is the date at which they are assessed, `schema` the version of the fields.
 
 **The electricity**
 
 - `carbon_intensity_g_kwh`, `carbon_intensity_year`: national average intensity and the year it refers to;
-- `carbon_intensity_regional`: the correction by region: `ratios` says the multiplier for each, `reference_year` the year of the factors, `outside_regions` the sites outside every boundary;
-- `carbon_intensity_zones`: the averages by bidding zone, yearly and monthly, for comparison only.
+- `carbon_intensity_regional`: the correction by region: `ratios` says the multiplier for each, `reference_year` the year of the factors, `sites` the sites corrected, `outside_regions` those outside every boundary;
+- `carbon_intensity_zones`: the averages by bidding zone, yearly and monthly (`zones`) for the year `year`, for comparison only. `published` says whether they may be published.
 
 **How the sites were read**
 
 - `osm_input`, `osm_timestamp`, `osm_elements`: where OpenStreetMap was read from, at what date and how many objects;
 - `dropped_duplicates`: the duplicates removed, by kind;
 - `onsite_generators`: the generators found and linked to sites;
-- `places`: for how many sites region, province and municipality were read;
-- `coverage`: how many data centers known from other sources are also on OpenStreetMap;
-- `changes`: sites new, gone and with a changed status since the previous calculation;
+- `places`: for how many sites region, province and municipality were read (`read`), for how many the earlier ones were kept (`kept`), how many readings failed (`failed`) and how many sites have none (`missing`);
+- `coverage`: how many data centers known from other sources are also on OpenStreetMap. Of the known sites (`known`) it says how many are `presente` (present), how many only a `generico` (generic) building and how many `assente` (absent); `share_mapped` is the share of those present, `generic_checked` whether generic buildings were searched for, `limits` the distances used, `sources` the sources;
+- `changes`: sites new (`new`), gone (`gone`) and with a changed status (`status_changed`) since the previous calculation, of `previous_generated_at`;
 - `run_id`: the number of the run in the archive.
 
 **Checks, assumptions and sources**
 
-- `verification`: observed period (`from`, `to`, `last_month`), thresholds used (`rules`), number of sites per status (`by_status`), origin of the data (`mode`, `bundle`), opening dates used (`openings_used`, `openings_read_at`), use of the service (`cdse_usage`) and checksum of the published observations (`published_sha256`);
+- `verification`: observed period (`from`, `to`, `last_month`), thresholds used (`rules`), number of sites per status (`by_status`), origin of the data (`mode`, `bundle`), sites for which a documented opening date was used (`openings_used`) and the day those dates were read (`openings_read_at`), use of the service (`cdse_usage`) and checksum of the verification package, which is not among the published files (`published_sha256`);
 - `criticality`: how many sites have each signal (`by_signal`), how many none (`none`) and the thresholds (`thresholds`);
-- `no2_layer`: months available for the NO₂ images;
+- `no2_layer`: how many months of NO₂ images there are (`months`), the last one (`last_month`), those that failed (`failed`) and the use of the service (`cdse_usage`);
 - `assumptions`: the [assumptions of the estimate](../riferimenti/calcolo.md): density, floors, built share of campuses, power of a point, load, PUE;
 - `sources`: every source with licence, attribution, address and read date;
 - `license`: the licence of the data produced.
@@ -135,8 +139,8 @@ The same numbers, grouped. How to read them is explained in [Analysing the resul
 
 - `calibrated`: whether the values are calibrated on the national total;
 - `total`, `mapped`, `unattributed_it_mw`, `unattributed_by_reason`: the country total, the part assigned to sites and the part left out;
-- `by_operator`, `by_kind`, `by_confidence`, `by_region`: the groups, by operator, kind, reliability and region. Each has `label`, `sites`, power, emissions and `share`, from 0 to 1;
-- `concentration`: the share of emissions of the largest sites: `top` says how many are counted;
+- `by_operator`, `by_kind`, `by_confidence`, `by_region`: the groups, by operator, kind, reliability and region. Each has `label`, `sites`, power, emissions and `share`, the share of the IT power of the mapped sites, from 0 to 1;
+- `concentration`: the share of emissions of the largest sites (`share`): `top` says how many are counted;
 - `sensitivity`: how the results change when moving one assumption at a time (`param`), with and without calibration;
 - `scenarios`: the "what if?" tests on a site, with the values of the estimate (`baseline`) and those of the assumption (`scenario`);
 - `checks`: the values to recheck by hand: `check` says which rule was triggered, `value` the value, `limit` the threshold;
@@ -146,11 +150,11 @@ The same numbers, grouped. How to read them is explained in [Analysing the resul
 
 ## The other files
 
-- `observations_IT.json`: the Copernicus observations around the sites, month by month. `ndvi` is the ground series, `no2_ratio` the ratio of NO₂ over the site to that of the surroundings, `ok` says whether the month is used. They are not measurements of emissions;
-- `no2_IT.json`: the index of the monthly NO₂ images: box (`bbox`), months (`months`), colour scale (`stops`) and unit. The PNG images are in the `no2/` folder;
-- `history_IT.json`: one entry for every publication: the totals in `runs` and the estimate of every site in `sites`;
+- `observations_IT.json`: the Copernicus observations around the sites, month by month. `ndvi` is the ground series, `no2_ratio` the ratio of NO₂ over the site to that of the surroundings, `ok` says whether the month has enough valid observations. They are not measurements of emissions;
+- `no2_IT.json`: the index of the monthly NO₂ images: box (`bbox`), months (`months`), colour scale (`stops`) and unit, mol/m². In the sites `air_umol_m2` is in millionths instead, µmol/m². The PNG images are in the `no2/` folder;
+- `history_IT.json`: one entry for every publication: the totals in `runs` and the estimate of every site in `sites`. There `it_mw` is the central value alone, without a range;
 - `candidates_IT.json`: the data centers known from other sources, compared with OpenStreetMap. Those missing from the map do not enter the estimate;
-- `manifest_IT.json`: size and checksum (`sha256`) of the files, and version of the program that produced them.
+- `manifest_IT.json`: size and checksum (`sha256`) of the files, and version of the program used to prepare the publication (`code_version`).
 
 ## Before reusing them
 

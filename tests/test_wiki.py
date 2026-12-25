@@ -102,21 +102,73 @@ def test_every_page_is_in_the_menu():
     assert len(listed) == len(set(listed))
 
 
+def _entries(text: str) -> dict[str, str]:
+    """Campo -> testo della voce che lo spiega: `- `a`, `b`: …`. Un nome citato altrove non basta."""
+    out = {}
+    for line in text.splitlines():
+        if m := re.match(r"- ((?:`\w+`(?:, )?)+): (.+)", line):
+            out |= {k: m[2] for k in re.findall(r"`(\w+)`", m[1])}
+    return out
+
+
+def _unexplained(text: str, name: str, data: dict) -> set[str]:
+    """Campi dei dati, anche dentro i blocchi, che la sezione del loro file non spiega."""
+    def names(d):
+        return {k.removesuffix("_en") for k in d}
+
+    common = _entries(re.split(r"## (?:Regole comuni|Common rules)\n", text)[1].split("\n## ", 1)[0])
+    section = text.split(f"`{name}`\n", 1)[1].split("\n## ", 1)[0]
+    parts = re.split(r"(?m)^\*\*(.+)\*\*$", section)
+    own = {}                                                     # blocchi con un elenco proprio: «**…: `declared`**»
+    top = _entries(parts[0])
+    for title, body in zip(parts[1::2], parts[2::2], strict=True):
+        if m := re.search(r"`(\w+)`$", title):
+            own[m[1]] = _entries(body)
+        else:
+            top |= _entries(body)
+    rows = [f["properties"] for f in data["features"]] if "features" in data else [data]
+    missing = set()
+
+    def inside(path, block, entry):
+        for k in names(block) - set(common):
+            if f"`{k}`" not in entry:
+                missing.add(f"{path}.{k}")
+
+    skip = {"sources", "license", "assumptions", "dropped_duplicates", "onsite_generators", "sites_by_kind",
+            "unattributed_by_reason", "limits"}                  # chiavi che sono valori, o spiegate altrove
+    for row in rows:
+        missing |= names(row) - set(top) - set(common) - set(own)
+        for k, block in row.items():
+            if not isinstance(block, dict) or k in skip or set(block) == {"low", "central", "high"}:
+                continue
+            if k in own:
+                missing |= {f"{k}.{x}" for x in names(block) - set(own[k]) - set(common)}
+                for x, inner in block.items():
+                    if isinstance(inner, dict):
+                        inside(f"{k}.{x}", inner, own[k].get(x, ""))
+            elif "features" in data or name.startswith("summary"):
+                inside(k, block, top.get(k, ""))
+    return missing
+
+
 @pytest.mark.parametrize("page", ["dati/file.md", "en/dati/file.md"])
 @pytest.mark.parametrize("name", ["sites_IT.geojson", "summary_IT.json", "analysis_IT.json"])
 def test_every_published_field_is_explained(page, name):
     """Un campo nuovo nei file pubblicati va spiegato nella pagina dei file, nella sezione del suo file."""
     text = (DOCS / page).read_text(encoding="utf-8")
-    common, section = (text.split(h, 1)[1].split("\n## ", 1)[0]
-                       for h in (re.search(r"## (Regole comuni|Common rules)", text)[0], f"`{name}`\n"))
     data = json.loads((bp.ROOT / "pages" / "data" / name).read_text(encoding="utf-8"))
-    rows = [f["properties"] for f in data["features"]] if "features" in data else [data]
-    explained = set(re.findall(r"`(\w+)`", common + section))
-    fields = {k.removesuffix("_en") for row in rows for k in row}
-    if "features" in data:                                       # nei siti anche i campi dentro un blocco
-        fields |= {k.removesuffix("_en") for row in rows for block in ("calibration", "place", "declared", "criticality",
-                   "onsite_generation", "verification", "ci_zone") for k in row.get(block) or {}}
-    assert not fields - explained
+    if "features" in data:                                       # compare solo quando un sito cambia
+        data["features"][0]["properties"]["change"] = {"kind": "stato_cambiato", "status_before": "coerente"}
+    assert _unexplained(text, name, data) == set()
+
+
+def test_an_unexplained_field_is_found():
+    text = (DOCS / "dati" / "file.md").read_text(encoding="utf-8")
+    row = {"id": "w1", "nuovo_campo": 1, "verification": {"status": "coerente", "building": {"result": "x", "altro": 1}}}
+    data = {"features": [{"properties": row}]}
+    assert _unexplained(text, "sites_IT.geojson", data) == {"nuovo_campo", "verification.building.altro"}
+    without = re.sub(r"(?m)^- `it_mw`: .+\n", "", text)          # il nome resta citato in altre voci
+    assert _unexplained(without, "sites_IT.geojson", {"features": [{"properties": {"it_mw": {}}}]}) == {"it_mw"}
 
 
 def test_pages_have_no_tables_and_no_foreign_images():

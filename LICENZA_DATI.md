@@ -8,6 +8,8 @@ Il codice di dc-monitor è rilasciato sotto licenza MIT (file `LICENSE`). I dati
 
 I file dei siti (`sites_XX.geojson`, il CSV e il pacchetto scaricabile) sono una base di dati derivata da OpenStreetMap. La Open Database License richiede che una base di dati derivata e resa pubblica sia rilasciata con la stessa licenza: questi file sono quindi pubblicati sotto **ODbL 1.0** (https://opendatacommons.org/licenses/odbl/1-0/). Si possono usare, modificare e ridistribuire, anche a fini commerciali, citando la fonte e mantenendo la licenza.
 
+Fanno eccezione le medie per zona di mercato (`ci_zone` nei siti, `carbon_intensity_zones` nel riepilogo): derivano da dati ENTSO-E e Terna, non sono sotto ODbL e non stanno nel pacchetto ZIP.
+
 Il riepilogo nazionale (`summary_XX.json`) è pubblicato con la stessa licenza, per semplicità e perché contiene conteggi derivati da OpenStreetMap.
 
 Le mappe e le immagini prodotte dal sito sono opere prodotte ai sensi della ODbL: richiedono l'attribuzione «© OpenStreetMap contributors», sempre visibile sulla mappa.

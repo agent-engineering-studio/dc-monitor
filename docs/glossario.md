@@ -4,10 +4,10 @@ Le parole che tornano nel sito, spiegate in breve. Ogni voce dice anche che cosa
 
 ## Elettricità
 
-- **Potenza IT, in MW.** L'elettricità che i soli computer assorbono in un istante. Non comprende raffreddamento e impianti. È il punto di partenza di ogni stima.
+- **Potenza IT, in MW.** La potenza elettrica installata per i soli computer: quanta ne possono assorbire al massimo. Non comprende raffreddamento e impianti. In media se ne usa una parte: vedi il fattore di carico.
 - **Energia, in MWh o TWh.** La potenza usata per un certo tempo: 1 MW per un'ora fa 1 MWh. Un TWh è un milione di MWh.
-- **Fattore di carico.** La quota della potenza IT usata in media nell'anno. Qui è un'ipotesi: {{s:assumptions.load_factor.central}}.
-- **PUE.** Tutta l'energia del sito divisa per quella dei soli computer. Con {{s:assumptions.pue.central}}, il valore supposto qui, il resto è raffreddamento e impianti. Più è vicino a 1, meno energia serve oltre ai computer.
+- **Fattore di carico.** La quota della potenza IT usata in media nell'anno. Qui è un'ipotesi: {{s:assumptions.load_factor.central}}, con una forbice da {{s:assumptions.load_factor.low}} a {{s:assumptions.load_factor.high}}.
+- **PUE.** Tutta l'energia del sito divisa per quella dei soli computer. Con {{s:assumptions.pue.central}}, il valore centrale supposto qui (forbice da {{s:assumptions.pue.low}} a {{s:assumptions.pue.high}}), la parte oltre 1 è raffreddamento e impianti. Più è vicino a 1, meno energia serve oltre ai computer.
 - **Generazione in loco.** Elettricità prodotta sul posto, con pannelli, turbine o gruppi elettrogeni. Le emissioni dirette dei generatori non sono nella stima.
 - **Zona di mercato.** Una delle parti in cui è divisa la rete elettrica italiana, ciascuna con il suo prezzo. Qui serve solo a mostrare quanto cambia l'elettricità prodotta da un posto all'altro.
 
@@ -37,15 +37,15 @@ Le parole che tornano nel sito, spiegate in breve. Ogni voce dice anche che cosa
 - **NDVI.** Un indice da −1 a 1 che dice quanta vegetazione c'è. Da {{s:verification.rules.ndvi_vegetated|2}} in su qui si legge come terreno vegetato, fino a {{s:verification.rules.ndvi_built|2}} come costruito o suolo nudo.
 - **Sentinel-5P.** Osserva i gas nell'aria, con pixel larghi alcuni chilometri. Troppo grandi per isolare un edificio.
 - **NO₂, biossido di azoto.** Un gas che nasce dalle combustioni: traffico, riscaldamento, industria. Non è la CO₂ e non dice quanta ne emette un data center.
-- **µmol/m².** Micromoli per metro quadrato: quanto NO₂ c'è in tutta la colonna d'aria sopra un metro quadrato. Non si confronta con i limiti di legge, che riguardano l'aria che si respira.
-- **Stato di verifica.** L'esito dei controlli. Coerente: nessuna contraddizione trovata. Smentito: dove dovrebbe esserci il sito c'è vegetazione. Sottostimato: l'NO₂ è aumentato dopo l'apertura. Non verificabile: il controllo non si può fare. Nessuno di questi conferma le tonnellate stimate.
+- **µmol/m².** Micromoli per metro quadrato: quanto NO₂ c'è sopra un metro quadrato, dal suolo fino a una decina di chilometri di quota (la troposfera). Non si confronta con i limiti di legge, che riguardano l'aria che si respira.
+- **Stato di verifica.** L'esito dei controlli. Coerente: il terreno risulta costruito e nessun controllo riuscito lo contraddice; spesso l'NO₂ non si è potuto confrontare. Smentito: dove dovrebbe esserci il sito c'è vegetazione. Sottostimato: l'NO₂ è aumentato dopo l'apertura. Non verificabile: il controllo non si può fare. Nessuno di questi conferma le tonnellate stimate.
 - **Criticità.** Un segnale che dice dove manca un dato o dove conviene guardare meglio. Non è una classifica di chi inquina.
 
 ## Dati e licenze
 
 - **OpenStreetMap.** La mappa libera del mondo, disegnata da volontari. Da qui vengono i siti: chi manca lì manca anche qui.
 - **Overpass.** Il servizio con cui si interrogano i dati di OpenStreetMap.
-- **ODbL.** La licenza dei dati prodotti. Si possono riusare citando la fonte, e una banca dati derivata va pubblicata con la stessa licenza.
+- **ODbL.** La licenza dei dati prodotti. Si possono riusare citando la fonte, e chi pubblica una banca dati derivata deve usare la stessa licenza.
 - **Istantanea.** I dati pubblicati sul sito, fermi alla data del calcolo. Quella di oggi è del {{s:generated_at|data}}.
 - **Lacuna.** Un dato che esiste o dovrebbe esistere, e che nessuno pubblica. La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) dice a chi chiederlo.
 - **GeoJSON.** Un formato di testo per dati con una posizione. Lo aprono i programmi di cartografia come QGIS.

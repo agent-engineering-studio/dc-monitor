@@ -1,6 +1,6 @@
 # I file dei dati
 
-Tutti i numeri della mappa si possono scaricare e riusare, con licenza ODbL 1.0 e le attribuzioni della [licenza dei dati](../licenza-dati.md). Questa pagina dice che cosa c'è in ogni file e che cosa vuol dire ogni campo. I termini sono spiegati nel [glossario](../glossario.md).
+I numeri della mappa si possono scaricare e riusare con licenza ODbL 1.0 e le attribuzioni della [licenza dei dati](../licenza-dati.md), tranne le medie per zona di mercato. Questa pagina dice che cosa c'è in ogni file e che cosa vuol dire ogni campo. I termini sono spiegati nel [glossario](../glossario.md).
 
 ## Da dove cominciare
 
@@ -11,7 +11,9 @@ Per un foglio di calcolo o una mappa basta il [pacchetto ZIP dell'Italia](https:
 - `riepilogo_IT.json`: totali, ipotesi e fonti;
 - `LICENZA.txt`: licenza e attribuzioni da riportare.
 
-Nel pacchetto mancano le medie per zona di mercato, che non si possono distribuire con licenza ODbL.
+Nel CSV `tipo` è `building` (edificio), `campus` o `point` (punto). `potenza_dichiarata_limite` dice se il valore dell'operatore è un minimo o un massimo, `potenza_dichiarata_uso` se nella stima `sostituisce`, `limita` o non conta (`nessuno`). `stato_verifica` può valere anche `non eseguita`.
+
+Nel pacchetto mancano le medie per zona di mercato, che non si possono distribuire con licenza ODbL. Sono invece nei singoli file qui sotto, nei campi `ci_zone` e `carbon_intensity_zones`: toglile prima di ridistribuirli.
 
 Chi scrive programmi può leggere i singoli file, sempre allo stesso indirizzo:
 
@@ -21,14 +23,15 @@ Chi scrive programmi può leggere i singoli file, sempre allo stesso indirizzo:
 - storico: [countries/IT/history.json](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/history.json)
 - immagini dell'NO₂: [countries/IT/no2.json](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/no2.json)
 
-Gli stessi dati, con i nomi di file usati qui sotto, stanno [nel repository](https://github.com/agent-engineering-studio/dc-monitor/tree/main/pages/data). Lì ogni versione passata resta consultabile.
+L'indirizzo dello storico dà solo i totali del paese. I file interi, con i nomi usati qui sotto e tutte le versioni passate, stanno [nel repository](https://github.com/agent-engineering-studio/dc-monitor/tree/main/pages/data).
 
 ## Regole comuni
 
 - `low`, `central`, `high`: valore basso, centrale e alto della forbice. Citare il centrale senza gli altri due toglie un'informazione essenziale.
-- `_en`: in fondo al nome di un campo, il testo inglese. Senza, il testo è in italiano, come i codici: `coerente`, `molto bassa`.
-- `null`: il dato non c'è. Non vuol dire zero.
+- `_en`: in fondo al nome di un campo, il testo inglese. Senza, il testo è in italiano, come molti codici: `coerente`, `molto bassa`.
+- `null`: nessun valore. Di solito il dato manca; in alcuni campi vuol dire che il caso non si applica, per esempio nessun limite in `capped_at_mw`, o terreno già costruito all'inizio delle osservazioni in `built_since`. Non vuol dire zero. Nome e operatore mancanti sono invece un testo vuoto.
 - `performed`: se quel passaggio è stato eseguito. Con `false` gli altri campi del blocco mancano.
+- `method`, `note`, `attribution`: in testa a un blocco: come è stato calcolato, un'avvertenza e la citazione richiesta dalla fonte.
 - `generated_at`: data e ora del calcolo, in UTC. I mesi sono scritti AAAA-MM.
 
 ## I siti: `sites_IT.geojson`
@@ -38,9 +41,10 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 **Chi è e dov'è**
 
 - `id`: l'identificativo su OpenStreetMap: `n` per un punto, `w` per un contorno, `r` per una relazione, poi il numero;
-- `name`, `operator`: nome e operatore, come sono scritti su OpenStreetMap;
+- `name`, `operator`: nome e operatore, come sono scritti su OpenStreetMap. Se manca l'operatore si usa il proprietario;
 - `osm_url`: la pagina dell'oggetto su OpenStreetMap;
 - `kind`: che cosa è disegnato: `building` un edificio, `campus` il terreno, `point` un punto;
+- `change`: solo se il sito è cambiato rispetto al calcolo precedente: `kind` vale `nuovo` o `stato_cambiato`, `status_before` è lo stato di prima;
 - `footprint_m2`: superficie del contorno, zero per un punto;
 - `levels`: numero di piani, se è scritto sulla mappa;
 - `place`: dove si trova secondo i confini di OpenStreetMap: `region`, `province` e `municipality`, ciascuno con nome e codice.
@@ -53,8 +57,8 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 - `ci_g_kwh`: intensità della rete usata per questo sito;
 - `ci_zone`: media della zona di mercato, solo per confronto: non entra nella stima. `zone` è la zona, `mean_g_kwh` la media, `year` l'anno;
 - `confidence`: affidabilità: `alta`, `media`, `bassa`, `molto bassa`;
-- `calibration`: i passaggi del calcolo: `geometry_mw` è la potenza ricavata dalla superficie, `factor` il moltiplicatore, `calibrated_mw` il risultato prima dei limiti. `capped_at_mw` è il massimo documentato che ha ridotto il valore centrale, `cap_value_type` il suo tipo, `range_limit_mw` il massimo che ha fermato la forbice;
-- `sensitivity`: solo se per il sito c'è uno scenario: la potenza supposta, il motivo e i valori che ne verrebbero, in `scenario_it_mw` e `scenario_tco2_y`. Non è la stima.
+- `calibration`: i passaggi del calcolo: `geometry_mw` è la potenza prima della calibrazione, dalla superficie o, per un punto, da un valore uguale per tutti, `factor` il moltiplicatore, `calibrated_mw` il risultato prima dei limiti. `capped_at_mw` è il massimo documentato che ha ridotto il valore centrale, `cap_value_type` il suo tipo, `range_limit_mw` il massimo che ha fermato la forbice;
+- `sensitivity`: solo se per il sito c'è uno scenario: la potenza supposta (`it_mw`), il nome (`name`), il motivo (`reason`), la fonte (`source_url`) e i valori che ne verrebbero, in `scenario_it_mw` e `scenario_tco2_y`. `moved_mw` è la potenza tolta al sito, `id` e `version` indicano lo scenario. Non è la stima.
 
 **Che cosa ha dichiarato l'operatore: `declared`**
 
@@ -73,9 +77,9 @@ Vale `null` per quasi tutti i siti. Dove c'è, contiene:
 
 **I controlli dal satellite: `verification`**
 
-- `status`: `coerente`, `sottostimato`, `smentito` o `non verificabile`. Nessuno conferma le emissioni stimate;
+- `status`: `coerente`, `sottostimato`, `smentito` o `non verificabile`. Nessuno conferma le emissioni stimate. Un sito `smentito` ha la stima portata a zero;
 - `building`: il controllo del terreno. `result` è `compatibile`, `non_costruito` o `non_verificabile`, con il motivo in `reason`. `ndvi_recent` è l'NDVI medio recente, `built_since` il mese in cui il terreno ha smesso di essere vegetato;
-- `no2`: il confronto dell'aria prima e dopo l'apertura. `result` è `anomalia`, `nessuna_anomalia` o `non_verificabile`. `change` è il rapporto fra dopo e prima: 1 vuol dire nessun cambiamento. `months_before` e `months_after` sono i mesi usati, `opened` l'apertura e `opened_source` da dove viene la data: `dichiarata` da un documento o `sentinel2`, vista dal satellite;
+- `no2`: il confronto dell'aria prima e dopo l'apertura. `result` è `anomalia`, `nessuna_anomalia` o `non_verificabile`, con il motivo in `reason`. `change` confronta, dopo e prima, il rapporto fra l'NO₂ sul sito e quello dei dintorni: 1 vuol dire che il sito non è cambiato rispetto ai dintorni. `months_before` e `months_after` dicono quanti mesi si sono usati. `opened` è il mese preso come apertura e `opened_source` da dove viene: `dichiarata`, da un documento, o `sentinel2`, il mese in cui il satellite vede sparire la vegetazione, cioè l'inizio dei lavori;
 - `note`: un'avvertenza, se serve.
 
 **Segnali e impianti vicini**
@@ -90,41 +94,41 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 **I totali**
 
 - `country`, `sites`, `sites_by_kind`: il paese, quanti siti e quanti per tipo;
-- `total_it_mw`: potenza IT totale, in MW;
+- `total_it_mw`: potenza IT totale, in MW. Con la calibrazione i tre valori sono uguali: il totale nazionale è preso come dato, non vuol dire che sia certo;
 - `total_twh_y`: elettricità di un anno, in TWh;
 - `total_mtco2_y`: emissioni di un anno, in milioni di tonnellate di CO₂;
 - `method_note`: in due righe, che cosa è compreso e che cosa no.
 
 **La calibrazione**
 
-- `raw_it_mw_from_geometry`: la somma dei siti dalla sola superficie;
+- `raw_it_mw_from_geometry`: la somma delle potenze dei siti prima della calibrazione;
 - `national_it_mw_reference`: il totale nazionale noto, da una fonte citata;
 - `calibration_factor_k`: il fattore k che porta dall'una all'altro;
 - `sites_capped`, `max_site_factor`: i siti fermati da un massimo documentato e il limite al moltiplicatore, se è impostato;
 - `unattributed_it_mw`, `unattributed_by_reason`: la potenza non attribuita ad alcun sito, e perché;
-- `declared_power`: quanti valori dichiarati sono stati letti (`rows`), usati (`sites_used`) ed esclusi (`excluded`), quanta potenza coprono (`it_mw`) e quanta ne resta (`residual_it_mw`).
+- `declared_power`: quanti valori dichiarati sono stati letti (`rows`), usati (`sites_used`) ed esclusi (`excluded`), quanta potenza coprono (`it_mw`), quanta ne resta (`residual_it_mw`) e se superano il totale nazionale (`exceeds_national_total`). `unmatched` elenca quelli senza un sito sulla mappa, `reference_date` è la data a cui si valutano, `schema` la versione dei campi.
 
 **L'elettricità**
 
 - `carbon_intensity_g_kwh`, `carbon_intensity_year`: intensità media nazionale e anno a cui si riferisce;
-- `carbon_intensity_regional`: la correzione per regione: `ratios` dice per quanto si moltiplica in ciascuna, `reference_year` l'anno dei fattori, `outside_regions` i siti fuori da ogni confine;
-- `carbon_intensity_zones`: le medie per zona di mercato, annue e mensili, solo per confronto.
+- `carbon_intensity_regional`: la correzione per regione: `ratios` dice per quanto si moltiplica in ciascuna, `reference_year` l'anno dei fattori, `sites` i siti corretti, `outside_regions` quelli fuori da ogni confine;
+- `carbon_intensity_zones`: le medie per zona di mercato, annue e mensili (`zones`) dell'anno `year`, solo per confronto. `published` dice se si possono pubblicare.
 
 **Come sono stati letti i siti**
 
 - `osm_input`, `osm_timestamp`, `osm_elements`: da dove è stato letto OpenStreetMap, a quale data e quanti oggetti;
 - `dropped_duplicates`: i doppioni tolti, per tipo;
 - `onsite_generators`: i generatori trovati e collegati ai siti;
-- `places`: per quanti siti si sono letti Regione, provincia e Comune;
-- `coverage`: quanti data center noti da altre fonti ci sono anche su OpenStreetMap;
-- `changes`: siti nuovi, spariti e con stato cambiato rispetto al calcolo precedente;
+- `places`: per quanti siti si sono letti Regione, provincia e Comune (`read`), per quanti restano quelli di prima (`kept`), quante letture sono fallite (`failed`) e quanti siti ne sono senza (`missing`);
+- `coverage`: quanti data center noti da altre fonti ci sono anche su OpenStreetMap. Dei siti noti (`known`) dice quanti sono `presente`, quanti solo un edificio `generico` e quanti `assente`; `share_mapped` è la quota dei presenti, `generic_checked` se si sono cercati gli edifici generici, `limits` le distanze usate, `sources` le fonti;
+- `changes`: siti nuovi (`new`), spariti (`gone`) e con stato cambiato (`status_changed`) rispetto al calcolo precedente, del `previous_generated_at`;
 - `run_id`: il numero dell'esecuzione nell'archivio.
 
 **Verifica, ipotesi e fonti**
 
-- `verification`: periodo osservato (`from`, `to`, `last_month`), soglie usate (`rules`), numero di siti per stato (`by_status`), origine dei dati (`mode`, `bundle`), date di apertura usate (`openings_used`, `openings_read_at`), consumo del servizio (`cdse_usage`) e codice di controllo delle osservazioni pubblicate (`published_sha256`);
+- `verification`: periodo osservato (`from`, `to`, `last_month`), soglie usate (`rules`), numero di siti per stato (`by_status`), origine dei dati (`mode`, `bundle`), siti per cui si è usata una data di apertura documentata (`openings_used`) e giorno in cui quelle date sono state lette (`openings_read_at`), consumo del servizio (`cdse_usage`) e codice di controllo del pacchetto della verifica, che non è fra i file pubblicati (`published_sha256`);
 - `criticality`: quanti siti hanno ciascun segnale (`by_signal`), quanti nessuno (`none`) e le soglie (`thresholds`);
-- `no2_layer`: mesi disponibili per le immagini dell'NO₂;
+- `no2_layer`: quanti mesi di immagini dell'NO₂ ci sono (`months`), l'ultimo (`last_month`), quelli non riusciti (`failed`) e il consumo del servizio (`cdse_usage`);
 - `assumptions`: le [ipotesi della stima](../riferimenti/calcolo.md): densità, piani, quota costruita dei campus, potenza di un punto, carico, PUE;
 - `sources`: ogni fonte con licenza, attribuzione, indirizzo e data di lettura;
 - `license`: la licenza dei dati prodotti.
@@ -135,8 +139,8 @@ Gli stessi numeri raggruppati. Come si leggono è spiegato in [L'analisi dei ris
 
 - `calibrated`: se i valori sono calibrati sul totale nazionale;
 - `total`, `mapped`, `unattributed_it_mw`, `unattributed_by_reason`: il totale del paese, la parte assegnata ai siti e quella che resta fuori;
-- `by_operator`, `by_kind`, `by_confidence`, `by_region`: i gruppi, per operatore, tipo, affidabilità e regione. Ognuno ha `label`, `sites`, potenza, emissioni e `share`, la quota da 0 a 1;
-- `concentration`: la quota di emissioni dei siti maggiori: `top` dice quanti se ne contano;
+- `by_operator`, `by_kind`, `by_confidence`, `by_region`: i gruppi, per operatore, tipo, affidabilità e regione. Ognuno ha `label`, `sites`, potenza, emissioni e `share`, la quota della potenza IT dei siti mappati, da 0 a 1;
+- `concentration`: la quota di emissioni dei siti maggiori (`share`): `top` dice quanti se ne contano;
 - `sensitivity`: come cambiano i risultati spostando una sola ipotesi alla volta (`param`), con e senza calibrazione;
 - `scenarios`: le prove «e se fosse così?» su un sito, con i valori della stima (`baseline`) e quelli dell'ipotesi (`scenario`);
 - `checks`: i valori da ricontrollare a mano: `check` dice quale regola è scattata, `value` il valore, `limit` la soglia;
@@ -146,11 +150,11 @@ Gli stessi numeri raggruppati. Come si leggono è spiegato in [L'analisi dei ris
 
 ## Gli altri file
 
-- `observations_IT.json`: le osservazioni di Copernicus mese per mese attorno ai siti. `ndvi` è la serie del terreno, `no2_ratio` il rapporto fra l'NO₂ sul sito e quello dei dintorni, `ok` dice se il mese è usato. Non sono misure delle emissioni;
-- `no2_IT.json`: l'indice delle immagini mensili dell'NO₂: riquadro (`bbox`), mesi (`months`), scala dei colori (`stops`) e unità. Le immagini PNG stanno nella cartella `no2/`;
-- `history_IT.json`: una voce per ogni pubblicazione: i totali in `runs` e la stima di ogni sito in `sites`;
+- `observations_IT.json`: le osservazioni di Copernicus mese per mese attorno ai siti. `ndvi` è la serie del terreno, `no2_ratio` il rapporto fra l'NO₂ sul sito e quello dei dintorni, `ok` dice se il mese ha abbastanza osservazioni valide. Non sono misure delle emissioni;
+- `no2_IT.json`: l'indice delle immagini mensili dell'NO₂: riquadro (`bbox`), mesi (`months`), scala dei colori (`stops`) e unità, mol/m². Nei siti `air_umol_m2` è invece in milionesimi, µmol/m². Le immagini PNG stanno nella cartella `no2/`;
+- `history_IT.json`: una voce per ogni pubblicazione: i totali in `runs` e la stima di ogni sito in `sites`. Lì `it_mw` è il solo valore centrale, senza forbice;
 - `candidates_IT.json`: i data center noti da altre fonti, confrontati con OpenStreetMap. Quelli che mancano sulla mappa non entrano nella stima;
-- `manifest_IT.json`: dimensione e codice di controllo (`sha256`) dei file, e versione del programma che li ha prodotti.
+- `manifest_IT.json`: dimensione e codice di controllo (`sha256`) dei file, e versione del programma con cui è stata preparata la pubblicazione (`code_version`).
 
 ## Prima di riusarli
 
