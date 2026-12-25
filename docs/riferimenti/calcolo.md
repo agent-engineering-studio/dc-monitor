@@ -12,11 +12,11 @@ Il numero principale è una **stima**, non una misura. Un data center inquina so
 
 È una stima *location-based* delle emissioni da consumo elettrico (Scope 2). Non include i generatori in loco, i contratti di acquisto di energia rinnovabile, l'acqua, le emissioni incorporate nella costruzione e nell'hardware.
 
-**Livello 2, verificato.** Copernicus non conferma le tonnellate stimate: controlla due ingredienti del calcolo e può smentirli. Ogni sito riceve uno stato di verifica, descritto più sotto. Il satellite può azzerare una stima o segnalarla come incompleta, mai certificarne il valore.
+**Livello 2, verificato.** Copernicus non conferma le tonnellate stimate: controlla due ingredienti del calcolo e può smentirli. Ogni sito riceve uno [stato di verifica](verifica.md#lo-stato-di-verifica-satellitare). Il satellite può azzerare una stima o segnalarla come incompleta, mai certificarne il valore.
 
 ## Da dove vengono i dati
 
-L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `telecom=data_center`, `building=data_center` e `industrial=data_centre` in entrambe le grafie. Licenza ODbL 1.0, attribuzione «© OpenStreetMap contributors». Data di lettura: quella della base dati OSM riportata da Overpass, 13 dicembre 2026 per l'Italia. In alternativa a Overpass la pipeline legge un estratto OSM per paese filtrato con osmium (vedi [Ingresso da estratto OSM con osmium](installazione.md#ingresso-da-estratto-osm-con-osmium)): stessa licenza e stessa attribuzione, e la data di lettura è quella dell'estratto, indicata con `--osm-date`.
+L'anagrafica dei siti viene da OpenStreetMap tramite Overpass, con i tag `telecom=data_center`, `building=data_center` e `industrial=data_centre` in entrambe le grafie. Licenza ODbL 1.0, attribuzione «© OpenStreetMap contributors». Data di lettura: quella della base dati OSM riportata da Overpass, scritta nel riepilogo a ogni esecuzione. Gli esempi di questa pagina usano la lettura del 13 dicembre 2026, dove non è detto altro. In alternativa a Overpass la pipeline legge un estratto OSM per paese filtrato con osmium (vedi [Ingresso da estratto OSM con osmium](installazione.md#ingresso-da-estratto-osm-con-osmium)): stessa licenza e stessa attribuzione, e la data di lettura è quella dell'estratto, indicata con `--osm-date`.
 
 L'intensità carbonica della rete è il dato annuo per paese di Ember (CC BY 4.0), letto dal dataset energia di Our World in Data su GitHub. Per l'Italia il valore 2025 è 284,78 g CO2/kWh. Data di lettura: quella del download del file, registrata a ogni esecuzione.
 

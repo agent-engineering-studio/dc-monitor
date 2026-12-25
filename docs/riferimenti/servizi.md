@@ -4,10 +4,9 @@ Le parti che conservano i dati, li aggiornano e li portano sul sito.
 
 ## Archivio PostGIS e storico
 
-Con un database PostGIS la pipeline conserva ogni esecuzione invece di sovrascrivere i file (issue #10). La stringa di connessione arriva solo dall'ambiente, nella variabile `DC_MONITOR_DATABASE_URL`; senza, tutto funziona sui file come prima.
+Con un database PostGIS la pipeline conserva ogni esecuzione invece di sovrascrivere i file (issue #10). La stringa di connessione arriva solo dall'ambiente, nella variabile `DC_MONITOR_DATABASE_URL`; senza, tutto funziona sui file come prima. Con Docker Compose la base di dati è già collegata, e `make pipeline COUNTRY=IT NATIONAL_MW=609` scrive sia lì sia nei file. Con un PostGIS proprio:
 
-    DC_MONITOR_DB_PASSWORD=... docker compose up -d db
-    export DC_MONITOR_DATABASE_URL=postgresql://postgres:...@127.0.0.1:5432/dcmonitor
+    export DC_MONITOR_DATABASE_URL=postgresql://UTENTE:PASSWORD@HOST:5432/dcmonitor
     python -m pipeline.run --country IT --national-mw 609                  # scrive sul database
     python -m pipeline.run --country IT --national-mw 609 --export-files   # e anche sites_IT.geojson e summary_IT.json
 
@@ -17,7 +16,7 @@ Lo schema sta in `db/migrations/`, file SQL applicati in ordine e registrati in 
 - `site`: il sito OSM con impronta, centroide, tipo, nome, operatore, prima e ultima esecuzione in cui compare. Indici spaziali su impronta e centroide;
 - `estimate`: potenza, energia ed emissioni con forbice e affidabilità, per sito ed esecuzione;
 - `verification`: stato ed esito dei due controlli satellitari, per sito ed esecuzione;
-- `observation` e `observation_month`: le serie mensili NDVI e NO2 lette da Copernicus e i mesi già chiesti al servizio, con la data della lettura. Una nuova esecuzione chiede solo i mesi mancanti (vedi «Aggiornamento mensile della verifica»). La migrazione `002_observation_month` ha sostituito `observation_period`, riportandone i periodi come mesi;
+- `observation` e `observation_month`: le serie mensili NDVI e NO2 lette da Copernicus e i mesi già chiesti al servizio, con la data della lettura. Una nuova esecuzione chiede solo i mesi mancanti (vedi [Aggiornamento mensile della verifica](verifica.md#aggiornamento-mensile-della-verifica-e-pacchetto-dei-risultati)). La migrazione `002_observation_month` ha sostituito `observation_period`, riportandone i periodi come mesi;
 - `run_log`: il registro delle esecuzioni pianificate.
 
 Il livello di accesso è `pipeline/store.py`, con `asyncpg`, senza ORM e con interrogazioni sempre parametrizzate. Con il database l'API legge siti e riepiloghi dall'ultima esecuzione e aggiunge:
@@ -30,7 +29,7 @@ La mappa mostra la variazione rispetto all'esecuzione precedente, presa dal data
 
 I test dell'archivio girano contro un PostGIS avviato in contenitore, mai contro un servizio remoto: partono solo con `DC_MONITOR_TEST_DATABASE_URL`, creano un database con nome casuale e lo eliminano alla fine. In integrazione continua il PostGIS è un servizio del job di test. In locale, su un Mac con processore ARM, l'immagine ufficiale `postgis/postgis` va avviata con `--platform linux/amd64`.
 
-La issue chiedeva di attendere la stabilità del modello sui dati reali, compreso il collaudo Copernicus della issue #3 che non è ancora fatto: lo schema potrebbe dover cambiare con una nuova migrazione.
+Lo schema può ancora cambiare: ogni modifica passa da una nuova migrazione.
 
 ## Worker e coda dei lavori (issue #89)
 
@@ -38,7 +37,7 @@ Con la base di dati i giri li pianifica ed esegue `pipeline/worker.py`: in Docke
 
 I tipi di lavoro:
 
-- `paese`, ogni mese dal giorno 1 alle 3 UTC, uno per ogni paese di `SCHEDULE_COUNTRIES`: OpenStreetMap, verifica Copernicus (secondo le credenziali o il pacchetto, come sopra), immagini NO2 (solo con le credenziali), analisi e bozza del report. L'esito va anche nella tabella `run_log` e in `run_log.jsonl`, nella cartella dei dati;
+- `paese`, ogni mese dal giorno 1 alle 3 UTC, uno per ogni paese di `SCHEDULE_COUNTRIES`: OpenStreetMap, verifica Copernicus (secondo le credenziali o il [pacchetto dei risultati](verifica.md#aggiornamento-mensile-della-verifica-e-pacchetto-dei-risultati)), immagini NO2 (solo con le credenziali), analisi e bozza del report. L'esito va anche nella tabella `run_log` e in `run_log.jsonl`, nella cartella dei dati;
 - `ember`, ogni anno dal 1° ottobre: riscarica il dataset dell'intensità carbonica; se il file nuovo non ha i dati attesi resta il precedente;
 - `riferimenti`, ogni anno dal 1° ottobre: controlla se `data_reference/regional_ci_IT.csv` (fattori ISPRA) e le medie ENTSO-E per zona coprono l'ultimo anno intero, e dice che cosa aggiornare. Non modifica nulla;
 - `entsoe`, ogni anno dal 1° ottobre e solo nella modalità personale: calcola le medie dell'ultimo anno intero e le scrive come proposta in `<dati>/proposals/zonal_IT_<anno>.json`. Se una zona non si legge, non propone nulla.
@@ -131,7 +130,7 @@ Il sito del progetto è https://agentengineering.it/dc-monitor/ (issue #69). Ha 
 - **Documentazione**, con Zensical (`zensical.toml`, dipendenza in `requirements-docs.txt`). Le pagine della wiki (issue #110) stanno in `docs/`, in italiano e in inglese. I numeri dell'istantanea e le ipotesi vi compaiono come segnaposto, con la sintassi descritta in `scripts/wiki.py`, che li riempie: un segnaposto sbagliato lo ferma il test, mentre un dato che manca dall'istantanea diventa «(dato non disponibile)». Gli esempi su un singolo sito vengono da `docs/esempio.json`, un estratto fisso e datato. Queste pagine di riferimento stanno in `docs/riferimenti/`. README, manifesto e licenza dei dati non si riscrivono: `python -m scripts.build_pages docs` li copia in `build/docs` e porta i collegamenti agli altri file del repository verso GitHub.
 - **Mappa in sola lettura**, nella pagina iniziale e sotto `/dc-monitor/mappa/`. `python -m scripts.build_pages home` mette la mappa nella radice del sito, dopo gli altri due passi, senza copiarne i file. Sono le pagine di `web/` più le risposte dell'API salvate come file. `python -m scripts.build_pages map` chiede ogni risposta all'API vera, in memoria, sui dati dell'istantanea: i numeri sono quelli della pipeline, senza un secondo codice che li ricopi. La pagina statica ha `<meta name="dc-monitor-static">` e legge i file al posto dell'API (`web/api.js`). La Content-Security-Policy, che Pages non permette di mandare come intestazione, sta in un `<meta>`.
 
-I dati della mappa sono l'istantanea in `pages/data/`: siti, riepilogo, analisi, livello NO2 e serie Copernicus per i grafici della scheda dell'Italia, con le date di lettura nel riepilogo. Il pacchetto dei risultati non si pubblica (decisione del 23 dicembre 2026, sopra): lo script non lo copia nemmeno se è nella cartella. Per aggiornarla si esegue la pipeline con la verifica e il livello NO2, poi il comando che prepara l'istantanea:
+I dati della mappa sono l'istantanea in `pages/data/`: siti, riepilogo, analisi, livello NO2 e serie Copernicus per i grafici della scheda dell'Italia, con le date di lettura nel riepilogo. Il pacchetto dei risultati non si pubblica ([decisione del 23 dicembre 2026](verifica.md#aggiornamento-mensile-della-verifica-e-pacchetto-dei-risultati)): lo script non lo copia nemmeno se è nella cartella. Per aggiornarla si esegue la pipeline con la verifica e il livello NO2, poi il comando che prepara l'istantanea:
 
     python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to AAAA-MM-01 --no2-layer
     python -m pipeline.publish --country IT --from /tmp/dc --to pages/data

@@ -65,7 +65,7 @@ Tutte le chiavi vanno nel file `.env`, creato da `.env.example` con `cp .env.exa
 
 **Facoltative:**
 
-- `DC_MONITOR_VERIFICATION_URL`: indirizzo di un pacchetto dei risultati della verifica, per chi non ha credenziali Copernicus (vedi «Aggiornamento mensile della verifica»).
+- `DC_MONITOR_VERIFICATION_URL`: indirizzo di un pacchetto dei risultati della verifica, per chi non ha credenziali Copernicus (vedi [Aggiornamento mensile della verifica](verifica.md#aggiornamento-mensile-della-verifica-e-pacchetto-dei-risultati)).
 - `DC_MONITOR_PUBLIC_INSTANCE=1`: va impostata solo su un'istanza pubblica; impedisce all'API di servire i dati della modalità personale.
 - `DC_MONITOR_PERSONAL_DATA=1` ed `ENTSOE_API_TOKEN` arrivano anche ai contenitori. Il proxy risponde sulle porte 80 e 443 di tutte le interfacce: chi raggiunge il computer dalla rete vede anche i dati personali finché il file in `personal/` esiste, pure a modalità spenta. Per chiuderli si imposta `DC_MONITOR_PUBLIC_INSTANCE=1` o si cancella il file.
 - `DATA_ROOT`: radice dei dati grandi, per esempio su un disco esterno (vedi [Messa in esercizio](#messa-in-esercizio)).

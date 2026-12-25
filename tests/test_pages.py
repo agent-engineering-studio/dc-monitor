@@ -66,6 +66,9 @@ def test_the_readme_stays_short_and_shows_the_site():
         text = (bp.ROOT / name).read_text(encoding="utf-8")
         assert len(text.splitlines()) < 100 and "https://agentengineering.it/dc-monitor/" in text
         images = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", text)
+        for path in re.findall(r"https://agentengineering\.it/dc-monitor/([^)?#]+)", text):
+            page = f"web/{path.removeprefix('mappa/')}" if path.startswith("mappa/") else f"docs/{path.rstrip('/')}.md"
+            assert (bp.ROOT / page).is_file(), (name, path)                 # una pagina rinominata si vede qui
         assert len(images) == 4 and all((bp.ROOT / i).is_file() for i in images)
 
 

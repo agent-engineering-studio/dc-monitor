@@ -2,7 +2,7 @@
 # Sostituisce la stima solo se: power_kind=it, value_type=installata, perimetro uguale al sito OSM,
 # reference_date non oltre la data dello scenario (DECLARED in pipeline/config.py) e non più vecchia di un anno.
 # Le righe non idonee restano qui: la pagina mostra la fonte e il motivo per cui non è usata.
-# Colonne: vedi README, sezione «Potenze dichiarate». quote = frase copiata alla lettera dalla fonte.
+# Colonne: vedi docs/riferimenti/calcolo.md, sezione «Potenze dichiarate». quote = frase copiata alla lettera dalla fonte.
 # Semantica del valore (issue #103), da compilare a mano: vuota significa «non nota», e il dato non limita la stima.
 #   bound_kind: inferiore (minimo, «48 MW+», «almeno»), superiore (massimo, «fino a»), puntuale, non_noto.
 #   scope_check: verificato se una persona ha controllato che il massimo vale per il sito OSM e per la sua

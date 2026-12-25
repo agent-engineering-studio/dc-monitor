@@ -4,7 +4,7 @@ Sito che mappa i data center su OpenStreetMap, ne stima le emissioni e usa Coper
 
 ## Il principio che non si tocca
 
-Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore. Nessun testo dell'interfaccia, del README o dell'API deve dire o lasciar intendere che Copernicus "conferma" o "misura" le emissioni di un sito. Ogni numero mostrato porta la sua forbice e la sua etichetta di affidabilità.
+Le emissioni sono **stimate**, mai misurate. Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore. Nessun testo dell'interfaccia, del README, di `docs/` o dell'API deve dire o lasciar intendere che Copernicus "conferma" o "misura" le emissioni di un sito. Ogni numero mostrato porta la sua forbice e la sua etichetta di affidabilità.
 
 Il modello propone, una persona approva. Un modello linguistico, quello del client MCP (issue #91), può leggere fonti e proporre valori o testi, ma nessun valore che produce entra nella stima senza una fonte citata alla lettera e l'approvazione di una persona. Il motore in `pipeline/estimate.py` resta deterministico, e al fornitore si inviano solo dati pubblici.
 
@@ -69,7 +69,7 @@ I test dell'archivio partono con `DC_MONITOR_TEST_DATABASE_URL` verso un PostGIS
 - Ogni dato esterno nuovo porta fonte, licenza e data di lettura nel riepilogo e in `docs/riferimenti/calcolo.md`.
 - I testi che arrivano da OpenStreetMap entrano nella pagina solo con `textContent`, mai come HTML.
 - La pagina non usa script o stili da domini esterni. Se serve una nuova origine, aggiorna la Content-Security-Policy in `api/main.py` e spiega perché nella pull request.
-- Interfaccia e documentazione sono in italiano e in inglese (issue #38). I testi della pagina stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi: un testo nuovo va aggiunto in entrambi. I testi prodotti dalla pipeline e mostrati nella pagina hanno il campo `_en` accanto a quello italiano. Ogni documento ha la sua versione `.en.md` (la pagina di metodologia: `methodology.html`) e una modifica a un documento va riportata nell'altra lingua nella stessa pull request. I commenti del codice restano in italiano. Nel README e nei testi niente tabelle: prosa ed elenchi.
+- Interfaccia e documentazione sono in italiano e in inglese (issue #38). I testi della pagina stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi: un testo nuovo va aggiunto in entrambi. I testi prodotti dalla pipeline e mostrati nella pagina hanno il campo `_en` accanto a quello italiano. README, manifesto e licenza dei dati hanno la versione `.en.md`, le pagine di `docs/` la gemella in `docs/en/` (la pagina di metodologia: `methodology.html`) e una modifica a un documento va riportata nell'altra lingua nella stessa pull request. I commenti del codice restano in italiano. Nel README e nei testi niente tabelle: prosa ed elenchi.
 - Se un servizio reale risponde in modo diverso da quanto il codice si aspetta, correggi il codice e aggiungi un test con la risposta osservata.
 
 ## Organizzazione del lavoro

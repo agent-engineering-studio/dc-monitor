@@ -65,10 +65,10 @@ All keys go in the `.env` file, created from `.env.example` with `cp .env.exampl
 
 **Optional:**
 
-- `DC_MONITOR_VERIFICATION_URL`: address of a results package of the check, for those without Copernicus credentials (see "Monthly update of the check").
+- `DC_MONITOR_VERIFICATION_URL`: address of a results package of the check, for those without Copernicus credentials (see [Monthly update of the check](verifica.md#monthly-update-of-the-check-and-results-package)).
 - `DC_MONITOR_PUBLIC_INSTANCE=1`: to be set only on a public instance; it stops the API from serving personal-mode data.
 - `DC_MONITOR_PERSONAL_DATA=1` and `ENTSOE_API_TOKEN` also reach the containers. The proxy answers on ports 80 and 443 of every interface: anyone who can reach the computer over the network also sees the personal data as long as the file in `personal/` exists, even with the mode off. To close them, set `DC_MONITOR_PUBLIC_INSTANCE=1` or delete the file.
-- `DATA_ROOT`: root for large data, for example on an external disk (see the deployment section).
+- `DATA_ROOT`: root for large data, for example on an external disk (see [Deployment](#deployment)).
 - `DC_MONITOR_COUNTRY`, `DC_MONITOR_BBOX`, `DC_MONITOR_ZONE_NAME`: area shown by the installation (see [One area instead of the whole country](#one-area-instead-of-the-whole-country)).
 - `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: application behaviour, explained in the comments of `.env.example`.
 

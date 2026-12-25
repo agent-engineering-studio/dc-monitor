@@ -23,7 +23,7 @@ def feat(i, mw, op="", kind="building", conf="media", lon=10.0, lat=45.0, fp=100
 
 
 def t(mw, k):
-    """t CO2/anno di una potenza IT con carico e PUE sul valore k: la formula del README."""
+    """t CO2/anno di una potenza IT con carico e PUE sul valore k: la formula di docs/riferimenti/calcolo.md."""
     lf, pue = getattr(A.load_factor, k), getattr(A.pue, k)
     return mw * lf * pue * HOURS_PER_YEAR * CI / 1000
 

@@ -12,11 +12,11 @@ The headline number is an **estimate**, not a measurement. A data center pollute
 
 It is a *location-based* estimate of emissions from electricity use (Scope 2). It does not include on-site generators, renewable energy purchase agreements, water, or the emissions embodied in construction and hardware.
 
-**Layer 2, checked.** Copernicus does not confirm the estimated tonnes: it checks two ingredients of the calculation and can refute them. Each site receives a check status, described below. The satellite can set an estimate to zero or flag it as incomplete, never certify its value.
+**Layer 2, checked.** Copernicus does not confirm the estimated tonnes: it checks two ingredients of the calculation and can refute them. Each site receives a [check status](verifica.md#the-satellite-check-status). The satellite can set an estimate to zero or flag it as incomplete, never certify its value.
 
 ## Where the data come from
 
-The list of sites comes from OpenStreetMap through Overpass, with the tags `telecom=data_center`, `building=data_center` and `industrial=data_centre` in both spellings. Licence ODbL 1.0, attribution "© OpenStreetMap contributors". Read date: the date of the OSM database reported by Overpass, 13 December 2026 for Italy. As an alternative to Overpass the pipeline reads a per-country OSM extract filtered with osmium (see [Input from an OSM extract with osmium](installazione.md#input-from-an-osm-extract-with-osmium)): same licence and same attribution, and the read date is the date of the extract, given with `--osm-date`.
+The list of sites comes from OpenStreetMap through Overpass, with the tags `telecom=data_center`, `building=data_center` and `industrial=data_centre` in both spellings. Licence ODbL 1.0, attribution "© OpenStreetMap contributors". Read date: the date of the OSM database reported by Overpass, written in the summary at every run. The examples on this page use the reading of 13 December 2026, unless stated otherwise. As an alternative to Overpass the pipeline reads a per-country OSM extract filtered with osmium (see [Input from an OSM extract with osmium](installazione.md#input-from-an-osm-extract-with-osmium)): same licence and same attribution, and the read date is the date of the extract, given with `--osm-date`.
 
 Grid carbon intensity is Ember's yearly figure per country (CC BY 4.0), read from the Our World in Data energy dataset on GitHub. For Italy the 2025 value is 284.78 g CO2/kWh. Read date: the date the file was downloaded, recorded at every run.
 

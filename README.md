@@ -2,7 +2,7 @@
 
 **Italiano** · [English](README.en.md)
 
-Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa con dati aperti, ne **stima** le emissioni con ogni ipotesi in chiaro, e dice quali dati mancano e a chi chiederli. Si comincia dall'Italia; il metodo funziona in ogni paese.
+Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa con dati aperti, ne **stima** le emissioni con ogni ipotesi in chiaro, e dice quali dati mancano e a chi chiederli. Si comincia dall'Italia; il metodo si può applicare ad altri paesi, tranne per ora quelli con più zone di rete, come gli Stati Uniti.
 
 [![Apri la mappa](docs/immagini/apri-mappa.svg)](https://agentengineering.it/dc-monitor/)
 
@@ -10,7 +10,7 @@ Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa co
 
 ## Che cosa trovi
 
-- **La mappa.** Ogni data center presente su OpenStreetMap, con le emissioni stimate, la forbice e l'affidabilità.
+- **La mappa.** Ogni data center italiano presente su OpenStreetMap, con le emissioni stimate, la forbice e l'affidabilità.
 - **La scheda di un sito.** Che cosa è stimato, che cosa ha visto il satellite, che cosa non si sa e chi può dirlo.
 - **[Le lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html).** Regione per Regione e Comune per Comune: quali dati mancano, chi li ha, quale legge vale e una richiesta pronta da copiare.
 - **[Come funziona](https://agentengineering.it/dc-monitor/come-funziona/).** Le fonti, gli algoritmi e un sito calcolato passo per passo.
@@ -21,7 +21,7 @@ Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa co
 
 ## Che cosa questi numeri non sono
 
-Le emissioni sono **stimate, mai misurate**. Il satellite Copernicus controlla se c'è un edificio e come cambia l'aria della zona: può smentire una stima o segnalarla come incompleta, non confermarla. La potenza dei singoli siti quasi mai è pubblica, quindi il valore di un sito è molto più incerto del totale nazionale. Servono i dati dei gestori e degli enti pubblici: la pagina delle lacune esiste per questo.
+Le emissioni sono **stimate, mai misurate**. Il satellite Copernicus controlla se il terreno risulta costruito e, per i siti più grandi, se l'aria della zona è cambiata dopo l'apertura: può smentire una stima o segnalarla come incompleta, non confermarla. La potenza dei singoli siti quasi mai è pubblica, quindi il valore di un sito è molto più incerto del totale nazionale. Servono i dati dei gestori e degli enti pubblici: la pagina delle lacune esiste per questo.
 
 ## Provarlo sul tuo computer
 

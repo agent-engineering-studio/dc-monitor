@@ -2,7 +2,7 @@
 
 [Italiano](README.md) · **English**
 
-How much CO₂ do data centers emit? Nobody publishes it. dc-monitor maps them with open data, **estimates** their emissions with every assumption in the open, and says which data are missing and whom to ask. It starts from Italy; the method works in every country.
+How much CO₂ do data centers emit? Nobody publishes it. dc-monitor maps them with open data, **estimates** their emissions with every assumption in the open, and says which data are missing and whom to ask. It starts from Italy; the method can be applied to other countries, except for now those with several grid zones, such as the United States.
 
 [![Open the map](docs/immagini/apri-mappa-en.svg)](https://agentengineering.it/dc-monitor/?lang=en)
 
@@ -10,7 +10,7 @@ How much CO₂ do data centers emit? Nobody publishes it. dc-monitor maps them w
 
 ## What you will find
 
-- **The map.** Every data center on OpenStreetMap, with estimated emissions, range and reliability.
+- **The map.** Every Italian data center on OpenStreetMap, with estimated emissions, range and reliability.
 - **A site's card.** What is estimated, what the satellite saw, what is not known and who can tell.
 - **[The gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en).** Region by region and municipality by municipality: which data are missing, who holds them, which law applies and a ready-made request to copy.
 - **[How it works](https://agentengineering.it/dc-monitor/en/come-funziona/).** The sources, the algorithms and one site calculated step by step.
@@ -21,7 +21,7 @@ How much CO₂ do data centers emit? Nobody publishes it. dc-monitor maps them w
 
 ## What these figures are not
 
-Emissions are **estimated, never measured**. The Copernicus satellite checks whether there is a building and how the air of the area changes: it can refute an estimate or flag it as incomplete, not confirm it. The power of single sites is almost never public, so the value of one site is far more uncertain than the national total. Data from operators and public bodies are needed: that is what the gaps page is for.
+Emissions are **estimated, never measured**. The Copernicus satellite checks whether the ground looks built and, for the largest sites, whether the air of the area changed after opening: it can refute an estimate or flag it as incomplete, not confirm it. The power of single sites is almost never public, so the value of one site is far more uncertain than the national total. Data from operators and public bodies are needed: that is what the gaps page is for.
 
 ## Try it on your computer
 

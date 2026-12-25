@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     # Predisposta e spenta: si accende impostando la variabile di repository HAWKSCAN_ENABLED=true
-    # e i segreti HAWK_API_KEY e HAWK_APP_ID (vedi README).
+    # e i segreti HAWK_API_KEY e HAWK_APP_ID (vedi docs/riferimenti/progetto.md).
     if: vars.HAWKSCAN_ENABLED == 'true'
     env:
       DC_MONITOR_AUTOLOAD: ""
