@@ -5,7 +5,7 @@ fonte per riga con la frase copiata alla lettera. Qui non si stima nulla. Su dat
 
     python -m pipeline.cited --country IT
 
-aggiunge ai file i dati citati senza rifare la stima, e si ferma se una potenza dichiarata la cambierebbe.
+aggiunge ai file i dati citati senza rifare la stima, e si ferma se una potenza o un consumo dichiarato la cambierebbe.
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from .config import DECLARED, SOURCES
 ROOT = Path(__file__).resolve().parent.parent
 FACTS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
+ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
 FIELDS = ("operator", "in_service")
 # «certo»: la fonte e il sito coincidono senza dubbio; «probabile»: il legame è un'inferenza, e la scheda lo dice.
 LINKS = ("certo", "probabile")
@@ -89,7 +90,12 @@ def _in_estimate(d: dict | None) -> tuple:
     return (*(d.get(k) for k in ESTIMATE_KEYS), d.get("it_mw"), d.get("pue"))
 
 
-def update_files(country: str, folder: Path, facts_text: str, declared_text: str) -> dict:
+def _energy_used(d: dict | None) -> tuple:
+    """Il consumo dichiarato che la stima usa davvero, oppure nulla."""
+    return (d.get("energy_mwh"), d.get("pue")) if d and d.get("status") == "used" else ()
+
+
+def update_files(country: str, folder: Path, facts_text: str, declared_text: str, energy_text: str = "") -> dict:
     """Aggiorna i dati citati nei file già calcolati. Stima e data dei dati non cambiano; se cambierebbero, si ferma."""
     names = (f"sites_{country}.geojson", f"summary_{country}.json", f"analysis_{country}.json")
     with paths.exclusive(folder):
@@ -102,9 +108,13 @@ def update_files(country: str, folder: Path, facts_text: str, declared_text: str
                                               DECLARED["max_age_days"])
         refuted = {p["id"] for p in props if (p.get("verification") or {}).get("status") == "smentito"}
         per_site = declared.refute(per_site, refuted)
-        changed = [p["id"] for p in props if _in_estimate(p.get("declared")) != _in_estimate(per_site.get(p["id"]))]
+        energy, _ = declared.attach_energy({p["id"]: p["kind"] for p in props}, declared.parse_energy(energy_text),
+                                           DECLARED["reference_date"])
+        energy = declared.refute_energy(energy, refuted)
+        changed = [p["id"] for p in props if _in_estimate(p.get("declared")) != _in_estimate(per_site.get(p["id"]))
+                   or _energy_used(p.get("declared_energy")) != _energy_used(energy.get(p["id"]))]
         if changed:
-            raise SystemExit(f"Le potenze dichiarate di {', '.join(changed)} cambiano la stima: serve un calcolo intero. "
+            raise SystemExit(f"I dati dichiarati di {', '.join(changed)} cambiano la stima: serve un calcolo intero. "
                              "I file restano com'erano.")
         for p in props:
             p["declared"] = per_site.get(p["id"])
@@ -131,7 +141,7 @@ def main(argv=None) -> None:
     if not re.fullmatch(r"[A-Z]{2}", country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
     r = update_files(country, a.data or paths.data_dir(), FACTS_FILE.read_text(encoding="utf-8"),
-                     DECLARED_FILE.read_text(encoding="utf-8"))
+                     DECLARED_FILE.read_text(encoding="utf-8"), ENERGY_FILE.read_text(encoding="utf-8"))
     print(f"Siti con dati citati: {r['sites']} (gestore {r['operator']}, apertura {r['in_service']})")
 
 

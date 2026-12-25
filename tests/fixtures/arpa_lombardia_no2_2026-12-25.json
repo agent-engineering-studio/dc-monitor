@@ -1,0 +1,53 @@
+{
+ "read_at": "2026-12-25",
+ "year": 2025,
+ "stations": [
+  {
+   "idsensore": "9852",
+   "nomestazione": "Cornale v.Libertà",
+   "comune": "Cornale",
+   "lat": "45.04008561",
+   "lng": "8.91415717"
+  },
+  {
+   "idsensore": "9993",
+   "nomestazione": "Ferrera Erbognone ENI",
+   "comune": "Ferrera Erbognone",
+   "lat": "45.11351117",
+   "lng": "8.87407772"
+  },
+  {
+   "idsensore": "20034",
+   "nomestazione": "Sannazzaro de' Burgondi v.Traversi",
+   "comune": "Sannazzaro de' Burgondi",
+   "lat": "45.10277464",
+   "lng": "8.90418742"
+  }
+ ],
+ "values": [
+  {
+   "idsensore": "9852",
+   "stato": "NA",
+   "n": "81",
+   "media": "-9999.0000000000000000"
+  },
+  {
+   "idsensore": "9852",
+   "stato": "VA",
+   "n": "8648",
+   "media": "11.6808395004625347"
+  },
+  {
+   "idsensore": "9993",
+   "stato": "NA",
+   "n": "13",
+   "media": "-9999.0000000000000000"
+  },
+  {
+   "idsensore": "9993",
+   "stato": "VA",
+   "n": "8632",
+   "media": "14.4271663577386469"
+  }
+ ]
+}

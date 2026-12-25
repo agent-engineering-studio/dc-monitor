@@ -87,6 +87,7 @@ def row(**kw):
     ({"scope_note": ""}, "campus", "applicabilita_non_verificata"),
     ({"scope_source_url": ""}, "campus", "applicabilita_non_verificata"),
     ({"power_kind": "elettrica"}, "campus", "non_potenza_it"),
+    ({"power_kind": "non_indicata"}, "campus", "potenza_non_indicata"),
     ({"source_url": "http://esempio.org"}, "campus", "fonte_non_valida"),
     ({"it_mw": 0.0}, "campus", "valore_non_valido"),
     ({}, None, "sito_non_trovato"),

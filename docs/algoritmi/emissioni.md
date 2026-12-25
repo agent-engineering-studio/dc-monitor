@@ -11,6 +11,8 @@ Nota la potenza dei computer, mancano tre passaggi: quanto lavorano, quanta ener
 - **PUE:** tutta l'energia del sito divisa per quella dei soli computer. Si suppone {{s:assumptions.pue.central}}. Per esempio, un PUE di 1,5 vuol dire mezzo kilowattora in più, per raffreddamento e impianti, per ogni kilowattora dei computer. La forbice va da {{s:assumptions.pue.low}} a {{s:assumptions.pue.high}}. Se un operatore ha un dato idoneo con il suo PUE, si usa quello.
 - **8760** sono le ore di un anno.
 
+Se il gestore ha pubblicato il consumo annuo e una persona lo ha verificato, si usa quello al posto della prima riga, con una forbice di ±{{c:DECLARED.energy_range|%}}. Vedi [Consumi dichiarati e ricerche fatte](../dati/dati-citati.md).
+
 ## L'intensità della rete
 
 Dice quanti grammi di CO₂ si emettono in media per ogni kilowattora. Il valore italiano di [Ember](../dati/ember.md) è {{s:carbon_intensity_g_kwh|2}} g/kWh. Le regioni però sono diverse, e i fattori di [ISPRA](../dati/ispra.md) dicono di quanto:

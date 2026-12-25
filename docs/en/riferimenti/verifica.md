@@ -26,7 +26,7 @@ Three limits must be stated clearly. NDVI does not tell a finished building from
 
 On 23 December 2026 the thresholds were compared with two sets of real cases, using the series read from Copernicus and recorded in `tests/fixtures/`. `python -m scripts.calibrate_rules` repeats the comparison without network.
 
-- **Sites with a known history.** `data_reference/calibration_sites.csv` collects 60 figures on 25 Italian sites: start of works, entry into service, power, previous land use and, since issue #126, operator. Each figure has its source and a verbatim quote. The most important quotes were rechecked on the page, including ECMWF's statement on the start of works in Bologna in December 2018 and the inauguration of Noviglio on 22 September 2026.
+- **Sites with a known history.** `data_reference/calibration_sites.csv` collects 59 figures on 24 Italian sites: start of works, entry into service, power, previous land use and, since issue #126, operator. Each figure has its source and a verbatim quote. The most important quotes were rechecked on the page, including ECMWF's statement on the start of works in Bologna in December 2018 and the inauguration of Noviglio on 22 September 2026.
 - **Negative controls.** Twelve OSM polygons that are not data centers, south of Milan, chosen with a fixed rule (the first four by identifier in each class): four fields, four car parks, four warehouses.
 
 Outcome of the **building** check, on 14 known sites with an observable footprint: 13 classified as expected.
@@ -51,7 +51,7 @@ The map's «Critical issues» view shows where the estimate or the environment n
 - **Refuted**: the verification status of the same name, i.e. a footprint still vegetated.
 - **Combustion without a check**: combustion generators mapped in OSM, or estimated power above the NO2 threshold (20 MW), and no successful NO2 comparison.
 - **Air already loaded**: the mean of the last twelve months of Sentinel-5P tropospheric NO2 in the 0.1° cell containing the site (about 11 × 8 km), above 100 µmol/m². It is environmental context: it says how loaded the local air is, not how much NO2 the data centre produces.
-- **Blind spot**: a site Sentinel-2 cannot check. A point always is, because its size is unknown and it gets the same assumed power as every other point; a footprint below 1000 m², when the estimated power reaches 5 MW. A large site without an outcome, because of clouds, mixed surface or an unavailable service, is not a blind spot: the card gives the reason.
+- **Blind spot**: a site Sentinel-2 cannot check. A point always is, because its size is unknown and it gets the same assumed power as every other point, except where a source states the installed one; a footprint below 1000 m², when the estimated power reaches 5 MW. A large site without an outcome, because of clouds, mixed surface or an unavailable service, is not a blind spot: the card gives the reason.
 
 The first signal in the order above colours the site; the site card lists them all, each linking to its paragraph on the «Open data» page. Air NO2 is read only with CDSE credentials, with one request per cell (sites in the same cell share it, several cells in parallel) and the observation registry as for the verification; later runs ask only for new months. With only the results package, the «air already loaded» signal is missing.
 

@@ -23,7 +23,8 @@ export function totals(feats, s, outside = { low: 0, central: 0, high: 0 }) {
   const w = each(share);
   const mw = (q, k) => q.it_mw.central + w[k] * (q.it_mw[k] - q.it_mw.central);
   // Sito per sito, perché un sito con PUE dichiarato (issue #5) usa il suo al posto della forbice ipotizzata.
-  const mwh = (q, k) => mw(q, k) * a.load_factor[k] * (q.declared && q.declared.status === "used" && q.declared.pue ? q.declared.pue : a.pue[k]) * 8760;
+  // Un consumo dichiarato e usato (issue #126) è già nel sito, con la sua forbice.
+  const mwh = (q, k) => q.declared_energy && q.declared_energy.status === "used" ? q.mwh_y[k] : mw(q, k) * a.load_factor[k] * (q.declared && q.declared.status === "used" && q.declared.pue ? q.declared.pue : a.pue[k]) * 8760;
   const sum = (value) => each((k) => feats.reduce((acc, f) => acc + value(f.properties, k), 0));
   return {
     mw: sum(mw), mwh: sum(mwh),

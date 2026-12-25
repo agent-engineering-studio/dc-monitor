@@ -17,7 +17,7 @@ Sono due piccoli elenchi di data center di cui si sa qualcosa da altre fonti. Il
 
 **Copertura.** [known_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/known_sites.csv) si confronta con [OpenStreetMap](openstreetmap.md). Nell'istantanea i siti noti sono {{s:coverage.known|0}}: {{s:coverage.presente|0}} presenti, {{s:coverage.generico|0}} generici (c'è un edificio senza il tag da data center) e {{s:coverage.assente|0}} assenti.
 
-**Taratura.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) contiene 60 dati su 25 siti: gestore, inizio lavori, entrata in esercizio, potenza, uso del suolo precedente. Serve a controllare le soglie di [Copernicus](copernicus.md). Dove la fonte indica il mese di entrata in esercizio, quella data entra anche nel confronto NO₂.
+**Taratura.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) contiene 59 dati su 24 siti: gestore, inizio lavori, entrata in esercizio, potenza, uso del suolo precedente. Serve a controllare le soglie di [Copernicus](copernicus.md). Dove la fonte indica il mese di entrata in esercizio, quella data entra anche nel confronto NO₂.
 
 **Gestore e apertura.** Dallo stesso file la scheda di un sito prende il gestore e la data di apertura, con il collegamento alla fonte. Stanno accanto a ciò che dice OpenStreetMap, mai al suo posto. Se il legame fra la fonte e l'edificio è una nostra deduzione, la scheda scrive «forse» e il gestore resta fra i dati che mancano.
 

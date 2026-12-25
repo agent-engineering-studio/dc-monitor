@@ -11,7 +11,7 @@ Per un foglio di calcolo o una mappa basta il [pacchetto ZIP dell'Italia](https:
 - `riepilogo_IT.json`: totali, ipotesi e fonti;
 - `LICENZA.txt`: licenza e attribuzioni da riportare.
 
-Nel CSV `tipo` è `building` (edificio), `campus` o `point` (punto). `potenza_dichiarata_limite` dice se il valore dell'operatore è un minimo o un massimo, `potenza_dichiarata_uso` se nella stima `sostituisce`, `limita` o non conta (`nessuno`). `stato_verifica` può valere anche `non eseguita`.
+Nel CSV `tipo` è `building` (edificio), `campus` o `point` (punto). `potenza_dichiarata_limite` dice se il valore dell'operatore è un minimo o un massimo, `potenza_dichiarata_uso` se nella stima `sostituisce`, `limita` o non conta (`nessuno`). `consumo_dichiarato_uso` dice lo stesso del consumo annuo. `stato_verifica` può valere anche `non eseguita`.
 
 Nel pacchetto mancano le medie per zona di mercato, che non si possono distribuire con licenza ODbL. Sono invece nei singoli file qui sotto, nei campi `ci_zone` e `carbon_intensity_zones`: toglile prima di ridistribuirli.
 
@@ -76,6 +76,13 @@ Vale `null` per quasi tutti i siti. Dove c'è, contiene:
 - `scope_check`, `scope_note`, `scope_source_url`: `verificato` se una persona ha controllato che il dato riguardi proprio questo sito, con spiegazione e fonte;
 - `others`: altri valori dichiarati per lo stesso sito.
 
+**I dati pubblici citati**
+
+Questi campi ci sono solo dove il dato è stato trovato. Nella stima entra solo un consumo con `status` uguale a `used`.
+
+- `declared_energy`: il consumo annuo dichiarato dal gestore: `energy_mwh` in MWh, `pue`, `year` l'anno, `perimeter` che cosa copre, `status` (`used` se prende il posto dell'energia calcolata, `excluded` se no) con il motivo in `reason`, la nota in `scope_note` e la fonte come in `declared`;
+- `air_station`: la centralina di qualità dell'aria più vicina: `name` e `municipality` dicono qual è, `distance_km` quanto dista, `no2_ug_m3` la media di NO₂ dell'anno `year` in µg/m³, `hours` le ore valide, `url` la fonte. È l'aria di quel punto, non l'emissione del sito. Senza abbastanza ore valide la media è `null`.
+
 **I controlli dal satellite: `verification`**
 
 - `status`: `coerente`, `sottostimato`, `smentito` o `non verificabile`. Nessuno conferma le emissioni stimate. Un sito `smentito` ha la stima portata a zero;
@@ -122,6 +129,9 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `dropped_duplicates`: i doppioni tolti, per tipo;
 - `onsite_generators`: i generatori trovati e collegati ai siti;
 - `places`: per quanti siti si sono letti Regione, provincia e Comune (`read`), per quanti restano quelli di prima (`kept`), quante letture sono fallite (`failed`) e quanti siti ne sono senza (`missing`);
+- `air_stations`: se le centraline sono state lette (`performed`), per quale anno (`year`) e per quanti siti (`sites`);
+- `declared_energy`: quanti siti hanno un consumo dichiarato (`sites`), quanti lo usano nella stima (`used`) e i consumi rimasti senza sito (`unmatched`);
+- `source_searches`: le ricerche di dati già fatte: `scope` è il sito, o `*` per tutto il paese, `datum` il dato cercato, `status` l'esito, `url` dove, `checked_at` quando, `note` che cosa si è trovato;
 - `coverage`: quanti data center noti da altre fonti ci sono anche su OpenStreetMap. Dei siti noti (`known`) dice quanti sono `presente`, quanti solo un edificio `generico` e quanti `assente`; `share_mapped` è la quota dei presenti, `generic_checked` se si sono cercati gli edifici generici, `limits` le distanze usate, `sources` le fonti;
 - `changes`: siti nuovi (`new`), spariti (`gone`) e con stato cambiato (`status_changed`) rispetto al calcolo precedente, del `previous_generated_at`;
 - `run_id`: il numero dell'esecuzione nell'archivio.

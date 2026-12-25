@@ -13,7 +13,7 @@
   <main class="article">
     <p class="doc-langs"><a href="./?lang=it">← Torna alla mappa</a> <a href="open-data.html" hreflang="en" lang="en">Read in English</a></p>
     <p class="kicker">Civic hacking · dati aperti</p>
-    <h1>Quanta energia consumano i data center? Nessuno lo pubblica. Proviamo a scoprirlo insieme.</h1>
+    <h1>Quanta energia consumano i data center? Quasi nessuno lo pubblica. Proviamo a scoprirlo insieme.</h1>
     <p class="lead">I data center sono infrastrutture pubbliche di fatto: usano la rete elettrica di tutti, occupano suolo e richiedono autorizzazioni. Eppure in Italia non esiste un elenco pubblico dei siti, della loro potenza o dei loro consumi. Questo sito <b>stima</b> quei consumi e le emissioni con soli dati aperti, e dichiara ogni ipotesi. Questa pagina dice che cosa si sa, che cosa manca, chi ha i dati che mancano e come chiunque può aiutare.</p>
 
     <h2>L'obiettivo</h2>
@@ -29,7 +29,7 @@
       <li><b>Copernicus Sentinel-2 e Sentinel-5P</b>: controllano se dove la mappa indica un data center c'è davvero una superficie costruita, e come cambia l'NO₂ nell'aria attorno. I dati sono «free, full and open» e si possono ridistribuire con l'attribuzione «Contains modified Copernicus Sentinel data». <em>Stato: in uso come verifica; il satellite non vede le emissioni di un data center alimentato dalla rete, e non le misura.</em></li>
       <li><b>ENTSO-E Transparency Platform</b> (dati di Terna): la produzione elettrica per fonte di ogni zona di mercato, da cui calcoliamo l'intensità per zona con i fattori ISPRA. <em>Stato: in uso; pubblichiamo solo le medie annue e mensili, non le serie orarie né i dati di produzione (vedi sotto).</em></li>
       <li><b>Wikidata</b>: un elenco di data center noti, per capire quanti mancano in OpenStreetMap. Licenza CC0. <em>Stato: in uso; l'elenco italiano è molto breve.</em></li>
-      <li><b>Dichiarazioni degli operatori</b>: la potenza IT di un sito detta in un comunicato o in un documento pubblico. <em>Stato: in uso quando c'è una fonte citabile con perimetro e data; oggi nove valori, nessuno dei quali documenta una potenza installata alla data dello scenario: un massimo di progetto limita la stima (Eni Ferrera Erbognone), gli altri si mostrano con la loro fonte e non la cambiano (per esempio Noviglio, obiettivo di 48 MW o più).</em></li>
+      <li><b>Dichiarazioni degli operatori</b>: la potenza IT o il consumo annuo di un sito detti in un comunicato o in un documento pubblico. <em>Stato: in uso quando c'è una fonte citabile con perimetro e data; oggi il consumo annuo e la potenza installata di un sito, tutti e due usati nella stima (CINECA, Casalecchio di Reno), e altre nove potenze che non sono installate, o di cui la fonte non dice il tipo. Fra queste, un massimo di progetto che limita la stima (Eni Ferrera Erbognone) e un obiettivo annunciato che non la cambia (Noviglio, 48 MW o più).</em></li>
     </ul>
 
     <h2>Che cosa manca</h2>
@@ -91,7 +91,7 @@
     <p><b>Come aiutare subito.</b> Confronta il valore della scheda con la stazione della tua Agenzia regionale più vicina al sito, e racconta che cosa trovi.</p>
 
     <h3 id="gap-cieco">Punto cieco: un sito che il satellite non può controllare</h3>
-    <p><b>Che cosa significa.</b> In OpenStreetMap il sito è solo un punto, di cui non si conosce la dimensione: la stima gli dà la stessa potenza ipotizzata di ogni altro punto, e potrebbe essere un data center grande. Oppure è un'impronta troppo piccola per i pixel di Sentinel-2, con una potenza stimata di 5 MW o più. Non c'è una superficie da controllare: la stima resta senza verifica, e la sua forbice è la più larga.</p>
+    <p><b>Che cosa significa.</b> In OpenStreetMap il sito è solo un punto, di cui non si conosce la dimensione: la stima gli dà la stessa potenza ipotizzata di ogni altro punto, salvo dove una fonte dichiara quella installata, e potrebbe essere un data center grande. Oppure è un'impronta troppo piccola per i pixel di Sentinel-2, con una potenza stimata di 5 MW o più. Non c'è una superficie da controllare: la stima resta senza verifica, e la sua forbice è la più larga.</p>
     <p><b>Il dato che manca.</b> Il perimetro dell'edificio o del campus, e la potenza IT installata dichiarata dal gestore.</p>
     <p><b>Chi lo ha, e che cosa dice la legge.</b> Il perimetro si vede dalle immagini aeree e si può disegnare su OpenStreetMap. La potenza installata e la superficie del sito sono fra le informazioni che l'articolo 16 del decreto-legge 131/2024 chiede ai gestori di pubblicare ogni anno.</p>
     <p><b>Che cosa chiediamo.</b> Ai <b>gestori</b>: pubblicare potenza e superficie con il comune e l'indirizzo del sito, come chiede la legge, in una pagina stabile. Al <b>Ministero</b>: l'elenco dei siti con il link a quelle pagine.</p>

@@ -6,7 +6,7 @@ Fonti, formule, ipotesi e limiti della stima, con i nomi dei file in cui stanno.
 
 Il numero principale è una **stima**, non una misura. Un data center inquina soprattutto attraverso l'elettricità che consuma, e quelle emissioni escono dalle centrali che alimentano la rete, non dall'edificio. Nessun satellite le vede sopra il sito. Per questo il modello ha due livelli tenuti separati.
 
-**Livello 1, stimato.** Per ogni sito:
+**Livello 1, stimato.** Per ogni sito, salvo dove il gestore ha [dichiarato il consumo annuo](#dati-pubblici-citati-e-aria-al-suolo):
 
     emissioni (t CO2/anno) = potenza IT (MW) × fattore di carico × PUE × 8760 h × intensità della rete (g CO2/kWh) / 1000
 
@@ -56,7 +56,11 @@ Un sito con dato idoneo ha affidabilità **alta**: usa il valore dichiarato come
 
 Un dato non idoneo non sostituisce nulla: il sito resta una stima esplorativa, mai uno zero, e la scheda mostra la fonte con il motivo dell'esclusione. Il riepilogo elenca i dati esclusi con il motivo e le righe che non trovano un sito.
 
-Il file contiene oggi nove dati, nessuno dei quali documenta una potenza installata alla data dello scenario. Sette (issue #126) si mostrano soltanto e non toccano la stima: STACK MIL01A (19 MW, annunciati nel 2015) e MIL02 (10 MW), Aruba Roma (30 MW a regime per il campus intero, su due edifici), Avalon 3 (3,2 MW), Quadrivium QGEN01 (12 MW, annunciati) e Data Felix DF01 (1 MW). Gli altri due:
+Il file contiene oggi dieci dati. Uno solo è una potenza IT installata con perimetro e data, e sostituisce la stima:
+
+- **CINECA** di Casalecchio di Reno (node 10648561696): 1.850 kW IT installati nel 2025, con PUE 1,3502, dalla rendicontazione per la direttiva europea sull'efficienza energetica. La fonte dà l'anno, non il giorno: vale il 31 dicembre 2025. Nel 2024 la fonte escludeva la sala F; per il 2025 non dice se è compresa. Su OpenStreetMap il punto si chiama «Leonardo»: il maintainer ha deciso il 25 dicembre 2026 che indica questo centro. La potenza conta per la calibrazione degli altri siti; energia ed emissioni vengono dal [consumo dichiarato](#dati-pubblici-citati-e-aria-al-suolo) nella stessa fonte.
+
+Otto non toccano la stima e si mostrano soltanto: Noviglio (sotto), STACK MIL01A (19 MW, annunciati nel 2015) e MIL02 (10 MW), Aruba Roma (30 MW a regime per il campus intero, su due edifici), Avalon 3 (3,2 MW), Quadrivium QGEN01 (12 MW, annunciati) e Data Felix DF01 (1 MW). Quello di Eni la limita. I due più importanti:
 
 - **Noviglio** (way 945724439). Il comunicato di Compass dell'8 agosto 2022, riletto il 24 dicembre 2026, dice che il sito «aims to support 48MW+ of IT load with construction to begin in 2023». È un obiettivo per l'intero campus, e il «+» ne fa un minimo: non sostituisce la stima e non la limita. La potenza installata a fine 2025 non è documentata, e il data center è in esercizio solo da settembre 2026, dopo la data dello scenario: i MW che la calibrazione gli assegna vengono dall'area disegnata in OSM e possono essere troppi. I documenti della VIA per l'ampliamento (procedura 13383, letti 10 su 161) riportano le potenze termiche dei gruppi di emergenza, circa 113 MW per il primo edificio e 226 MW con il secondo: non sono potenza IT.
 - **Eni Green Data Center** di Ferrera Erbognone. Il comunicato del 29 ottobre 2013, riletto il 24 dicembre 2026, lo descrive con «5.200 mq utili, fino a 30MW di potenza IT». È un massimo di progetto, non la potenza installata, e limita la stima. Il poligono OSM w1361440709, un edificio senza nome, sta dentro la relazione OSM 18908415 «Eni Data Center»: il massimo del centro intero vale anche per una sua parte. La configurazione però è cambiata: nel gennaio 2024 Eni ha annunciato il «potenziamento» con HPC6, in un'area dedicata del centro con un nuovo raffreddamento a liquido e un assorbimento massimo di 10,17 MVA. Il comunicato non dà un nuovo massimo per il centro, e nessuna fonte letta ne riporta uno sopra 30 MW. È un'assenza di prove contrarie, non una conferma dell'operatore: chi non la ritiene sufficiente toglie `verificato` dalla riga, e l'edificio torna alla stima calibrata, circa 52 MW.
@@ -146,6 +150,8 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Worker (`WORKER`, issue #89): coda controllata ogni 30 secondi quando è ferma, al massimo 5 tentativi per lavoro, con 1, 6, 24 e 48 ore di attesa; lavori annuali dal 1° ottobre.
 - Server MCP (`MCP`, issue #90): un elenco di siti ha 50 righe se non se ne chiedono altre, al massimo 200; al massimo 50 lavori, 60 esecuzioni nello storico e 15 operatori nel riepilogo; il confronto fra due esecuzioni segnala i siti cambiati con la stessa soglia dell'analisi (25%).
 - Lettura di una fonte (`ASSISTED`, issue #91): documenti fino a 5 MB, 60.000 caratteri per risposta (il resto con una nuova richiesta), al massimo 3 reindirizzamenti, 60 secondi in tutto, 8 documenti tenuti in memoria. Nello stesso posto c'è l'elenco delle espressioni che dicono «potenza IT» (`it_phrases`), per esempio «carico IT» o «IT load»: se la frase citata non ne contiene una, la proposta è «ambigua».
+- Forbice attorno a un consumo annuo dichiarato (`DECLARED["energy_range"]`, issue #126): ±10%, per la distanza fra l'anno del dato e quello dello scenario e per piccole differenze di perimetro.
+- Aria al suolo (`AIR_STATIONS`, issue #126): si associa la centralina NO2 più vicina entro 10 km; la media annua si pubblica solo con almeno il 75% delle ore dell'anno valide.
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ## Primo risultato: il totale italiano
@@ -155,7 +161,7 @@ Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
     609 MW × 0,6 × 1,5 × 8760 h = 4,80 TWh/anno
     4,80 TWh × 284,78 g/kWh    = 1,37 Mt CO2/anno   (forbice 0,73 – 2,19)
 
-Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,35 Mt CO2/anno (forbice 0,72 – 2,17), con la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
+Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,36 Mt CO2/anno (forbice 0,72 – 2,17), compreso il consumo dichiarato dal CINECA, con la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
 
 ## Regione, provincia e comune di ogni sito
 
@@ -165,6 +171,15 @@ Per dire a chi chiedere un dato serve sapere in quale ente cade ogni sito (issue
 - Provato il 25 dicembre 2026: tutti i 72 siti italiani in 2,6 secondi, 80 siti francesi in 4,5, e un punto in Germania, Spagna, Regno Unito, Irlanda e Paesi Bassi. In Irlanda OpenStreetMap non ha un livello regionale: al suo posto la pagina «Lacune» usa la contea. Negli altri paesi i livelli vanno controllati prima dell'uso.
 - Se OpenStreetMap non risponde restano i luoghi dell'esecuzione precedente, per i siti che non si sono spostati, e il calcolo prosegue. Con `--overpass-json` e `--osm-geojson`, che lavorano senza rete, il luogo non si legge.
 - `python -m pipeline.places --country IT --data CARTELLA` aggiunge i luoghi a dati già calcolati, senza rifare la stima né la verifica. Se la lettura fallisce non scrive nulla.
+
+## Dati pubblici citati e aria al suolo
+
+Accanto alla stima ogni sito porta i dati che altri hanno già pubblicato (issue #126). Solo un consumo dichiarato idoneo entra nella stima; gli altri campi no.
+
+- **Consumo dichiarato** (`declared_energy`): consumo annuo totale e PUE che il gestore pubblica, per esempio per l'articolo 16 del D.L. 131/2024. I dati stanno in `data_reference/declared_energy.csv`, con frase della fonte e data di lettura. Un consumo è idoneo solo se l'anno è quello dello scenario o il precedente, il perimetro è quello del sito e una persona ha scritto `verificato` in `scope_check`. Un consumo idoneo prende il posto dell'energia calcolata da potenza, carico e PUE, con una forbice di ±10%, e le emissioni si ricalcolano con l'intensità della rete: restano una stima. Potenza, calibrazione e affidabilità del sito non cambiano, e i totali sommano l'energia usata per ogni sito. Un sito smentito dal satellite resta a zero. Oggi l'unica riga è quella del CINECA a Casalecchio di Reno: 15.725 MWh nel 2025, PUE 1,3502, letti il 25 dicembre 2026. Il punto su OpenStreetMap si chiama «Leonardo», che però sta al Tecnopolo di Bologna: il 25 dicembre 2026 il maintainer ha deciso che il punto, disegnato a Casalecchio, indica quel centro. Nel 2024 la fonte escludeva la sala F e per il 2025 non dice se è compresa: il consumo vero può essere più alto.
+- **Gestore e apertura citati** (`cited`): da comunicati, giornali ed elenchi, in `data_reference/calibration_sites.csv`. Il gestore scritto su OpenStreetMap resta il primo; un legame dedotto da noi è segnato `probabile`.
+- **Centralina più vicina** (`air_station`): la media annua di NO2 misurata al suolo da ARPA Lombardia, licenza CC0 1.0, letta a ogni esecuzione con la rete. La centralina misura l'aria di quel punto, traffico e riscaldamento compresi: non dice quanto emette un data center. Contano solo le ore che ARPA segna come valide (`VA`). Fuori dalla Lombardia e dai siti vicini al suo confine il campo manca. Se il servizio non risponde il calcolo prosegue, e il riepilogo scrive `performed: false`.
+- **Ricerche fatte** (`source_searches` nel riepilogo): dove si è cercato un dato e con quale esito, da `data_reference/source_searches.csv`. «Non trovato» dice dove abbiamo guardato, non che il dato non ci sia.
 
 ## Copertura di OpenStreetMap
 
@@ -222,7 +237,7 @@ Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
 - la Lombardia raccoglie 32 siti su 71 e il 69% delle emissioni stimate, poi Emilia-Romagna (11%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
 - i primi dieci siti fanno il 61% del totale;
 - i 31 siti senza operatore in OSM portano il 46% della potenza: l'aggregato per operatore dice poco finché quel dato manca;
-- con la calibrazione densità, copertura del campus e potenza dei punti non cambiano il totale ma la ripartizione: la quota dei primi dieci va dal 56% al 63% con la densità e dal 52% al 64% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,90 a 1,81 Mt e da 1,08 a 1,63 Mt;
+- con la calibrazione densità, copertura del campus e potenza dei punti cambiano poco il totale, molto la ripartizione: la quota dei primi dieci va dal 56% al 63% con la densità e dal 52% al 64% con la potenza dei punti. Fattore di carico e PUE spostano il totale da 0,91 a 1,81 Mt e da 1,09 a 1,63 Mt;
 - senza calibrazione la densità è l'ipotesi che pesa di più: il totale va da 0,17 a 0,74 Mt;
 - i controlli segnalano un'impronta di 14,5 ettari, il campus di Noviglio già noto, e due gruppi di edifici a 3-23 m l'uno dall'altro, da verificare in OSM.
 

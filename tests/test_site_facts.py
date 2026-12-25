@@ -133,6 +133,12 @@ def test_every_origin_has_a_label_and_the_page_says_its_purpose():
     assert "stime, non misure" in IT["purpose.values"] and "estimates, not measurements" in EN["purpose.values"]
 
 
+def test_a_used_consumption_is_no_longer_unknown():
+    known = {**ENI, "declared_energy": {"status": "used"}}
+    assert "say.unknown.energy" not in run("m.siteFacts(a[0], 'IT').unknown", known)
+    assert "say.unknown.energy" in run("m.siteFacts(a[0], 'IT').unknown", {**ENI, "declared_energy": {"status": "excluded"}})
+
+
 def test_operator_from_a_source_never_replaces_the_one_on_osm():
     def cited(link):
         return {"cited": {"operator": {"value": "Eni", "site_link": link}}}

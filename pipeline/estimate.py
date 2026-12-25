@@ -42,10 +42,16 @@ def declared_range(mw: float) -> Range:
     return Range(mw * (1 - d), mw, mw * (1 + d))
 
 
+def declared_energy_range(mwh: float) -> Range:
+    """Forbice attorno a un consumo annuo dichiarato idoneo (issue #126)."""
+    d = DECLARED["energy_range"]
+    return Range(mwh * (1 - d), mwh, mwh * (1 + d))
+
+
 def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict | None = None,
-            calibration: dict | None = None) -> dict:
+            calibration: dict | None = None, energy: Range | None = None) -> dict:
     used = declared is not None and declared["status"] == "used"
-    mwh = energy_mwh(p, a, declared["pue"] if used else None)
+    mwh = energy or energy_mwh(p, a, declared["pue"] if used else None)
     return {
         "type": "Feature",
         "geometry": {"type": "Point", "coordinates": [round(s.lon, 6), round(s.lat, 6)]},
@@ -64,26 +70,28 @@ def feature(s: Site, p: Range, ci_g_kwh: float, a: Assumptions, declared: dict |
     }
 
 
-def total_energy(powers: dict[str, Range], pues: dict[str, float | None], a: Assumptions, calibrated: bool) -> Range:
+def total_energy(powers: dict[str, Range], pues: dict[str, float | None], a: Assumptions, calibrated: bool,
+                 energy: dict[str, Range] | None = None) -> Range:
     """Energia totale con la regola nazionale, sito per sito per rispettare i PUE dichiarati.
 
     Con la calibrazione la potenza di ogni sito vale come dato (valore centrale) e la forbice viene solo
     da carico e PUE; senza, contano anche i valori bassi e alti della potenza.
+    Un sito in `energy` porta il suo consumo dichiarato, con la sua forbice (issue #126).
     """
     lo = ce = hi = 0.0
     for i, p in powers.items():
         q = Range(p.central, p.central, p.central) if calibrated else p
-        e = energy_mwh(q, a, pues.get(i))
+        e = (energy or {}).get(i) or energy_mwh(q, a, pues.get(i))
         lo, ce, hi = lo + e.low, ce + e.central, hi + e.high
     return Range(lo, ce, hi)
 
 
 def total_emissions(powers: dict[str, Range], pues: dict[str, float | None], a: Assumptions, calibrated: bool,
-                    ci: dict[str, float]) -> Range:
+                    ci: dict[str, float], energy: dict[str, Range] | None = None) -> Range:
     """Emissioni totali (t CO2/anno) sito per sito, ciascuno con la sua intensità della rete (issue #14)."""
     lo = ce = hi = 0.0
     for i, p in powers.items():
-        e = emissions_tco2(total_energy({i: p}, pues, a, calibrated), ci[i])
+        e = emissions_tco2(total_energy({i: p}, pues, a, calibrated, energy), ci[i])
         lo, ce, hi = lo + e.low, ce + e.central, hi + e.high
     return Range(lo, ce, hi)
 
@@ -135,7 +143,8 @@ def allocate(raw: dict[str, Range], fixed: dict[str, Range], k: float, declared:
 def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw: float | None = None,
              excluded: frozenset[str] | set[str] = frozenset(), declared: dict | None = None,
              max_factor: float | None = CALIBRATION["max_site_factor"],
-             site_ci: dict[str, float] | None = None, assumed: dict[str, float] | None = None) -> tuple[list[dict], dict]:
+             site_ci: dict[str, float] | None = None, assumed: dict[str, float] | None = None,
+             energy: dict[str, float] | None = None) -> tuple[list[dict], dict]:
     """Stima per sito e totale nazionale.
 
     I siti con una potenza dichiarata idonea (issue #5) usano quel valore, con una forbice stretta.
@@ -149,6 +158,8 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
 
     `assumed` serve solo agli scenari di sensibilità (vedi `allocate`).
     `site_ci` dà l'intensità della rete per sito (regionale, issue #14); un sito che non c'è usa `ci_g_kwh`.
+    `energy` dà il consumo annuo dichiarato (MWh) dei siti che ne hanno uno idoneo: prende il posto dell'energia
+    calcolata, mentre potenza, calibrazione e affidabilità restano le stesse (issue #126).
     """
     site_ci = site_ci or {}
     ci = {s.osm_id: site_ci.get(s.osm_id, ci_g_kwh) for s in sites}
@@ -167,8 +178,10 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     if not national_it_mw:      # nessun totale da ripartire: ciò che un limite toglie era solo una stima troppo alta
         left = dict.fromkeys(left, 0.0)
     unattributed = sum(left.values())
-    features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, declared.get(s.osm_id), breakdown.get(s.osm_id))
-                for s in sites]
+    # un sito smentito non ha potenza e resta a zero anche con un consumo dichiarato
+    known = {i: declared_energy_range(mwh) for i, mwh in (energy or {}).items() if i in powers}
+    features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, declared.get(s.osm_id), breakdown.get(s.osm_id),
+                        known.get(s.osm_id)) for s in sites]
 
     # Totale: con calibrazione la potenza è un dato, l'incertezza resta su carico e PUE.
     calibrated = bool(national_it_mw)
@@ -178,7 +191,7 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     total_p = Range(central, central, central) if calibrated else Range(
         sum(p.low for p in counted.values()), central, sum(p.high for p in counted.values()))
     pues = {i: declared[i]["pue"] for i in fixed}
-    total_mwh = total_energy(counted, pues, a, calibrated)
+    total_mwh = total_energy(counted, pues, a, calibrated, known)
     summary = {
         "sites_by_kind": {kd: sum(1 for s in sites if s.kind == kd) for kd in ("building", "campus", "point")},
         "raw_it_mw_from_geometry": round(raw_total, 1),
@@ -196,6 +209,6 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
         "total_it_mw": total_p.round(1),
         "total_twh_y": total_mwh.scale(1e-6).round(2),
         # la quota non attribuita non ha una regione: usa l'intensità nazionale
-        "total_mtco2_y": total_emissions(counted, pues, a, calibrated, {**ci, UNATTRIBUTED: ci_g_kwh}).scale(1e-6).round(2),
+        "total_mtco2_y": total_emissions(counted, pues, a, calibrated, {**ci, UNATTRIBUTED: ci_g_kwh}, known).scale(1e-6).round(2),
     }
     return features, summary

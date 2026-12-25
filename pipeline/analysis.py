@@ -66,7 +66,7 @@ def subtotal(features: list[dict], a: Assumptions, ci_g_kwh: float, calibrated: 
     p = Range(*(sum(getattr(q, k) for q in powers.values()) for k in ("low", "central", "high")))
     # ogni sito con la sua intensità della rete (regionale dove c'è, issue #14)
     ci = {f["properties"]["id"]: f["properties"].get("ci_g_kwh") or ci_g_kwh for f in features}
-    t = total_emissions(powers, {f["properties"]["id"]: declared_pue(f) for f in features}, a, False, ci)
+    t = total_emissions(powers, {f["properties"]["id"]: declared_pue(f) for f in features}, a, False, ci, declared_energies(features))
     return {"it_mw": p.round(1), "tco2_y": t.round(0)}
 
 
@@ -78,6 +78,12 @@ def unattributed_feature(mw: float) -> dict:
 def declared_pue(f: dict) -> float | None:
     d = f["properties"].get("declared")
     return d["pue"] if d and d["status"] == "used" else None
+
+
+def declared_energies(features: list[dict]) -> dict[str, Range]:
+    """Energia dei siti con un consumo dichiarato usato nella stima (issue #126): quella già scritta nel sito."""
+    props = [f["properties"] for f in features]
+    return {p["id"]: Range(**p["mwh_y"]) for p in props if (p.get("declared_energy") or {}).get("status") == "used"}
 
 
 def group(features: list[dict], key, label=None, a: Assumptions | None = None, ci_g_kwh: float = 0.0,
@@ -197,8 +203,8 @@ def _bounds(a: Assumptions, param: str) -> tuple[float, float]:
 
 
 def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None, excluded, declared=None,
-             site_ci=None) -> dict:
-    features, summary = estimate(sites, ci, a, national_mw, excluded, declared, site_ci=site_ci)
+             site_ci=None, energy=None) -> dict:
+    features, summary = estimate(sites, ci, a, national_mw, excluded, declared, site_ci=site_ci, energy=energy)
     total = sum(f["properties"]["tco2_y"]["central"] for f in features)
     if summary["unattributed_it_mw"]:   # la quota non attribuita fa parte del totale (Fase A)
         total += subtotal([unattributed_feature(summary["unattributed_it_mw"])], a, ci, bool(national_mw))["tco2_y"]["central"]
@@ -208,7 +214,8 @@ def _reading(sites: list[Site], ci: float, a: Assumptions, national_mw: float | 
 
 
 def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float | None,
-                excluded: frozenset[str] = frozenset(), declared: dict | None = None, site_ci=None) -> list[dict]:
+                excluded: frozenset[str] = frozenset(), declared: dict | None = None, site_ci=None,
+                energy: dict[str, float] | None = None) -> list[dict]:
     """Un'ipotesi alla volta dal valore basso a quello alto, le altre al centrale, con e senza calibrazione.
 
     Con la calibrazione densità, copertura del campus e potenza dei punti spostano solo la ripartizione:
@@ -222,7 +229,7 @@ def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float
             if mode == "calibrated" and not national_mw:
                 continue
             values = (("low", lo), ("central", _central(a, param)), ("high", hi))
-            row[mode] = {side: _reading(sites, ci, _pinned(a, param, v), ref, excluded, declared, site_ci)
+            row[mode] = {side: _reading(sites, ci, _pinned(a, param, v), ref, excluded, declared, site_ci, energy)
                          for side, v in values}
         out.append(row)
     return out
@@ -232,7 +239,8 @@ def sensitivity(sites: list[Site], ci: float, a: Assumptions, national_mw: float
 
 def scenarios(defs, sites: list[Site], features: list[dict], summary: dict, ci: float, a: Assumptions,
               national_mw: float | None, excluded: frozenset[str] = frozenset(), declared: dict | None = None,
-              site_ci: dict | None = None, no2_min_mw: float | None = None, min_footprint_m2: float = 0) -> list[dict]:
+              site_ci: dict | None = None, no2_min_mw: float | None = None, min_footprint_m2: float = 0,
+              energy: dict[str, float] | None = None) -> list[dict]:
     """Rifà la stima con la potenza supposta da ogni scenario e la confronta con quella principale.
 
     Siti, calibrazione, dati dichiarati, carico, PUE e intensità sono gli stessi: la differenza viene solo
@@ -250,7 +258,7 @@ def scenarios(defs, sites: list[Site], features: list[dict], summary: dict, ci: 
         if p is None or d["osm_id"] in excluded:
             continue
         alt, s = estimate(sites, ci, a, national_mw, excluded, declared, site_ci=site_ci,
-                          assumed={d["osm_id"]: d["it_mw"]})
+                          assumed={d["osm_id"]: d["it_mw"]}, energy=energy)
         q = next(f["properties"] for f in alt if f["properties"]["id"] == d["osm_id"])
         moved = p["it_mw"]["central"] - q["it_mw"]["central"]
         if moved <= 0:
@@ -365,7 +373,7 @@ def changes(previous: dict | None, features: list[dict], previous_generated_at: 
 def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptions, ci: float,
             national_mw: float | None, excluded: frozenset[str] = frozenset(), declared: dict | None = None,
             regions: dict | None = None, previous: dict | None = None, site_ci: dict | None = None,
-            scenario_rows: list[dict] | None = None) -> dict:
+            scenario_rows: list[dict] | None = None, energy: dict[str, float] | None = None) -> dict:
     calibrated = bool(national_mw)
     kw = {"a": a, "ci_g_kwh": ci, "calibrated": calibrated}
     region_rows = None
@@ -387,7 +395,7 @@ def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptio
         "by_confidence": group(features, lambda p: p["confidence"], **kw),
         "by_region": region_rows,
         "concentration": concentration(features, ANALYSIS["top_n"]),
-        "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded), declared, site_ci),
+        "sensitivity": sensitivity(sites, ci, a, national_mw, frozenset(excluded), declared, site_ci, energy),
         "scenarios": scenario_rows or [],
         "checks": checks(features, summary.get("calibration_factor_k") or 1.0),
         "compared_with_previous": compare(previous, features, ANALYSIS["change_min"]),

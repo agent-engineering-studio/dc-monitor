@@ -17,6 +17,7 @@ COLUMNS = [
     "affidabilita_stima", "stato_verifica", "generazione_in_loco", "osm_url",
     # in coda, per chi legge già le colonne precedenti (issue #103)
     "potenza_dichiarata_mw", "potenza_dichiarata_tipo", "potenza_dichiarata_limite", "potenza_dichiarata_uso",
+    "consumo_dichiarato_mwh", "consumo_dichiarato_uso",      # issue #126
 ]
 # Un valore che inizia con uno di questi caratteri un foglio di calcolo lo esegue come formula.
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
@@ -50,6 +51,12 @@ def _declared(p: dict) -> tuple:
             "sostituisce" if d["status"] == "used" else "limita" if limits else "nessuno")
 
 
+def _declared_energy(p: dict) -> tuple:
+    """Consumo annuo dichiarato e uso nella stima: sostituisce l'energia calcolata, oppure nessuno."""
+    d = p.get("declared_energy")
+    return (d["energy_mwh"], "sostituisce" if d["status"] == "used" else "nessuno") if d else ("", "")
+
+
 def sites_csv(collection: dict) -> str:
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
@@ -62,7 +69,7 @@ def sites_csv(collection: dict) -> str:
             p["it_mw"]["low"], p["it_mw"]["central"], p["it_mw"]["high"],
             p["mwh_y"]["low"], p["mwh_y"]["central"], p["mwh_y"]["high"],
             p["tco2_y"]["low"], p["tco2_y"]["central"], p["tco2_y"]["high"],
-            p["confidence"], v.get("status", "non eseguita"), _onsite(p), p["osm_url"], *_declared(p),
+            p["confidence"], v.get("status", "non eseguita"), _onsite(p), p["osm_url"], *_declared(p), *_declared_energy(p),
         ]
         w.writerow([safe_cell(x) for x in row])
     return out.getvalue()

@@ -17,7 +17,7 @@ These are two small lists of data centres about which something is known from ot
 
 **Coverage.** [known_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/known_sites.csv) is compared with [OpenStreetMap](openstreetmap.md). In the snapshot there are {{s:coverage.known|0}} known sites: {{s:coverage.presente|0}} present, {{s:coverage.generico|0}} generic (there is a building without the data centre tag) and {{s:coverage.assente|0}} absent.
 
-**Calibration.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) holds 60 facts on 25 sites: operator, start of works, entry into service, power, previous land use. It serves to check the [Copernicus](copernicus.md) thresholds. Where the source gives the month of entry into service, that date also enters the NO₂ comparison.
+**Calibration.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) holds 59 facts on 24 sites: operator, start of works, entry into service, power, previous land use. It serves to check the [Copernicus](copernicus.md) thresholds. Where the source gives the month of entry into service, that date also enters the NO₂ comparison.
 
 **Operator and opening.** From the same file a site's card takes the operator and the opening date, with the link to the source. They stand next to what OpenStreetMap says, never in its place. If the link between the source and the building is our inference, the card writes "perhaps" and the operator stays among the missing data.
 

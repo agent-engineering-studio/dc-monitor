@@ -571,7 +571,7 @@ import * as territory from "./territory.js";
   }
 
   // Criticità del sito (issue #82): ogni segnale con il suo simbolo, che cosa significa e dove si legge come colmarlo.
-  function criticalityBlock(c) {
+  function criticalityBlock(c, p) {
     const box = el("div", undefined, "crit-block");
     if (!c.signals.length) {
       box.append(el("p", t("card.critNone"), "note"));
@@ -581,7 +581,7 @@ import * as territory from "./territory.js";
     c.signals.forEach((x) => {
       const [, cssVar, mark] = SCHEMES.criticality.items.find((i) => i[0] === x.code);
       const vars = { mw: n1.format(x.it_mw || 0), umol: n0.format(x.umol_m2 || 0), months: x.months || 0 };
-      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? ".point" : ""), vars);
+      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? (p.declared && p.declared.status === "used" ? ".declared" : ".point") : ""), vars);
       const tg = tag(cssVar, mark, t("crit." + x.code), help);
       const a = el("a", t("card.critHow"));
       a.href = page + "#gap-" + x.code;
@@ -667,7 +667,8 @@ import * as territory from "./territory.js";
     if (!zeroed) {
       const how = basis(p);
       est.append(el("p", t("say.calculated") + " " + t(how.key, { mw: n1.format(how.mw || 0) })
-        + (how.scaled ? " " + t("say.how.scaled") : ""), "say"), rel);
+        + (how.scaled ? " " + t("say.how.scaled") : "")
+        + (p.declared_energy && p.declared_energy.status === "used" ? " " + t("say.how.energy") : ""), "say"), rel);
     }
     if (p.change) {
       est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
@@ -753,7 +754,19 @@ import * as territory from "./territory.js";
     const det = el("section", undefined, "card-block");
     const g = p.onsite_generation;
     const use = el("section", undefined, "card-block");
-    use.append(heading("site.energy", "est"), rangeBar(p.mwh_y, n0, t("unit.mwhYear")));
+    use.append(heading("site.energy", p.declared_energy && p.declared_energy.status === "used" ? "decl" : "est"), rangeBar(p.mwh_y, n0, t("unit.mwhYear")));
+    // Consumo dichiarato dal gestore (issue #126): usato o no, si mostra con la fonte e la nota.
+    const de = p.declared_energy;
+    if (de && de.energy_mwh) {
+      use.append(el("p", t(de.status === "used" ? "energy.used" : "energy.excluded",
+        { v: n0.format(de.energy_mwh), year: String(de.year || "?"), pue: de.pue ? n2.format(de.pue) : "?" }), "note strong"));
+      if (de.reason) use.append(el("p", t("declaredReason." + de.reason), "note"));
+      const why = de.reason === "sito_smentito" ? null : pick(de, "scope_note");
+      if (why) use.append(el("p", why, "note"));
+      if (de.quote) use.append(el("blockquote", de.quote, "card-quote"));
+      const a = safeLink(de.source_url, de.source_title || t("declared.source"));
+      if (a) { const l = el("p", undefined, "card-link"); l.append(a); use.append(l); }
+    }
     numbers.splice(2, 0, use);
     det.append(heading("card.details", "open"), facts([
       ...(p.ci_g_kwh ? [[t("site.ci"), n0.format(p.ci_g_kwh) + " g CO₂/kWh",
@@ -804,7 +817,7 @@ import * as territory from "./territory.js";
     numbers.push(hist);
 
     const folds = [["card.numbers", numbers], ["card.satellite", [sat]]];
-    if (p.criticality) folds.push(["card.crit", [criticalityBlock(p.criticality)]]);
+    if (p.criticality) folds.push(["card.crit", [criticalityBlock(p.criticality, p)]]);
     folds.forEach(([k, nodes]) => { const d = fold2(k, nodes, opened.has(k)); d.dataset.k = k; body.append(d); });
     if (v) fillObservations(p.id, charts);
     fillHistory(p.id, hist);

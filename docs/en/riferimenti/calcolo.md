@@ -6,7 +6,7 @@ Sources, formulas, assumptions and limits of the estimate, with the names of the
 
 The headline number is an **estimate**, not a measurement. A data center pollutes mainly through the electricity it uses, and those emissions come out of the power plants that feed the grid, not out of the building. No satellite sees them above the site. For this reason the model has two layers kept apart.
 
-**Layer 1, estimated.** For each site:
+**Layer 1, estimated.** For each site, except where the operator has [declared the yearly consumption](#cited-public-data-and-ground-level-air):
 
     emissions (t CO2/year) = IT power (MW) × load factor × PUE × 8760 h × grid intensity (g CO2/kWh) / 1000
 
@@ -56,7 +56,11 @@ A site with an eligible figure has **high** reliability: it uses the declared va
 
 An ineligible figure replaces nothing: the site stays an exploratory estimate, never a zero, and the card shows the source with the reason for the exclusion. The summary lists the excluded figures with their reason and the rows that match no site.
 
-Today the file holds nine figures, none of which documents a power installed at the scenario date. Seven (issue #126) are only shown and do not touch the estimate: STACK MIL01A (19 MW, announced in 2015) and MIL02 (10 MW), Aruba Rome (30 MW at full build-out for the whole campus, on two buildings), Avalon 3 (3.2 MW), Quadrivium QGEN01 (12 MW, announced) and Data Felix DF01 (1 MW). The other two:
+Today the file holds ten figures. Only one is an installed IT power with perimeter and date, and it replaces the estimate:
+
+- **CINECA** in Casalecchio di Reno (node 10648561696): 1,850 kW of IT power installed in 2025, with a PUE of 1.3502, from its report under the European energy efficiency directive. The source gives the year, not the day: 31 December 2025 is used. For 2024 the source left room F out; for 2025 it does not say whether it is included. On OpenStreetMap the point is named "Leonardo": on 25 December 2026 the maintainer decided that it marks this centre. The power counts for the calibration of the other sites; energy and emissions come from the [declared consumption](#cited-public-data-and-ground-level-air) in the same source.
+
+Eight do not touch the estimate and are only shown: Noviglio (below), STACK MIL01A (19 MW, announced in 2015) and MIL02 (10 MW), Aruba Rome (30 MW at full build-out for the whole campus, on two buildings), Avalon 3 (3.2 MW), Quadrivium QGEN01 (12 MW, announced) and Data Felix DF01 (1 MW). Eni's limits it. The two most important:
 
 - **Noviglio** (way 945724439). Compass's press release of 8 August 2022, read again on 24 December 2026, says the site "aims to support 48MW+ of IT load with construction to begin in 2023". It is a target for the whole campus, and the "+" makes it a minimum: it neither replaces nor limits the estimate. The power installed at the end of 2025 is not documented, and the data center has only been in service since September 2026, after the scenario date: the MW that calibration assigns to it come from the area drawn in OSM and may be too many. The EIA documents for the extension (procedure 13383, 10 of 161 read) give the thermal power of the emergency generators, about 113 MW for the first building and 226 MW with the second: they are not IT power.
 - **Eni Green Data Center** in Ferrera Erbognone. The press release of 29 October 2013, read again on 24 December 2026, describes it with "5.200 mq utili, fino a 30MW di potenza IT" (5,200 m² of usable floor, up to 30 MW of IT power). It is a design maximum, not the installed power, and it limits the estimate. OSM polygon w1361440709, an unnamed building, lies inside OSM relation 18908415 "Eni Data Center": the maximum of the whole centre also holds for a part of it. The configuration has changed, though: in January 2024 Eni announced an upgrade with HPC6, in a dedicated area of the centre with new liquid cooling and a maximum draw of 10.17 MVA. The press release gives no new maximum for the centre, and no source read reports one above 30 MW. This is an absence of contrary evidence, not a confirmation by the operator: anyone who finds it insufficient removes `verificato` from the row, and the building goes back to the calibrated estimate, about 52 MW.
@@ -146,6 +150,8 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Worker (`WORKER`, issue #89): queue checked every 30 seconds when idle, at most 5 attempts per job, waiting 1, 6, 24 and 48 hours; yearly jobs from 1 October.
 - MCP server (`MCP`, issue #90): a list of sites has 50 rows unless more are asked for, at most 200; at most 50 jobs, 60 runs in the history and 15 operators in the summary; the comparison between two runs reports changed sites with the same threshold as the analysis (25%).
 - Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".
+- Range around a declared yearly consumption (`DECLARED["energy_range"]`, issue #126): ±10%, for the distance between the year of the figure and that of the scenario and for small differences of perimeter.
+- Ground-level air (`AIR_STATIONS`, issue #126): the nearest NO2 station within 10 km is attached; the yearly mean is published only with at least 75% of the hours of the year valid.
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ## First result: the Italian total
@@ -155,7 +161,7 @@ With 609 MW of IT capacity, the central assumptions and the 2025 intensity of th
     609 MW × 0.6 × 1.5 × 8760 h = 4.80 TWh/year
     4.80 TWh × 284.78 g/kWh    = 1.37 Mt CO2/year   (range 0.73 – 2.19)
 
-This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.35 Mt CO2/year (range 0.72 – 2.17), with the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
+This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.36 Mt CO2/year (range 0.72 – 2.17), CINECA's declared consumption included, with the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
 
 ## Region, province and municipality of each site
 
@@ -165,6 +171,15 @@ To say whom to ask for a figure one must know which authority each site falls un
 - Tried on 25 December 2026: all 72 Italian sites in 2.6 seconds, 80 French sites in 4.5, and one point each in Germany, Spain, the United Kingdom, Ireland and the Netherlands. In Ireland OpenStreetMap has no regional level: the "Gaps" page uses the county instead. In other countries the levels must be checked before use.
 - If OpenStreetMap does not answer, the places of the previous run stay, for the sites that have not moved, and the calculation goes on. With `--overpass-json` and `--osm-geojson`, which work offline, the place is not read.
 - `python -m pipeline.places --country IT --data FOLDER` adds the places to data already calculated, without redoing the estimate or the verification. If the reading fails it writes nothing.
+
+## Cited public data and ground-level air
+
+Next to the estimate each site carries the figures that others have already published (issue #126). Only an eligible declared consumption enters the estimate; the other fields do not.
+
+- **Declared consumption** (`declared_energy`): total yearly consumption and PUE published by the operator, for example under article 16 of Decree-Law 131/2024. The data are in `data_reference/declared_energy.csv`, with the sentence of the source and the read date. A consumption is eligible only if its year is that of the scenario or the one before, the perimeter is that of the site and a person has written `verificato` in `scope_check`. An eligible consumption takes the place of the energy calculated from power, load and PUE, with a ±10% range, and emissions are recalculated with the grid intensity: they remain an estimate. Power, calibration and confidence of the site do not change, and the totals add up the energy used for each site. A site refuted by the satellite stays at zero. Today the only row is CINECA's in Casalecchio di Reno: 15,725 MWh in 2025, PUE 1.3502, read on 25 December 2026. The point on OpenStreetMap is called "Leonardo", which is however at the Bologna Technopole: on 25 December 2026 the maintainer decided that the point, drawn in Casalecchio, marks that centre. For 2024 the source left room F out and for 2025 it does not say whether it is included: the true consumption may be higher.
+- **Cited operator and opening** (`cited`): from press releases, newspapers and directories, in `data_reference/calibration_sites.csv`. The operator written on OpenStreetMap stays first; a link inferred by us is marked `probabile`.
+- **Nearest station** (`air_station`): the yearly NO2 mean measured at ground level by ARPA Lombardia, licence CC0 1.0, read at every run with network access. The station measures the air at that point, traffic and heating included: it does not say how much a data center emits. Only the hours ARPA marks as valid (`VA`) count. Outside Lombardy and the sites close to its border the field is missing. If the service does not answer the calculation goes on, and the summary says `performed: false`.
+- **Searches made** (`source_searches` in the summary): where a figure was looked for and with what outcome, from `data_reference/source_searches.csv`. "Not found" says where we looked, not that the figure is not there.
 
 ## OpenStreetMap coverage
 
@@ -222,7 +237,7 @@ On the Overpass data of 13 December 2026, calibrated on 609 MW:
 - Lombardy holds 32 of the 71 sites and 69% of the estimated emissions, followed by Emilia-Romagna (11%) and Piedmont (6%); no site falls outside the regions;
 - the top ten sites make up 61% of the total;
 - the 31 sites without an operator in OSM carry 46% of the power: the aggregate by operator says little until that information is there;
-- with calibration, density, campus coverage and point power do not change the total but the breakdown: the share of the top ten ranges from 56% to 63% with density and from 52% to 64% with point power. Load factor and PUE move the total from 0.90 to 1.81 Mt and from 1.08 to 1.63 Mt;
+- with calibration, density, campus coverage and point power change the total little and the breakdown a lot: the share of the top ten ranges from 56% to 63% with density and from 52% to 64% with point power. Load factor and PUE move the total from 0.91 to 1.81 Mt and from 1.09 to 1.63 Mt;
 - without calibration density is the assumption that weighs most: the total ranges from 0.17 to 0.74 Mt;
 - the checks flag a 14.5-hectare footprint, the already known Noviglio campus, and two groups of buildings 3-23 m from each other, to be verified in OSM.
 
