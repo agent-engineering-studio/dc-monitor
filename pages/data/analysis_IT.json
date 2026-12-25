@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-24T20:01:33+00:00",
+  "generated_at": "2026-12-25T20:48:09+00:00",
   "calibrated": true,
   "total": {
     "it_mw": {
@@ -9,9 +9,9 @@
       "high": 609.0
     },
     "tco2_y": {
-      "low": 723159.0,
-      "central": 1355923.0,
-      "high": 2169476.0
+      "low": 725548.0,
+      "central": 1356459.0,
+      "high": 2167466.0
     }
   },
   "mapped": {
@@ -21,9 +21,9 @@
       "high": 587.2
     },
     "tco2_y": {
-      "low": 697055.0,
-      "central": 1306977.0,
-      "high": 2091164.0
+      "low": 699444.0,
+      "central": 1307513.0,
+      "high": 2089153.0
     }
   },
   "unattributed_it_mw": 21.8,
@@ -36,14 +36,14 @@
       "label": "Stack Infrastructure",
       "sites": 5,
       "it_mw": {
-        "low": 40.7,
+        "low": 40.6,
         "central": 108.4,
-        "high": 203.3
+        "high": 203.2
       },
       "tco2_y": {
-        "low": 47048.0,
-        "central": 235236.0,
-        "high": 705704.0
+        "low": 47033.0,
+        "central": 235165.0,
+        "high": 705496.0
       },
       "share": 0.1846
     },
@@ -57,9 +57,9 @@
         "high": 124.3
       },
       "tco2_y": {
-        "low": 28772.0,
-        "central": 143867.0,
-        "high": 431596.0
+        "low": 28766.0,
+        "central": 143824.0,
+        "high": 431478.0
       },
       "share": 0.1129
     },
@@ -73,9 +73,9 @@
         "high": 53.3
       },
       "tco2_y": {
-        "low": 13757.0,
-        "central": 68785.0,
-        "high": 206349.0
+        "low": 13752.0,
+        "central": 68763.0,
+        "high": 206287.0
       },
       "share": 0.0484
     },
@@ -89,11 +89,11 @@
         "high": 54.5
       },
       "tco2_y": {
-        "low": 11406.0,
-        "central": 58535.0,
-        "high": 186515.0
+        "low": 11403.0,
+        "central": 58516.0,
+        "high": 186464.0
       },
-      "share": 0.0463
+      "share": 0.0462
     },
     {
       "key": "aruba",
@@ -105,9 +105,9 @@
         "high": 52.9
       },
       "tco2_y": {
-        "low": 11216.0,
-        "central": 56077.0,
-        "high": 168232.0
+        "low": 11212.0,
+        "central": 56061.0,
+        "high": 168185.0
       },
       "share": 0.0481
     },
@@ -121,9 +121,9 @@
         "high": 39.6
       },
       "tco2_y": {
-        "low": 8128.0,
-        "central": 40640.0,
-        "high": 121922.0
+        "low": 8126.0,
+        "central": 40628.0,
+        "high": 121885.0
       },
       "share": 0.036
     },
@@ -137,11 +137,11 @@
         "high": 19.1
       },
       "tco2_y": {
-        "low": 4422.0,
-        "central": 22107.0,
-        "high": 66323.0
+        "low": 4420.0,
+        "central": 22100.0,
+        "high": 66302.0
       },
-      "share": 0.0174
+      "share": 0.0173
     },
     {
       "key": "unipol",
@@ -154,8 +154,8 @@
       },
       "tco2_y": {
         "low": 2206.0,
-        "central": 11033.0,
-        "high": 33096.0
+        "central": 11030.0,
+        "high": 33086.0
       },
       "share": 0.0065
     },
@@ -170,8 +170,8 @@
       },
       "tco2_y": {
         "low": 1014.0,
-        "central": 9001.0,
-        "high": 55636.0
+        "central": 8996.0,
+        "high": 55627.0
       },
       "share": 0.0085
     },
@@ -187,7 +187,7 @@
       "tco2_y": {
         "low": 1660.0,
         "central": 8300.0,
-        "high": 24905.0
+        "high": 24900.0
       },
       "share": 0.0049
     },
@@ -196,16 +196,16 @@
       "label": "CINECA",
       "sites": 1,
       "it_mw": {
-        "low": 0.3,
-        "central": 1.7,
-        "high": 6.7
+        "low": 1.7,
+        "central": 1.9,
+        "high": 2.0
       },
       "tco2_y": {
-        "low": 512.0,
-        "central": 4803.0,
-        "high": 30730.0
+        "low": 5163.0,
+        "central": 5736.0,
+        "high": 6310.0
       },
-      "share": 0.0028
+      "share": 0.0032
     },
     {
       "key": "universita di pisa",
@@ -219,7 +219,7 @@
       "tco2_y": {
         "low": 893.0,
         "central": 4464.0,
-        "high": 13394.0
+        "high": 13391.0
       },
       "share": 0.0041
     },
@@ -234,8 +234,8 @@
       },
       "tco2_y": {
         "low": 467.0,
-        "central": 4380.0,
-        "high": 28026.0
+        "central": 4378.0,
+        "high": 28022.0
       },
       "share": 0.0028
     },
@@ -250,8 +250,8 @@
       },
       "tco2_y": {
         "low": 467.0,
-        "central": 4380.0,
-        "high": 28026.0
+        "central": 4378.0,
+        "high": 28022.0
       },
       "share": 0.0028
     },
@@ -266,8 +266,8 @@
       },
       "tco2_y": {
         "low": 467.0,
-        "central": 4380.0,
-        "high": 28026.0
+        "central": 4378.0,
+        "high": 28022.0
       },
       "share": 0.0028
     },
@@ -282,8 +282,8 @@
       },
       "tco2_y": {
         "low": 386.0,
-        "central": 3623.0,
-        "high": 23183.0
+        "central": 3621.0,
+        "high": 23179.0
       },
       "share": 0.0028
     },
@@ -298,8 +298,8 @@
       },
       "tco2_y": {
         "low": 362.0,
-        "central": 3392.0,
-        "high": 21700.0
+        "central": 3390.0,
+        "high": 21697.0
       },
       "share": 0.0028
     },
@@ -314,8 +314,8 @@
       },
       "tco2_y": {
         "low": 332.0,
-        "central": 3116.0,
-        "high": 19939.0
+        "central": 3115.0,
+        "high": 19936.0
       },
       "share": 0.0028
     },
@@ -340,16 +340,16 @@
       "label": "non attribuito",
       "sites": 32,
       "it_mw": {
-        "low": 105.6,
-        "central": 269.9,
-        "high": 471.4
+        "low": 105.5,
+        "central": 269.8,
+        "high": 470.1
       },
       "tco2_y": {
-        "low": 129408.0,
-        "central": 620279.0,
-        "high": 1721803.0
+        "low": 129369.0,
+        "central": 620094.0,
+        "high": 1717097.0
       },
-      "share": 0.4596
+      "share": 0.4595
     }
   ],
   "by_kind": [
@@ -358,16 +358,16 @@
       "label": "building",
       "sites": 43,
       "it_mw": {
-        "low": 209.5,
-        "central": 431.2,
-        "high": 535.7
+        "low": 214.3,
+        "central": 431.1,
+        "high": 534.4
       },
       "tco2_y": {
-        "low": 251412.0,
-        "central": 971199.0,
-        "high": 1931652.0
+        "low": 257102.0,
+        "central": 970923.0,
+        "high": 1926893.0
       },
-      "share": 0.7343
+      "share": 0.7341
     },
     {
       "key": "campus",
@@ -375,31 +375,31 @@
       "sites": 5,
       "it_mw": {
         "low": 43.5,
-        "central": 116.0,
-        "high": 217.4
+        "central": 115.9,
+        "high": 217.3
       },
       "tco2_y": {
-        "low": 50318.0,
-        "central": 251584.0,
-        "high": 754767.0
+        "low": 50303.0,
+        "central": 251511.0,
+        "high": 754542.0
       },
-      "share": 0.1975
+      "share": 0.1974
     },
     {
       "key": "point",
       "label": "point",
       "sites": 24,
       "it_mw": {
-        "low": 8.0,
-        "central": 40.1,
-        "high": 160.3
+        "low": 9.3,
+        "central": 40.2,
+        "high": 155.6
       },
       "tco2_y": {
-        "low": 8981.0,
-        "central": 84194.0,
-        "high": 538683.0
+        "low": 13631.0,
+        "central": 85080.0,
+        "high": 514186.0
       },
-      "share": 0.0683
+      "share": 0.0685
     }
   ],
   "by_confidence": [
@@ -408,16 +408,16 @@
       "label": "media",
       "sites": 43,
       "it_mw": {
-        "low": 209.5,
-        "central": 431.2,
-        "high": 535.7
+        "low": 214.3,
+        "central": 431.1,
+        "high": 534.4
       },
       "tco2_y": {
-        "low": 251412.0,
-        "central": 971199.0,
-        "high": 1931652.0
+        "low": 257102.0,
+        "central": 970923.0,
+        "high": 1926893.0
       },
-      "share": 0.7343
+      "share": 0.7341
     },
     {
       "key": "bassa",
@@ -425,31 +425,47 @@
       "sites": 5,
       "it_mw": {
         "low": 43.5,
-        "central": 116.0,
-        "high": 217.4
+        "central": 115.9,
+        "high": 217.3
       },
       "tco2_y": {
-        "low": 50318.0,
-        "central": 251584.0,
-        "high": 754767.0
+        "low": 50303.0,
+        "central": 251511.0,
+        "high": 754542.0
       },
-      "share": 0.1975
+      "share": 0.1974
     },
     {
       "key": "molto bassa",
       "label": "molto bassa",
-      "sites": 24,
+      "sites": 23,
       "it_mw": {
-        "low": 8.0,
-        "central": 40.1,
-        "high": 160.3
+        "low": 7.7,
+        "central": 38.4,
+        "high": 153.6
       },
       "tco2_y": {
-        "low": 8981.0,
-        "central": 84194.0,
-        "high": 538683.0
+        "low": 8468.0,
+        "central": 79344.0,
+        "high": 507876.0
       },
-      "share": 0.0683
+      "share": 0.0654
+    },
+    {
+      "key": "alta",
+      "label": "alta",
+      "sites": 1,
+      "it_mw": {
+        "low": 1.7,
+        "central": 1.9,
+        "high": 2.0
+      },
+      "tco2_y": {
+        "low": 5163.0,
+        "central": 5736.0,
+        "high": 6310.0
+      },
+      "share": 0.0032
     }
   ],
   "by_region": [
@@ -458,32 +474,32 @@
       "label": "Lombardia",
       "sites": 32,
       "it_mw": {
-        "low": 170.5,
-        "central": 402.8,
-        "high": 523.9
+        "low": 175.2,
+        "central": 402.7,
+        "high": 522.6
       },
       "tco2_y": {
-        "low": 197251.0,
-        "central": 873920.0,
-        "high": 1818748.0
+        "low": 202744.0,
+        "central": 873664.0,
+        "high": 1814187.0
       },
-      "share": 0.6859
+      "share": 0.6857
     },
     {
       "key": "Emilia-Romagna",
       "label": "Emilia-Romagna",
       "sites": 10,
       "it_mw": {
-        "low": 22.5,
-        "central": 64.6,
-        "high": 142.5
+        "low": 23.8,
+        "central": 64.8,
+        "high": 137.8
       },
       "tco2_y": {
-        "low": 34488.0,
-        "central": 185899.0,
-        "high": 655623.0
+        "low": 39130.0,
+        "central": 186774.0,
+        "high": 631041.0
       },
-      "share": 0.1101
+      "share": 0.1103
     },
     {
       "key": "Piemonte",
@@ -492,12 +508,12 @@
       "it_mw": {
         "low": 13.3,
         "central": 35.5,
-        "high": 66.6
+        "high": 66.5
       },
       "tco2_y": {
-        "low": 17182.0,
-        "central": 85907.0,
-        "high": 257727.0
+        "low": 17176.0,
+        "central": 85880.0,
+        "high": 257649.0
       },
       "share": 0.0604
     },
@@ -506,14 +522,14 @@
       "label": "Lazio",
       "sites": 3,
       "it_mw": {
-        "low": 8.1,
+        "low": 8.0,
         "central": 22.2,
-        "high": 45.3
+        "high": 45.2
       },
       "tco2_y": {
-        "low": 8720.0,
-        "central": 45180.0,
-        "high": 147068.0
+        "low": 8717.0,
+        "central": 45166.0,
+        "high": 147029.0
       },
       "share": 0.0379
     },
@@ -527,9 +543,9 @@
         "high": 46.3
       },
       "tco2_y": {
-        "low": 8470.0,
-        "central": 43853.0,
-        "high": 142477.0
+        "low": 8468.0,
+        "central": 43839.0,
+        "high": 142437.0
       },
       "share": 0.0388
     },
@@ -540,12 +556,12 @@
       "it_mw": {
         "low": 5.1,
         "central": 16.7,
-        "high": 45.6
+        "high": 45.5
       },
       "tco2_y": {
-        "low": 5080.0,
-        "central": 31219.0,
-        "high": 136016.0
+        "low": 5079.0,
+        "central": 31208.0,
+        "high": 135990.0
       },
       "share": 0.0285
     },
@@ -560,8 +576,8 @@
       },
       "tco2_y": {
         "low": 4935.0,
-        "central": 30812.0,
-        "high": 137093.0
+        "central": 30799.0,
+        "high": 137064.0
       },
       "share": 0.02
     },
@@ -576,8 +592,8 @@
       },
       "tco2_y": {
         "low": 829.0,
-        "central": 6947.0,
-        "high": 41243.0
+        "central": 6943.0,
+        "high": 41235.0
       },
       "share": 0.0099
     },
@@ -592,8 +608,8 @@
       },
       "tco2_y": {
         "low": 223.0,
-        "central": 2089.0,
-        "high": 13369.0
+        "central": 2088.0,
+        "high": 13367.0
       },
       "share": 0.0028
     },
@@ -609,7 +625,7 @@
       "tco2_y": {
         "low": 176.0,
         "central": 1152.0,
-        "high": 5421.0
+        "high": 5420.0
       },
       "share": 0.0057
     }
@@ -617,7 +633,7 @@
   "concentration": {
     "top": 10,
     "sites": 72,
-    "share": 0.608
+    "share": 0.6075
   },
   "sensitivity": [
     {
@@ -626,60 +642,60 @@
       "high": 1.5,
       "uncalibrated": {
         "low": {
-          "tco2_y": 167821,
+          "tco2_y": 172119,
           "share_by_kind": {
-            "building": 0.6815,
-            "campus": 0.1683,
-            "point": 0.1502
+            "building": 0.6644,
+            "campus": 0.1641,
+            "point": 0.1714
           },
-          "top_share": 0.5633
+          "top_share": 0.5602
         },
         "central": {
-          "tco2_y": 405516,
+          "tco2_y": 409814,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7442,
+            "campus": 0.1838,
+            "point": 0.072
           },
-          "top_share": 0.6216
+          "top_share": 0.6151
         },
         "high": {
-          "tco2_y": 738288,
+          "tco2_y": 742586,
           "share_by_kind": {
-            "building": 0.7745,
-            "campus": 0.1913,
-            "point": 0.0341
+            "building": 0.77,
+            "campus": 0.1902,
+            "point": 0.0397
           },
-          "top_share": 0.6402
+          "top_share": 0.6365
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1348075,
+          "tco2_y": 1346902,
           "share_by_kind": {
-            "building": 0.654,
-            "campus": 0.1682,
-            "point": 0.1501
+            "building": 0.6567,
+            "campus": 0.1689,
+            "point": 0.1464
           },
-          "top_share": 0.5512
+          "top_share": 0.5536
         },
         "central": {
-          "tco2_y": 1355813,
+          "tco2_y": 1356383,
           "share_by_kind": {
-            "building": 0.7163,
-            "campus": 0.1856,
-            "point": 0.0621
+            "building": 0.7158,
+            "campus": 0.1854,
+            "point": 0.0627
           },
-          "top_share": 0.608
+          "top_share": 0.6075
         },
         "high": {
-          "tco2_y": 1358226,
+          "tco2_y": 1359199,
           "share_by_kind": {
-            "building": 0.7361,
-            "campus": 0.1911,
-            "point": 0.0341
+            "building": 0.7346,
+            "campus": 0.1907,
+            "point": 0.0363
           },
-          "top_share": 0.6262
+          "top_share": 0.6248
         }
       }
     },
@@ -689,60 +705,60 @@
       "high": 0.8,
       "uncalibrated": {
         "low": {
-          "tco2_y": 270344,
+          "tco2_y": 275121,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.739,
+            "campus": 0.1826,
+            "point": 0.0784
           },
-          "top_share": 0.6216
+          "top_share": 0.6108
         },
         "central": {
-          "tco2_y": 405516,
+          "tco2_y": 409814,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7442,
+            "campus": 0.1838,
+            "point": 0.072
           },
-          "top_share": 0.6216
+          "top_share": 0.6151
         },
         "high": {
-          "tco2_y": 540690,
+          "tco2_y": 544509,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7468,
+            "campus": 0.1845,
+            "point": 0.0687
           },
-          "top_share": 0.6216
+          "top_share": 0.6173
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 903875,
+          "tco2_y": 906169,
           "share_by_kind": {
-            "building": 0.7163,
-            "campus": 0.1856,
-            "point": 0.0621
+            "building": 0.7143,
+            "campus": 0.185,
+            "point": 0.0647
           },
-          "top_share": 0.608
+          "top_share": 0.6062
         },
         "central": {
-          "tco2_y": 1355813,
+          "tco2_y": 1356383,
           "share_by_kind": {
-            "building": 0.7163,
-            "campus": 0.1856,
-            "point": 0.0621
+            "building": 0.7158,
+            "campus": 0.1854,
+            "point": 0.0627
           },
-          "top_share": 0.608
+          "top_share": 0.6075
         },
         "high": {
-          "tco2_y": 1807758,
+          "tco2_y": 1806599,
           "share_by_kind": {
-            "building": 0.7163,
+            "building": 0.7165,
             "campus": 0.1856,
-            "point": 0.0621
+            "point": 0.0617
           },
-          "top_share": 0.608
+          "top_share": 0.6082
         }
       }
     },
@@ -752,57 +768,57 @@
       "high": 1.8,
       "uncalibrated": {
         "low": {
-          "tco2_y": 324413,
+          "tco2_y": 328999,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7416,
+            "campus": 0.1832,
+            "point": 0.0752
           },
-          "top_share": 0.6216
+          "top_share": 0.613
         },
         "central": {
-          "tco2_y": 405516,
+          "tco2_y": 409814,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7442,
+            "campus": 0.1838,
+            "point": 0.072
           },
-          "top_share": 0.6216
+          "top_share": 0.6151
         },
         "high": {
-          "tco2_y": 486623,
+          "tco2_y": 490633,
           "share_by_kind": {
-            "building": 0.752,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7459,
+            "campus": 0.1843,
+            "point": 0.0698
           },
-          "top_share": 0.6216
+          "top_share": 0.6166
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1084653,
+          "tco2_y": 1086250,
           "share_by_kind": {
-            "building": 0.7163,
-            "campus": 0.1856,
-            "point": 0.0621
+            "building": 0.715,
+            "campus": 0.1852,
+            "point": 0.0637
           },
-          "top_share": 0.608
+          "top_share": 0.6069
         },
         "central": {
-          "tco2_y": 1355813,
+          "tco2_y": 1356383,
           "share_by_kind": {
-            "building": 0.7163,
-            "campus": 0.1856,
-            "point": 0.0621
+            "building": 0.7158,
+            "campus": 0.1854,
+            "point": 0.0627
           },
-          "top_share": 0.608
+          "top_share": 0.6075
         },
         "high": {
-          "tco2_y": 1626978,
+          "tco2_y": 1626507,
           "share_by_kind": {
             "building": 0.7163,
-            "campus": 0.1856,
+            "campus": 0.1855,
             "point": 0.0621
           },
           "top_share": 0.608
@@ -815,60 +831,60 @@
       "high": 0.5,
       "uncalibrated": {
         "low": {
-          "tco2_y": 367848,
+          "tco2_y": 372146,
           "share_by_kind": {
-            "building": 0.8291,
-            "campus": 0.1024,
-            "point": 0.0685
+            "building": 0.8195,
+            "campus": 0.1012,
+            "point": 0.0793
           },
-          "top_share": 0.5829
+          "top_share": 0.5762
         },
         "central": {
-          "tco2_y": 405516,
+          "tco2_y": 409814,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7442,
+            "campus": 0.1838,
+            "point": 0.072
           },
-          "top_share": 0.6216
+          "top_share": 0.6151
         },
         "high": {
-          "tco2_y": 455742,
+          "tco2_y": 460040,
           "share_by_kind": {
-            "building": 0.6692,
-            "campus": 0.2755,
-            "point": 0.0553
+            "building": 0.6629,
+            "campus": 0.2729,
+            "point": 0.0641
           },
-          "top_share": 0.6633
+          "top_share": 0.6571
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1359573,
+          "tco2_y": 1359991,
           "share_by_kind": {
-            "building": 0.7844,
-            "campus": 0.1023,
-            "point": 0.0684
+            "building": 0.7842,
+            "campus": 0.1022,
+            "point": 0.0687
           },
-          "top_share": 0.564
+          "top_share": 0.5638
         },
         "central": {
-          "tco2_y": 1355813,
+          "tco2_y": 1356383,
           "share_by_kind": {
-            "building": 0.7163,
-            "campus": 0.1856,
-            "point": 0.0621
+            "building": 0.7158,
+            "campus": 0.1854,
+            "point": 0.0627
           },
-          "top_share": 0.608
+          "top_share": 0.6075
         },
         "high": {
-          "tco2_y": 1351525,
+          "tco2_y": 1352248,
           "share_by_kind": {
-            "building": 0.643,
-            "campus": 0.2753,
-            "point": 0.0553
+            "building": 0.6423,
+            "campus": 0.275,
+            "point": 0.0563
           },
-          "top_share": 0.6544
+          "top_share": 0.6537
         }
       }
     },
@@ -878,60 +894,60 @@
       "high": 2.0,
       "uncalibrated": {
         "low": {
-          "tco2_y": 385356,
+          "tco2_y": 390804,
           "share_by_kind": {
-            "building": 0.7914,
-            "campus": 0.1955,
-            "point": 0.0131
+            "building": 0.7804,
+            "campus": 0.1928,
+            "point": 0.0268
           },
-          "top_share": 0.6542
+          "top_share": 0.645
         },
         "central": {
-          "tco2_y": 405516,
+          "tco2_y": 409814,
           "share_by_kind": {
-            "building": 0.7521,
-            "campus": 0.1858,
-            "point": 0.0622
+            "building": 0.7442,
+            "campus": 0.1838,
+            "point": 0.072
           },
-          "top_share": 0.6216
+          "top_share": 0.6151
         },
         "high": {
-          "tco2_y": 481143,
+          "tco2_y": 481127,
           "share_by_kind": {
             "building": 0.6339,
             "campus": 0.1566,
-            "point": 0.2096
+            "point": 0.2095
           },
           "top_share": 0.5239
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1360246,
+          "tco2_y": 1361470,
           "share_by_kind": {
-            "building": 0.7509,
-            "campus": 0.1952,
-            "point": 0.0131
+            "building": 0.7485,
+            "campus": 0.1946,
+            "point": 0.0165
           },
-          "top_share": 0.64
+          "top_share": 0.6377
         },
         "central": {
-          "tco2_y": 1355813,
+          "tco2_y": 1356383,
           "share_by_kind": {
-            "building": 0.7163,
-            "campus": 0.1856,
-            "point": 0.0621
+            "building": 0.7158,
+            "campus": 0.1854,
+            "point": 0.0627
           },
-          "top_share": 0.608
+          "top_share": 0.6075
         },
         "high": {
-          "tco2_y": 1342682,
+          "tco2_y": 1340658,
           "share_by_kind": {
-            "building": 0.612,
-            "campus": 0.1565,
-            "point": 0.2094
+            "building": 0.6164,
+            "campus": 0.1577,
+            "point": 0.2033
           },
-          "top_share": 0.5135
+          "top_share": 0.5174
         }
       }
     }
@@ -951,19 +967,19 @@
       "moved_mw": 67.9,
       "baseline": {
         "it_mw": {
-          "low": 43.466,
-          "central": 115.909,
-          "high": 217.33
+          "low": 43.453,
+          "central": 115.875,
+          "high": 217.265
         },
         "mwh_y": {
-          "low": 182766.0,
-          "central": 913828.0,
-          "high": 2741485.0
+          "low": 182711.0,
+          "central": 913557.0,
+          "high": 2740671.0
         },
         "tco2_y": {
-          "low": 50294.0,
-          "central": 251470.0,
-          "high": 754410.0
+          "low": 50279.0,
+          "central": 251395.0,
+          "high": 754186.0
         },
         "unattributed_it_mw": 21.8,
         "total_it_mw": {
@@ -972,7 +988,7 @@
           "high": 609.0
         },
         "total_mtco2_y": {
-          "low": 0.72,
+          "low": 0.73,
           "central": 1.36,
           "high": 2.17
         },
@@ -996,7 +1012,7 @@
           "central": 104138.0,
           "high": 312414.0
         },
-        "unattributed_it_mw": 89.7,
+        "unattributed_it_mw": 89.6,
         "total_it_mw": {
           "low": 609.0,
           "central": 609.0,
@@ -1279,116 +1295,7 @@
   "compared_with_previous": {
     "new": [],
     "gone": [],
-    "changed": [
-      {
-        "id": "n10648561696",
-        "before": 3749.0,
-        "now": 4802.0,
-        "change": 0.281
-      },
-      {
-        "id": "n10852549720",
-        "before": 3749.0,
-        "now": 2088.0,
-        "change": -0.443
-      },
-      {
-        "id": "n12164505455",
-        "before": 3749.0,
-        "now": 4802.0,
-        "change": 0.281
-      },
-      {
-        "id": "n12314969438",
-        "before": 3749.0,
-        "now": 4802.0,
-        "change": 0.281
-      },
-      {
-        "id": "n12334997012",
-        "before": 3749.0,
-        "now": 4802.0,
-        "change": 0.281
-      },
-      {
-        "id": "n12886503841",
-        "before": 3749.0,
-        "now": 4802.0,
-        "change": 0.281
-      },
-      {
-        "id": "n13977247791",
-        "before": 3749.0,
-        "now": 578.0,
-        "change": -0.846
-      },
-      {
-        "id": "n14197434950",
-        "before": 3749.0,
-        "now": 2001.0,
-        "change": -0.466
-      },
-      {
-        "id": "n14316041443",
-        "before": 3749.0,
-        "now": 2001.0,
-        "change": -0.466
-      },
-      {
-        "id": "n14495602490",
-        "before": 3749.0,
-        "now": 4802.0,
-        "change": 0.281
-      },
-      {
-        "id": "n7500843901",
-        "before": 3749.0,
-        "now": 2001.0,
-        "change": -0.466
-      },
-      {
-        "id": "w1115952168",
-        "before": 8704.0,
-        "now": 11149.0,
-        "change": 0.281
-      },
-      {
-        "id": "w1349180249",
-        "before": 8612.0,
-        "now": 11032.0,
-        "change": 0.281
-      },
-      {
-        "id": "w1361440709",
-        "before": 116255.0,
-        "now": 65086.0,
-        "change": -0.44
-      },
-      {
-        "id": "w149066780",
-        "before": 98827.0,
-        "now": 126587.0,
-        "change": 0.281
-      },
-      {
-        "id": "w466483564",
-        "before": 1767.0,
-        "now": 943.0,
-        "change": -0.466
-      },
-      {
-        "id": "w53189075",
-        "before": 3725.0,
-        "now": 574.0,
-        "change": -0.846
-      },
-      {
-        "id": "w919169883",
-        "before": 6481.0,
-        "now": 8301.0,
-        "change": 0.281
-      }
-    ],
+    "changed": [],
     "min_change": 0.25
   },
   "limits": {
@@ -1410,7 +1317,7 @@
       "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright",
-      "read_at": "2026-12-24"
+      "read_at": "2026-12-25"
     },
     {
       "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
@@ -1440,7 +1347,7 @@
       "attribution": "Contiene dati Copernicus Sentinel modificati (2018-2026)",
       "attribution_en": "Contains modified Copernicus Sentinel data (2018-2026)",
       "url": "https://dataspace.copernicus.eu/",
-      "read_at": "2026-12-24"
+      "read_at": "2026-12-25"
     },
     {
       "name": "Gestori e date di entrata in esercizio documentati, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
@@ -1506,6 +1413,26 @@
       "url": "https://www.wikidata.org/",
       "license": "CC0 1.0",
       "read_at": "2026-12-16"
+    },
+    {
+      "name": "Consumi annui dichiarati dai gestori, una fonte pubblica per sito (data_reference/declared_energy.csv)",
+      "name_en": "Yearly consumption declared by operators, one public source per site (data_reference/declared_energy.csv)",
+      "license": "dati citati con la loro fonte",
+      "license_en": "figures cited with their source",
+      "license_url": "",
+      "attribution": "Fonti indicate sito per sito",
+      "attribution_en": "Sources given site by site",
+      "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_energy.csv",
+      "read_at": "2026-12-25"
+    },
+    {
+      "name": "ARPA Lombardia, stazioni e misure orarie di qualità dell'aria (NO2)",
+      "name_en": "ARPA Lombardia, air quality stations and hourly measurements (NO2)",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "ARPA Lombardia, Open Data Regione Lombardia",
+      "url": "https://www.dati.lombardia.it/d/ib47-atvt",
+      "read_at": "2026-12-25"
     }
   ],
   "license": {
