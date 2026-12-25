@@ -3,6 +3,7 @@
 import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
 import { choose, clean, NOWHERE } from "./territory.js";
+import { STATES } from "./facts.js";
 import { available, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, regions, searchesFor, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
@@ -66,7 +67,7 @@ function drawHave(feats, s) {
     const li = el("li"), src = el("p", undefined, "gaps-status");
     x.sources.forEach((o, i) => {
       if (i) src.append(" · ");
-      src.append(link(inLang(o, "name"), o.url), " (" + inLang(o, "license") + (o.read_at ? ", " + t("gaps.read", { date: date(o.read_at) }) : "") + ")");
+      src.append(link(inLang(o, "name").replace(/ \(data_reference\/[^)]*\)/, ""), o.url), " (" + inLang(o, "license") + (o.read_at ? ", " + t("gaps.read", { date: date(o.read_at) }) : "") + ")");
     });
     li.append(count(x.n, feats.length), el("p", t("datum." + x.datum)), src);
     return li;
@@ -85,7 +86,7 @@ function register(region) {
 function drawMissing(g, feats, region) {
   const { pack, summary: s } = data;
   $("missing").replaceChildren(...Object.entries(g.data).filter(([, d]) => d.missing).map(([k, d]) => {
-    const box = el("article", undefined, "gaps-box"), info = pack.data[k], states = Object.entries(d.states);
+    const box = el("article", undefined, "gaps-box"), info = pack.data[k], states = STATES.filter((x) => d.states[x]).map((x) => [x, d.states[x]]);
     box.append(el("h4", t("datum." + k)));
     if (k !== "list") box.append(count(d.missing, g.sites));
     box.append(el("p", t("gaps.weight." + k)));

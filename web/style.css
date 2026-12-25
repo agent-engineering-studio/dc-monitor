@@ -509,7 +509,8 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .gaps-intro { max-width: 760px; margin-bottom: var(--s-6); }
 .gaps-intro h1 { font-size: 36px; margin-bottom: var(--s-3); }
 .gaps-intro p { margin: 0; font-size: 18px; line-height: 1.5; }
-.gaps-body > h2, .gaps-body > p, .gaps-body > section { margin-top: var(--s-4); }
+.gaps .gaps-body > h2 { margin-top: var(--s-5); }
+.gaps-body > p, .gaps-body > section { margin-top: var(--s-4); }
 .gaps-filter { display: flex; flex-wrap: wrap; gap: var(--s-4); }
 .gaps-filter .field { min-width: 240px; }
 .gaps-filter select, .gaps-letter select { min-height: 44px; max-width: 100%; }
@@ -525,8 +526,8 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .gaps-have { margin: 0; padding: 0; list-style: none; }
 .gaps-have li { padding: var(--s-3) 0; border-top: 1px solid var(--line); }
 .gaps-have p { margin: 4px 0 0; }
-.gaps-states, .gaps-box details ul { margin: var(--s-2) 0 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
-.gaps-box summary { display: flex; align-items: center; min-height: 44px; font-size: 15px; cursor: pointer; }
+.card-states, .gaps-states, .gaps-box details ul { margin: var(--s-2) 0 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+.gaps-box summary { padding: 11px 0; font-size: 15px; cursor: pointer; }
 .gaps-choose { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin: var(--s-3) 0; padding: var(--s-3) 20px; border: 1px solid var(--line); border-radius: var(--r-3); }
 .gaps-choose label { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; }
 .gaps-letter { margin-top: var(--s-3); }

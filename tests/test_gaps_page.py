@@ -32,7 +32,7 @@ def site(region=None, town=None, checks=None, **p):
                            "place": area if region else None, "verification": v, **p}}
 
 
-SUMMARY = {"cited_facts": {}, "air_stations": {"performed": True}, "source_searches": [
+SUMMARY = {"cited": {}, "air_stations": {"performed": True}, "source_searches": [
     {"scope": "*", "datum": "energy", "status": "pubblico_non_riusabile", "url": "https://e.org/e", "note": "n"},
     {"scope": "w1", "datum": "energy", "status": "non_trovato", "url": "https://e.org/t", "note": "t"},
     {"scope": "w2", "datum": "energy", "status": "non_trovato", "url": "https://e.org/t", "note": "t"},
@@ -116,7 +116,7 @@ def test_only_what_is_missing_is_asked():
 
 
 def test_a_cited_operator_can_be_written_to():
-    f = site("Lombardia", "Voghera", operator="", operator_cited={"value": "Eni", "source_url": "https://e.org/x"})
+    f = site("Lombardia", "Voghera", operator="", cited={"operator": {"value": "Eni", "site_link": "certo"}})
     [x] = ask([f], ["power"], "Lombardia")
     assert x["letters"][0]["name"] == "Eni" and x["skipped"] == 0
 

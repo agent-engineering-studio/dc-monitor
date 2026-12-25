@@ -128,8 +128,8 @@
     "energy": {
       "recipient": "operator",
       "why": {
-        "it": "Con il consumo vero non servono ipotesi su utilizzo dei server e raffreddamento.",
-        "en": "With the true consumption no assumptions on server use and cooling are needed."
+        "it": "Lo conosce chi gestisce il sito.",
+        "en": "Whoever runs the site knows it."
       },
       "laws": [
         {
@@ -167,8 +167,8 @@
         }
       ],
       "ask": {
-        "it": "gli impianti di combustione al servizio dei centri dati, gruppi elettrogeni di emergenza compresi: gestore, posizione, potenza termica nominale, combustibile, ore di funzionamento e data di autorizzazione",
-        "en": "the combustion plants serving the data centers, emergency generators included: operator, location, rated thermal power, fuel, running hours and date of authorisation"
+        "it": "i dati degli impianti di combustione al servizio dei centri dati, gruppi elettrogeni di emergenza compresi: gestore, posizione, potenza termica nominale, combustibile, ore di funzionamento e data di autorizzazione",
+        "en": "the details of the combustion plants serving the data centers, emergency generators included: operator, location, rated thermal power, fuel, running hours and date of authorisation"
       }
     },
     "ground_air": {
@@ -197,8 +197,8 @@
     "size": {
       "recipient": "municipality",
       "why": {
-        "it": "Superficie e piani stringono la forbice della stima, soprattutto dove la mappa ha solo un punto. Li conosce chi rilascia i titoli edilizi.",
-        "en": "Floor area and storeys narrow the range of the estimate, above all where the map only has a point. Whoever issues building permits knows them."
+        "it": "Superficie e piani di solito stanno nei permessi di costruire.",
+        "en": "Floor area and storeys are usually in the building permits."
       },
       "ask": {
         "it": "la superficie autorizzata e il numero di piani degli edifici",
@@ -208,8 +208,8 @@
     "opening": {
       "recipient": "municipality",
       "why": {
-        "it": "Dice da quando contare i consumi. Per i siti di potenza maggiore serve anche a confrontare l'aria prima e dopo.",
-        "en": "It says from when to count consumption. For sites of greater power it is also needed to compare the air before and after."
+        "it": "Di solito si ricava dai titoli edilizi e dalla fine dei lavori.",
+        "en": "It usually follows from building permits and the completion of the works."
       },
       "ask": {
         "it": "la data di fine lavori o di entrata in funzione",

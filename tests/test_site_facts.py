@@ -92,9 +92,9 @@ def test_estimate_says_where_the_power_comes_from():
     assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", target) == ["say.how.building", "say.declared.target"]
     assert run("a.map((p) => m.basis(p).key)", {"kind": "point"}, {"kind": "campus"}, FULL) == [
         "say.how.point", "say.how.campus", "say.how.declared"]
-    # con una fonte citata la scheda non dice «chi lo gestisce» fra i dati ignoti; la potenza installata resta ignota
+    # la fonte di una potenza non dice da sola chi gestisce il sito: serve il campo citato (issue #126)
     unknown = run("m.siteFacts(a[0], 'IT').unknown", ENI)
-    assert "say.unknown.operator" not in unknown and "say.unknown.power" in unknown
+    assert "say.unknown.operator" in unknown and "say.unknown.power" in unknown
     # la superficie di Eni dà meno di 30 MW: a superarli è il calcolo riportato al totale nazionale
     assert "totale nazionale" in IT["say.how.capped"] and "national total" in EN["say.how.capped"]
     assert run("a.map((p) => m.basis(p).scaled)", {"calibration": {"factor": 3.3}}, {"calibration": {"factor": 1}}, {}) == [
@@ -142,10 +142,11 @@ def test_a_used_consumption_is_no_longer_unknown():
     assert "say.unknown.energy" in run("m.siteFacts(a[0], 'IT').unknown", {**ENI, "declared_energy": {"status": "excluded"}})
 
 
-SEARCHES = {"cited_facts": {}, "air_stations": {"performed": True}, "source_searches": [
+SEARCHES = {"cited": {}, "air_stations": {"performed": True}, "source_searches": [
     {"scope": "*", "datum": "energy", "status": "pubblico_non_riusabile"}, {"scope": "*", "datum": "generators", "status": "non_trovato"},
     {"scope": "w1", "datum": "energy", "status": "non_trovato"}, {"scope": "IT-25", "datum": "ground_air", "status": "non_trovato"}]}
 SRC = {"source_url": "https://example.org/x"}
+CITED = {**SRC, "value": "X", "site_link": "certo", "precision": "esatta"}
 
 
 @pytest.mark.parametrize(("site", "datum", "state"), [
@@ -161,8 +162,11 @@ SRC = {"source_url": "https://example.org/x"}
     ({"place": {"region": {"code": "IT-25"}}}, "ground_air", "notfound"),
     ({"place": {"region": {"code": "IT-62"}}}, "ground_air", "unsearched"),
     ({"kind": "building"}, "size", "known"), ({"kind": "point"}, "size", "unsearched"),
-    ({"opening_cited": SRC}, "opening", "known"), ({}, "opening", "unsearched"),
-    ({"operator": "X"}, "operator", "known"), ({"operator_cited": SRC}, "operator", "known"), ({"declared": SRC}, "operator", "known"),
+    ({"cited": {"in_service": CITED}}, "opening", "known"),
+    ({"cited": {"in_service": {**CITED, "precision": "prevista"}}}, "opening", "partial"),
+    ({"cited": {"in_service": {**CITED, "site_link": "probabile"}}}, "opening", "partial"), ({}, "opening", "unsearched"),
+    ({"operator": "X"}, "operator", "known"), ({"cited": {"operator": CITED}}, "operator", "known"),
+    ({"cited": {"operator": {**CITED, "site_link": "probabile"}}}, "operator", "partial"),
     ({}, "operator", "unsearched"),
 ])
 def test_state_of_each_datum(site, datum, state):
@@ -172,7 +176,7 @@ def test_state_of_each_datum(site, datum, state):
 
 
 def test_the_card_uses_the_same_states_and_the_cited_operator():
-    p = {"kind": "building", "operator_cited": SRC, "declared": {"status": "excluded", **SRC}}
+    p = {"kind": "building", "cited": {"operator": CITED}, "declared": {"status": "excluded", **SRC}}
     got = run("m.siteFacts(a[0], 'IT', a[1])", p, SEARCHES)
     assert got["states"] == [["say.unknown.power", "partial"], ["say.unknown.energy", "closed"], ["say.unknown.generators", "notfound"],
                              ["say.unknown.opening", "unsearched"]]

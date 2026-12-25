@@ -511,17 +511,17 @@
   "datum.position": "Location",
   "datum.power": "Installed IT power",
   "datum.energy": "Yearly electricity consumption",
-  "datum.generators": "Generators: thermal power, fuel, hours",
+  "datum.generators": "Generators (thermal power, fuel, hours)",
   "datum.ground_air": "Ground-level air (NO₂)",
   "datum.size": "Floor area of the building",
   "datum.opening": "Opening date",
   "datum.operator": "Name of the operator",
   "datum.list": "Official list of sites",
-  "state.datum.partial": "published, but not enough for the estimate",
+  "state.datum.partial": "published, but not enough",
   "state.datum.closed": "public, but not usable for the single site",
   "state.datum.notfound": "looked for and not found",
   "state.datum.unsearched": "not looked for yet",
   "say.unknown.generatorsUse": "how much its generators run",
   "say.unknown.opening": "when it opened",
-  "say.searched": "{state}: {list}."
+  "say.searched": "{datum}: {state}."
 }

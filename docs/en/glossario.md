@@ -47,5 +47,5 @@ The words that come up across the site, briefly explained. Each entry also says 
 - **Overpass.** The service used to query OpenStreetMap data.
 - **ODbL.** The licence of the data produced. They can be reused citing the source, and whoever publishes a derived database must use the same licence.
 - **Snapshot.** The data published on the site, fixed at the date of the calculation. Today's is of {{s:generated_at|data}}.
-- **Gap.** A figure that exists or should exist, and that nobody publishes. The [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page says whom to ask.
+- **Gap.** A figure the estimate needs and that we have not found in a usable public source. The [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page says whom to ask.
 - **GeoJSON.** A text format for data with a position. Mapping programs such as QGIS open it.

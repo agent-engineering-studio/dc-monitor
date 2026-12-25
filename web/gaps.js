@@ -1,7 +1,7 @@
 /* Che cosa manca in un territorio e a chi chiederlo (issue #113 e #127). Funzioni pure, provate con Node in tests/test_gaps_page.py.
    Vale per ogni paese: le lacune si ricavano dai siti. Norme, enti e testi della richiesta stanno invece nel
    pacchetto del paese, web/countries/XX.json. */
-import { cited, datumState, EU, SEARCHED } from "./facts.js";
+import { datumState, EU, operatorOf, SEARCHED } from "./facts.js";
 import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
@@ -30,7 +30,7 @@ export const unplaced = (feats) => feats.filter((f) => !keyOf(areaOf(f.propertie
 // Dati di ogni sito, dal più pesante per la stima. L'elenco ufficiale dei siti («list») riguarda invece tutto il paese.
 export const DATA = ["power", "energy", "generators", "ground_air", "size", "opening", "operator"];
 // Ciò che l'istantanea non ha mai letto non si chiama mancante: la pagina non ne parla.
-export const shown = (s) => DATA.filter((k) => (k !== "opening" || !!s.cited_facts) && (k !== "ground_air" || !!(s.air_stations || {}).performed));
+export const shown = (s) => DATA.filter((k) => (k !== "opening" || !!s.cited) && (k !== "ground_air" || !!(s.air_stations || {}).performed));
 
 /* Quanti siti non hanno ciascun dato e a che punto è la ricerca. `checked` dice quanti siti il satellite ha
    controllato: «non controllato» non è «non controllabile». */
@@ -56,8 +56,8 @@ export function searchesFor(s, datum, feats) {
 }
 
 // Dati che ci sono già, con quanti siti li hanno e da quali fonti del riepilogo vengono.
-const FROM = { position: ["openstreetmap.org"], size: ["openstreetmap.org"], operator: ["openstreetmap.org", "site_facts.csv"],
-  power: ["declared_power.csv"], energy: ["declared_energy.csv"], opening: ["site_facts.csv"], ground_air: ["dati.lombardia.it"] };
+const FROM = { position: ["openstreetmap.org"], size: ["openstreetmap.org"], operator: ["openstreetmap.org", "calibration_sites.csv"],
+  power: ["declared_power.csv"], energy: ["declared_energy.csv"], opening: ["calibration_sites.csv"], ground_air: ["dati.lombardia.it"] };
 export function available(feats, s) {
   const count = (k) => feats.filter((f) => datumState(f.properties, k, s) === "known").length;
   return ["position", "size", "operator", ...shown(s).filter((k) => k !== "size" && k !== "operator")]
@@ -67,7 +67,7 @@ export function available(feats, s) {
 }
 
 // Nome del gestore a cui si può scrivere: da OpenStreetMap o da una fonte citata.
-const operatorOf = (p) => p.operator || (cited(p.operator_cited) ? p.operator_cited.value : "");
+const writeTo = (p) => { const o = operatorOf(p); return o.from === "probable" ? "" : o.name; };
 const townOf = (p) => ((p.place || {}).municipality || {}).name || "";
 
 /* La richiesta (issue #127): apertura e chiusura uguali per tutti; cambiano dati, norma e destinatario. Una voce per
@@ -93,7 +93,7 @@ export function letters({ pack, summary, feats, chosen, place, country, lang }) 
     const all = asked(sites);
     if (!all.length) continue;
     if (!place || !r.by) { out.push({ recipient: id, data: all, skipped: 0, letters: [{ name: "", text: write(r, all, sites) }] }); continue; }
-    const groups = new Map(), name = r.by === "operator" ? operatorOf : townOf;
+    const groups = new Map(), name = r.by === "operator" ? writeTo : townOf;
     for (const f of sites) {
       const k = name(f.properties);
       if (k) groups.set(k, (groups.get(k) || []).concat(f));

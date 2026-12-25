@@ -511,17 +511,17 @@
   "datum.position": "Posizione",
   "datum.power": "Potenza IT installata",
   "datum.energy": "Consumo annuo di elettricità",
-  "datum.generators": "Generatori: potenza termica, combustibile, ore",
+  "datum.generators": "Generatori (potenza termica, combustibile, ore)",
   "datum.ground_air": "Aria al suolo (NO₂)",
   "datum.size": "Superficie dell'edificio",
   "datum.opening": "Data di apertura",
   "datum.operator": "Nome del gestore",
   "datum.list": "Elenco ufficiale dei siti",
-  "state.datum.partial": "pubblicato, ma non basta per la stima",
+  "state.datum.partial": "pubblicato, ma non basta",
   "state.datum.closed": "pubblico, ma non riusabile per il singolo sito",
   "state.datum.notfound": "cercato e non trovato",
   "state.datum.unsearched": "non ancora cercato",
   "say.unknown.generatorsUse": "quanto lavorano i suoi generatori",
   "say.unknown.opening": "quando ha aperto",
-  "say.searched": "{state}: {list}."
+  "say.searched": "{datum}: {state}."
 }

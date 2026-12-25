@@ -617,9 +617,10 @@ import * as territory from "./territory.js";
   }
   // A che punto è la ricerca di ciascun dato, con le stesse parole della pagina «Lacune» (issue #127).
   function searchedLines(states) {
-    const by = new Map();
-    states.forEach(([k, state]) => by.set(state, (by.get(state) || []).concat(t("datum." + k.slice("say.unknown.".length).replace("Use", "")).toLocaleLowerCase(locale()))));
-    return [...by].map(([state, names]) => el("p", t("say.searched", { state: t("state.datum." + state), list: names.join("; ") }), "note"));
+    const ul = el("ul", undefined, "card-states");
+    ul.append(...states.map(([k, state]) => el("li", t("say.searched", {
+      datum: t("datum." + k.slice("say.unknown.".length).replace("Use", "")), state: t("state.datum." + state) }))));
+    return states.length ? [ul] : [];
   }
   function say(key, origin, ...nodes) {
     const box = el("section", undefined, "card-say");
