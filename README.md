@@ -10,7 +10,7 @@ Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa co
 
 ## Che cosa trovi
 
-- **La mappa.** Ogni data center italiano presente su OpenStreetMap, con le emissioni stimate, la forbice e l'affidabilità.
+- **La mappa.** Ogni data center italiano presente su OpenStreetMap, con le emissioni stimate, la forbice e l'affidabilità. Si può scegliere una Regione, una Provincia o un Comune e condividerne l'indirizzo.
 - **La scheda di un sito.** Che cosa è stimato, che cosa ha visto il satellite, che cosa non si sa e chi può dirlo.
 - **[Le lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html).** Regione per Regione e Comune per Comune: quali dati mancano, chi li ha, quale legge vale e una richiesta pronta da copiare.
 - **[Come funziona](https://agentengineering.it/dc-monitor/come-funziona/).** Le fonti, gli algoritmi e un sito calcolato passo per passo.

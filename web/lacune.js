@@ -2,6 +2,7 @@
    dell'installazione, e il pacchetto del paese. Tutto entra come testo. */
 import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
+import { choose, clean, NOWHERE } from "./territory.js";
 import { estimate, fill, gaps, makeHash, municipalities, packFor, parseHash, regions, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
@@ -125,6 +126,12 @@ function draw() {
   place = { region: region ? region.key : "", municipality: town ? town.key : "" };
   const feats = (town || region || { feats: all }).feats, name = (town || region || { name: wholeName() }).name;
   drawRegions(list, all);
+  // «Mappa» apre lo stesso territorio; dove mancano le regioni il primo livello è la provincia
+  const first = region && !region.feats[0].properties.place.region ? "provincia" : "regione";
+  const spot = place.municipality ? choose(all, { ...NOWHERE, [first]: place.region }, "comune", place.municipality)
+    : clean(all, { ...NOWHERE, [first]: place.region });
+  const q = new URLSearchParams([["paese", country], ...Object.entries(spot).filter(([, v]) => v)]);
+  $("to-map").href = "./#" + q;
   $("place").textContent = name;
   document.title = t("gaps.title") + " · " + name;
   $("town-box").hidden = !towns.length;

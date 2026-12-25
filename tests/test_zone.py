@@ -185,4 +185,4 @@ def test_page_explains_the_zone_and_not_the_national_total():
     it = json.loads((ROOT / "web" / "i18n" / "it.json").read_text(encoding="utf-8"))
     assert "quella di questa zona no" in it["reliability.zone"] and "tutto il paese" in it["calibration.zone"]
     js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
-    assert 's.zone ? "reliability.zone"' in js and 's.zone ? "calibration.zone"' in js
+    assert 'part = s.zone || s.territory' in js and 'part ? "reliability.zone"' in js and 'part ? "calibration.zone"' in js

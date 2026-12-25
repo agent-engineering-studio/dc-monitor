@@ -175,6 +175,10 @@ select:disabled { opacity: 0.6; }
 /* numero principale, con la forbice e la riga che dice che nessuno lo ha misurato */
 .big { font-size: 34px; line-height: 1.1; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; margin: 0; }
 .big small { font-size: 16px; font-weight: 500; }
+.place-box { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-3); }
+.place-box[hidden] { display: none; }
+.place-box select { flex: 1 1 30%; min-width: 0; font-size: var(--t-sm); padding: 6px 8px; text-overflow: ellipsis; }
+#p-regione { flex-basis: 100%; }
 .headline-line { margin: var(--s-1) 0 0; font-size: 14px; }
 .headline-line.basis { font-size: var(--t-xs); color: var(--muted); }
 .headline-line:empty { display: none; }
@@ -400,6 +404,9 @@ input[type="search"] {
   }
   .panel:not(.open) > .colors, .panel:not(.open) > .more { display: none; }
   .panel > .no2-box { padding-top: var(--s-3); }
+  /* a riquadro chiuso la mappa viene prima: regione e comune su una riga, la provincia solo se è scelta */
+  .panel:not(.open) #p-regione { flex-basis: 30%; }
+  .panel:not(.open) #p-regione:not([hidden]) ~ #p-provincia:not(.set), .panel:not(.open) #mt-zone { display: none; }
   .big { font-size: 28px; }
   .sheet-toggle {
     display: block; position: sticky; bottom: calc(-1 * var(--s-2)); width: 100%; min-height: 44px; margin: 0; padding: 0;

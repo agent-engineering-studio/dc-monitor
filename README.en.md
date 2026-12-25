@@ -10,7 +10,7 @@ How much CO₂ do data centers emit? Nobody publishes it. dc-monitor maps them w
 
 ## What you will find
 
-- **The map.** Every Italian data center on OpenStreetMap, with estimated emissions, range and reliability.
+- **The map.** Every Italian data center on OpenStreetMap, with estimated emissions, range and reliability. You can choose a Region, a Province or a Municipality and share its address.
 - **A site's card.** What is estimated, what the satellite saw, what is not known and who can tell.
 - **[The gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en).** Region by region and municipality by municipality: which data are missing, who holds them, which law applies and a ready-made request to copy.
 - **[How it works](https://agentengineering.it/dc-monitor/en/come-funziona/).** The sources, the algorithms and one site calculated step by step.
