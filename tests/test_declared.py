@@ -318,6 +318,13 @@ def test_every_declared_row_has_an_https_source():
     assert rows and all(declared.URL_RE.match(r["source_url"]) and r["quote"] for r in rows)
 
 
+def test_a_real_power_enters_the_estimate_only_after_a_person_checked_it():
+    """Una riga che sostituisce la stima porta `verificato`: lo scrive una persona, non chi ha trovato la fonte."""
+    rows = [r for r in declared.parse(REAL.read_text(encoding="utf-8"))
+            if (r["power_kind"], r["value_type"]) == ("it", "installata")]
+    assert rows and [r["osm_id"] for r in rows if r["scope_check"] != "verificato"] == []
+
+
 def test_a_refuted_site_does_not_use_its_declared_power():
     """Smentito dal satellite: potenza zero, affidabilità non alta, e la scheda non dice che il dato è stato usato."""
     per_site = {"w1": {"status": "used", "reason": None, "cap": False, "cap_reason": None, "it_mw": 10.0, "pue": None},
