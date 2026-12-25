@@ -37,7 +37,8 @@ Clicking a circle opens the site card: on the right on wide screens, in place of
 
 - **CO₂ emissions, "our estimate"**: the value with its range, how the power was derived and the reliability. The sentence says it is a calculation and that we found no measurements of the site's emissions;
 - **Ground and air, "measured by satellite"**: what Sentinel-2 and Sentinel-5P show, with the fixed sentence that the satellite does not measure the site's CO₂ and does not confirm the estimate. If only one check worked the label is "only the ground measured" or "only the air measured"; if neither, "no useful measurement";
-- **Power, "declared by a source"**, only if there is a source: the value, what it means (maximum, target or installed power) and the link;
+- **Operator and opening, "from a source"**, only if there is a source (issue #126): the figure and the link, next to OpenStreetMap and never in its place. A link inferred by us carries "perhaps" and does not remove the operator from the missing data;
+- **Power, "from a source"**, only if there is a source: the value, what it means (maximum, target or installed power) and the link;
 - **Missing data**: chosen by `web/facts.js`, with who can give them, the legal obligation and the link to how to ask.
 
 A site without a name takes that of its municipality, for example "Data center in Ferrera Erbognone".

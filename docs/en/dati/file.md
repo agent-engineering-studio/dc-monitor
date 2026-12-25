@@ -48,6 +48,7 @@ One element per site, with the position of its central point or of its mark on t
 - `footprint_m2`: area of the outline, zero for a point;
 - `levels`: number of floors, if written on the map;
 - `place`: where it is according to OpenStreetMap boundaries: `region`, `province` and `municipality`, each with name and code.
+- `cited`: operator (`operator`) and opening (`in_service`) from cited sources, with quote, address and reading date. `site_link` says whether the link with the building is certain (`certo`) or probable (`probabile`); `others` lists further operators of the same building. Empty if there is nothing.
 
 **The estimate**
 
@@ -64,8 +65,8 @@ One element per site, with the position of its central point or of its mark on t
 
 It is `null` for almost all sites. Where present, it contains:
 
-- `it_mw`, `power_kind`, `pue`: the power in MW, whether it is that of the computers (`it`) or the total electrical one (`elettrica`), and the declared PUE;
-- `value_type`: `installata` (installed), `a_regime` (at full build-out), `autorizzata` (authorised) or `obiettivo` (target);
+- `it_mw`, `power_kind`, `pue`: the power in MW, whether it is that of the computers (`it`), the total electrical one (`elettrica`) or not stated by the source (`non_indicata`), and the declared PUE;
+- `value_type`: `installata` (installed), `a_regime` (at full build-out), `autorizzata` (authorised), `obiettivo` (target) or `non_indicato` (not stated);
 - `perimeter`: whether it covers the building, a phase or the whole campus;
 - `bound_kind`: whether the number is a minimum (`inferiore`), a maximum (`superiore`), an exact value (`puntuale`) or unknown (`non_noto`);
 - `source_url`, `source_title`, `quote`: the source and the sentence copied word for word;
@@ -107,6 +108,7 @@ The country totals and everything needed to redo the calculation.
 - `sites_capped`, `max_site_factor`: the sites stopped by a documented maximum and the limit on the multiplier, if set;
 - `unattributed_it_mw`, `unattributed_by_reason`: the power not attributed to any site, and why;
 - `declared_power`: how many declared values were read (`rows`), used (`sites_used`) and excluded (`excluded`), how much power they cover (`it_mw`), how much is left (`residual_it_mw`) and whether they exceed the national total (`exceeds_national_total`). `unmatched` lists those without a site on the map, `reference_date` is the date at which they are assessed, `schema` the version of the fields.
+- `cited`: how many sites have an operator or an opening date from cited sources.
 
 **The electricity**
 

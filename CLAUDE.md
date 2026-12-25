@@ -14,6 +14,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `pipeline/osm.py`: lettura Overpass, geometria, rimozione dei doppi conteggi.
 - `pipeline/carbon.py`: intensità carbonica per paese (Ember via Our World in Data) e, per l'Italia, corretta per regione con i fattori ISPRA (`data_reference/regional_ci_IT.csv`, issue #14).
 - `pipeline/declared.py` e `data_reference/declared_power.csv`: potenze dichiarate dagli operatori e regole di idoneità; un dato limita la stima solo se è un massimo documentato e verificato da una persona, mai se è un obiettivo o un minimo (issue #103).
+- `pipeline/cited.py`: gestore, data di apertura e potenze citate (issue #126) da `calibration_sites.csv` e `declared_power.csv`, accanto ai dati di OSM e mai al loro posto; `python -m pipeline.cited --country IT` li aggiunge ai dati già calcolati e si ferma se cambierebbero la stima.
 - `pipeline/propose_power.py`: lettura protetta di una fonte e controlli sulle proposte di potenza (issue #91), scritte in `proposals/` nella cartella dei dati e mai lette dalla stima.
 - `pipeline/coverage.py` e `data_reference/known_sites.csv`: copertura di OSM rispetto ai data center noti da fonti con licenza compatibile; i candidati non entrano nella stima.
 - `pipeline/report.py` e `web/report.html`: report per paese con numeri dal calcolo, commento assistito controllato, bozza fino all'approvazione di una persona.

@@ -201,7 +201,7 @@ def test_site_card_replaces_popup_and_keeps_link_check():
     # dall'indirizzo si accettano solo id OSM o id brevi alfanumerici: niente testo arbitrario
     assert r"/^(node|way|relation)\/(\d+)$/" in js and r"/^[a-z]\w{0,40}$/" in js
     # nome e operatore del sito entrano come testo
-    assert '$("card-title").textContent = siteName(p)' in js and '$("card-operator").textContent = p.operator' in js
+    assert '$("card-title").textContent = siteName(p)' in js and '$("card-operator").textContent = operatorText(p)' in js
 
 
 # ---------- elenco dei siti (issue #18) ----------
@@ -211,7 +211,7 @@ def test_site_list_reads_only_expected_values_from_address():
     assert '(h.get("q") || "").slice(0, 80)' in js                        # ricerca troncata
     assert 'if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k)' in js  # filtri solo fra i valori previsti
     assert 'el("span", siteName(p), "sr-name")' in js       # nome del sito come testo
-    assert 'el("span", p.operator || t("site.noOperator"), "sr-op")' in js
+    assert 'el("span", operatorText(p), "sr-op")' in js
 
 
 

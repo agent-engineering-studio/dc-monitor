@@ -37,7 +37,8 @@ Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al pos
 
 - **Emissioni di CO₂, «stima nostra»**: il valore con la forbice, come è stata ricavata la potenza e l'affidabilità. La frase dice che è un calcolo e che non abbiamo trovato misure delle emissioni del sito;
 - **Terreno e aria, «misurati dal satellite»**: che cosa risulta da Sentinel-2 e Sentinel-5P, con la frase fissa che il satellite non misura la CO₂ del sito e non conferma la stima. Se è riuscito un solo controllo l'etichetta è «misurato solo il terreno» o «misurata solo l'aria»; se nessuno, «nessuna misura utile»;
-- **Potenza, «dichiarata da una fonte»**, solo se una fonte c'è: il valore, che cosa significa (massimo, obiettivo o potenza installata) e il collegamento;
+- **Gestore e apertura, «da una fonte»**, solo se una fonte c'è (issue #126): il dato e il collegamento, accanto a OpenStreetMap e mai al suo posto. Un legame dedotto da noi porta «forse» e non toglie il gestore dai dati mancanti;
+- **Potenza, «da una fonte»**, solo se una fonte c'è: il valore, che cosa significa (massimo, obiettivo o potenza installata) e il collegamento;
 - **Dati che mancano**: scelti da `web/facts.js`, con chi può darli, l'obbligo di legge e il collegamento a come chiederli.
 
 Un sito senza nome prende quello del Comune, per esempio «Data center a Ferrera Erbognone».

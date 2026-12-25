@@ -48,6 +48,7 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 - `footprint_m2`: superficie del contorno, zero per un punto;
 - `levels`: numero di piani, se è scritto sulla mappa;
 - `place`: dove si trova secondo i confini di OpenStreetMap: `region`, `province` e `municipality`, ciascuno con nome e codice.
+- `cited`: gestore (`operator`) e apertura (`in_service`) da fonti citate, con frase, indirizzo e data di lettura. `site_link` dice se il legame con l'edificio è `certo` o `probabile`; `others` elenca altri gestori dello stesso edificio. Vuoto se non c'è nulla.
 
 **La stima**
 
@@ -64,8 +65,8 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 
 Vale `null` per quasi tutti i siti. Dove c'è, contiene:
 
-- `it_mw`, `power_kind`, `pue`: la potenza in MW, se è quella dei computer (`it`) o quella elettrica totale (`elettrica`), e il PUE dichiarato;
-- `value_type`: `installata`, `a_regime` (a pieno sviluppo), `autorizzata` o `obiettivo`;
+- `it_mw`, `power_kind`, `pue`: la potenza in MW, se è quella dei computer (`it`), quella elettrica totale (`elettrica`) o se la fonte non lo dice (`non_indicata`), e il PUE dichiarato;
+- `value_type`: `installata`, `a_regime` (a pieno sviluppo), `autorizzata`, `obiettivo` o `non_indicato`;
 - `perimeter`: se riguarda l'edificio, una fase o tutto il campus;
 - `bound_kind`: se il numero è un minimo (`inferiore`), un massimo (`superiore`), un valore esatto (`puntuale`) o non si sa (`non_noto`);
 - `source_url`, `source_title`, `quote`: la fonte e la frase copiata alla lettera;
@@ -107,6 +108,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `sites_capped`, `max_site_factor`: i siti fermati da un massimo documentato e il limite al moltiplicatore, se è impostato;
 - `unattributed_it_mw`, `unattributed_by_reason`: la potenza non attribuita ad alcun sito, e perché;
 - `declared_power`: quanti valori dichiarati sono stati letti (`rows`), usati (`sites_used`) ed esclusi (`excluded`), quanta potenza coprono (`it_mw`), quanta ne resta (`residual_it_mw`) e se superano il totale nazionale (`exceeds_national_total`). `unmatched` elenca quelli senza un sito sulla mappa, `reference_date` è la data a cui si valutano, `schema` la versione dei campi.
+- `cited`: quanti siti hanno un gestore o una data di apertura da fonti citate.
 
 **L'elettricità**
 
