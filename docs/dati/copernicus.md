@@ -26,13 +26,13 @@ Gli stati sono coerente, sottostimato, smentito e non verificabile. Nell'istanta
 2. Metti le due variabili nell'ambiente.
 3. Esegui la verifica, con il livello NO₂ della mappa:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}} --verify --verify-from 2018-07-01 --verify-to AAAA-MM-01 --no2-layer
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}} --verify --verify-from 2018-07-01 --verify-to AAAA-MM-01 --no2-layer
 
 4. Escono `observations_IT.json` (grafici), `verification_IT.json` (pacchetto dei risultati), `no2_IT.json` e un'immagine PNG per mese in `no2/`.
 
 **Senza credenziali** si può usare un pacchetto scritto da chi le ha, con `--verify` e `--verification-bundle`, oppure con `DC_MONITOR_VERIFICATION_URL` (solo indirizzi https). Il progetto oggi non pubblica alcun pacchetto: va chiesto a chi esegue la verifica.
 
-    python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}} --verify --verification-bundle verification_IT.json
+    python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}} --verify --verification-bundle verification_IT.json
 
 ## Come lo usa il progetto
 
@@ -49,7 +49,7 @@ I moduli sono [sentinel2.py](https://github.com/agent-engineering-studio/dc-moni
 
 - Senza `--verify` la stima si fa lo stesso, senza stati di verifica.
 - Con `--verify`, senza credenziali né pacchetto, il comando si ferma con un errore. L'esecuzione mensile pianificata invece salta la verifica e lo scrive nel registro.
-- Se il servizio non risponde per un sito, quel sito risulta non verificabile, con il motivo.
+- Se Sentinel-2 non risponde per un sito, il controllo dell'edificio risulta non verificabile, con il motivo. Se non risponde Sentinel-5P, manca il confronto dell'aria: il sito può restare «coerente» per il solo edificio, e la scheda lo dice.
 - Con il solo pacchetto il segnale «aria già carica» manca.
 - Senza credenziali non si scrivono immagini NO₂.
 

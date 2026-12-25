@@ -17,7 +17,7 @@ ISPRA è l'Istituto Superiore per la Protezione e la Ricerca Ambientale. Ogni an
 
 **Fattori regionali.** La media nazionale di [Ember](ember.md) è uguale ovunque, ma le regioni sono diverse. Il progetto usa il cosiddetto metodo A: intensità nazionale Ember × fattore ISPRA della regione / fattore ISPRA dell'Italia.
 
-Così il livello resta quello dell'anno più recente, e da ISPRA si prende solo la differenza fra regioni. Per la Lombardia la tabella dà 186,1 g di CO₂ per kWh, contro 192,6 per l'Italia: il rapporto è {{s:carbon_intensity_regional.ratios.IT-25|3}}. A Noviglio l'intensità usata è {{sito:w945724439.ci_g_kwh|1}} g/kWh.
+Così il livello resta quello dell'anno più recente, e da ISPRA si prende solo la differenza fra regioni. Per la Lombardia la tabella dà 186,1 g di CO₂ per kWh, contro 192,6 per l'Italia: il rapporto è {{s:carbon_intensity_regional.ratios.IT-25|3}}. A Noviglio, nel calcolo del {{es:generated_at|data}}, l'intensità usata è {{es:noviglio.ci_g_kwh|1}} g/kWh.
 
 **Fattori per fonte.** Servono solo per calcolare l'intensità per zona di mercato da [ENTSO-E](entsoe.md). Il carbone vale {{c:ZONAL.factors_g_kwh.B02|1}} g/kWh, il gas naturale {{c:ZONAL.factors_g_kwh.B04|1}}, i prodotti petroliferi {{c:ZONAL.factors_g_kwh.B06|1}}, la biomassa {{c:ZONAL.factors_g_kwh.B01|1}}.
 
@@ -28,7 +28,7 @@ Così il livello resta quello dell'anno più recente, e da ISPRA si prende solo 
 3. I fattori per fonte sono nella tabella 1.8. Il progetto li tiene in [pipeline/config.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/config.py).
 4. Esegui la pipeline:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 5. In `summary_IT.json` il blocco `carbon_intensity_regional` riporta il metodo e i rapporti usati. Ogni sito ha l'intensità che gli spetta.
 

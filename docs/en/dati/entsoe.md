@@ -10,14 +10,14 @@ ENTSO-E is the association of European electricity grid operators. On its transp
 - **Key**: a personal token, in the variable `ENTSOE_API_TOKEN`.
 - **Cost**: no payment.
 - **Licence**: the terms of use allow use «for any purpose whatsoever» citing the source, but ask for the owner's consent if its rights are at risk. Generation by source is not among the data reusable under CC BY 4.0. Notes: https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961
-- **How often it changes**: the platform receives data all the time. The means published by the project are yearly, today for 2025.
+- **How often it changes**: the platform receives data all the time. The means published by the project are yearly, today for {{s:carbon_intensity_zones.year|cmd}}.
 - **Read on**: 23 December 2026.
 
 ## What it is for here
 
 It is extra information next to the estimate. The card of each site shows the mean intensity of its zone. The estimate stays the regional one from [Ember](ember.md) and [ISPRA](ispra.md).
 
-Published 2025 annual means, in g of CO₂ per kWh:
+Published annual means for {{s:carbon_intensity_zones.year|cmd}}, in g of CO₂ per kWh:
 
 - NORD (north): {{s:carbon_intensity_zones.zones.NORD.mean_g_kwh|1}}
 - CNOR (centre-north): {{s:carbon_intensity_zones.zones.CNOR.mean_g_kwh|1}}

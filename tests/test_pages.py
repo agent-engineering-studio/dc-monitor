@@ -105,7 +105,10 @@ def test_the_map_is_the_first_page(snapshot, tmp_path):
     """Issue #110: la radice è la mappa, che cerca i suoi file in mappa/; i vecchi indirizzi restano."""
     site = tmp_path / "site"
     bp.build_map(snapshot, site / "mappa")
+    (site / "en" / "wiki").mkdir(parents=True)
+    (site / "en" / "wiki" / "index.html").write_text('<!doctype html><html lang="it" class="no-js">', encoding="utf-8")
     bp.build_home(site)
+    assert '<html lang="en" class' in (site / "en" / "wiki" / "index.html").read_text(encoding="utf-8")
     html = (site / "index.html").read_text(encoding="utf-8")
     assert html.index('<base href="mappa/">') < html.index("Content-Security-Policy") < html.index("<link")
     assert 'id="map"' in html and 'class="docs-nav"' in html

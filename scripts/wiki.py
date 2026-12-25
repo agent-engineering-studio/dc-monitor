@@ -4,11 +4,15 @@ Nelle pagine di docs/ un numero che viene dall'istantanea o dalle ipotesi non si
 
     {{s:total_mtco2_y.central|2}}          pages/data/summary_IT.json, con due decimali
     {{c:DECLARED.range|%}}                 pipeline/config.py, in percentuale
-    {{sito:w945724439.it_mw.central|0}}    proprietà di un sito in pages/data/sites_IT.geojson
+    {{es:noviglio.it_mw.central|0}}        docs/esempio.json, estratto fisso e datato per gli esempi su un sito
+    {{s:national_it_mw_reference|cmd}}     numero per un comando: punto decimale, niente separatore delle migliaia
     {{s:osm_timestamp|data}}               data per esteso; «mese» per AAAA-MM
     {{svg:flusso}}                         docs/schemi/flusso.svg, con i testi nella lingua della pagina
 
-Un segnaposto sconosciuto ferma la costruzione: meglio nessun sito nuovo che una pagina con un buco.
+Un segnaposto malformato, un'ipotesi o un esempio che non esistono fermano la costruzione. Un dato che manca
+dall'istantanea invece no: una verifica non eseguita è un caso normale, e non deve fermare anche la mappa. Al suo posto
+si scrive ABSENT. Gli errori di battitura nei percorsi li ferma il test, che riempie le pagine con `strict` su
+un'istantanea fissa (tests/fixtures/wiki/).
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ MONTHS = {
     "it": ("gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre").split(),
     "en": ("January February March April May June July August September October November December").split(),
 }
+ABSENT = {"it": "(dato non disponibile)", "en": "(not available)"}
 _HOLE = re.compile(r"\{\{\s*(\w+):([^}|]+?)\s*(?:\|\s*([^}\s]+)\s*)?\}\}")
 _SVG_TEXT = re.compile(r' data-en="([^"]*)">([^<]*)<')
 
@@ -33,15 +38,21 @@ class WikiError(ValueError):
     """Segnaposto che non si può riempire."""
 
 
+class Absent(WikiError):
+    """Valore che nei dati non c'è."""
+
+
 def lookup(tree: object, path: str) -> object:
     """Valore a un percorso con i punti; un passo che non esiste è un errore, un valore assente (None) anche."""
     for step in path.split("."):
         if is_dataclass(tree) and not isinstance(tree, type):
             tree = asdict(tree)
         if not isinstance(tree, dict) or step not in tree:
-            raise WikiError(f"percorso inesistente: {path}")
+            raise Absent(f"percorso inesistente: {path}")
         tree = tree[step]
-    if tree is None or isinstance(tree, (dict, list, tuple)):
+    if tree is None:
+        raise Absent(f"valore assente: {path}")
+    if isinstance(tree, (dict, list, tuple)):
         raise WikiError(f"non è un valore semplice: {path}")
     return tree
 
@@ -58,6 +69,8 @@ def show(value: object, fmt: str | None, lang: str) -> str:
         if fmt:
             raise WikiError(f"formato «{fmt}» su un testo: {value}")
         return str(value)
+    if fmt == "cmd":
+        return f"{value}".removesuffix(".0")
     if fmt == "%":
         text = f"{value * 100:,.0f}%"
     elif fmt is None:
@@ -75,11 +88,11 @@ def svg(source: str, lang: str) -> str:
     return "\n".join(line.strip() for line in text.splitlines() if line.strip())
 
 
-def filler(data: Path, docs: Path, lang: str) -> Callable[[str], str]:
+def filler(data: Path, docs: Path, lang: str, strict: bool = False) -> Callable[[str], str]:
     """Funzione che riempie i segnaposto di una pagina nella lingua indicata."""
     summary = json.loads((data / f"summary_{COUNTRY}.json").read_text(encoding="utf-8"))
-    features = json.loads((data / f"sites_{COUNTRY}.geojson").read_text(encoding="utf-8"))["features"]
-    trees = {"s": summary, "sito": {f["properties"]["id"]: f["properties"] for f in features}, "c": vars(config)}
+    example = json.loads((docs / "esempio.json").read_text(encoding="utf-8"))
+    trees = {"s": summary, "es": example, "c": vars(config)}
 
     def fill(m: re.Match) -> str:
         kind, path, fmt = m.groups()
@@ -90,7 +103,14 @@ def filler(data: Path, docs: Path, lang: str) -> Callable[[str], str]:
             return svg(file.read_text(encoding="utf-8"), lang)
         if kind not in trees:
             raise WikiError(f"segnaposto sconosciuto: {m[0]}")
-        return show(lookup(trees[kind], path), fmt, lang)
+        try:
+            value = lookup(trees[kind], path)
+        except Absent:
+            if strict or kind != "s":
+                raise
+            print(f"Avviso: nell'istantanea manca {path}")
+            return ABSENT[lang]
+        return show(value, fmt, lang)
 
     def page(text: str) -> str:
         text = _HOLE.sub(fill, text)

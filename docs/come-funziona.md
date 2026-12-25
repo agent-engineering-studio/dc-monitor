@@ -14,12 +14,12 @@ Nessuno pubblica quanto inquina ogni data center italiano. dc-monitor lo ricava 
 
 ## Le due colonne non si mescolano
 
-La stima e la verifica restano separate. Il satellite non entra nel conto delle tonnellate: guarda il terreno e l'aria, non le emissioni del data center. Può fare solo due cose:
+La stima e la verifica restano separate. Il satellite non misura le tonnellate: guarda il terreno e l'aria, non le emissioni del data center. Può fare solo due cose:
 
-- **azzerare** la stima di un sito, se l'impronta è ancora un campo;
+- **azzerare** la stima di un sito, se l'impronta è ancora un campo. La sua potenza si divide allora fra gli altri siti;
 - **segnalare** una stima come incompleta, se l'aria fa pensare a una combustione sul posto.
 
-Ogni sito riceve uno di quattro stati. Oggi sono: coerente {{s:verification.by_status.coerente}}, sottostimato {{s:verification.by_status.sottostimato}}, smentito {{s:verification.by_status.smentito}}, non verificabile {{s:verification.by_status.non verificabile}}. «Coerente» vuol dire che il satellite non ha trovato contraddizioni, non che il valore sia giusto.
+Ogni sito riceve uno di quattro stati. Oggi sono: coerente {{s:verification.by_status.coerente}}, sottostimato {{s:verification.by_status.sottostimato}}, smentito {{s:verification.by_status.smentito}}, non verificabile {{s:verification.by_status.non verificabile}}. «Coerente» vuol dire che il satellite non ha trovato contraddizioni, non che il valore sia giusto. Spesso vuol dire anche che si è potuto controllare solo l'edificio: il confronto dell'aria è possibile per pochi siti grandi, con una data di apertura nota.
 
 ## Quanto fidarsi di un numero
 
@@ -40,15 +40,15 @@ Sono contate solo le emissioni dell'elettricità presa dalla rete. Restano fuori
 
 Il sito che stai leggendo non calcola nulla: mostra file già pronti. Il calcolo si fa su un computer con la versione completa, che si installa con la [guida](guida.md).
 
-1. Un programma, il *worker*, legge le fonti una volta al mese e scrive i risultati in una base di dati.
+1. Un programma, il *worker*, legge ogni mese OpenStreetMap e Copernicus, ogni anno Ember, e scrive i risultati in una base di dati. Gli altri dati sono file che una persona aggiorna a mano.
 2. Un comando confronta i risultati nuovi con quelli pubblicati. Se cambiano molto, si ferma e chiede a una persona di leggere le differenze.
 3. I file approvati entrano nel progetto con una richiesta di modifica pubblica, che chiunque può vedere su GitHub.
 4. Il sito si ricostruisce da quei file. Non contatta le fonti e non contiene chiavi.
 
-Il calcolo non usa l'intelligenza artificiale. Un assistente come Claude può aiutare a leggere documenti e a proporre valori, ma una proposta entra nella stima solo se una persona controlla la fonte e la approva.
+Il conto delle emissioni non usa l'intelligenza artificiale. Un assistente come Claude può aiutare a leggere documenti e a proporre valori, ma una proposta entra nella stima solo se una persona controlla la fonte e la approva.
 
 ## Per continuare
 
 - [Tutte le fonti](dati/index.md), una scheda per ciascuna.
 - [Le chiavi](dati/chiavi.md): quali servono e come averle.
-- [La mappa](https://agentengineering.it/dc-monitor/) con i risultati.
+- [La mappa](https://agentengineering.it/dc-monitor/?lang=it) con i risultati.

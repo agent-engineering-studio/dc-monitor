@@ -163,9 +163,9 @@ Attenzione: il proxy risponde sulle porte 80 e 443 di tutte le interfacce. Chi r
 
 ### Sfondo più dettagliato (facoltativo)
 
-    make tiles
+    make tiles PROTOMAPS_BUILD=AAAAMMGG
 
-Scarica lo sfondo dell'Italia fino allo zoom 12, circa 585 MB. Il sito pubblico si ferma allo zoom 10.
+Metti la data di una versione recente, per esempio quella di ieri: Protomaps conserva solo le ultime. Scarica lo sfondo dell'Italia fino allo zoom 12, circa 585 MB. Il sito pubblico si ferma allo zoom 10.
 
 ## 4. Collegare Claude
 

@@ -19,10 +19,10 @@ An **eligible** figure replaces the estimate derived from [OpenStreetMap](openst
 
 A figure that is a documented **maximum** does not replace the estimate, but caps it from above. See [how it works](../come-funziona.md).
 
-Today's two rows:
+The two rows, with the estimates computed on {{es:generated_at|data}}:
 
-- **Noviglio**: {{sito:w945724439.declared.it_mw|0}} MW announced by Compass. The sentence is «The 2.3 million square foot Noviglio-located site aims to support 48MW+ of IT load with construction to begin in 2023.» It is a target, and the «+» makes it a minimum: it neither replaces nor caps. The estimate stays at {{sito:w945724439.it_mw.central|0}} MW, with a range from {{sito:w945724439.it_mw.low|0}} to {{sito:w945724439.it_mw.high|0}}.
-- **Eni Ferrera Erbognone**: «5.200 mq utili, fino a 30MW di potenza IT, concentrazione di potenza elettrica fino a 50kW/mq» (5,200 usable square metres, up to 30 MW of IT power). It is a design maximum: without it the building would get {{sito:w1361440709.calibration.calibrated_mw|0}} MW; with the cap it gets {{sito:w1361440709.it_mw.central|0}}.
+- **Noviglio**: {{es:noviglio.declared_it_mw|0}} MW announced by Compass. The sentence is «The 2.3 million square foot Noviglio-located site aims to support 48MW+ of IT load with construction to begin in 2023.» It is a target, and the «+» makes it a minimum: it neither replaces nor caps. The estimate stays at {{es:noviglio.it_mw.central|0}} MW, with a range from {{es:noviglio.it_mw.low|0}} to {{es:noviglio.it_mw.high|0}} and low confidence.
+- **Eni Ferrera Erbognone**: «5.200 mq utili, fino a 30MW di potenza IT, concentrazione di potenza elettrica fino a 50kW/mq» (5,200 usable square metres, up to 30 MW of IT power). It is a design maximum: without it the central value of the estimate would be {{es:eni.calibration.calibrated_mw|0}} MW; with the cap it is {{es:eni.it_mw.central|0}}, with a range from {{es:eni.it_mw.low|0}} to {{es:eni.it_mw.high|0}} and medium confidence.
 
 ## How to get it
 
@@ -31,7 +31,7 @@ Today's two rows:
 3. Add the row to `data_reference/declared_power.csv` with a pull request.
 4. Run the pipeline, which reads the file on its own:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 5. In `sites_IT.geojson` each matched site has the `declared` block, with outcome and reason.
 
@@ -53,6 +53,7 @@ A figure is **eligible** only if:
 
 A figure **caps** the estimate only if:
 
+- it is IT power, with an https source;
 - the source gives it as a maximum («up to»);
 - it is a full build-out or authorised power;
 - it applies to the site or to a perimeter that contains it;
@@ -68,4 +69,4 @@ Without the file, or without a row for a site, the calibrated geometry estimate 
 
 - Today neither of the two figures is an installed power.
 - For Eni the configuration changed in 2024, with the announcement of an upgrade. The press release gives no new maximum: the absence of contrary evidence is not the operator's agreement. Whoever finds it insufficient removes `verificato` from the row.
-- A separate scenario asks what would change if Noviglio were exactly {{sito:w945724439.declared.it_mw|0}} MW. It is an assumption of the project, outside the main estimate.
+- A separate scenario asks what would change if Noviglio were exactly {{es:noviglio.declared_it_mw|0}} MW. It is an assumption of the project, outside the main estimate.

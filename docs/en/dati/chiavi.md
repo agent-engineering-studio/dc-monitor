@@ -45,7 +45,7 @@ You get a single value, the *token*. You have to ask for it by email.
         ENTSOE_API_TOKEN=your token
         DC_MONITOR_PERSONAL_DATA=1
 
-Official instructions: [how to get the token](https://transparencyplatform.zendesk.com/hc/en-us/articles/12845911031188-How-to-get-security-token). The values computed with these data are for personal use and must not be published: the [ENTSO-E](entsoe.md) page explains why.
+Official instructions: [how to get the token](https://transparencyplatform.zendesk.com/hc/en-us/articles/12845911031188-How-to-get-security-token). The hourly values computed with your token are for personal use and must not be published; the project publishes only yearly and monthly means: the [ENTSO-E](entsoe.md) page explains why.
 
 ## The database password
 

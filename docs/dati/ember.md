@@ -24,7 +24,7 @@ Per l'Italia il valore nazionale usato nell'istantanea pubblicata è {{s:carbon_
 1. Non serve registrarsi né avere chiavi.
 2. Esegui la pipeline:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 3. Se il file non c'è ancora, la pipeline lo scarica da https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv
 4. Il file resta in `cache/owid-energy-data.csv`, nella cartella dei risultati. Il valore usato finisce in `summary_IT.json`, nei campi `carbon_intensity_g_kwh` e `carbon_intensity_year`.

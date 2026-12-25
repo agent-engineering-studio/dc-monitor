@@ -30,8 +30,8 @@ Eligible [declared powers](potenze-dichiarate.md) are taken out of the total bef
 
 3. The single-country command does not read the file: the value is passed by hand.
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
-        make pipeline COUNTRY=IT NATIONAL_MW={{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
+        make pipeline COUNTRY=IT NATIONAL_MW={{s:national_it_mw_reference|cmd}}
 
 4. `summary_IT.json` shows `national_it_mw_reference` and `calibration_factor_k`.
 

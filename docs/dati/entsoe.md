@@ -10,14 +10,14 @@ ENTSO-E è l'associazione dei gestori europei delle reti elettriche. Sulla sua p
 - **Chiave**: un token personale, nella variabile `ENTSOE_API_TOKEN`.
 - **Costo**: nessun pagamento.
 - **Licenza**: le condizioni d'uso consentono l'uso «for any purpose whatsoever» citando la fonte, ma chiedono il consenso del titolare se i suoi diritti sono a rischio. La produzione per fonte non è fra i dati riutilizzabili con licenza CC BY 4.0. Note: https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961
-- **Quanto spesso cambia**: la piattaforma riceve dati di continuo. Le medie pubblicate dal progetto sono annuali, oggi del 2025.
+- **Quanto spesso cambia**: la piattaforma riceve dati di continuo. Le medie pubblicate dal progetto sono annuali, oggi del {{s:carbon_intensity_zones.year|cmd}}.
 - **Letto il**: 23 dicembre 2026.
 
 ## A che cosa serve qui
 
 È un'informazione in più accanto alla stima. La scheda di ogni sito mostra l'intensità media della sua zona. La stima resta quella regionale di [Ember](ember.md) e [ISPRA](ispra.md).
 
-Medie annue 2025 pubblicate, in g di CO₂ per kWh:
+Medie annue {{s:carbon_intensity_zones.year|cmd}} pubblicate, in g di CO₂ per kWh:
 
 - NORD: {{s:carbon_intensity_zones.zones.NORD.mean_g_kwh|1}}
 - CNOR (centro-nord): {{s:carbon_intensity_zones.zones.CNOR.mean_g_kwh|1}}

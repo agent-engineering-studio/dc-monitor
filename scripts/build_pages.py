@@ -97,7 +97,7 @@ def build_docs(out: Path, root: Path = ROOT, data: Path | None = None) -> list[s
     """Pagine per Zensical: docs/ con i numeri dell'istantanea, più i documenti della radice con i collegamenti adattati."""
     if out.exists():
         shutil.rmtree(out)
-    shutil.copytree(root / "docs", out, ignore=shutil.ignore_patterns("schemi"))
+    shutil.copytree(root / "docs", out, ignore=shutil.ignore_patterns("schemi", "esempio.json"))
     fill = {lang: wiki.filler(data or root / "pages" / "data", root / "docs", lang) for lang in ("it", "en")}
     for file in out.rglob("*.md"):
         page = file.relative_to(out).as_posix()
@@ -207,6 +207,9 @@ def build_home(site: Path) -> None:
     (site / "index.html").write_text(page, encoding="utf-8")
     (site / "en").mkdir(exist_ok=True)
     (site / "en" / "index.html").write_text(EN_HOME, encoding="utf-8")
+    # Zensical ha una sola lingua per sito: senza questo un lettore di schermo leggerebbe l'inglese con pronuncia italiana
+    for file in (site / "en").rglob("*.html"):
+        file.write_text(file.read_text(encoding="utf-8").replace('<html lang="it"', '<html lang="en"', 1), encoding="utf-8")
 
 
 def main() -> None:

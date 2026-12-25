@@ -19,10 +19,10 @@ Un dato **idoneo** sostituisce la stima ricavata da [OpenStreetMap](openstreetma
 
 Un dato che è un **massimo** documentato non sostituisce la stima, ma la limita dall'alto. Vedi [come funziona](../come-funziona.md).
 
-Le due righe di oggi:
+Le due righe, con le stime calcolate il {{es:generated_at|data}}:
 
-- **Noviglio**: {{sito:w945724439.declared.it_mw|0}} MW annunciati da Compass. La frase è «The 2.3 million square foot Noviglio-located site aims to support 48MW+ of IT load with construction to begin in 2023.» È un obiettivo, e il «+» ne fa un minimo: non sostituisce e non limita. La stima resta di {{sito:w945724439.it_mw.central|0}} MW, con forbice da {{sito:w945724439.it_mw.low|0}} a {{sito:w945724439.it_mw.high|0}}.
-- **Eni Ferrera Erbognone**: «5.200 mq utili, fino a 30MW di potenza IT, concentrazione di potenza elettrica fino a 50kW/mq». È un massimo di progetto: senza, l'edificio avrebbe {{sito:w1361440709.calibration.calibrated_mw|0}} MW; con il limite ne ha {{sito:w1361440709.it_mw.central|0}}.
+- **Noviglio**: {{es:noviglio.declared_it_mw|0}} MW annunciati da Compass. La frase è «The 2.3 million square foot Noviglio-located site aims to support 48MW+ of IT load with construction to begin in 2023.» È un obiettivo, e il «+» ne fa un minimo: non sostituisce e non limita. La stima resta di {{es:noviglio.it_mw.central|0}} MW, con forbice da {{es:noviglio.it_mw.low|0}} a {{es:noviglio.it_mw.high|0}} e affidabilità bassa.
+- **Eni Ferrera Erbognone**: «5.200 mq utili, fino a 30MW di potenza IT, concentrazione di potenza elettrica fino a 50kW/mq». È un massimo di progetto: senza, il valore centrale della stima sarebbe {{es:eni.calibration.calibrated_mw|0}} MW; con il limite è {{es:eni.it_mw.central|0}}, con forbice da {{es:eni.it_mw.low|0}} a {{es:eni.it_mw.high|0}} e affidabilità media.
 
 ## Come si ottiene
 
@@ -31,7 +31,7 @@ Le due righe di oggi:
 3. Aggiungi la riga a `data_reference/declared_power.csv` con una pull request.
 4. Esegui la pipeline, che legge il file da sola:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 5. In `sites_IT.geojson` ogni sito abbinato ha il blocco `declared`, con esito e motivo.
 
@@ -53,6 +53,7 @@ Un dato è **idoneo** solo se:
 
 Un dato **limita** la stima solo se:
 
+- è potenza IT, con una fonte https;
 - la fonte lo dà come massimo («fino a»);
 - è una potenza a regime o autorizzata;
 - vale per il sito o per un perimetro che lo contiene;
@@ -68,4 +69,4 @@ Senza il file, o senza una riga per un sito, vale la stima dalla geometria calib
 
 - Oggi nessuno dei due dati è una potenza installata.
 - Per Eni la configurazione è cambiata nel 2024, con l'annuncio di un potenziamento. Il comunicato non dà un nuovo massimo: l'assenza di prove contrarie non è un consenso dell'operatore. Chi non la ritiene sufficiente toglie `verificato` dalla riga.
-- Uno scenario a parte chiede che cosa cambierebbe se Noviglio valesse proprio {{sito:w945724439.declared.it_mw|0}} MW. È un'ipotesi del progetto, fuori dalla stima principale.
+- Uno scenario a parte chiede che cosa cambierebbe se Noviglio valesse proprio {{es:noviglio.declared_it_mw|0}} MW. È un'ipotesi del progetto, fuori dalla stima principale.

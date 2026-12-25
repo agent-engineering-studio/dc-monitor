@@ -4,7 +4,7 @@
 
 Quanto inquinano i data center italiani? dc-monitor lo **stima**, sito per sito, con dati pubblici e un conto che chiunque può rifare.
 
-[Apri la mappa](https://agentengineering.it/dc-monitor/){ .md-button .md-button--primary } [Come funziona](come-funziona.md){ .md-button }
+[Apri la mappa](https://agentengineering.it/dc-monitor/?lang=it){ .md-button .md-button--primary } [Come funziona](come-funziona.md){ .md-button }
 
 ## I numeri di oggi
 
@@ -22,7 +22,7 @@ Un data center inquina soprattutto attraverso l'elettricità che consuma. Quelle
 
 Ogni numero porta la sua forbice e la sua etichetta di affidabilità.
 
-I satelliti europei Copernicus controllano due ingredienti del conto: se sul terreno c'è davvero un edificio, e se l'aria attorno è cambiata dopo l'apertura. Possono smentire una stima o segnalarla come incompleta, non confermarne il valore.
+I satelliti europei Copernicus controllano due ingredienti del conto: se sul terreno c'è davvero un edificio, e se l'aria attorno è cambiata dopo l'apertura, un confronto possibile solo per pochi siti. Possono smentire una stima o segnalarla come incompleta, non confermarne il valore.
 
 ## Da dove cominciare
 

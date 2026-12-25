@@ -1,4 +1,5 @@
 """Wiki del sito (issue #110): segnaposto, schemi, pagine uguali nelle due lingue."""
+import json
 import re
 import xml.etree.ElementTree as ET
 
@@ -14,7 +15,7 @@ PAGES = sorted(p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*.md") if not
 @pytest.mark.parametrize(("value", "fmt", "lang", "expected"), [
     (1234.567, "1", "it", "1.234,6"), (1234.567, "1", "en", "1,234.6"),
     (609.0, None, "it", "609"), (0.5, None, "it", "0,5"), (72, None, "en", "72"),
-    (0.1, "%", "it", "10%"),
+    (0.1, "%", "it", "10%"), (1250.5, "cmd", "it", "1250.5"), (609.0, "cmd", "en", "609"),
     ("2026-12-24T19:07:09Z", "data", "it", "24 dicembre 2026"), ("2026-12-24", "data", "en", "24 December 2026"),
     ("2026-11", "mese", "it", "novembre 2026"), ("coerente", None, "it", "coerente"),
 ])
@@ -29,7 +30,7 @@ def test_show_refuses_a_wrong_format(value, fmt):
 
 
 @pytest.mark.parametrize("hole", [
-    "{{s:non.esiste}}", "{{s:total_mtco2_y}}", "{{s:max_site_factor}}", "{{x:sites}}", "{{svg:../index}}", "{{sites}}",
+    "{{c:NON_ESISTE}}", "{{es:non.esiste}}", "{{s:total_mtco2_y}}", "{{s:sites|x}}", "{{x:sites}}", "{{svg:../index}}", "{{sites}}",
 ])
 def test_a_hole_that_cannot_be_filled_stops_the_build(hole):
     with pytest.raises(wiki.WikiError):
@@ -40,7 +41,30 @@ def test_filler_reads_snapshot_config_and_site():
     fill = wiki.filler(bp.ROOT / "pages" / "data", DOCS, "it")
     assert fill("{{ c:DECLARED.range | % }} {{c:ONSITE_MAX_DISTANCE_M|0}}") == "10% 300"
     assert re.fullmatch(r"\d+ siti, \d,\d\d Mt", fill("{{s:sites}} siti, {{s:total_mtco2_y.central|2}} Mt"))
-    assert fill("{{sito:w945724439.kind}}") == "campus"
+    assert fill("{{es:noviglio.kind}}") == "campus"
+
+
+FIXED = bp.ROOT / "tests" / "fixtures" / "wiki"
+
+
+@pytest.mark.parametrize("lang", ["it", "en"])
+def test_every_hole_names_something_that_exists(lang):
+    """Su un'istantanea fissa e completa ogni segnaposto si riempie: un errore di battitura si vede qui."""
+    fill = wiki.filler(FIXED, DOCS, lang, strict=True)
+    for page in PAGES:
+        assert "{{" not in fill((DOCS / ("en/" if lang == "en" else "") / page).read_text(encoding="utf-8"))
+
+
+def test_a_poorer_snapshot_does_not_stop_the_site(tmp_path):
+    """Verifica non eseguita, da pacchetto o senza livello NO2, zone non pubblicate: la costruzione va avanti."""
+    s = json.loads((FIXED / "summary_IT.json").read_text(encoding="utf-8"))
+    s |= {"verification": {"performed": False}, "no2_layer": {"performed": False}, "carbon_intensity_zones": None}
+    (tmp_path / "summary_IT.json").write_text(json.dumps(s), encoding="utf-8")
+    bp.build_docs(tmp_path / "docs", data=tmp_path)
+    page = (tmp_path / "docs" / "dati" / "copernicus.md").read_text(encoding="utf-8")
+    assert wiki.ABSENT["it"] in page and "{{" not in page
+    with pytest.raises(wiki.WikiError):
+        wiki.filler(tmp_path, DOCS, "it", strict=True)("{{s:verification.last_month}}")
 
 
 @pytest.mark.parametrize(("page", "expected"), [
@@ -56,7 +80,9 @@ def test_language_link(page, expected):
 
 def _shape(page: str) -> tuple:
     text = (DOCS / page).read_text(encoding="utf-8")
-    return re.findall(r"^#+", text, re.M), sorted(re.findall(r"\{\{[^}]+\}\}", text))
+    holes = re.findall(r"\{\{[^}]+\}\}", text)
+    ranges = [h for h in holes if re.search(r"\.(low|central|high)\b", h)]    # basso e alto non si scambiano fra le lingue
+    return re.findall(r"^#+", text, re.M), sorted(holes), ranges
 
 
 @pytest.mark.parametrize("page", PAGES)

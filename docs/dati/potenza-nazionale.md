@@ -30,8 +30,8 @@ Le [potenze dichiarate](potenze-dichiarate.md) idonee si tolgono dal totale prim
 
 3. Il comando per un solo paese invece non legge il file: il valore si passa a mano.
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
-        make pipeline COUNTRY=IT NATIONAL_MW={{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
+        make pipeline COUNTRY=IT NATIONAL_MW={{s:national_it_mw_reference|cmd}}
 
 4. In `summary_IT.json` compaiono `national_it_mw_reference` e `calibration_factor_k`.
 

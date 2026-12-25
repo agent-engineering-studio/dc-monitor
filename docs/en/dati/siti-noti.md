@@ -32,7 +32,7 @@ The calculation is in [how it works](../come-funziona.md).
 2. Other rows are added by hand, with an https source, licence and date read.
 3. Run the pipeline:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 4. The comparison goes into `candidates_IT.json` and into the `coverage` field of the summary.
 5. To repeat the calibration, without network:

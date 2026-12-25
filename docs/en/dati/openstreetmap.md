@@ -24,7 +24,7 @@ In the published snapshot Italy has {{s:sites|0}} sites: {{s:sites_by_kind.build
 1. Install the project, as the [guide](../guida.md) explains. No key is needed.
 2. Run the reading and the estimate:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 3. The pipeline queries Overpass and writes `sites_IT.geojson`, `summary_IT.json` and `analysis_IT.json` in the data folder.
 
@@ -38,7 +38,7 @@ Alternatively, start from a country extract:
 
 3. Pass the file to the pipeline, with the date of the extract in `--osm-date`:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}} --osm-geojson dc_IT.geojson --osm-date YYYY-MM-DD
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}} --osm-geojson dc_IT.geojson --osm-date YYYY-MM-DD
 
 ## How the project uses it
 

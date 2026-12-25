@@ -24,7 +24,7 @@ Nell'istantanea pubblicata i siti dell'Italia sono {{s:sites|0}}: {{s:sites_by_k
 1. Installa il progetto, come spiega la [guida](../guida.md). Non serve alcuna chiave.
 2. Esegui la lettura e la stima:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 3. La pipeline interroga Overpass e scrive `sites_IT.geojson`, `summary_IT.json` e `analysis_IT.json` nella cartella dei dati.
 
@@ -38,7 +38,7 @@ In alternativa si parte da un estratto del paese:
 
 3. Passa il file alla pipeline, con la data dell'estratto in `--osm-date`:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}} --osm-geojson dc_IT.geojson --osm-date AAAA-MM-GG
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}} --osm-geojson dc_IT.geojson --osm-date AAAA-MM-GG
 
 ## Come lo usa il progetto
 

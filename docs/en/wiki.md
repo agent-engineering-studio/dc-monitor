@@ -22,7 +22,7 @@ Most of a data centre's emissions come from the electricity it uses. They are re
 
 Every figure comes with its range and its reliability label.
 
-The European Copernicus satellites check two inputs of the calculation: whether there really is a building on the ground, and whether the air around it changed after opening. They can contradict an estimate or flag it as incomplete, not confirm its value.
+The European Copernicus satellites check two inputs of the calculation: whether there really is a building on the ground, and whether the air around it changed after opening, a comparison possible for only a few sites. They can contradict an estimate or flag it as incomplete, not confirm its value.
 
 ## Where to start
 

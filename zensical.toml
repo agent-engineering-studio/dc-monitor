@@ -12,7 +12,7 @@ site_dir = "site"
 copyright = "Codice MIT · Dati ODbL 1.0 · Contains modified Copernicus Sentinel data · © OpenStreetMap contributors"
 nav = [
   { "Italiano" = [
-    { "Mappa" = "https://agentengineering.it/dc-monitor/" },
+    { "Mappa" = "https://agentengineering.it/dc-monitor/?lang=it" },
     { "Il progetto" = "wiki.md" },
     { "Come funziona" = "come-funziona.md" },
     { "Dati" = [

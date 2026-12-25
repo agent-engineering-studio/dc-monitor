@@ -14,12 +14,12 @@ Nobody publishes how much each Italian data centre pollutes. dc-monitor works it
 
 ## The two columns do not mix
 
-Estimate and check stay separate. The satellite does not enter the count of tonnes: it looks at the ground and the air, not at the data centre's emissions. It can do only two things:
+Estimate and check stay separate. The satellite does not measure the tonnes: it looks at the ground and the air, not at the data centre's emissions. It can do only two things:
 
-- **zero** a site's estimate, if the footprint is still a field;
+- **zero** a site's estimate, if the footprint is still a field. Its power is then split among the other sites;
 - **flag** an estimate as incomplete, if the air suggests combustion on site.
 
-Each site gets one of four states. Today they are: consistent {{s:verification.by_status.coerente}}, underestimated {{s:verification.by_status.sottostimato}}, contradicted {{s:verification.by_status.smentito}}, not verifiable {{s:verification.by_status.non verificabile}}. "Consistent" means that the satellite found no contradiction, not that the value is right.
+Each site gets one of four states. Today they are: consistent {{s:verification.by_status.coerente}}, underestimated {{s:verification.by_status.sottostimato}}, refuted {{s:verification.by_status.smentito}}, not checkable {{s:verification.by_status.non verificabile}}. "Consistent" means that the satellite found no contradiction, not that the value is right. Often it also means that only the building could be checked: the air comparison is possible for a few large sites, with a known opening date.
 
 ## How far to trust a figure
 
@@ -40,12 +40,12 @@ Only the emissions from electricity taken from the grid are counted. On-site gen
 
 The site you are reading computes nothing: it shows files that are already made. The calculation runs on a computer with the full version, which you install with the [guide](guida.md).
 
-1. A program, the *worker*, reads the sources once a month and writes the results to a database.
+1. A program, the *worker*, reads OpenStreetMap and Copernicus every month and Ember every year, and writes the results to a database. The other data are files that a person updates by hand.
 2. A command compares the new results with the published ones. If they change a lot, it stops and asks a person to read the differences.
 3. The approved files enter the project through a public change request, which anyone can see on GitHub.
 4. The site is rebuilt from those files. It does not contact the sources and holds no keys.
 
-The calculation does not use artificial intelligence. An assistant such as Claude can help read documents and propose values, but a proposal enters the estimate only if a person checks the source and approves it.
+The emissions calculation does not use artificial intelligence. An assistant such as Claude can help read documents and propose values, but a proposal enters the estimate only if a person checks the source and approves it.
 
 ## Read on
 

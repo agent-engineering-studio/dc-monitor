@@ -1,0 +1,171 @@
+{
+ "nota": "Estratto fisso dell'istantanea, per gli esempi della wiki: non si aggiorna con i dati. Dati © OpenStreetMap contributors, ODbL 1.0.",
+ "generated_at": "2026-12-24T20:01:33+00:00",
+ "s": {
+  "national_it_mw_reference": 609.0,
+  "carbon_intensity_g_kwh": 284.78,
+  "calibration_factor_k": 3.339,
+  "assumptions": {
+   "density_kw_m2": {
+    "low": 0.3,
+    "central": 0.8,
+    "high": 1.5
+   },
+   "default_levels": 1.0,
+   "campus_coverage": 0.3,
+   "point_mw": {
+    "low": 0.1,
+    "central": 0.5,
+    "high": 2.0
+   },
+   "load_factor": {
+    "low": 0.4,
+    "central": 0.6,
+    "high": 0.8
+   },
+   "pue": {
+    "low": 1.2,
+    "central": 1.5,
+    "high": 1.8
+   }
+  },
+  "ratio_lombardia": 0.9663,
+  "rules": {
+   "ndvi_vegetated": 0.4,
+   "ndvi_built": 0.25,
+   "min_footprint_m2": 1000,
+   "recent_months": 12,
+   "min_months": 6,
+   "no2_min_it_mw": 20,
+   "no2_increase": 1.2,
+   "no2_before_months": 24,
+   "no2_after_gap_months": 6,
+   "no2_after_months": 24,
+   "s2_min_valid_fraction": 0.5,
+   "no2_min_days": 5
+  }
+ },
+ "noviglio": {
+  "id": "w945724439",
+  "name": "Noviglio Datacenter Mxp",
+  "kind": "campus",
+  "footprint_m2": 144630,
+  "it_mw": {
+   "low": 43.466,
+   "central": 115.909,
+   "high": 217.33
+  },
+  "mwh_y": {
+   "low": 182766.0,
+   "central": 913828.0,
+   "high": 2741485.0
+  },
+  "tco2_y": {
+   "low": 50294.0,
+   "central": 251470.0,
+   "high": 754410.0
+  },
+  "ci_g_kwh": 275.2,
+  "confidence": "bassa",
+  "calibration": {
+   "geometry_mw": 34.711,
+   "factor": 3.339,
+   "calibrated_mw": 115.909,
+   "capped_at_mw": null,
+   "cap_value_type": null,
+   "range_limit_mw": null
+  },
+  "sensitivity": {
+   "id": "noviglio-48",
+   "version": 1,
+   "name": "Sensibilità: ipotesi di 48 MW",
+   "name_en": "Sensitivity: 48 MW assumption",
+   "reason": "Compass ha annunciato nel 2022 un obiettivo di 48 MW o più. Qui si suppone che il sito valga proprio 48 MW: è un'ipotesi di dc-monitor, non un massimo dell'operatore né una misura.",
+   "reason_en": "In 2022 Compass announced a target of 48 MW or more. Here the site is assumed to be exactly 48 MW: this is a dc-monitor assumption, not an operator maximum nor a measurement.",
+   "source_url": "https://www.compassdatacenters.com/it/news/milan/",
+   "it_mw": 48.0,
+   "moved_mw": 67.9,
+   "scenario_it_mw": {
+    "low": 18.0,
+    "central": 48.0,
+    "high": 90.0
+   },
+   "scenario_tco2_y": {
+    "low": 20828.0,
+    "central": 104138.0,
+    "high": 312414.0
+   }
+  },
+  "verification": {
+   "status": "coerente",
+   "building": {
+    "result": "compatibile",
+    "ndvi_recent": 0.171,
+    "built_since": "2023-11",
+    "reason": "vegetazione rimossa da 2023-11",
+    "reason_en": "vegetation removed since 2023-11"
+   },
+   "no2": {
+    "result": "non_verificabile",
+    "opened": "2026-09",
+    "opened_source": "dichiarata",
+    "reason": "entrata in esercizio 2026-09: mancano ancora i mesi da confrontare dopo l'avvio",
+    "reason_en": "in service since 2026-09: the months to compare after start-up are not there yet"
+   },
+   "note": null,
+   "note_en": null
+  },
+  "declared_it_mw": 48.0
+ },
+ "eni": {
+  "id": "w1361440709",
+  "name": "",
+  "kind": "building",
+  "footprint_m2": 19383,
+  "it_mw": {
+   "low": 19.417,
+   "central": 30.0,
+   "high": 30.0
+  },
+  "mwh_y": {
+   "low": 81645.0,
+   "central": 236520.0,
+   "high": 378432.0
+  },
+  "tco2_y": {
+   "low": 22467.0,
+   "central": 65086.0,
+   "high": 104138.0
+  },
+  "ci_g_kwh": 275.2,
+  "confidence": "media",
+  "calibration": {
+   "geometry_mw": 15.506,
+   "factor": 3.339,
+   "calibrated_mw": 51.779,
+   "capped_at_mw": 30.0,
+   "cap_value_type": "a_regime",
+   "range_limit_mw": 30.0
+  },
+  "verification": {
+   "status": "coerente",
+   "building": {
+    "result": "compatibile",
+    "ndvi_recent": 0.22,
+    "built_since": null,
+    "reason": "già costruito all'inizio della serie",
+    "reason_en": "already built at the start of the series"
+   },
+   "no2": {
+    "result": "non_verificabile",
+    "opened": "2013-10",
+    "opened_source": "dichiarata",
+    "reason": "entrata in esercizio 2013-10: mancano i mesi osservati prima dell'avvio",
+    "reason_en": "in service since 2013-10: there are no observed months before start-up"
+   },
+   "note": null,
+   "note_en": null
+  },
+  "declared_it_mw": 30.0
+ }
+}

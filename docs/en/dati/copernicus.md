@@ -18,7 +18,7 @@ Copernicus is the European Union's Earth observation programme. Sentinel-2 photo
 - **Sentinel-2** reads the NDVI, a vegetation index, inside the outline taken from [OpenStreetMap](openstreetmap.md). Above {{s:verification.rules.ndvi_vegetated|2}} it is vegetated land and the estimate for the site is set to zero. Below {{s:verification.rules.ndvi_built|2}} it is built or bare ground.
 - **Sentinel-5P** compares NO₂ over the site with that of the surroundings, before and after opening. A rise flags possible on-site combustion. It applies only from {{s:verification.rules.no2_min_it_mw|0}} MW estimated.
 
-The statuses are consistent, underestimated, refuted and not verifiable. In the snapshot: {{s:verification.by_status.coerente|0}} consistent, {{s:verification.by_status.non verificabile|0}} not verifiable, {{s:verification.by_status.sottostimato|0}} underestimated, {{s:verification.by_status.smentito|0}} refuted. See [how it works](../come-funziona.md).
+The statuses are consistent, underestimated, refuted and not checkable. In the snapshot: {{s:verification.by_status.coerente|0}} consistent, {{s:verification.by_status.non verificabile|0}} not checkable, {{s:verification.by_status.sottostimato|0}} underestimated, {{s:verification.by_status.smentito|0}} refuted. See [how it works](../come-funziona.md).
 
 ## How to get it
 
@@ -26,13 +26,13 @@ The statuses are consistent, underestimated, refuted and not verifiable. In the 
 2. Put the two variables in the environment.
 3. Run the verification, with the NO₂ layer of the map:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}} --verify --verify-from 2018-07-01 --verify-to YYYY-MM-01 --no2-layer
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}} --verify --verify-from 2018-07-01 --verify-to YYYY-MM-01 --no2-layer
 
 4. The output is `observations_IT.json` (charts), `verification_IT.json` (results bundle), `no2_IT.json` and one PNG image per month in `no2/`.
 
 **Without credentials** you can use a bundle written by someone who has them, with `--verify` and `--verification-bundle`, or with `DC_MONITOR_VERIFICATION_URL` (https addresses only). The project publishes no bundle today: ask whoever runs the verification.
 
-    python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}} --verify --verification-bundle verification_IT.json
+    python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}} --verify --verification-bundle verification_IT.json
 
 ## How the project uses it
 
@@ -49,7 +49,7 @@ The modules are [sentinel2.py](https://github.com/agent-engineering-studio/dc-mo
 
 - Without `--verify` the estimate is made anyway, without verification statuses.
 - With `--verify`, with neither credentials nor bundle, the command stops with an error. The scheduled monthly run instead skips the verification and records it in the log.
-- If the service does not reply for a site, that site is not verifiable, with the reason.
+- If Sentinel-2 does not reply for a site, the building check is not checkable, with the reason. If Sentinel-5P does not reply, the air comparison is missing: the site can stay "consistent" for the building alone, and the card says so.
 - With the bundle alone the «air already loaded» signal is missing.
 - Without credentials no NO₂ images are written.
 

@@ -1,0 +1,478 @@
+{
+  "country": "IT",
+  "generated_at": "2026-12-24T20:01:33+00:00",
+  "carbon_intensity_g_kwh": 284.78,
+  "carbon_intensity_year": 2025,
+  "carbon_intensity_regional": {
+    "performed": true,
+    "sites": 72,
+    "outside_regions": 0,
+    "method": "nazionale Ember × fattore ISPRA della regione / fattore ISPRA nazionale",
+    "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",
+    "reference_year": 2024,
+    "ratios": {
+      "IT-21": 1.0779,
+      "IT-23": 0.0332,
+      "IT-25": 0.9663,
+      "IT-32": 0.1542,
+      "IT-34": 0.5337,
+      "IT-36": 0.6485,
+      "IT-42": 0.8567,
+      "IT-45": 1.2809,
+      "IT-52": 0.8313,
+      "IT-55": 0.6713,
+      "IT-57": 0.5571,
+      "IT-62": 0.9045,
+      "IT-65": 0.8349,
+      "IT-67": 1.3692,
+      "IT-72": 1.1682,
+      "IT-75": 1.3515,
+      "IT-77": 0.2939,
+      "IT-78": 1.5462,
+      "IT-82": 1.3141,
+      "IT-88": 2.6957
+    }
+  },
+  "carbon_intensity_zones": {
+    "published": true,
+    "year": 2025,
+    "attribution": "Fonte: ENTSO-E Transparency Platform, produzione effettiva per tipo (dati Terna); elaborazione dc-monitor con i fattori ISPRA (Rapporti 430/2026, tabella 1.8)",
+    "attribution_en": "Source: ENTSO-E Transparency Platform, actual generation per type (Terna data); processed by dc-monitor with ISPRA factors (Rapporti 430/2026, table 1.8)",
+    "method": "intensità della produzione della zona; media semplice delle ore (carico costante); scambi esclusi",
+    "method_en": "intensity of the zone's production; simple mean of the hours (constant load); exchanges excluded",
+    "zones": {
+      "CALA": {
+        "mean_g_kwh": 238.0,
+        "monthly": {
+          "2025-01": 235.5,
+          "2025-02": 298.7,
+          "2025-03": 203.6,
+          "2025-04": 179.5,
+          "2025-05": 123.1,
+          "2025-06": 237.7,
+          "2025-07": 270.9,
+          "2025-08": 270.8,
+          "2025-09": 274.9,
+          "2025-10": 195.5,
+          "2025-11": 281.4,
+          "2025-12": 291.3
+        }
+      },
+      "CNOR": {
+        "mean_g_kwh": 135.7,
+        "monthly": {
+          "2025-01": 165.4,
+          "2025-02": 164.0,
+          "2025-03": 135.7,
+          "2025-04": 112.3,
+          "2025-05": 91.6,
+          "2025-06": 112.9,
+          "2025-07": 123.6,
+          "2025-08": 130.0,
+          "2025-09": 153.6,
+          "2025-10": 139.6,
+          "2025-11": 142.0,
+          "2025-12": 159.3
+        }
+      },
+      "CSUD": {
+        "mean_g_kwh": 195.2,
+        "monthly": {
+          "2025-01": 205.0,
+          "2025-02": 245.5,
+          "2025-03": 166.6,
+          "2025-04": 130.0,
+          "2025-05": 140.3,
+          "2025-06": 192.3,
+          "2025-07": 197.4,
+          "2025-08": 181.3,
+          "2025-09": 192.7,
+          "2025-10": 185.6,
+          "2025-11": 251.1,
+          "2025-12": 258.8
+        }
+      },
+      "NORD": {
+        "mean_g_kwh": 232.2,
+        "monthly": {
+          "2025-01": 283.2,
+          "2025-02": 287.1,
+          "2025-03": 263.3,
+          "2025-04": 198.3,
+          "2025-05": 146.8,
+          "2025-06": 167.3,
+          "2025-07": 200.3,
+          "2025-08": 191.0,
+          "2025-09": 227.3,
+          "2025-10": 249.6,
+          "2025-11": 273.7,
+          "2025-12": 301.3
+        }
+      },
+      "SARD": {
+        "mean_g_kwh": 412.3,
+        "monthly": {
+          "2025-01": 433.0,
+          "2025-02": 471.0,
+          "2025-03": 380.2,
+          "2025-04": 421.9,
+          "2025-05": 407.0,
+          "2025-06": 413.3,
+          "2025-07": 370.0,
+          "2025-08": 401.2,
+          "2025-09": 406.7,
+          "2025-10": 400.7,
+          "2025-11": 423.6,
+          "2025-12": 424.9
+        }
+      },
+      "SICI": {
+        "mean_g_kwh": 182.2,
+        "monthly": {
+          "2025-01": 201.3,
+          "2025-02": 209.9,
+          "2025-03": 145.2,
+          "2025-04": 151.3,
+          "2025-05": 109.9,
+          "2025-06": 178.4,
+          "2025-07": 199.4,
+          "2025-08": 198.9,
+          "2025-09": 215.3,
+          "2025-10": 191.3,
+          "2025-11": 187.6,
+          "2025-12": 200.6
+        }
+      },
+      "SUD": {
+        "mean_g_kwh": 185.4,
+        "monthly": {
+          "2025-01": 181.9,
+          "2025-02": 221.8,
+          "2025-03": 182.0,
+          "2025-04": 130.9,
+          "2025-05": 136.4,
+          "2025-06": 175.5,
+          "2025-07": 179.5,
+          "2025-08": 175.8,
+          "2025-09": 194.6,
+          "2025-10": 174.5,
+          "2025-11": 225.8,
+          "2025-12": 249.2
+        }
+      }
+    },
+    "note": "medie calcolate da dc-monitor; serie orarie e dati di produzione non pubblicati",
+    "note_en": "means computed by dc-monitor; hourly series and generation data not published"
+  },
+  "osm_input": "overpass",
+  "osm_elements": 78,
+  "sites": 72,
+  "dropped_duplicates": {
+    "point_in_polygon": 3,
+    "campus_with_buildings": 0,
+    "nested_building": 0
+  },
+  "osm_timestamp": "2026-12-24T19:07:09Z",
+  "onsite_generators": {
+    "osm_objects": 9,
+    "attached": 9,
+    "sites_with_combustion": 0,
+    "sites_next_to_grid_plant": 1,
+    "max_distance_m": 300.0
+  },
+  "sites_by_kind": {
+    "building": 43,
+    "campus": 5,
+    "point": 24
+  },
+  "raw_it_mw_from_geometry": 182.4,
+  "national_it_mw_reference": 609.0,
+  "calibration_factor_k": 3.339,
+  "unattributed_it_mw": 21.8,
+  "unattributed_by_reason": {
+    "documented_limits": 21.8
+  },
+  "sites_capped": [
+    "w1361440709"
+  ],
+  "max_site_factor": null,
+  "declared_power": {
+    "sites_used": 0,
+    "it_mw": 0,
+    "residual_it_mw": 609.0,
+    "exceeds_national_total": false,
+    "reference_date": "2025-12-31",
+    "schema": 2,
+    "rows": 2,
+    "unmatched": [],
+    "excluded": [
+      {
+        "osm_id": "w1361440709",
+        "reason": "potenza_a_regime",
+        "cap": true,
+        "cap_reason": null,
+        "bound_kind": "superiore",
+        "source_url": "https://www.eni.com/it-IT/media/comunicati-stampa/2013/10/eni-inaugura-il-green-data-center-primo-al-mondo-per-efficienza-energetica-ospitera-tutti-i-sistemi-it-eni-ottimizzando-i-costi-e-riducendo-le-emissioni-di-co2.html"
+      },
+      {
+        "osm_id": "w945724439",
+        "reason": "obiettivo_di_progetto",
+        "cap": false,
+        "cap_reason": "minimo_annunciato",
+        "bound_kind": "inferiore",
+        "source_url": "https://www.compassdatacenters.com/it/news/milan/"
+      }
+    ]
+  },
+  "total_it_mw": {
+    "low": 609.0,
+    "central": 609.0,
+    "high": 609.0
+  },
+  "total_twh_y": {
+    "low": 2.56,
+    "central": 4.8,
+    "high": 7.68
+  },
+  "total_mtco2_y": {
+    "low": 0.72,
+    "central": 1.36,
+    "high": 2.17
+  },
+  "verification": {
+    "performed": true,
+    "from": "2018-07-01",
+    "to": "2026-12-01",
+    "by_status": {
+      "coerente": 34,
+      "sottostimato": 0,
+      "smentito": 0,
+      "non verificabile": 38
+    },
+    "rules": {
+      "ndvi_vegetated": 0.4,
+      "ndvi_built": 0.25,
+      "min_footprint_m2": 1000,
+      "recent_months": 12,
+      "min_months": 6,
+      "no2_min_it_mw": 20,
+      "no2_increase": 1.2,
+      "no2_before_months": 24,
+      "no2_after_gap_months": 6,
+      "no2_after_months": 24,
+      "s2_min_valid_fraction": 0.5,
+      "no2_min_days": 5
+    },
+    "mode": "cdse",
+    "bundle": null,
+    "last_month": "2026-11",
+    "openings_used": [
+      "w1024899085",
+      "w1147199695",
+      "w1361440709",
+      "w149066780",
+      "w524879451",
+      "w945724439"
+    ],
+    "openings_read_at": "2026-12-23",
+    "cdse_usage": {
+      "requests": 142,
+      "processing_units": 223.66
+    },
+    "published_sha256": "5b8d68461069edbcbee55b0f1c500d3b49e894630c5771871fcec7b649b6a8f8"
+  },
+  "no2_layer": {
+    "performed": true,
+    "months": 12,
+    "last_month": "2026-11",
+    "failed": [],
+    "attribution": "Contains modified Copernicus Sentinel data 2025-2026 processed by Sentinel Hub (Copernicus Data Space Ecosystem)",
+    "cdse_usage": {
+      "requests": 12,
+      "processing_units": 37.83
+    }
+  },
+  "criticality": {
+    "performed": true,
+    "by_signal": {
+      "sottostimato": 0,
+      "smentito": 0,
+      "combustione": 4,
+      "aria": 14,
+      "cieco": 24
+    },
+    "none": 31,
+    "thresholds": {
+      "air_loaded_umol_m2": 100.0,
+      "air_months": 12,
+      "blind_min_mw": 5.0,
+      "no2_min_it_mw": 20
+    }
+  },
+  "assumptions": {
+    "density_kw_m2": {
+      "low": 0.3,
+      "central": 0.8,
+      "high": 1.5
+    },
+    "default_levels": 1.0,
+    "campus_coverage": 0.3,
+    "point_mw": {
+      "low": 0.1,
+      "central": 0.5,
+      "high": 2.0
+    },
+    "load_factor": {
+      "low": 0.4,
+      "central": 0.6,
+      "high": 0.8
+    },
+    "pue": {
+      "low": 1.2,
+      "central": 1.5,
+      "high": 1.8
+    }
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap, via Overpass API",
+      "name_en": "OpenStreetMap, via the Overpass API",
+      "license": "ODbL 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright",
+      "read_at": "2026-12-24"
+    },
+    {
+      "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
+      "name_en": "Ember, Yearly Electricity Data, via the Our World in Data energy dataset",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Ember (2025); Our World in Data",
+      "url": "https://github.com/owid/energy-data",
+      "read_at": "2026-12-24"
+    },
+    {
+      "name": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025)",
+      "name_en": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025)",
+      "license": "dato citato, fornito a mano",
+      "license_en": "cited figure, entered by hand",
+      "license_url": "",
+      "attribution": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT)",
+      "url": "https://www.osservatori.net/",
+      "read_at": "2026-12-12"
+    },
+    {
+      "name": "Copernicus Sentinel-2 L2A e Sentinel-5P L2, Copernicus Data Space Ecosystem",
+      "name_en": "Copernicus Sentinel-2 L2A and Sentinel-5P L2, Copernicus Data Space Ecosystem",
+      "license": "Dati Copernicus aperti e gratuiti",
+      "license_en": "Free and open Copernicus data",
+      "license_url": "https://dataspace.copernicus.eu/terms-and-conditions",
+      "attribution": "Contiene dati Copernicus Sentinel modificati (2018-2026)",
+      "attribution_en": "Contains modified Copernicus Sentinel data (2018-2026)",
+      "url": "https://dataspace.copernicus.eu/",
+      "read_at": "2026-12-24"
+    },
+    {
+      "name": "Date di entrata in esercizio documentate, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
+      "name_en": "Documented entry-into-service dates, one public source per figure (data_reference/calibration_sites.csv)",
+      "license": "dati citati con la loro fonte",
+      "license_en": "figures cited with their source",
+      "license_url": "",
+      "attribution": "Fonti indicate sito per sito",
+      "attribution_en": "Sources given site by site",
+      "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv",
+      "read_at": "2026-12-23"
+    },
+    {
+      "name": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (confini usati per gli aggregati per regione)",
+      "name_en": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (boundaries used for the aggregates by region)",
+      "license": "Pubblico dominio",
+      "license_en": "Public domain",
+      "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "attribution": "Made with Natural Earth",
+      "url": "https://www.naturalearthdata.com/",
+      "read_at": "2026-12-16"
+    },
+    {
+      "name": "ISPRA, Settore elettrico: emissioni di CO2 e altri impatti, edizione 2026 (Rapporti 430/2026), tabella 2.3",
+      "name_en": "ISPRA, Electricity sector: CO2 emissions and other impacts, 2026 edition (Rapporti 430/2026), table 2.3",
+      "license": "riproduzione autorizzata citando la fonte",
+      "license_en": "reproduction authorised with the source cited",
+      "license_url": "https://emissioni.sina.isprambiente.it/wp-content/uploads/2026/07/R430-2026_emissioni-CO2-settore-elettrico.pdf",
+      "attribution": "ISPRA (2026), Settore elettrico: emissioni di CO2 e altri impatti. Edizione 2026. Rapporti n. 430/26",
+      "attribution_en": "ISPRA (2026), Settore elettrico: emissioni di CO2 e altri impatti. Edizione 2026. Rapporti n. 430/26",
+      "url": "https://emissioni.sina.isprambiente.it/emissioni-co2-settore-elettrico/",
+      "read_at": "2026-12-23"
+    },
+    {
+      "name": "Medie annue e mensili dell'intensità per zona di mercato, calcolate da dc-monitor da dati ENTSO-E (Terna)",
+      "name_en": "Annual and monthly intensity means per bidding zone, computed by dc-monitor from ENTSO-E (Terna) data",
+      "license": "solo cifre aggregate calcolate da noi; i dati di produzione non sono ripubblicati e non sono nello ZIP",
+      "license_en": "aggregate figures computed by us only; generation data are not republished and not in the ZIP",
+      "license_url": "https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961",
+      "url": "https://transparency.entsoe.eu",
+      "read_at": "2026-12-23",
+      "attribution": "Fonte: ENTSO-E Transparency Platform, produzione effettiva per tipo (dati Terna); elaborazione dc-monitor con i fattori ISPRA (Rapporti 430/2026, tabella 1.8)",
+      "attribution_en": "Source: ENTSO-E Transparency Platform, actual generation per type (Terna data); processed by dc-monitor with ISPRA factors (Rapporti 430/2026, table 1.8)",
+      "year": 2025
+    },
+    {
+      "name": "Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv)",
+      "name_en": "IT power declared by operators, one public source per site (data_reference/declared_power.csv)",
+      "license": "dati citati con la loro fonte",
+      "license_en": "figures cited with their source",
+      "license_url": "",
+      "attribution": "Fonti indicate sito per sito",
+      "attribution_en": "Sources given site by site",
+      "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
+      "read_at": "2026-12-24"
+    },
+    {
+      "name": "Wikidata, data center con coordinate (elenco di riferimento per la copertura di OSM)",
+      "name_en": "Wikidata, data centers with coordinates (reference list for OSM coverage)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_en": "CC0 1.0",
+      "attribution": "Wikidata",
+      "url": "https://www.wikidata.org/",
+      "license": "CC0 1.0",
+      "read_at": "2026-12-16"
+    }
+  ],
+  "license": {
+    "license": "ODbL 1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "notice": "Stime di dc-monitor derivate da OpenStreetMap. Le emissioni sono stimate, non misurate."
+  },
+  "coverage": {
+    "known": 2,
+    "presente": 1,
+    "generico": 1,
+    "assente": 0,
+    "share_mapped": 0.5,
+    "generic_checked": true,
+    "sources": [
+      {
+        "name": "Wikidata",
+        "license": "CC0 1.0",
+        "read_at": "2026-12-16",
+        "sites": 2
+      }
+    ],
+    "limits": {
+      "match_near_m": 150.0,
+      "match_far_m": 600.0,
+      "name_min_similarity": 0.5,
+      "generic_m": 80.0
+    }
+  },
+  "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
+  "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). Does not include on-site generators, renewable PPAs, water or embodied emissions.",
+  "changes": {
+    "previous_generated_at": "2026-12-22T13:45:50+00:00",
+    "new": 0,
+    "gone": [],
+    "status_changed": 0
+  },
+  "run_id": 2
+}

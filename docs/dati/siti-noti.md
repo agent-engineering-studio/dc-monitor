@@ -32,7 +32,7 @@ Il calcolo è in [come funziona](../come-funziona.md).
 2. Altre righe si aggiungono a mano, con fonte https, licenza e data di lettura.
 3. Esegui la pipeline:
 
-        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
 
 4. Il confronto va in `candidates_IT.json` e nel campo `coverage` del riepilogo.
 5. Per ripetere la taratura, senza rete:
