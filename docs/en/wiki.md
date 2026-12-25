@@ -1,0 +1,37 @@
+# The project
+
+[Italiano](../wiki.md) · **English**
+
+How much do Italian data centres pollute? dc-monitor **estimates** it, site by site, with public data and a calculation anyone can redo.
+
+[Open the map](https://agentengineering.it/dc-monitor/?lang=en){ .md-button .md-button--primary } [How it works](come-funziona.md){ .md-button }
+
+## Today's figures
+
+- **{{s:sites}} sites** found on OpenStreetMap in Italy.
+- **{{s:total_mtco2_y.central|2}} million tonnes of CO₂ a year**, estimated. The range goes from {{s:total_mtco2_y.low|2}} to {{s:total_mtco2_y.high|2}}.
+- **{{s:total_twh_y.central|1}} TWh of electricity a year**, estimated. The range goes from {{s:total_twh_y.low|1}} to {{s:total_twh_y.high|1}}.
+
+Data computed on {{s:generated_at|data}}.
+
+## An estimate, not a measurement
+
+Most of a data centre's emissions come from the electricity it uses. They are released at the power plants that feed the grid, not at the building, and no satellite can see them above the site. So the main figure is an estimate:
+
+    emissions = IT power × load factor × PUE × 8760 hours × grid carbon intensity
+
+Every figure comes with its range and its reliability label.
+
+The European Copernicus satellites check two inputs of the calculation: whether there really is a building on the ground, and whether the air around it changed after opening. They can contradict an estimate or flag it as incomplete, not confirm its value.
+
+## Where to start
+
+- **Want to understand the figures?** [How it works](come-funziona.md) explains the path from the data to the site, with a diagram.
+- **Want to know where the data come from?** Each of [the sources](dati/index.md) has its own page: address, licence, role in the calculation.
+- **Want to redo the calculation?** The [guide](guida.md) walks you through installation. The [keys](dati/chiavi.md) you need are free.
+- **Want to help?** The [Open data](https://agentengineering.it/dc-monitor/mappa/open-data.html) page says which data are missing and whom to ask.
+- **Want every detail?** See the [technical documentation](readme.md) and the [methodology](https://agentengineering.it/dc-monitor/mappa/methodology.html) page.
+
+The code is open source under the MIT licence, [on GitHub](https://github.com/agent-engineering-studio/dc-monitor). The data it produces are under [ODbL 1.0](licenza-dati.md). The project's commitments are in the [manifesto](manifesto.md).
+
+*Contains modified Copernicus Sentinel data. Sites: © OpenStreetMap contributors, ODbL. Grid intensity: Ember, CC BY 4.0, via Our World in Data.*

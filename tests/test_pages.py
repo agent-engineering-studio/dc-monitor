@@ -54,7 +54,7 @@ def test_rewrite_links(text, source, dest, expected):
 
 def test_docs_keep_no_link_to_repository_files(tmp_path):
     pages = bp.build_docs(tmp_path / "docs")
-    assert {"index.md", "en/index.md", "readme.md", "en/readme.md", "manifesto.md", "licenza-dati.md"} <= set(pages)
+    assert {"wiki.md", "en/wiki.md", "readme.md", "en/readme.md", "manifesto.md", "licenza-dati.md"} <= set(pages)
     for page in pages:
         text = (tmp_path / "docs" / page).read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)\s]+)\)", text):
@@ -99,6 +99,31 @@ def test_map_is_built_from_api_responses(snapshot, tmp_path):
     for page in ("index.html", "metodologia.html", "methodology.html", "report.html"):
         assert 'name="dc-monitor-static"' in (out / page).read_text(encoding="utf-8")
     assert 'name="dc-monitor-static"' not in (WEB / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_map_is_the_first_page(snapshot, tmp_path):
+    """Issue #110: la radice è la mappa, che cerca i suoi file in mappa/; i vecchi indirizzi restano."""
+    site = tmp_path / "site"
+    bp.build_map(snapshot, site / "mappa")
+    bp.build_home(site)
+    html = (site / "index.html").read_text(encoding="utf-8")
+    assert html.index('<base href="mappa/">') < html.index("Content-Security-Policy") < html.index("<link")
+    assert 'id="map"' in html and 'class="docs-nav"' in html
+    assert (site / "mappa" / "index.html").is_file() and "<base" not in (site / "mappa" / "index.html").read_text(encoding="utf-8")
+    assert "url=../?lang=en" in (site / "en" / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r'href="#[^"]', html)                 # con <base> un'ancora uscirebbe dalla pagina
+    with pytest.raises(ValueError):
+        bp.home_page((WEB / "index.html").read_text(encoding="utf-8"))
+
+
+def test_documentation_links_of_the_map_point_to_pages_of_the_wiki():
+    for lang in ("it", "en"):
+        texts = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        for key in ("docs.howHref", "docs.dataHref", "docs.allHref"):
+            page = texts[key].removeprefix("https://agentengineering.it/dc-monitor/").rstrip("/")
+            docs = bp.ROOT / "docs"
+            assert (docs / f"{page}.md").is_file() or (docs / page / "index.md").is_file(), texts[key]
+            assert page.startswith("en/") == (lang == "en")
 
 
 def test_pages_ask_the_api_only_through_the_helper():

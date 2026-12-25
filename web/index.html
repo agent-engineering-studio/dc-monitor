@@ -52,6 +52,17 @@
     </section>
 
     <div id="panel-body" class="panel-body">
+      <!-- Documentazione (issue #110): subito sotto il numero principale, perché dalla mappa si arrivi a tutto il resto. -->
+      <nav class="docs-nav" aria-labelledby="docs-title">
+        <h2 id="docs-title" data-i18n="docs.title">Capire questi numeri</h2>
+        <ul>
+          <li><a href="https://agentengineering.it/dc-monitor/come-funziona/" data-i18n="docs.how" data-i18n-href="docs.howHref">Come funziona</a></li>
+          <li><a href="https://agentengineering.it/dc-monitor/dati/" data-i18n="docs.data" data-i18n-href="docs.dataHref">Da dove vengono i dati</a></li>
+          <li><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a></li>
+          <li><a href="dati-aperti.html" data-i18n="links.openData" data-i18n-href="links.openDataHref">Dati aperti: che cosa manca e come aiutare</a></li>
+          <li><a href="https://agentengineering.it/dc-monitor/wiki/" data-i18n="docs.all" data-i18n-href="docs.allHref">Tutta la documentazione</a></li>
+        </ul>
+      </nav>
       <dl id="facts" class="facts">
         <div><dt data-i18n="facts.sites">Siti mappati</dt><dd><span id="f-sites" class="value">–</span><span id="f-kinds" class="sub"></span></dd></div>
         <div><dt data-i18n="facts.mw">Potenza IT</dt><dd><span id="f-mw" class="value">–</span><span id="f-mw-range" class="sub"></span></dd></div>
@@ -167,7 +178,7 @@
       </details>
 
       <footer class="panel-foot">
-        <p class="links"><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a> · <a href="dati-aperti.html" data-i18n="links.openData" data-i18n-href="links.openDataHref">Dati aperti: che cosa manca e come aiutare</a> · <span id="download-wrap"><a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></span><span id="report-wrap" hidden> · <a id="report-link" href="report.html" data-i18n="links.report">Report del paese</a></span></p>
+        <p class="links"><span id="download-wrap"><a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></span><span id="report-wrap" hidden> · <a id="report-link" href="report.html" data-i18n="links.report">Report del paese</a></span></p>
         <p id="updated"></p>
         <details class="disclosure small">
           <summary data-i18n="sources.title">Fonti e attribuzioni</summary>

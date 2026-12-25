@@ -3,12 +3,14 @@
     python -m scripts.build_pages docs --out build/docs                     # pagine per Zensical
     python -m scripts.build_pages map --data pages/data --out site/mappa \\
         --tiles basemap.pmtiles                                             # mappa statica
+    python -m scripts.build_pages home --site site                          # la mappa come pagina iniziale
 
 La mappa statica sono le pagine di web/ più le risposte dell'API salvate come file. Le risposte si chiedono
 all'API vera, in memoria (TestClient), sui dati dell'istantanea: i numeri restano quelli calcolati dalla
 pipeline, senza un secondo codice che li ricopi. Nessuna chiamata di rete.
 
-La documentazione non si riscrive: README, manifesto e licenza dei dati si copiano dalla radice del
+Le pagine della wiki stanno in docs/, con i numeri presi dall'istantanea (scripts/wiki.py, issue #110).
+README, manifesto e licenza dei dati si copiano dalla radice del
 repository, con i collegamenti fra loro adattati al sito e quelli verso altri file portati su GitHub.
 """
 from __future__ import annotations
@@ -20,6 +22,8 @@ import posixpath
 import re
 import shutil
 from pathlib import Path
+
+from scripts import wiki
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/agent-engineering-studio/dc-monitor"
@@ -89,11 +93,19 @@ def rewrite_links(text: str, source: str, dest: str) -> str:
 
 # --- costruzione -----------------------------------------------------------------------------------------------
 
-def build_docs(out: Path, root: Path = ROOT) -> list[str]:
-    """Pagine per Zensical: docs/ più i documenti della radice con i collegamenti adattati."""
+def build_docs(out: Path, root: Path = ROOT, data: Path | None = None) -> list[str]:
+    """Pagine per Zensical: docs/ con i numeri dell'istantanea, più i documenti della radice con i collegamenti adattati."""
     if out.exists():
         shutil.rmtree(out)
-    shutil.copytree(root / "docs", out)
+    shutil.copytree(root / "docs", out, ignore=shutil.ignore_patterns("schemi"))
+    fill = {lang: wiki.filler(data or root / "pages" / "data", root / "docs", lang) for lang in ("it", "en")}
+    for file in out.rglob("*.md"):
+        page = file.relative_to(out).as_posix()
+        try:
+            text = fill["en" if page.startswith("en/") else "it"](file.read_text(encoding="utf-8"))
+        except wiki.WikiError as e:
+            raise SystemExit(f"docs/{page}: {e}") from None
+        file.write_text(wiki.language_link(text, page), encoding="utf-8")
     for src, dest in DOCS.items():
         text = (root / src).read_text(encoding="utf-8")
         (out / dest).parent.mkdir(parents=True, exist_ok=True)
@@ -169,6 +181,34 @@ def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROO
     return written
 
 
+def home_page(html: str) -> str:
+    """La pagina della mappa per la radice del sito: <base> fa cercare script, stili e dati in mappa/, senza copiarli."""
+    marker = '<meta charset="utf-8">'
+    if 'name="dc-monitor-static"' not in html or marker not in html:
+        raise ValueError("non è la pagina statica della mappa")
+    return html.replace(marker, marker + '\n  <base href="mappa/">', 1)
+
+
+EN_HOME = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>dc-monitor</title>
+  <meta http-equiv="refresh" content="0; url=../?lang=en">
+</head>
+<body><p><a href="../?lang=en">Open the map</a></p></body>
+</html>
+"""
+
+
+def build_home(site: Path) -> None:
+    """La mappa è la prima cosa che si vede (issue #110). en/ era la presentazione in inglese: ora porta alla mappa."""
+    page = home_page((site / "mappa" / "index.html").read_text(encoding="utf-8"))
+    (site / "index.html").write_text(page, encoding="utf-8")
+    (site / "en").mkdir(exist_ok=True)
+    (site / "en" / "index.html").write_text(EN_HOME, encoding="utf-8")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Sito GitHub Pages di dc-monitor (issue #69)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -178,9 +218,13 @@ def main() -> None:
     m.add_argument("--data", type=Path, default=ROOT / "pages" / "data")
     m.add_argument("--out", type=Path, default=ROOT / "site" / "mappa")
     m.add_argument("--tiles", type=Path, help="file PMTiles dello sfondo; senza, la mappa resta senza sfondo")
+    h = sub.add_parser("home", help="la mappa come pagina iniziale; dopo docs e map")
+    h.add_argument("--site", type=Path, default=ROOT / "site")
     a = ap.parse_args()
     if a.cmd == "docs":
         print("\n".join(build_docs(a.out)))
+    elif a.cmd == "home":
+        build_home(a.site)
     else:
         files = build_map(a.data, a.out, a.tiles)
         print(f"{len(files)} file di dati in {a.out}")

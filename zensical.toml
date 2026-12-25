@@ -1,32 +1,72 @@
 # Sito di documentazione, costruito da Zensical (https://zensical.org) con le pagine che
-# scripts/build_pages.py prepara in build/docs: docs/ più README, manifesto e licenza dei dati.
+# scripts/build_pages.py prepara in build/docs: docs/ (la wiki, issue #110) più README, manifesto e licenza dei dati.
 # Pubblicato su GitHub Pages da .github/workflows/pages.yml, con la mappa in sola lettura sotto mappa/.
 
 [project]
 site_name = "dc-monitor"
 site_description = "Data center italiani su OpenStreetMap, emissioni stimate con la loro forbice, verifica satellitare Copernicus."
 site_url = "https://agentengineering.it/dc-monitor/"
-repo_url = "https://github.com/agent-engineering-studio/dc-monitor"
-repo_name = "agent-engineering-studio/dc-monitor"
+# Niente repo_url: il riquadro del repository farebbe chiamare api.github.com a ogni visitatore. Il link è in basso.
 docs_dir = "build/docs"
 site_dir = "site"
 copyright = "Codice MIT · Dati ODbL 1.0 · Contains modified Copernicus Sentinel data · © OpenStreetMap contributors"
 nav = [
   { "Italiano" = [
-    { "dc-monitor" = "index.md" },
-    { "Guida" = "guida.md" },
-    { "Documentazione tecnica" = "readme.md" },
-    { "Manifesto" = "manifesto.md" },
-    { "Licenza dei dati" = "licenza-dati.md" },
+    { "Mappa" = "https://agentengineering.it/dc-monitor/" },
+    { "Il progetto" = "wiki.md" },
+    { "Come funziona" = "come-funziona.md" },
+    { "Dati" = [
+      { "Tutte le fonti" = "dati/index.md" },
+      { "OpenStreetMap" = "dati/openstreetmap.md" },
+      { "Ember" = "dati/ember.md" },
+      { "ISPRA" = "dati/ispra.md" },
+      { "Potenza nazionale" = "dati/potenza-nazionale.md" },
+      { "Potenze dichiarate" = "dati/potenze-dichiarate.md" },
+      { "Confini e zone" = "dati/confini.md" },
+      { "Copernicus" = "dati/copernicus.md" },
+      { "Siti noti" = "dati/siti-noti.md" },
+      { "ENTSO-E" = "dati/entsoe.md" },
+      { "Sfondo della mappa" = "dati/sfondo-mappa.md" },
+      { "Chiavi" = "dati/chiavi.md" },
+    ] },
+    { "Usarlo" = [
+      { "Guida" = "guida.md" },
+      { "Documentazione tecnica" = "readme.md" },
+    ] },
+    { "Riferimenti" = [
+      { "Manifesto" = "manifesto.md" },
+      { "Licenza dei dati" = "licenza-dati.md" },
+    ] },
   ] },
   { "English" = [
-    { "dc-monitor" = "en/index.md" },
-    { "Guide" = "en/guida.md" },
-    { "Technical documentation" = "en/readme.md" },
-    { "Manifesto" = "en/manifesto.md" },
-    { "Data licence" = "en/licenza-dati.md" },
+    { "Map" = "https://agentengineering.it/dc-monitor/?lang=en" },
+    { "The project" = "en/wiki.md" },
+    { "How it works" = "en/come-funziona.md" },
+    { "Data" = [
+      { "All the sources" = "en/dati/index.md" },
+      { "OpenStreetMap" = "en/dati/openstreetmap.md" },
+      { "Ember" = "en/dati/ember.md" },
+      { "ISPRA" = "en/dati/ispra.md" },
+      { "National power" = "en/dati/potenza-nazionale.md" },
+      { "Declared power" = "en/dati/potenze-dichiarate.md" },
+      { "Boundaries and zones" = "en/dati/confini.md" },
+      { "Copernicus" = "en/dati/copernicus.md" },
+      { "Known sites" = "en/dati/siti-noti.md" },
+      { "ENTSO-E" = "en/dati/entsoe.md" },
+      { "Map background" = "en/dati/sfondo-mappa.md" },
+      { "Keys" = "en/dati/chiavi.md" },
+    ] },
+    { "Use it" = [
+      { "Guide" = "en/guida.md" },
+      { "Technical documentation" = "en/readme.md" },
+    ] },
+    { "Reference" = [
+      { "Manifesto" = "en/manifesto.md" },
+      { "Data licence" = "en/licenza-dati.md" },
+    ] },
   ] },
 ]
+extra_css = ["stile.css"]
 
 [project.theme]
 language = "it"
@@ -36,6 +76,7 @@ features = [
   "content.code.copy",
   "navigation.footer",
   "navigation.sections",
+  "navigation.tabs",
   "navigation.top",
   "search.highlight",
   "toc.follow",
@@ -44,7 +85,7 @@ features = [
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
-primary = "blue grey"
+primary = "white"
 accent = "teal"
 toggle.icon = "lucide/moon"
 toggle.name = "Tema scuro"
@@ -52,7 +93,7 @@ toggle.name = "Tema scuro"
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
-primary = "blue grey"
+primary = "black"
 accent = "teal"
 toggle.icon = "lucide/sun"
 toggle.name = "Tema chiaro"

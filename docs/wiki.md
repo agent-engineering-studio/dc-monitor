@@ -1,0 +1,37 @@
+# Il progetto
+
+**Italiano** · [English](en/wiki.md)
+
+Quanto inquinano i data center italiani? dc-monitor lo **stima**, sito per sito, con dati pubblici e un conto che chiunque può rifare.
+
+[Apri la mappa](https://agentengineering.it/dc-monitor/){ .md-button .md-button--primary } [Come funziona](come-funziona.md){ .md-button }
+
+## I numeri di oggi
+
+- **{{s:sites}} siti** trovati su OpenStreetMap in Italia.
+- **{{s:total_mtco2_y.central|2}} milioni di tonnellate di CO₂ all'anno**, stimate. La forbice va da {{s:total_mtco2_y.low|2}} a {{s:total_mtco2_y.high|2}}.
+- **{{s:total_twh_y.central|1}} TWh di elettricità all'anno**, stimati. La forbice va da {{s:total_twh_y.low|1}} a {{s:total_twh_y.high|1}}.
+
+Dati calcolati il {{s:generated_at|data}}.
+
+## Una stima, non una misura
+
+Un data center inquina soprattutto attraverso l'elettricità che consuma. Quelle emissioni escono dalle centrali che alimentano la rete, non dall'edificio, e nessun satellite le vede sopra il sito. Per questo il numero principale è una stima:
+
+    emissioni = potenza IT × fattore di carico × PUE × 8760 ore × intensità della rete
+
+Ogni numero porta la sua forbice e la sua etichetta di affidabilità.
+
+I satelliti europei Copernicus controllano due ingredienti del conto: se sul terreno c'è davvero un edificio, e se l'aria attorno è cambiata dopo l'apertura. Possono smentire una stima o segnalarla come incompleta, non confermarne il valore.
+
+## Da dove cominciare
+
+- **Vuoi capire i numeri?** [Come funziona](come-funziona.md) spiega il percorso dai dati al sito, con uno schema.
+- **Vuoi sapere da dove vengono i dati?** [Le fonti](dati/index.md) hanno una scheda ciascuna: indirizzo, licenza, ruolo nel calcolo.
+- **Vuoi rifare i calcoli?** La [guida](guida.md) accompagna nell'installazione. Le [chiavi](dati/chiavi.md) che servono sono gratuite.
+- **Vuoi aiutare?** La pagina [Dati aperti](https://agentengineering.it/dc-monitor/mappa/dati-aperti.html) dice quali dati mancano e a chi chiederli.
+- **Vuoi tutti i dettagli?** Sono nella [documentazione tecnica](readme.md) e nella pagina di [metodologia](https://agentengineering.it/dc-monitor/mappa/metodologia.html).
+
+Il codice è aperto, con licenza MIT, [su GitHub](https://github.com/agent-engineering-studio/dc-monitor). I dati prodotti sono sotto [ODbL 1.0](licenza-dati.md). Gli impegni del progetto stanno nel [manifesto](manifesto.md).
+
+*Contains modified Copernicus Sentinel data. Siti: © OpenStreetMap contributors, ODbL. Intensità della rete: Ember, CC BY 4.0, via Our World in Data.*

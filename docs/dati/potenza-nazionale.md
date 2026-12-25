@@ -1,0 +1,60 @@
+# Potenza IT nazionale
+
+Quanta potenza di computer c'è in tutti i data center italiani? Il progetto usa un solo numero: {{s:national_it_mw_reference|0}} MW (megawatt) di potenza IT installata, dall'Osservatorio Data Center del Politecnico di Milano. La potenza IT è quella dei server, senza raffreddamento e impianti.
+
+## In breve
+
+- **Chi lo pubblica**: Osservatorio Data Center del Politecnico di Milano.
+- **Indirizzo**: https://www.osservatori.net/
+- **Registrazione**: il progetto non accede al sito in automatico. Il valore è copiato a mano.
+- **Chiave**: nessuna.
+- **Costo**: nessuno per usare il valore, che è già nel progetto. Non abbiamo verificato se il rapporto completo sia a pagamento.
+- **Licenza**: nessuna licenza aperta dichiarata. È un solo valore, citato con la fonte.
+- **Quanto spesso cambia**: il file tiene un valore per paese, con il suo anno. Per l'Italia è il 2025. Si aggiorna a mano.
+- **Letto il**: 12 dicembre 2026.
+
+## A che cosa serve qui
+
+Serve a **calibrare** la stima, cioè a riportarla a un totale noto. Da [OpenStreetMap](openstreetmap.md) la sola geometria dà {{s:raw_it_mw_from_geometry|1}} MW. Per arrivare al totale nazionale le potenze si moltiplicano per un fattore, chiamato k, che oggi vale {{s:calibration_factor_k|2}}.
+
+OpenStreetMap decide quindi solo come il totale si divide fra i siti. Un fattore così alto dice che qualcosa manca: siti non mappati, densità ipotizzate troppo basse, o entrambe le cose. Con i dati di oggi non si possono separare.
+
+Le [potenze dichiarate](potenze-dichiarate.md) idonee si tolgono dal totale prima di ripartire il resto. Un massimo documentato ferma un sito, e la parte in eccesso resta «non attribuita»: oggi {{s:unattributed_it_mw|1}} MW. Con l'intensità della rete ([Ember](ember.md) e [ISPRA](ispra.md)) si arriva a una stima di {{s:total_mtco2_y.central|2}} milioni di tonnellate di CO₂ all'anno, con forbice da {{s:total_mtco2_y.low|2}} a {{s:total_mtco2_y.high|2}}. Vedi [come funziona](../come-funziona.md).
+
+## Come si ottiene
+
+1. Il valore è in [data_reference/national_it_mw.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/national_it_mw.csv), con anno, tipo di valore, fonte e data di lettura.
+2. Il caricamento iniziale dell'applicazione, il worker e l'esecuzione su più paesi leggono il file da soli:
+
+        python -m pipeline.run_all --countries IT
+
+3. Il comando per un solo paese invece non legge il file: il valore si passa a mano.
+
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|0}}
+        make pipeline COUNTRY=IT NATIONAL_MW={{s:national_it_mw_reference|0}}
+
+4. In `summary_IT.json` compaiono `national_it_mw_reference` e `calibration_factor_k`.
+
+## Come lo usa il progetto
+
+I moduli sono [pipeline/national.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/national.py) e [pipeline/estimate.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/estimate.py).
+
+- Campi del file: `country`, `it_mw`, `year`, `value_kind`, `source_title`, `source_url`, `read_at`, `note`.
+- `value_kind` dice che cosa rappresenta il numero, per esempio potenza installata.
+- Un valore senza una fonte che inizia con `https://` non si usa.
+- Con la calibrazione la potenza totale è trattata come un dato: la forbice di energia ed emissioni totali viene dal fattore di carico e dal PUE (energia totale del sito divisa per quella dei computer).
+- Se il valore passato a mano è diverso da quello del file, le fonti lo indicano come «fornito a mano».
+
+## Se manca
+
+- Senza valore la stima non è calibrata: si usa la sola geometria, e la forbice comprende anche l'incertezza sulla potenza.
+- Questo succede anche con `python -m pipeline.run` o `make pipeline` senza il valore, pure se il file lo contiene.
+- Nel file solo l'Italia ha un numero. Le righe degli altri paesi elencati dicono che non è stato trovato un dato affidabile.
+- Senza calibrazione la stima di solito sottostima, perché molti siti non sono mappati.
+
+## Limiti
+
+- È un solo numero nazionale: non dice dove sia la potenza.
+- La potenza dei siti assenti dalla mappa finisce su quelli presenti.
+- La fonte indicata è l'indirizzo generale dell'Osservatorio: il file non contiene un documento preciso né la frase copiata.
+- La [data dello scenario](potenze-dichiarate.md) è legata a questo numero: potenza installata a fine 2025.
