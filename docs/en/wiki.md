@@ -8,7 +8,7 @@ How much do Italian data centres pollute? dc-monitor **estimates** it, site by s
 
 ## What it is for
 
-Data centres use a lot of electricity, and in Italy nobody publishes, site by site, how much CO₂ that causes. Without data one can only alarm or reassure. This project helps to:
+Data centres use a lot of electricity, and for the Italian sites we found no public data on how much CO₂ that causes, site by site. Without data one can only alarm or reassure. This project helps to:
 
 - **understand** the order of magnitude, with an open calculation and its uncertainty;
 - **see** what is missing in your municipality or region;
@@ -20,7 +20,7 @@ It is useful to people who live near a data centre, to public administrators, to
 
 On every site's card a label says where the data come from:
 
-- **Estimated by us**: power, consumption and CO₂ emissions. It is a calculation, with its range. Nobody has measured the emissions of single sites.
+- **Our estimate**: power, consumption and CO₂ emissions. It is a calculation, with its range. We found no measurements of the emissions of single sites.
 - **Measured by satellite**: the vegetation on the ground and nitrogen dioxide (NO₂) in the air. Never the data centre's CO₂.
 - **Declared by a source**: for example the maximum power written in a press release, with the link.
 - **Public data**: floor area from OpenStreetMap, grid intensity from Ember and ISPRA.

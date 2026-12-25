@@ -8,7 +8,7 @@ Quanto inquinano i data center italiani? dc-monitor lo **stima**, sito per sito,
 
 ## A che cosa serve
 
-I data center consumano molta elettricità, e in Italia nessuno pubblica sito per sito quanta CO₂ ne deriva. Senza dati si può solo allarmare o rassicurare. Questo progetto serve a:
+I data center consumano molta elettricità, e per i siti italiani non abbiamo trovato dati pubblici su quanta CO₂ ne deriva, sito per sito. Senza dati si può solo allarmare o rassicurare. Questo progetto serve a:
 
 - **capire** l'ordine di grandezza, con un conto aperto e la sua incertezza;
 - **vedere** che cosa manca nel proprio Comune o nella propria Regione;
@@ -20,7 +20,7 @@ I data center consumano molta elettricità, e in Italia nessuno pubblica sito pe
 
 Sulla scheda di ogni sito un'etichetta dice da dove viene il dato:
 
-- **Stimato da noi**: potenza, consumo ed emissioni di CO₂. È un calcolo, con la sua forbice. Nessuno ha misurato le emissioni dei singoli siti.
+- **Stima nostra**: potenza, consumo ed emissioni di CO₂. È un calcolo, con la sua forbice. Non abbiamo trovato misure delle emissioni dei singoli siti.
 - **Misurato dal satellite**: la vegetazione sul terreno e il biossido di azoto (NO₂) nell'aria. Mai la CO₂ del data center.
 - **Dichiarato da una fonte**: per esempio il massimo di potenza scritto in un comunicato, con il collegamento.
 - **Dato pubblico**: superficie da OpenStreetMap, intensità della rete da Ember e ISPRA.

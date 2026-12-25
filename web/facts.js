@@ -7,21 +7,35 @@ import { declaredView } from "./declared.js";
 export const EU = new Set("AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
 
 // Da che cosa viene la potenza usata nella stima: la frase cambia, il fatto che sia un calcolo no.
+// `scaled`: la potenza è stata riportata al totale nazionale noto, e la scheda lo dice.
 export function basis(p) {
-  const d = p.declared, { limit } = declaredView(d, p.calibration);
-  if (d && d.status === "used") return { key: "say.how.declared" };
-  if (limit && limit.key === "calib.capped") return { key: "say.how.capped", mw: limit.mw };
-  return { key: "say.how." + (p.kind in { building: 1, campus: 1 } ? p.kind : "point") };
+  const d = p.declared, cb = p.calibration, { limit } = declaredView(d, cb);
+  if (d && d.status === "used") return { key: "say.how.declared", scaled: false };
+  if (limit && limit.key !== "calib.rangeLimited") {
+    return { key: limit.key === "calib.capped" ? "say.how.capped" : "say.how.cappedOld", mw: limit.mw, scaled: false };
+  }
+  return { key: "say.how." + (p.kind in { building: 1, campus: 1 } ? p.kind : "point"),
+    scaled: !!cb && cb.factor != null && cb.factor !== 1 };
 }
 // Che cosa dice davvero la fonte di una potenza dichiarata, in una frase.
 export function declaredRole(p) {
   const { title } = declaredView(p.declared, p.calibration);
   return { "declared.used": "say.declared.used", "declared.cap": "say.declared.max", "declared.capLoose": "say.declared.max",
-    "declared.target": "say.declared.target" }[title] || "say.declared.other";
+    "declared.target": "say.declared.target", "declared.oldCap": "say.declared.old" }[title] || "say.declared.other";
 }
-// Il satellite ha misurato qualcosa di utile su questo sito?
-export const measured = (p) => !!p.verification
-  && [p.verification.building.result, p.verification.no2.result].some((r) => r !== "non_verificabile");
+// Una fonte si cita solo se il collegamento si può mostrare: stesso controllo di safeLink in app.js.
+export const cited = (d) => !!d && /^https:\/\/[^\s"<>]+$/.test(d.source_url || "");
+// Che cosa ha misurato il satellite su questo sito: tutti e due, solo il terreno, solo l'aria o nulla di utile.
+export function satellite(p) {
+  const v = p.verification, ok = (x) => !!v && v[x].result !== "non_verificabile";
+  return ok("building") ? (ok("no2") ? "meas" : "ground") : ok("no2") ? "air" : "nomeas";
+}
+// Lo storico è «rimasto uguale» solo se in tutte le esecuzioni lo sono valore centrale e forbice.
+export function historyKey(rows) {
+  const same = (k) => rows.every((r) => r.tco2_y[k] === rows[0].tco2_y[k]);
+  if (!same("central")) return "history.caption";
+  return same("low") && same("high") ? "history.same" : "history.range";
+}
 
 export function siteFacts(p, country) {
   const v = p.verification, d = p.declared;
@@ -31,7 +45,7 @@ export function siteFacts(p, country) {
   unknown.push("say.unknown.energy");                         // nessuna fonte del progetto dà il consumo di un sito
   if (p.kind === "point") unknown.push("say.unknown.size");
   // con una fonte citata nella scheda il gestore si legge lì: manca solo su OpenStreetMap
-  if (!p.operator && !(d && d.source_url)) unknown.push("say.unknown.operator");
+  if (!p.operator && !cited(d)) unknown.push("say.unknown.operator");
   // una centrale di rete accanto non dice nulla sui generatori del sito
   if (!Object.keys((p.onsite_generation || {}).by_class || {}).length) unknown.push("say.unknown.generators");
   return { seen, unknown, who: EU.has(country) ? "say.who" : "say.whoElsewhere" };

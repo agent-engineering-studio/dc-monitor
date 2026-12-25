@@ -163,16 +163,26 @@ def test_every_key_used_by_the_pages_exists():
 def test_dictionaries_never_claim_that_emissions_are_confirmed_or_measured():
     """Ogni «conferma» o «misura» nei testi dell'interfaccia deve essere negata nella stessa frase."""
     negations = {"it": ("non ", "nessun"), "en": ("not ", "cannot", "no ", "never", "nobody")}
-    # Unica eccezione, con il testo esatto: l'etichetta del blocco «Terreno e aria», che il satellite misura davvero.
-    ground_and_air = {"it": "misurati dal satellite", "en": "measured by satellite"}
+    # Uniche eccezioni, con il testo esatto: le etichette di «Terreno e aria», che il satellite misura davvero.
+    allowed = {"it": {"origin.meas": "misurati dal satellite", "origin.ground": "misurato solo il terreno",
+                      "origin.air": "misurata solo l'aria"},
+               "en": {"origin.meas": "measured by satellite", "origin.ground": "only the ground measured",
+                      "origin.air": "only the air measured"}}
     for lang, words in _dicts().items():
-        assert words["origin.meas"] == ground_and_air[lang]
+        assert {k: words[k] for k in allowed[lang]} == allowed[lang]
         assert words["card.seen"] == {"it": "Terreno e aria", "en": "Ground and air"}[lang]
+    # quelle etichette arrivano solo da satellite(p), e solo accanto a quel titolo
+    for path in [*WEB.glob("*.js"), *WEB.glob("*.html")]:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"origin\.(meas|ground|air)", text), path.name
+        assert path.name == "app.js" or '"origin.' not in text, path.name
     js = (WEB / "app.js").read_text(encoding="utf-8")
-    assert len(re.findall(r'"meas"', js)) == 2 == len(re.findall(r'"card.seen", measured\(p\) \? "meas"', js))
+    assert len(re.findall(r'"card\.seen", satellite\(p\)[,)]', js)) == 2
+    assert not re.search(r'"(meas|ground|air)"', js)
+    assert len(re.findall(r'"origin\.', js)) == 1 and 't("origin." + origin)' in js
     for lang, words in _dicts().items():
         for k, v in words.items():
-            if k == "origin.meas":
+            if k in allowed[lang]:
                 continue
             for m in re.finditer(r"conferm|misur|confirm|measur", v.lower()):
                 before = v.lower()[max(0, m.start() - 40):m.start()]

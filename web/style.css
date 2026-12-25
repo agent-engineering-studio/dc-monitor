@@ -337,7 +337,7 @@ input[type="search"] {
   font-size: var(--t-xs); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); white-space: nowrap;
 }
 .origin.o-est { color: var(--accent); border-style: dashed; }
-.origin.o-meas { color: var(--ink); }
+.origin.o-meas, .origin.o-ground, .origin.o-air { color: var(--ink); }
 .origin.o-decl { color: var(--link); }
 .say { margin: 0; }
 .card-rel { display: flex; gap: var(--s-2); margin: var(--s-2) 0 0; font-size: var(--t-sm); color: var(--muted); }
@@ -411,9 +411,15 @@ input[type="search"] {
   }
   .panel:not(.open) > .colors, .panel:not(.open) > .more { display: none; }
   .panel > .no2-box { padding-top: var(--s-3); }
+  /* a riquadro chiuso lo scopo sta in due righe e il totale accanto alla forbice: lo spazio va alla mappa */
+  .panel:not(.open) .purpose-more { display: none; }
+  .panel:not(.open) .purpose { margin: 0; font-size: var(--t-xs); }
+  .panel:not(.open) .place-box { margin: 0; }
+  .panel:not(.open) .headline { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-3); }
+  .panel:not(.open) .headline-line:not(#mt-estimate) { flex-basis: 100%; }
   /* a riquadro chiuso la mappa viene prima: regione e comune su una riga, la provincia solo se è scelta */
   .panel:not(.open) #p-regione { flex-basis: 30%; }
-  .panel:not(.open) #p-regione:not([hidden]) ~ #p-provincia:not(.set), .panel:not(.open) #mt-zone, .panel:not(.open) #mt-basis { display: none; }
+  .panel:not(.open) #p-regione:not([hidden]) ~ #p-provincia:not(.set), .panel:not(.open) #mt-zone { display: none; }
   .big { font-size: 28px; }
   .sheet-toggle {
     display: block; position: sticky; bottom: calc(-1 * var(--s-2)); width: 100%; min-height: 44px; margin: 0; padding: 0;
