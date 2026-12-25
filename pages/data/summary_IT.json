@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-25T20:48:09+00:00",
+  "generated_at": "2026-12-25T23:22:52+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -172,7 +172,7 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-25T20:41:51Z",
+  "osm_timestamp": "2026-12-25T23:18:21Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 9,
@@ -187,23 +187,23 @@
   },
   "raw_it_mw_from_geometry": 182.4,
   "national_it_mw_reference": 609.0,
-  "calibration_factor_k": 3.338,
-  "unattributed_it_mw": 21.8,
+  "calibration_factor_k": 3.405,
+  "unattributed_it_mw": 22.8,
   "unattributed_by_reason": {
-    "documented_limits": 21.8
+    "documented_limits": 22.8
   },
   "sites_capped": [
     "w1361440709"
   ],
   "max_site_factor": null,
   "declared_power": {
-    "sites_used": 1,
-    "it_mw": 1.9,
-    "residual_it_mw": 607.1,
+    "sites_used": 4,
+    "it_mw": 8.1,
+    "residual_it_mw": 601.0,
     "exceeds_national_total": false,
     "reference_date": "2025-12-31",
     "schema": 2,
-    "rows": 10,
+    "rows": 13,
     "unmatched": [],
     "excluded": [
       {
@@ -216,14 +216,6 @@
       },
       {
         "osm_id": "w1269297685",
-        "reason": "potenza_a_regime",
-        "cap": false,
-        "cap_reason": "massimo_non_dichiarato",
-        "bound_kind": "puntuale",
-        "source_url": "https://www.aruba.it/getdoc/158db7e1-0132-49e0-9cfc-a9025a59659b/Rome-campus-to-open-2023.aspx"
-      },
-      {
-        "osm_id": "w1269297686",
         "reason": "potenza_a_regime",
         "cap": false,
         "cap_reason": "massimo_non_dichiarato",
@@ -330,12 +322,12 @@
       "w524879451",
       "w945724439"
     ],
-    "openings_read_at": "2026-12-25",
+    "openings_read_at": "2026-12-26",
     "cdse_usage": {
       "requests": 0,
       "processing_units": 0.0
     },
-    "published_sha256": "7f2596c101445dd2d1f35c830c3d1f70caf75fb4a7ad5263dc79b85979613a89"
+    "published_sha256": "1c929a4a4267c4bbd68c15b4a1d1a5420e25e883874c17073317ac8b789ec789"
   },
   "no2_layer": {
     "performed": true,
@@ -366,10 +358,10 @@
     }
   },
   "cited": {
-    "sites": 22,
+    "sites": 23,
     "operator": 12,
-    "in_service": 13,
-    "read_at": "2026-12-25"
+    "in_service": 14,
+    "read_at": "2026-12-26"
   },
   "source_searches": [
     {
@@ -425,6 +417,159 @@
       "checked_at": "2026-12-25",
       "note": "TIM pubblica solo il totale di tutti i centri gestiti da Noovle: 304.105 MWh nel 2024, PUE medio 1,52 dei centri principali. Il valore di questo sito non c'è.",
       "note_en": "TIM publishes only the total of all the centres run by Noovle: 304,105 MWh in 2024, average PUE 1.52 for the core centres. The value of this site is not given."
+    },
+    {
+      "scope": "w1210747121",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://local.microsoft.com/wp-content/uploads/2026/05/MSFT-Italy-EED-CY25-Data-Center-Reporting.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Microsoft pubblica il consumo 2025 di un solo centro, MILESG1: 62.078.845 kWh. Il codice del comune è quello di Milano (15146), non di Settala: non sappiamo se sia questo sito.",
+      "note_en": "Microsoft publishes the 2025 consumption of one centre only, MILESG1: 62,078,845 kWh. The municipality code is Milan's (15146), not Settala's: we do not know whether it is this site."
+    },
+    {
+      "scope": "w1210747122",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://local.microsoft.com/wp-content/uploads/2026/05/MSFT-Italy-EED-CY25-Data-Center-Reporting.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Microsoft pubblica il consumo 2025 di un solo centro, MILESG1: 62.078.845 kWh. Il codice del comune è quello di Milano (15146), non di Settala: non sappiamo se sia questo sito.",
+      "note_en": "Microsoft publishes the 2025 consumption of one centre only, MILESG1: 62,078,845 kWh. The municipality code is Milan's (15146), not Settala's: we do not know whether it is this site."
+    },
+    {
+      "scope": "w1210747123",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://local.microsoft.com/wp-content/uploads/2026/05/MSFT-Italy-EED-CY25-Data-Center-Reporting.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Microsoft pubblica il consumo 2025 di un solo centro, MILESG1: 62.078.845 kWh. Il codice del comune è quello di Milano (15146), non di Settala: non sappiamo se sia questo sito.",
+      "note_en": "Microsoft publishes the 2025 consumption of one centre only, MILESG1: 62,078,845 kWh. The municipality code is Milan's (15146), not Settala's: we do not know whether it is this site."
+    },
+    {
+      "scope": "w1210747124",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://local.microsoft.com/wp-content/uploads/2026/05/MSFT-Italy-EED-CY25-Data-Center-Reporting.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Microsoft pubblica il consumo 2025 di un solo centro, MILESG1: 62.078.845 kWh. Il codice del comune è quello di Milano (15146), non di Settala: non sappiamo se sia questo sito.",
+      "note_en": "Microsoft publishes the 2025 consumption of one centre only, MILESG1: 62,078,845 kWh. The municipality code is Milan's (15146), not Settala's: we do not know whether it is this site."
+    },
+    {
+      "scope": "w1210747125",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://local.microsoft.com/wp-content/uploads/2026/05/MSFT-Italy-EED-CY25-Data-Center-Reporting.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Microsoft pubblica il consumo 2025 di un solo centro, MILESG1: 62.078.845 kWh. Il codice del comune è quello di Milano (15146), non di Settala: non sappiamo se sia questo sito.",
+      "note_en": "Microsoft publishes the 2025 consumption of one centre only, MILESG1: 62,078,845 kWh. The municipality code is Milan's (15146), not Settala's: we do not know whether it is this site."
+    },
+    {
+      "scope": "w182828550",
+      "datum": "energy",
+      "status": "non_trovato",
+      "url": "https://www.aruba.it/documents/certifications/it/dati-di-efficienza-energetica.aspx",
+      "checked_at": "2026-12-26",
+      "note": "Aruba pubblica potenza e superfici del 2025 di questo centro. Nel documento non c'è il consumo.",
+      "note_en": "Aruba publishes the 2025 power and floor areas of this centre. The document does not give its consumption."
+    },
+    {
+      "scope": "w45840658",
+      "datum": "energy",
+      "status": "non_trovato",
+      "url": "https://www.aruba.it/documents/certifications/it/dati-di-efficienza-energetica.aspx",
+      "checked_at": "2026-12-26",
+      "note": "Aruba pubblica potenza e superfici del 2025 di questo centro. Nel documento non c'è il consumo.",
+      "note_en": "Aruba publishes the 2025 power and floor areas of this centre. The document does not give its consumption."
+    },
+    {
+      "scope": "w1269297686",
+      "datum": "energy",
+      "status": "non_trovato",
+      "url": "https://www.aruba.it/documents/certifications/it/dati-di-efficienza-energetica.aspx",
+      "checked_at": "2026-12-26",
+      "note": "Aruba pubblica potenza e superfici del 2025 di questo centro. Nel documento non c'è il consumo.",
+      "note_en": "Aruba publishes the 2025 power and floor areas of this centre. The document does not give its consumption."
+    },
+    {
+      "scope": "w1269297685",
+      "datum": "energy",
+      "status": "non_trovato",
+      "url": "https://www.aruba.it/documents/certifications/it/dati-di-efficienza-energetica.aspx",
+      "checked_at": "2026-12-26",
+      "note": "L'elenco 2025 di Aruba riporta a Roma solo il Data Center A, che è l'edificio accanto. Di questo non c'è alcun dato.",
+      "note_en": "Aruba's 2025 list has only Data Center A in Rome, which is the building next door. It gives no data on this one."
+    },
+    {
+      "scope": "w86005985",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.retelit.it/wp-content/uploads/Bilancio-di-sostenibilita.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Retelit pubblica solo il totale del gruppo: 91.446 MWh nel 2025. Il valore di questo sito non c'è.",
+      "note_en": "Retelit publishes only the group total: 91,446 MWh in 2025. The value of this site is not given."
+    },
+    {
+      "scope": "n10177608934",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.retelit.it/wp-content/uploads/Bilancio-di-sostenibilita.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Retelit pubblica solo il totale del gruppo: 91.446 MWh nel 2025. Il valore di questo sito non c'è.",
+      "note_en": "Retelit publishes only the group total: 91,446 MWh in 2025. The value of this site is not given."
+    },
+    {
+      "scope": "w524879451",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.stackinfra.com/wp-content/uploads/2025/10/STACK-2025-Impact-Report-Built-to-Scale-Engineered-for-Impact.pdf",
+      "checked_at": "2026-12-26",
+      "note": "STACK pubblica i consumi solo per grandi aree del mondo e in totale. Il valore di questo sito non c'è.",
+      "note_en": "STACK publishes consumption only for large world regions and in total. The value of this site is not given."
+    },
+    {
+      "scope": "w1024899085",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.stackinfra.com/wp-content/uploads/2025/10/STACK-2025-Impact-Report-Built-to-Scale-Engineered-for-Impact.pdf",
+      "checked_at": "2026-12-26",
+      "note": "STACK pubblica i consumi solo per grandi aree del mondo e in totale. Il valore di questo sito non c'è.",
+      "note_en": "STACK publishes consumption only for large world regions and in total. The value of this site is not given."
+    },
+    {
+      "scope": "w1147199695",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.stackinfra.com/wp-content/uploads/2025/10/STACK-2025-Impact-Report-Built-to-Scale-Engineered-for-Impact.pdf",
+      "checked_at": "2026-12-26",
+      "note": "STACK pubblica i consumi solo per grandi aree del mondo e in totale. Il valore di questo sito non c'è.",
+      "note_en": "STACK publishes consumption only for large world regions and in total. The value of this site is not given."
+    },
+    {
+      "scope": "w1463774167",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.stackinfra.com/wp-content/uploads/2025/10/STACK-2025-Impact-Report-Built-to-Scale-Engineered-for-Impact.pdf",
+      "checked_at": "2026-12-26",
+      "note": "STACK pubblica i consumi solo per grandi aree del mondo e in totale. Il valore di questo sito non c'è.",
+      "note_en": "STACK publishes consumption only for large world regions and in total. The value of this site is not given."
+    },
+    {
+      "scope": "w1470359930",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.stackinfra.com/wp-content/uploads/2025/10/STACK-2025-Impact-Report-Built-to-Scale-Engineered-for-Impact.pdf",
+      "checked_at": "2026-12-26",
+      "note": "STACK pubblica i consumi solo per grandi aree del mondo e in totale. Il valore di questo sito non c'è.",
+      "note_en": "STACK publishes consumption only for large world regions and in total. The value of this site is not given."
+    },
+    {
+      "scope": "w149066780",
+      "datum": "energy",
+      "status": "non_trovato",
+      "url": "https://www.ecmwf.int/sites/default/files/elibrary/062026/81739-annual-report-2025.pdf",
+      "checked_at": "2026-12-26",
+      "note": "Nel rapporto annuale 2025 dell'ECMWF non abbiamo trovato il consumo di questo centro.",
+      "note_en": "We did not find this centre's consumption in the ECMWF 2025 annual report."
     },
     {
       "scope": "w59973122",
@@ -537,7 +682,7 @@
       "attribution": "Fonti indicate sito per sito",
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv",
-      "read_at": "2026-12-25"
+      "read_at": "2026-12-26"
     },
     {
       "name": "Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (confini usati per gli aggregati per regione)",
@@ -581,7 +726,7 @@
       "attribution": "Fonti indicate sito per sito",
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
-      "read_at": "2026-12-25"
+      "read_at": "2026-12-26"
     },
     {
       "name": "Wikidata, data center con coordinate (elenco di riferimento per la copertura di OSM)",
@@ -651,10 +796,10 @@
     "missing": 0
   },
   "changes": {
-    "previous_generated_at": "2026-12-24T20:01:33+00:00",
+    "previous_generated_at": "2026-12-25T20:48:09+00:00",
     "new": 0,
     "gone": [],
     "status_changed": 0
   },
-  "run_id": 3
+  "run_id": 4
 }
