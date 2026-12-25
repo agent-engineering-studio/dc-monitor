@@ -80,7 +80,7 @@ It is `null` for almost all sites. Where present, it contains:
 
 These fields are there only where the figure was found. Only a consumption with `status` equal to `used` enters the estimate.
 
-- `declared_energy`: the yearly consumption declared by the operator: `energy_mwh` in MWh, `pue`, `year`, `perimeter` what it covers, `status` (`used` if it takes the place of the calculated energy, `excluded` if not) with the reason in `reason`, the note in `scope_note_en` and the source as in `declared`;
+- `declared_energy`: the yearly consumption declared by the operator: `energy_mwh` in MWh, `pue`, `year`, `perimeter` what it covers, `status` (`used` if it takes the place of the calculated energy, `excluded` if not) with the reason in `reason`. Then the source (`source_url`, `source_title`), the verbatim sentence (`quote`), the read date (`read_at`), the check by a person (`scope_check`) and its reason in the two languages (`scope_note`, `scope_note_en`);
 - `air_station`: the nearest air quality station: `name` and `municipality` say which one, `distance_km` how far, `no2_ug_m3` the NO₂ mean of the year `year` in µg/m³, `hours` the valid hours, `url` the source. It is the air at that point, not the emission of the site. Without enough valid hours the mean is `null`.
 
 **The satellite checks: `verification`**

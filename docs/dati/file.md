@@ -80,7 +80,7 @@ Vale `null` per quasi tutti i siti. Dove c'è, contiene:
 
 Questi campi ci sono solo dove il dato è stato trovato. Nella stima entra solo un consumo con `status` uguale a `used`.
 
-- `declared_energy`: il consumo annuo dichiarato dal gestore: `energy_mwh` in MWh, `pue`, `year` l'anno, `perimeter` che cosa copre, `status` (`used` se prende il posto dell'energia calcolata, `excluded` se no) con il motivo in `reason`, la nota in `scope_note` e la fonte come in `declared`;
+- `declared_energy`: il consumo annuo dichiarato dal gestore: `energy_mwh` in MWh, `pue`, `year` l'anno, `perimeter` che cosa copre, `status` (`used` se prende il posto dell'energia calcolata, `excluded` se no) con il motivo in `reason`. Poi la fonte (`source_url`, `source_title`), la frase alla lettera (`quote`), la data di lettura (`read_at`), la verifica di una persona (`scope_check`) e il suo perché nelle due lingue (`scope_note`, `scope_note_en`);
 - `air_station`: la centralina di qualità dell'aria più vicina: `name` e `municipality` dicono qual è, `distance_km` quanto dista, `no2_ug_m3` la media di NO₂ dell'anno `year` in µg/m³, `hours` le ore valide, `url` la fonte. È l'aria di quel punto, non l'emissione del sito. Senza abbastanza ore valide la media è `null`.
 
 **I controlli dal satellite: `verification`**
