@@ -4,7 +4,7 @@
     python -m scripts.calibrate_rules --json       # risultati completi
 
 Legge data_reference/calibration_sites.csv e le serie registrate in tests/fixtures/ (cdse_s2_taratura_*,
-cdse_s2_controlli_negativi_*, cdse_s5p_taratura_*). Per rileggere le serie dal servizio vedi il README.
+cdse_s2_controlli_negativi_*, cdse_s5p_taratura_*). Per rileggere le serie dal servizio vedi docs/riferimenti/verifica.md.
 """
 from __future__ import annotations
 

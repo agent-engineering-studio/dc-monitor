@@ -1,6 +1,7 @@
 """Sito GitHub Pages (issue #69): percorsi dei file statici, documenti copiati, mappa costruita dall'API."""
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -46,10 +47,26 @@ def test_static_head_marks_page_and_sets_policy():
     ("[m](MANIFESTO.md#gli-impegni)", "README.md", "readme.md", "[m](manifesto.md#gli-impegni)"),
     ("[f](pipeline/config.py)", "README.md", "readme.md",
      "[f](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/config.py)"),
+    ("![m](docs/immagini/m.jpg)", "README.en.md", "en/readme.md", "![m](../immagini/m.jpg)"),
     ("[r](https://example.org/x.md) [a](#sopra)", "README.md", "readme.md", "[r](https://example.org/x.md) [a](#sopra)"),
 ])
 def test_rewrite_links(text, source, dest, expected):
     assert bp.rewrite_links(text, source, dest) == expected
+
+
+def headings(text):
+    """Ancore dei titoli come le scrive Zensical: senza accenti né punteggiatura."""
+    plain = (unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode() for t in re.findall(r"^#+ (.+)$", text, re.M))
+    return {re.sub(r"[-\s]+", "-", re.sub(r"[^\w\s-]", "", t).strip().lower()) for t in plain}
+
+
+def test_the_readme_stays_short_and_shows_the_site():
+    """Issue #110: testo, schermate e pulsante; i dettagli stanno nelle pagine di riferimento."""
+    for name in ("README.md", "README.en.md"):
+        text = (bp.ROOT / name).read_text(encoding="utf-8")
+        assert len(text.splitlines()) < 100 and "https://agentengineering.it/dc-monitor/" in text
+        images = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", text)
+        assert len(images) == 4 and all((bp.ROOT / i).is_file() for i in images)
 
 
 def test_docs_keep_no_link_to_repository_files(tmp_path):
@@ -58,7 +75,12 @@ def test_docs_keep_no_link_to_repository_files(tmp_path):
     for page in pages:
         text = (tmp_path / "docs" / page).read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)\s]+)\)", text):
-            assert target.startswith(("http", "#")) or target.split("#")[0].endswith(".md"), (page, target)
+            assert target.startswith(("http", "#")) or target.split("#")[0].endswith((".md", ".jpg", ".svg")), (page, target)
+            if not target.startswith(("http", "#")):                     # pagina, titolo o immagine che non esiste
+                file, _, anchor = target.partition("#")
+                found = (tmp_path / "docs" / page).parent / file
+                assert found.is_file(), (page, target)
+                assert not anchor or anchor in headings(found.read_text(encoding="utf-8")), (page, target)
 
 
 def test_docs_never_claim_that_satellites_confirm_emissions():
@@ -148,7 +170,7 @@ def test_pages_workflow_builds_only_from_the_snapshot():
 
 
 def test_full_version_box_is_only_for_the_static_page_and_its_links_exist():
-    """Issue #87: il riquadro parte nascosto, e i collegamenti al README e alla guida puntano a cose che esistono."""
+    """Issue #87: il riquadro parte nascosto, e i collegamenti alle istruzioni e alla guida puntano a cose che esistono."""
     root = WEB.parent
     assert re.search(r'<section id="full-version"[^>]* hidden>', (WEB / "index.html").read_text(encoding="utf-8"))
     assert '$("full-version").hidden = !isStatic' in (WEB / "app.js").read_text(encoding="utf-8")
@@ -156,8 +178,8 @@ def test_full_version_box_is_only_for_the_static_page_and_its_links_exist():
     for lang in ("it", "en"):
         texts = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
         for key in ("full.runHref", "full.serverHref"):
-            name, anchor = texts[key].removeprefix(bp.REPO + "/blob/main/").split("#")
-            titles = re.findall(r"^## (.+)$", (root / name).read_text(encoding="utf-8"), re.M)
+            name, anchor = texts[key].removeprefix("https://agentengineering.it/dc-monitor/").split("/#")
+            titles = re.findall(r"^## (.+)$", (root / "docs" / f"{name}.md").read_text(encoding="utf-8"), re.M)
             assert anchor in {t.lower().replace(" ", "-") for t in titles}, (key, anchor)
         # issue #90: la voce MCP porta alla guida pubblicata, nella lingua della pagina
         page = "guida" if lang == "it" else "en/guida"

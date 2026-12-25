@@ -11,7 +11,7 @@ il pacchetto porta osservazioni, non verdetti.
 
 Integrità: il pacchetto contiene l'impronta SHA-256 del proprio contenuto e viene rifiutato se non coincide.
 L'impronta rileva un file danneggiato o troncato, non una falsificazione: chi altera il file può ricalcolarla.
-Per l'autenticità serve una firma, non ancora prevista (vedi README).
+Per l'autenticità serve una firma, non ancora prevista (vedi docs/riferimenti/verifica.md).
 """
 from __future__ import annotations
 

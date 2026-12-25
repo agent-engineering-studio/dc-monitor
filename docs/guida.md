@@ -162,7 +162,7 @@ Il paese serve solo ai calcoli, che restano nazionali: non occorre ricalcolare. 
 
 ### Modalità personale (facoltativa)
 
-Con un token ENTSO-E personale il lavoro `paese` per l'Italia calcola l'intensità della rete ora per ora e per zona. Come ottenere il token è spiegato nella [documentazione tecnica](readme.md#chiavi-da-mettere-in-env).
+Con un token ENTSO-E personale il lavoro `paese` per l'Italia calcola l'intensità della rete ora per ora e per zona. Come ottenere il token è spiegato nella [documentazione tecnica](riferimenti/installazione.md#chiavi-da-mettere-in-env).
 
 1. In `.env` imposta `DC_MONITOR_PERSONAL_DATA=1` e `ENTSOE_API_TOKEN`.
 2. Esegui `make run`, poi `make job KIND=paese COUNTRY=IT`.
@@ -409,7 +409,7 @@ Quando Claude usa uno strumento, la risposta arriva al fornitore del modello, in
     La risposta 503 indica che la base di dati non risponde. Controlla anche l'indirizzo: deve essere `127.0.0.1`, `localhost` o `[::1]`.
 
 - **Una fonte non si legge.** Serve un indirizzo https pubblico, sulla porta 443, senza nome utente o password. I reindirizzamenti sono al massimo 3 e il documento al massimo 5 MB. Se non è una pagina HTML o un testo, salvalo in `sources/`.
-- **La pagina resta senza dati.** Il caricamento iniziale parte solo all'avvio. Guarda `docker compose logs -f web` e accoda un lavoro. Se Overpass rifiuta le richieste, c'è la [via dell'estratto OSM](readme.md#ingresso-da-estratto-osm-con-osmium).
+- **La pagina resta senza dati.** Il caricamento iniziale parte solo all'avvio. Guarda `docker compose logs -f web` e accoda un lavoro. Se Overpass rifiuta le richieste, c'è la [via dell'estratto OSM](riferimenti/installazione.md#ingresso-da-estratto-osm-con-osmium).
 - **Un lavoro è in `errore`.** I tentativi, 5 al massimo, sono finiti: il worker non riprova più. Leggi il messaggio intero con `docker compose exec worker python -m pipeline.jobs show NUMERO`, poi accoda un nuovo lavoro. Finché un lavoro è `in coda`, il worker lo riprova da solo.
 - **Un lavoro è `parziale`.** Per esempio il paese è stato saltato, o la bozza del report non è stata scritta. Il messaggio dice perché.
 - **Nel riepilogo mancano le ripartizioni.** L'analisi è di un'altra esecuzione. Avvia un nuovo calcolo del paese.
@@ -419,4 +419,4 @@ Per fermare tutto:
 
     make down
 
-I dati restano. Per il resto c'è la [documentazione tecnica](readme.md).
+I dati restano. Per il resto c'è la [documentazione tecnica](riferimenti/installazione.md).

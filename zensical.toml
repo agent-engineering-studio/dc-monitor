@@ -40,9 +40,17 @@ nav = [
     ] },
     { "Usarlo" = [
       { "Guida" = "guida.md" },
-      { "Documentazione tecnica" = "readme.md" },
     ] },
-    { "Riferimenti" = [
+    { "Riferimenti tecnici" = [
+      { "Il calcolo nei dettagli" = "riferimenti/calcolo.md" },
+      { "Verifica, criticità e prove" = "riferimenti/verifica.md" },
+      { "Installazione ed esercizio" = "riferimenti/installazione.md" },
+      { "Archivio, lavori e pubblicazione" = "riferimenti/servizi.md" },
+      { "Interfaccia" = "riferimenti/interfaccia.md" },
+      { "Licenze e controlli" = "riferimenti/progetto.md" },
+    ] },
+    { "Progetto" = [
+      { "In breve" = "readme.md" },
       { "Manifesto" = "manifesto.md" },
       { "Licenza dei dati" = "licenza-dati.md" },
     ] },
@@ -76,9 +84,17 @@ nav = [
     ] },
     { "Use it" = [
       { "Guide" = "en/guida.md" },
-      { "Technical documentation" = "en/readme.md" },
     ] },
-    { "Reference" = [
+    { "Technical reference" = [
+      { "The calculation in detail" = "en/riferimenti/calcolo.md" },
+      { "Checks and tests" = "en/riferimenti/verifica.md" },
+      { "Installation and operation" = "en/riferimenti/installazione.md" },
+      { "Archive, jobs and publishing" = "en/riferimenti/servizi.md" },
+      { "Interface" = "en/riferimenti/interfaccia.md" },
+      { "Licences and code checks" = "en/riferimenti/progetto.md" },
+    ] },
+    { "Project" = [
+      { "In short" = "en/readme.md" },
       { "Manifesto" = "en/manifesto.md" },
       { "Data licence" = "en/licenza-dati.md" },
     ] },
