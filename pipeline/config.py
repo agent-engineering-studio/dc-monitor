@@ -54,6 +54,19 @@ DECLARED = {
     "range": 0.10,
 }
 
+# Aria al suolo (issue #126): la centralina NO2 di ARPA Lombardia più vicina a ogni sito. È l'aria della zona, non
+# l'emissione del sito, e non entra nella stima.
+AIR_STATIONS = {
+    # Oltre questa distanza una centralina non dice più nulla sull'aria attorno al sito. È una scelta: 10 km è la scala
+    # della cella Sentinel-5P usata per l'aria della zona (circa 11 × 8 km).
+    "max_km": 10.0,
+    # Quota minima di ore valide nell'anno per pubblicare la media: sotto, la stagione che manca può spostarla.
+    "min_valid": 0.75,
+    "service": "https://www.dati.lombardia.it",
+    "stations": "ib47-atvt",      # anagrafica delle stazioni
+    "values": "g2hp-ar79",        # misure orarie dal 2018
+}
+
 # Livello visivo NO2 sulla mappa (issue #7), immagini mensili scritte dalla pipeline (pipeline/no2_layer.py).
 NO2_LAYER = {
     # Scala di colore fissa, in mol/m² di colonna troposferica: la stessa per tutti i mesi, così due mesi si
@@ -378,6 +391,26 @@ SOURCES = {
         "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
         "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
         "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
+    },
+    "declared_energy": {
+        "name": "Consumi annui dichiarati dai gestori, una fonte pubblica per sito (data_reference/declared_energy.csv)",
+        "name_en": "Yearly consumption declared by operators, one public source per site (data_reference/declared_energy.csv)",
+        "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
+        "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
+        "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_energy.csv",
+    },
+    "site_facts": {
+        "name": "Gestore e data di apertura citati, una fonte pubblica per dato (data_reference/site_facts.csv)",
+        "name_en": "Cited operator and opening date, one public source per figure (data_reference/site_facts.csv)",
+        "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
+        "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
+        "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/site_facts.csv",
+    },
+    "air_stations": {
+        "name": "ARPA Lombardia, stazioni e misure orarie di qualità dell'aria (NO2)",
+        "name_en": "ARPA Lombardia, air quality stations and hourly measurements (NO2)",
+        "license": "CC0 1.0", "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "ARPA Lombardia, Open Data Regione Lombardia", "url": "https://www.dati.lombardia.it/d/ib47-atvt",
     },
     "known_sites": {   # elenchi di riferimento della copertura di OSM (issue #21), per nome della fonte
         "Wikidata": {
