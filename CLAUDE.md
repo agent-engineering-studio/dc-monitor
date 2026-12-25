@@ -32,6 +32,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `pipeline/criticality.py`: criticità dei siti sulla mappa (issue #82): segnali da funzioni pure, NO2 dell'aria attorno ai siti dal registro o da Sentinel-5P; dicono dove manca un dato, mai quanto emette un sito. La pagina «Dati aperti» spiega come colmare ciascuna.
 - `pipeline/analysis.py`: aggregati, sensibilità, scenari su un sito (`SCENARIOS`, ipotesi separate dalla stima), controlli sui valori e confronto fra esecuzioni (funzioni pure); i confini delle regioni stanno in `pipeline/boundaries/`.
 - `pipeline/ai.py`: controlli su ciò che propone il modello del client MCP (issue #91): schema, citazioni alla lettera, provenienza. Il progetto non chiama alcun modello.
+- `pipeline/zone.py`: zona dell'installazione (issue #115), un riquadro letto da `DC_MONITOR_BBOX`: il calcolo resta nazionale, l'API filtra ciò che mostra; la forbice di una parte dei siti sta in `analysis.subset_powers` e, uguale, in `web/sums.js`.
 - `pipeline/paths.py`: cartella dei dati (issue #88): `DC_MONITOR_DATA`, poi `$DATA_ROOT/dc-monitor`, poi `data/`; se il disco manca si ferma, non crea nulla.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
 - `pipeline/publish.py`: istantanea pubblica in `pages/data/` (issue #85), unico passaggio verso GitHub Pages: elenco chiuso di file ammessi, controlli, storico delle pubblicazioni e manifesto; mai copiare file a mano in quella cartella.

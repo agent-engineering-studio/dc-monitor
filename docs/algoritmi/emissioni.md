@@ -27,6 +27,8 @@ Ogni ipotesi ha un valore basso, uno centrale e uno alto. Il risultato basso le 
 
 **Per il totale italiano** la potenza è un dato noto, e contano solo carico e PUE. Per questo la forbice del totale è più stretta di quella dei singoli siti.
 
+**Per una parte dei siti**, come una regione, la forbice sta nel mezzo: la parte può valere di più solo se il resto d'Italia vale di meno, perché il totale non cambia.
+
 ## Il totale di oggi
 
 - Elettricità: {{s:total_twh_y.central|2}} TWh all'anno, da {{s:total_twh_y.low|2}} a {{s:total_twh_y.high|2}}.

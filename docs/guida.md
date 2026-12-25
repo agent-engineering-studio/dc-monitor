@@ -150,6 +150,16 @@ La prima verifica è lunga: nella prova del 23 dicembre 2026 sull'Italia ha impi
 
 Per ripeterlo ogni mese aggiungi il paese a `SCHEDULE_COUNTRIES` in `.env`, per esempio `IT,FR`, poi `make run`.
 
+### Una zona sola
+
+Per mostrare solo un territorio scrivi in `.env` il riquadro (ovest, sud, est, nord) e, se vuoi, un nome, poi `make run`:
+
+    DC_MONITOR_COUNTRY=IT
+    DC_MONITOR_BBOX=8.498,44.679,11.421,46.627
+    DC_MONITOR_ZONE_NAME=Lombardia
+
+Il paese serve solo ai calcoli, che restano nazionali: non occorre ricalcolare. Il riquadro è un rettangolo e può contenere siti delle regioni vicine; la pagina dice quanti.
+
 ### Modalità personale (facoltativa)
 
 Con un token ENTSO-E personale il lavoro `paese` per l'Italia calcola l'intensità della rete ora per ora e per zona. Come ottenere il token è spiegato nella [documentazione tecnica](readme.md#chiavi-da-mettere-in-env).

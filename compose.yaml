@@ -41,6 +41,10 @@ services:
     environment:
       <<: *app-env
       DC_MONITOR_AUTOLOAD: ${DC_MONITOR_AUTOLOAD-IT}
+      # Zona dell'installazione (issue #115): paese per i calcoli, riquadro da mostrare, nome mostrato.
+      DC_MONITOR_COUNTRY: ${DC_MONITOR_COUNTRY:-}
+      DC_MONITOR_BBOX: ${DC_MONITOR_BBOX:-}
+      DC_MONITOR_ZONE_NAME: ${DC_MONITOR_ZONE_NAME:-}
       DC_MONITOR_API_DOCS: ${DC_MONITOR_API_DOCS:-0}
       DC_MONITOR_RATE_LIMIT: ${DC_MONITOR_RATE_LIMIT:-300}
       FORWARDED_ALLOW_IPS: "*"           # fidato perché la porta diretta ascolta solo su 127.0.0.1 (WEB_BIND)

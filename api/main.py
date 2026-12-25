@@ -13,9 +13,10 @@ import os
 import threading
 import time
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi import Path as PathParam
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -23,12 +24,39 @@ from fastapi.staticfiles import StaticFiles
 from pipeline import export, national, paths, store
 from pipeline import report as pipeline_report
 from pipeline import run as pipeline_run
+from pipeline import zone as zone_mod
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = paths.data_dir()
 
-# Paese da caricare all'avvio se i suoi dati mancano. Stringa vuota: nessun caricamento automatico.
-AUTOLOAD = os.environ.get("DC_MONITOR_AUTOLOAD", "IT").strip().upper()
+
+
+@lru_cache(maxsize=4)
+def _regions(country: str) -> dict | None:
+    path = pipeline_run.BOUNDARIES / f"regions_{country}.geojson"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+# Zona dell'installazione (issue #115): un riquadro di coordinate, oppure None per tutta la nazione. Un valore
+# sbagliato ferma l'avvio: una mappa vuota sembrerebbe un territorio senza data center.
+try:
+    COUNTRY = zone_mod.country_from_env()
+    ZONE = zone_mod.from_env()
+    zone_mod.check(ZONE, _regions(ZONE.country) if ZONE else None)
+except zone_mod.ZoneError as e:
+    raise SystemExit(f"Zona non valida. {e}") from None
+# Paese da caricare all'avvio se i suoi dati mancano: DC_MONITOR_COUNTRY se c'è, altrimenti DC_MONITOR_AUTOLOAD.
+# DC_MONITOR_AUTOLOAD impostata e vuota: nessun caricamento automatico.
+AUTOLOAD = os.environ.get("DC_MONITOR_AUTOLOAD", COUNTRY).strip().upper()
+if AUTOLOAD and os.environ.get(zone_mod.COUNTRY_ENV, "").strip():
+    AUTOLOAD = COUNTRY
+
+
+def only_zone(request: Request) -> None:
+    """Con una zona fissata si serve solo il suo paese, e nessuna vista mondiale."""
+    country = request.path_params.get("country")
+    if ZONE and ((country and country.upper() != ZONE.country) or request.url.path.startswith("/api/world/")):
+        raise HTTPException(404, "Fuori dalla zona di questa installazione")
 
 # Sfondo della mappa (issue #11): "pmtiles" usa il file di tile vettoriali servito in proprio,
 # "osm" i tile pubblici di tile.openstreetmap.org (solo sviluppo: la loro politica d'uso esclude un
@@ -94,7 +122,8 @@ NO_DB = "Storico disponibile solo con il database PostGIS (DC_MONITOR_DATABASE_U
 # Documentazione interattiva dell'API: spenta di default, in produzione resta spenta (issue #13).
 API_DOCS = os.environ.get("DC_MONITOR_API_DOCS", "").strip() == "1"
 app = FastAPI(title="dc-monitor", docs_url="/api/docs" if API_DOCS else None,
-              openapi_url="/api/openapi.json" if API_DOCS else None, redoc_url=None, lifespan=lifespan)
+              openapi_url="/api/openapi.json" if API_DOCS else None, redoc_url=None, lifespan=lifespan,
+              dependencies=[Depends(only_zone)])
 
 # Limite di richieste per indirizzo sulle API (issue #13): finestra di un minuto, in memoria. Con più processi
 # dell'API il limite vale per processo. L'indirizzo è quello passato dal proxy (--proxy-headers in uvicorn).
@@ -172,8 +201,10 @@ Country = PathParam(pattern=r"^[A-Za-z]{2}$", description="ISO 3166-1 alpha-2")
 async def countries() -> list[str]:
     if POOL is not None:
         async with POOL.acquire() as conn:
-            return await store.countries(conn)
-    return sorted(p.stem.removeprefix("summary_") for p in DATA.glob("summary_??.json"))
+            found = await store.countries(conn)
+    else:
+        found = sorted(p.stem.removeprefix("summary_") for p in DATA.glob("summary_??.json"))
+    return [c for c in found if not ZONE or c == ZONE.country]
 
 
 @app.get("/api/health")
@@ -225,20 +256,33 @@ async def _latest(country: str):
         return r, await store.run_sites(conn, r["id"])
 
 
-@app.get("/api/countries/{country}/sites")
-async def sites(country: str = Country) -> JSONResponse:
+async def _national(country: str) -> tuple[dict, dict]:
+    """Siti e riepilogo di tutto il paese, prima di applicare la zona."""
     if POOL is not None:
         r, fc = await _latest(country)
-        return JSONResponse({**fc, "sources": json.loads(r["summary"])["sources"]})
-    return JSONResponse(_load(f"sites_{country.upper()}.geojson"))
+        s = json.loads(r["summary"])
+        return {**fc, "sources": s["sources"]}, {**s, "run_id": r["id"]}
+    return _load(f"sites_{country.upper()}.geojson"), _load(f"summary_{country.upper()}.json")
+
+
+@app.get("/api/countries/{country}/sites")
+async def sites(country: str = Country) -> JSONResponse:
+    fc, _ = await _national(country)
+    return JSONResponse(zone_mod.collection(fc, ZONE) if ZONE else fc)
 
 
 @app.get("/api/countries/{country}/summary")
 async def summary(country: str = Country) -> JSONResponse:
-    if POOL is not None:
-        r, _ = await _latest(country)
-        return JSONResponse({**json.loads(r["summary"]), "run_id": r["id"]})
-    return JSONResponse(_load(f"summary_{country.upper()}.json"))
+    fc, s = await _national(country)
+    return JSONResponse(zone_mod.summary(s, fc["features"], ZONE, _regions(ZONE.country)) if ZONE else s)
+
+
+async def _known_in_zone(osm_id: str) -> None:
+    """Con una zona fissata, un sito fuori dal riquadro è sconosciuto."""
+    if ZONE:
+        fc, _ = await _national(ZONE.country)
+        if not any(f["properties"]["id"] == osm_id for f in zone_mod.collection(fc, ZONE)["features"]):
+            raise HTTPException(404, "Sito sconosciuto")
 
 
 def _read_json(path: Path) -> dict:
@@ -256,6 +300,8 @@ def _published_history(country: str) -> dict:
 @app.get("/api/countries/{country}/history")
 async def country_history(country: str = Country) -> list[dict]:
     """Storico del totale del paese, un elemento per esecuzione (issue #10). Senza archivio, le istantanee pubblicate."""
+    if ZONE:            # le esecuzioni passate conservano solo il totale nazionale
+        raise HTTPException(404, "Storico del totale non disponibile per una zona")
     if POOL is None:
         return _published_history(country.upper())["runs"]
     async with POOL.acquire() as conn:
@@ -265,6 +311,7 @@ async def country_history(country: str = Country) -> list[dict]:
 @app.get("/api/sites/{osm_id}/history")
 async def site_history(osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$")) -> list[dict]:
     """Storico di un sito: stima con forbice, affidabilità e stato di verifica a ogni esecuzione."""
+    await _known_in_zone(osm_id)
     if POOL is None:
         files = sorted(DATA.glob("history_??.json"))
         if not files:
@@ -279,20 +326,23 @@ async def site_history(osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$")) 
 
 
 def parse_bbox(bbox: str) -> tuple[float, float, float, float]:
-    """«ovest,sud,est,nord» in gradi: quattro numeri dentro i limiti del globo, ovest < est e sud < nord."""
     try:
-        w, s_, e, n = (float(x) for x in bbox.split(","))
-    except ValueError:
-        raise HTTPException(422, "bbox: quattro numeri separati da virgola, ovest,sud,est,nord") from None
-    if not (-180 <= w < e <= 180 and -90 <= s_ < n <= 90):
-        raise HTTPException(422, "bbox fuori dai limiti o con ovest/est, sud/nord invertiti")
-    return w, s_, e, n
+        return zone_mod.parse_bbox(bbox)
+    except ValueError as e:
+        raise HTTPException(422, f"bbox: {e}") from None
 
 
 @app.get("/api/sites")
 async def sites_in_bbox(bbox: str = Query(..., max_length=100), limit: int = Query(5000, ge=1, le=20000)) -> JSONResponse:
     """Siti dell'ultima esecuzione di ogni paese dentro un riquadro, per la mappa mondiale (issue #10)."""
     w, s_, e, n = parse_bbox(bbox)
+    if ZONE:            # solo la parte comune con la zona
+        zw, zs, ze, zn = ZONE.bbox
+        w, s_, e, n = max(w, zw), max(s_, zs), min(e, ze), min(n, zn)
+        fc, _ = await _national(ZONE.country)
+        feats = [f for f in fc["features"] if w <= f["geometry"]["coordinates"][0] <= e and s_ <= f["geometry"]["coordinates"][1] <= n]
+        feats.sort(key=lambda x: -x["properties"]["tco2_y"]["central"])
+        return JSONResponse({"type": "FeatureCollection", "features": feats[:limit]})
     if POOL is not None:
         async with POOL.acquire() as conn:
             return JSONResponse(await store.sites_in_bbox(conn, w, s_, e, n, limit))
@@ -307,14 +357,20 @@ async def sites_in_bbox(bbox: str = Query(..., max_length=100), limit: int = Que
 
 
 @app.get("/api/countries/{country}/analysis")
-def analysis(country: str = Country) -> JSONResponse:
+async def analysis(country: str = Country) -> JSONResponse:
     """Aggregati, sensibilità alle ipotesi, controlli sui valori e confronto con l'esecuzione precedente."""
-    return JSONResponse(_load(f"analysis_{country.upper()}.json"))
+    an = _load(f"analysis_{country.upper()}.json")
+    if ZONE:
+        fc, s = await _national(country)
+        an = zone_mod.analyse(an, s, fc["features"], ZONE, _regions(ZONE.country))
+    return JSONResponse(an)
 
 
 @app.get("/api/countries/{country}/report")
 def report(country: str = Country, lang: str = Query("it", pattern="^(it|en)$")) -> JSONResponse:
     """Report per paese (issue #23). Una bozza non letta da una persona non va indicizzata."""
+    if ZONE:            # il report approvato racconta i numeri nazionali, non quelli della zona
+        raise HTTPException(404, "Report non disponibile per una zona")
     rep = _load(f"report_{country.upper()}{'' if lang == 'it' else '.en'}.json")
     public = pipeline_report.is_public(rep)
     headers = {} if public else {"X-Robots-Tag": "noindex, nofollow"}
@@ -325,7 +381,10 @@ def report(country: str = Country, lang: str = Query("it", pattern="^(it|en)$"))
 def download(country: str = Country) -> Response:
     """Pacchetto ZIP con CSV, GeoJSON, riepilogo e licenza dei dati."""
     c = country.upper()
-    body = export.package(c, _load(f"sites_{c}.geojson"), _load(f"summary_{c}.json"))
+    fc, s = _load(f"sites_{c}.geojson"), _load(f"summary_{c}.json")
+    if ZONE:
+        fc, s = zone_mod.collection(fc, ZONE), zone_mod.summary(s, fc["features"], ZONE, _regions(c))
+    body = export.package(c, fc, s)
     return Response(body, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="dc-monitor_{c}.zip"'})
 
@@ -337,6 +396,8 @@ def verification_bundle(country: str = Country) -> JSONResponse:
     Le installazioni senza credenziali lo leggono indicando DC_MONITOR_VERIFICATION_URL, per esempio
     https://questo-sito/api/countries/{country}/verification. Contiene osservazioni, non verdetti.
     """
+    if ZONE:            # serve ad altre installazioni, che calcolano su tutto il paese: a metà le ingannerebbe
+        raise HTTPException(404, "Pacchetto della verifica non disponibile per una zona")
     return JSONResponse(_load(f"verification_{country.upper()}.json"))
 
 
@@ -357,10 +418,11 @@ def _observations(country: str) -> dict:
 
 
 @app.get("/api/countries/{country}/sites/{osm_id}/observations")
-def site_observations(country: str = Country, osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$")) -> JSONResponse:
+async def site_observations(country: str = Country, osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$")) -> JSONResponse:
     """Serie mensili di un sito per i grafici della scheda (issue #57): NDVI Sentinel-2 e rapporto NO2 sito/sfondo
     Sentinel-5P, con le soglie e le finestre usate dalle regole. Sono osservazioni attorno al sito, non misure delle
     emissioni. Un sito senza osservazioni risponde con serie vuote."""
+    await _known_in_zone(osm_id)
     obs = _observations(country.upper())
     site = obs["sites"].get(osm_id) or {"ndvi": [], "no2_ratio": [], "last_month": None}
     return JSONResponse({"country": obs["country"], "period": obs["period"], "osm_id": osm_id, **site})

@@ -2,8 +2,8 @@
 sui valori e confronto con l'esecuzione precedente.
 
 Tutte funzioni pure: ricevono siti, stime e ipotesi e restituiscono dizionari. Nessun modello entra
-qui: l'analisi è calcolo. Ogni somma usa la regola del totale nazionale di estimate.py, così la somma
-degli aggregati coincide con il totale, anche nella forbice.
+qui: l'analisi è calcolo. I valori centrali degli aggregati sommano al totale dei siti mappati; quelli bassi e alti
+no, perché ogni gruppo tiene conto di quanto può muoversi il resto del paese (subset_powers, issue #115).
 """
 from __future__ import annotations
 
@@ -29,20 +29,44 @@ LEGAL_FORMS = re.compile(
 
 # ---------- somme con forbice ----------
 
-def subtotal(features: list[dict], a: Assumptions, ci_g_kwh: float, calibrated: bool) -> dict:
-    """Somma delle emissioni (t CO2/anno) di un gruppo di siti, con la regola del totale nazionale.
+def power_sum(features: list[dict]) -> dict:
+    """Somma semplice delle potenze IT basse, centrali e alte."""
+    return {k: round(sum(f["properties"]["it_mw"][k] for f in features), 6) for k in ("low", "central", "high")}
 
-    Con la calibrazione la potenza della somma è un dato e la forbice viene solo da carico e PUE;
-    senza, si sommano anche i valori bassi e alti della potenza. È la stessa regola della pagina.
+
+def subset_powers(features: list[dict], outside: list[dict] = ()) -> dict[str, Range]:
+    """Potenze da usare nella somma di una parte dei siti quando il totale nazionale è noto (issue #115).
+
+    Il totale dei siti è un dato: una parte può valere di più solo se il resto vale di meno, e viceversa. La somma
+    della parte sta quindi fra max(somma dei bassi, totale − alti del resto) e min(somma degli alti, totale − bassi del
+    resto). Senza resto la potenza è il dato nazionale; con un solo sito fra molti vale la forbice del sito.
+    Lo scarto dal valore centrale si divide fra i siti in proporzione alla forbice di ciascuno.
     """
-    central = sum(f["properties"]["it_mw"]["central"] for f in features)
-    p = Range(central, central, central) if calibrated else Range(
-        sum(f["properties"]["it_mw"]["low"] for f in features), central,
-        sum(f["properties"]["it_mw"]["high"] for f in features))
-    powers = {f["properties"]["id"]: Range(**f["properties"]["it_mw"]) for f in features}
+    p, r = power_sum(features), power_sum(outside)
+    down, up = p["central"] - p["low"], p["high"] - p["central"]
+    down = min(1.0, (r["high"] - r["central"]) / down) if down > 0 else 0.0
+    up = min(1.0, (r["central"] - r["low"]) / up) if up > 0 else 0.0
+    out = {}
+    for f in features:
+        q = f["properties"]["it_mw"]
+        out[f["properties"]["id"]] = Range(q["central"] - down * (q["central"] - q["low"]), q["central"],
+                                           q["central"] + up * (q["high"] - q["central"]))
+    return out
+
+
+def subtotal(features: list[dict], a: Assumptions, ci_g_kwh: float, calibrated: bool, outside: list[dict] = ()) -> dict:
+    """Somma delle emissioni (t CO2/anno) di un gruppo di siti.
+
+    `outside` sono gli altri siti del paese. Con la calibrazione limitano la forbice della potenza (subset_powers):
+    senza altri siti è la regola del totale nazionale, dove la potenza è un dato e contano solo carico e PUE.
+    Senza calibrazione si sommano i valori bassi e alti della potenza. È la stessa regola della pagina (web/sums.js).
+    """
+    powers = subset_powers(features, outside) if calibrated else \
+        {f["properties"]["id"]: Range(**f["properties"]["it_mw"]) for f in features}
+    p = Range(*(sum(getattr(q, k) for q in powers.values()) for k in ("low", "central", "high")))
     # ogni sito con la sua intensità della rete (regionale dove c'è, issue #14)
     ci = {f["properties"]["id"]: f["properties"].get("ci_g_kwh") or ci_g_kwh for f in features}
-    t = total_emissions(powers, {f["properties"]["id"]: _declared_pue(f) for f in features}, a, calibrated, ci)
+    t = total_emissions(powers, {f["properties"]["id"]: declared_pue(f) for f in features}, a, False, ci)
     return {"it_mw": p.round(1), "tco2_y": t.round(0)}
 
 
@@ -51,14 +75,17 @@ def unattributed_feature(mw: float) -> dict:
     return {"properties": {"id": "__non_attribuita__", "it_mw": {"low": mw, "central": mw, "high": mw}, "declared": None}}
 
 
-def _declared_pue(f: dict) -> float | None:
+def declared_pue(f: dict) -> float | None:
     d = f["properties"].get("declared")
     return d["pue"] if d and d["status"] == "used" else None
 
 
 def group(features: list[dict], key, label=None, a: Assumptions | None = None, ci_g_kwh: float = 0.0,
-          calibrated: bool = False) -> list[dict]:
-    """Aggrega i siti per chiave. Chiave vuota → «non attribuito»: nessun sito sparisce."""
+          calibrated: bool = False, outside: list[dict] = ()) -> list[dict]:
+    """Aggrega i siti per chiave. Chiave vuota → «non attribuito»: nessun sito sparisce.
+
+    La forbice di ogni gruppo tiene conto degli altri siti del paese (subset_powers): i valori centrali dei gruppi
+    sommano al totale, quelli bassi e alti no, perché i gruppi non possono stare tutti al minimo o al massimo insieme."""
     a = a or Assumptions()
     groups: dict[str, list[dict]] = defaultdict(list)
     for f in features:
@@ -66,7 +93,8 @@ def group(features: list[dict], key, label=None, a: Assumptions | None = None, c
     total = sum(f["properties"]["it_mw"]["central"] for f in features) or 1.0
     out = []
     for k, fs in groups.items():
-        s = subtotal(fs, a, ci_g_kwh, calibrated)
+        ids = {f["properties"]["id"] for f in fs}
+        s = subtotal(fs, a, ci_g_kwh, calibrated, [f for f in features if f["properties"]["id"] not in ids] + list(outside))
         out.append({"key": k, "label": label(k, fs) if label else k, "sites": len(fs), **s,
                      "share": round(sum(f["properties"]["it_mw"]["central"] for f in fs) / total, 4)})
     out.sort(key=lambda g: (g["key"] == UNATTRIBUTED, -g["tco2_y"]["central"], g["key"]))
@@ -97,6 +125,10 @@ def _operator_label(key: str, features: list[dict]) -> str:
     for f in features:
         counts[f["properties"]["operator"]] += 1
     return min(counts, key=lambda n: (-counts[n], len(n), n))
+
+
+def by_operator(features: list[dict], **kw) -> list[dict]:
+    return group(features, lambda p: normalize_operator(p.get("operator")), _operator_label, **kw)
 
 
 # ---------- regioni ----------
@@ -350,7 +382,7 @@ def analyse(sites: list[Site], features: list[dict], summary: dict, a: Assumptio
         "mapped": subtotal(features, a, ci, calibrated),
         "unattributed_it_mw": summary.get("unattributed_it_mw") or 0.0,
         "unattributed_by_reason": summary.get("unattributed_by_reason") or {},
-        "by_operator": group(features, lambda p: normalize_operator(p.get("operator")), _operator_label, **kw),
+        "by_operator": by_operator(features, **kw),
         "by_kind": group(features, lambda p: p["kind"], **kw),
         "by_confidence": group(features, lambda p: p["confidence"], **kw),
         "by_region": region_rows,

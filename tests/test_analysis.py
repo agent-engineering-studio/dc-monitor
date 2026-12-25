@@ -48,8 +48,12 @@ def test_groups_add_up_to_the_total_and_keep_unattributed(calibrated):
     groups = analysis.group(fs, lambda p: analysis.normalize_operator(p["operator"]), a=A, ci_g_kwh=CI, calibrated=calibrated)
     assert [(g["key"], g["sites"]) for g in groups] == [("aruba", 2), ("equinix", 1), (analysis.UNATTRIBUTED, 1)]
     total = analysis.subtotal(fs, A, CI, calibrated)
-    for k in ("low", "central", "high"):
-        assert sum(g["tco2_y"][k] for g in groups) == pytest.approx(total["tco2_y"][k], abs=len(groups))
+    sums = {k: sum(g["tco2_y"][k] for g in groups) for k in ("low", "central", "high")}
+    assert sums["central"] == pytest.approx(total["tco2_y"]["central"], abs=len(groups))
+    if calibrated:       # i gruppi non possono stare tutti al minimo o al massimo insieme (issue #115)
+        assert sums["low"] < total["tco2_y"]["low"] and sums["high"] > total["tco2_y"]["high"]
+    else:
+        assert [sums[k] for k in ("low", "high")] == pytest.approx([total["tco2_y"][k] for k in ("low", "high")], abs=len(groups))
     assert sum(g["share"] for g in groups) == pytest.approx(1.0, abs=1e-3)
 
 
@@ -182,8 +186,7 @@ def test_run_writes_analysis_and_api_serves_it(tmp_path, monkeypatch):
     assert total_mt == pytest.approx(s["total_mtco2_y"], abs=0.01)                # stessa regola del riepilogo
     for key in ("by_operator", "by_kind", "by_confidence", "by_region"):
         assert sum(g["sites"] for g in rep[key]) == s["sites"] == 71
-        for k in ("low", "central", "high"):
-            assert sum(g["tco2_y"][k] for g in rep[key]) == pytest.approx(rep["mapped"]["tco2_y"][k], abs=len(rep[key]))
+        assert sum(g["tco2_y"]["central"] for g in rep[key]) == pytest.approx(rep["mapped"]["tco2_y"]["central"], abs=len(rep[key]))
     assert rep["compared_with_previous"] is None
     assert any(src["name"].startswith("Natural Earth") for src in s["sources"])  # nuovo dato esterno nel riepilogo
     assert {r["param"] for r in rep["sensitivity"]} == set(analysis.SENSITIVITY_PARAMS)

@@ -373,5 +373,17 @@
   "say.whoElsewhere": "The operator, who knows the site's installed power and energy use.",
   "headline.calibrated": "Calibrated on the known national power; single sites are less reliable.",
   "headline.uncalibrated": "From the mapped area only: low reliability.",
-  "headline.world": "Sum of {n} processed countries, not a world total."
+  "headline.world": "Sum of {n} processed countries, not a world total.",
+  "title.zone": "Data centers: {name}",
+  "title.zoneUnnamed": "Data centers in the chosen area",
+  "zone.byRegion": "Sites in the box, by region: {list}.",
+  "zone.box": "Only the sites in the chosen box.",
+  "zone.share": "They are {share} of the emissions estimated for the whole country.",
+  "zone.empty": "No site mapped in OpenStreetMap in this box.",
+  "state.noSitesZone": "OpenStreetMap has no sites with data center tags in this box. There may be data centers not mapped yet.",
+  "changes.valueZone": "new {new} · status changes {changed}",
+  "reliability.zone": "An estimate, not a measurement. The national power is known, that of this area is not: the range comes from how it is shared among the sites, from server utilisation and from cooling overhead (PUE).",
+  "calibration.zone": "The estimate for the whole country is calibrated on {ref} MW of installed IT capacity: OSM geometry alone would give {raw} (correction factor {k}). The total of this area is the share of its sites, not a measurement.",
+  "open.liveSitesZone": "Today the map counts {n} data centers in the area of this installation, read from OpenStreetMap on {date}.",
+  "open.liveSitesOther": "Today the map counts {n} data centers, read from OpenStreetMap on {date}."
 }

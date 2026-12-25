@@ -248,7 +248,11 @@ Due siti noti non dicono nulla sulla copertura reale: il numero diventa signific
 
 ## Analisi dei risultati
 
-Ogni esecuzione scrive anche `data/analysis_XX.json`, esposto su `/api/countries/{paese}/analysis`. Le funzioni stanno in `pipeline/analysis.py` e sono tutte calcolo: nessun modello. Ogni somma usa la regola del totale nazionale, quindi la somma degli aggregati coincide con il totale anche nella forbice, e un sito senza operatore o fuori da ogni regione finisce nella voce «non attribuito» invece di sparire. Il file contiene:
+Ogni esecuzione scrive anche `data/analysis_XX.json`, esposto su `/api/countries/{paese}/analysis`. Le funzioni stanno in `pipeline/analysis.py` e sono tutte calcolo: nessun modello. I valori centrali degli aggregati sommano al totale dei siti mappati; quelli bassi e alti no, perché i gruppi non possono stare tutti al minimo o al massimo insieme. Un sito senza operatore o fuori da ogni regione finisce nella voce «non attribuito» invece di sparire.
+
+La somma di una parte dei siti usa una regola in più (issue #115). Il totale nazionale è noto, quindi una parte può valere di più solo se il resto vale di meno: la sua potenza sta fra il maggiore di «somma dei valori bassi» e «totale meno i valori alti del resto», e il minore di «somma dei valori alti» e «totale meno i valori bassi del resto». Per un solo sito fra molti è la forbice del sito; per tutti i siti insieme la potenza è il dato nazionale e contano solo carico e PUE.
+
+Il file contiene:
 
 - aggregati per operatore, per tipo di mappatura, per classe di affidabilità e per regione, ciascuno con numero di siti, potenza IT, emissioni con forbice e quota sul totale. I nomi degli operatori si confrontano senza maiuscole, accenti, punteggiatura e forma societaria, così «Aruba S.p.A.» e «aruba spa» sono lo stesso operatore; il nome mostrato è la grafia più frequente;
 - concentrazione: la quota delle emissioni stimate dovuta ai primi dieci siti;
@@ -473,7 +477,7 @@ Il modo più semplice è con i contenitori. Serve Docker; la procedura completa 
     make pipeline COUNTRY=IT NATIONAL_MW=609     # rigenera i dati di un paese
     make down       # ferma tutto; i dati restano nei volumi
 
-Al primo avvio non ci sono dati: l'API esegue da sola la pipeline per l'Italia, leggendo OpenStreetMap da Overpass, e la pagina mostra l'attesa finché i dati non sono pronti. Ci vuole circa un minuto. Il paese caricato all'avvio si sceglie con la variabile `DC_MONITOR_AUTOLOAD` (vuota per non caricare nulla); il totale nazionale usato per la calibrazione sta in `data_reference/national_it_mw.csv`. Il caricamento parte solo all'avvio e solo se i dati mancano: nessuna richiesta alla pagina può farlo ripartire.
+Al primo avvio non ci sono dati: l'API esegue da sola la pipeline per l'Italia, leggendo OpenStreetMap da Overpass, e la pagina mostra l'attesa finché i dati non sono pronti. Ci vuole circa un minuto. Il paese caricato all'avvio si sceglie con la variabile `DC_MONITOR_COUNTRY`; con `DC_MONITOR_AUTOLOAD` impostata e vuota non si carica nulla; il totale nazionale usato per la calibrazione sta in `data_reference/national_it_mw.csv`. Il caricamento parte solo all'avvio e solo se i dati mancano: nessuna richiesta alla pagina può farlo ripartire.
 
 Senza contenitori:
 
@@ -529,9 +533,28 @@ Tutte le chiavi vanno nel file `.env`, creato da `.env.example` con `cp .env.exa
 - `DC_MONITOR_PUBLIC_INSTANCE=1`: va impostata solo su un'istanza pubblica; impedisce all'API di servire i dati della modalità personale.
 - `DC_MONITOR_PERSONAL_DATA=1` ed `ENTSOE_API_TOKEN` arrivano anche ai contenitori. Il proxy risponde sulle porte 80 e 443 di tutte le interfacce: chi raggiunge il computer dalla rete vede anche i dati personali finché il file in `personal/` esiste, pure a modalità spenta. Per chiuderli si imposta `DC_MONITOR_PUBLIC_INSTANCE=1` o si cancella il file.
 - `DATA_ROOT`: radice dei dati grandi, per esempio su un disco esterno (vedi «Messa in esercizio»).
+- `DC_MONITOR_COUNTRY`, `DC_MONITOR_BBOX`, `DC_MONITOR_ZONE_NAME`: zona mostrata dall'installazione (vedi «Una zona al posto di tutta la nazione»).
 - `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: comportamento dell'applicazione, spiegato nei commenti di `.env.example`.
 
 Dopo aver modificato `.env`, `make run` riavvia i contenitori con i nuovi valori. Senza contenitori, le variabili si caricano nella shell con `set -a; . ./.env; set +a`.
+
+### Una zona al posto di tutta la nazione
+
+Un'installazione può mostrare solo una parte del territorio (issue #115). La zona si fissa in `.env`; chi visita la mappa non la cambia.
+
+    DC_MONITOR_COUNTRY=IT
+    DC_MONITOR_BBOX=8.498,44.679,11.421,46.627
+    DC_MONITOR_ZONE_NAME=Lombardia
+
+- `DC_MONITOR_COUNTRY` serve solo ai calcoli: sceglie il totale nazionale di potenza e la rete elettrica. Con un altro paese va aggiunto anche a `SCHEDULE_COUNTRIES`.
+- `DC_MONITOR_BBOX` decide che cosa si vede: ovest, sud, est, nord in gradi, separati da virgola. Vuoto, si vede tutta la nazione.
+- `DC_MONITOR_ZONE_NAME` è il nome nel titolo, facoltativo.
+
+Il calcolo resta nazionale, perché la stima ripartisce fra tutti i siti la potenza IT del paese. L'API filtra i risultati già calcolati: cambiare zona chiede solo un riavvio. Mappa, elenco, totale, analisi e scarico contengono i siti nel riquadro. Report, storico del totale, sensibilità alle ipotesi, pacchetto della verifica e vista mondiale riguardano numeri nazionali e in una zona non ci sono. Il server MCP, che lavora solo in locale, continua a vedere tutta la nazione.
+
+Un rettangolo non segue i confini. Sui dati del 24 dicembre 2026 quello della Lombardia contiene 39 siti, di cui 32 lombardi; quello del Piemonte 30, di cui 7 piemontesi. Per questo la pagina dice quanti siti sono di ogni regione e quanto pesano sulla stima nazionale.
+
+Coordinate incomplete, invertite o lontane dal paese fermano l'avvio con un messaggio che dice che cosa correggere. Un riquadro senza siti dice «nessun sito mappato in OpenStreetMap»: non significa che non ci siano data center.
 
 ### Ingresso da estratto OSM con osmium
 
@@ -783,7 +806,7 @@ Il punto centrale riguarda l'articolo 12 della direttiva (UE) 2023/1791 e l'arti
 - Ricerca per nome e operatore, senza distinzione fra maiuscole e accenti.
 - Filtri per esito del satellite (solo se la verifica è stata eseguita), affidabilità della stima e tipo di mappatura. I filtri valgono anche per la mappa e per i conteggi della legenda, e a elenco chiuso il pulsante dice quanti siti si vedono, per esempio «Siti (12 su 72)».
 - Ordinamento per emissioni stimate, potenza IT stimata o nome; i siti senza nome vanno in fondo.
-- Sopra l'elenco: quanti siti sono mostrati sul totale e la loro somma, con la forbice calcolata con la stessa regola del totale nazionale in `pipeline/estimate.py`. Con la calibrazione la potenza della somma è un dato e la forbice viene solo da fattore di carico e PUE; senza calibrazione si sommano anche i valori bassi e alti della potenza. La pagina legge le ipotesi dal riepilogo, quindi la regola non è ricopiata con altri numeri. Senza filtri la somma coincide con il totale nazionale.
+- Sopra l'elenco: quanti siti sono mostrati sul totale e la loro somma, con la forbice calcolata da `web/sums.js` con la stessa regola di `pipeline/analysis.py` (vedi «Analisi dei risultati»); un test confronta i due calcoli. La pagina legge le ipotesi dal riepilogo, quindi la regola non è ricopiata con altri numeri. Senza filtri la somma è il totale dei siti mappati: quello nazionale comprende in più la potenza non attribuita.
 - L'elenco mostra 50 righe alla volta, con il pulsante «Mostra altri».
 - Ricerca, filtri e ordinamento stanno nell'indirizzo accanto al paese e al sito, per esempio `#paese=IT&stato=coerente&tipo=building&ordine=nome`. Valori non previsti si ignorano e la ricerca si tronca a 80 caratteri.
 
