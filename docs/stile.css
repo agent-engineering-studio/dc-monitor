@@ -1,0 +1,24 @@
+/* Stile della wiki (issue #110): sobrio, con molto spazio. Solo colori del tema, nessuna risorsa esterna. */
+.md-typeset { line-height: 1.75; }
+.md-typeset h1 { font-weight: 600; letter-spacing: -.01em; }
+.md-typeset h2 { font-weight: 600; margin-top: 2.6em; }
+@media (min-width: 60em) { .md-content__inner { max-width: 38rem; } }
+
+/* Un solo colore, per ciò che si può premere. Contrasto almeno 4,5:1 nei due temi. */
+:root, [data-md-color-scheme="default"] { --wiki-link: #00695c; --wiki-on-link: #fff; }
+[data-md-color-scheme="slate"] { --wiki-link: #80cbc4; --wiki-on-link: #10201e; }
+.md-typeset a:not(.md-button, .headerlink) { color: var(--wiki-link); text-underline-offset: .2em; }
+.md-typeset .md-button--primary, .md-typeset .md-button--primary:is(:hover, :focus) {
+  background-color: var(--wiki-link); border-color: var(--wiki-link); color: var(--wiki-on-link);
+}
+
+/* Schemi: seguono il tema chiaro e scuro con il colore del testo. */
+.schema { display: block; width: 100%; max-width: 30rem; margin: 2em auto; color: var(--md-default-fg-color, currentColor); }
+.schema text { fill: currentColor; text-anchor: middle; font-family: inherit; }
+.schema .t { font-size: 13px; font-weight: 600; }
+.schema .s, .schema .h { font-size: 11px; opacity: .75; }
+.schema .b { fill: none; stroke: currentColor; stroke-opacity: .35; }
+.schema .f { stroke: var(--wiki-link); stroke-opacity: 1; stroke-width: 1.5; }
+.schema .l { fill: none; stroke: currentColor; stroke-opacity: .5; }
+.schema .d { stroke-dasharray: 4 4; }
+.schema .p { fill: currentColor; fill-opacity: .6; }

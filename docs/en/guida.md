@@ -165,9 +165,9 @@ Warning: the proxy answers on ports 80 and 443 of all interfaces. Anyone who can
 
 ### More detailed background (optional)
 
-    make tiles
+    make tiles PROTOMAPS_BUILD=YYYYMMDD
 
-It downloads the background of Italy up to zoom 12, about 585 MB. The public site stops at zoom 10.
+Use the date of a recent build, for example yesterday's: Protomaps keeps only the latest ones. It downloads the background of Italy up to zoom 12, about 585 MB. The public site stops at zoom 10.
 
 ## 4. Connect Claude
 

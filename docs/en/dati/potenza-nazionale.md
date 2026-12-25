@@ -1,0 +1,60 @@
+# National IT power
+
+How much computing power is there in all Italian data centres together? The project uses a single number: {{s:national_it_mw_reference|0}} MW (megawatts) of installed IT power, from the Data Center Observatory of the Politecnico di Milano. IT power is the power of the servers, without cooling and other equipment.
+
+## In brief
+
+- **Published by**: Data Center Observatory of the Politecnico di Milano (Osservatorio Data Center).
+- **Address**: https://www.osservatori.net/
+- **Registration**: the project does not access the site automatically. The value is copied by hand.
+- **Key**: none.
+- **Cost**: none to use the value, which is already in the project. We have not checked whether the full report has to be paid for.
+- **Licence**: no open licence stated. It is a single value, cited with its source.
+- **How often it changes**: the file holds one value per country, with its year. For Italy it is 2025. It is updated by hand.
+- **Read on**: 12 December 2026.
+
+## What it is for here
+
+It serves to **calibrate** the estimate, that is, to bring it to a known total. From [OpenStreetMap](openstreetmap.md) geometry alone gives {{s:raw_it_mw_from_geometry|1}} MW. To reach the national total the powers are multiplied by a factor, called k, which today is {{s:calibration_factor_k|2}}.
+
+So OpenStreetMap only decides how the total is split among sites. A factor this high says that something is missing: unmapped sites, assumed densities that are too low, or both. With today's data they cannot be told apart.
+
+Eligible [declared powers](potenze-dichiarate.md) are taken out of the total before the rest is shared. A documented maximum stops a site, and the excess stays «unattributed»: today {{s:unattributed_it_mw|1}} MW. With the grid intensity ([Ember](ember.md) and [ISPRA](ispra.md)) this gives an estimate of {{s:total_mtco2_y.central|2}} million tonnes of CO₂ a year, with a range from {{s:total_mtco2_y.low|2}} to {{s:total_mtco2_y.high|2}}. See [how it works](../come-funziona.md).
+
+## How to get it
+
+1. The value is in [data_reference/national_it_mw.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/national_it_mw.csv), with year, kind of value, source and date read.
+2. The initial load of the application, the worker and the multi-country run read the file on their own:
+
+        python -m pipeline.run_all --countries IT
+
+3. The single-country command does not read the file: the value is passed by hand.
+
+        python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
+        make pipeline COUNTRY=IT NATIONAL_MW={{s:national_it_mw_reference|cmd}}
+
+4. `summary_IT.json` shows `national_it_mw_reference` and `calibration_factor_k`.
+
+## How the project uses it
+
+The modules are [pipeline/national.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/national.py) and [pipeline/estimate.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/estimate.py).
+
+- Fields of the file: `country`, `it_mw`, `year`, `value_kind`, `source_title`, `source_url`, `read_at`, `note`.
+- `value_kind` says what the number stands for, for example installed power.
+- A value without a source starting with `https://` is not used.
+- With calibration the total power is treated as a given: the range of total energy and emissions comes from the load factor and the PUE (total energy of the site divided by that of the computers).
+- If the value passed by hand differs from the one in the file, the sources mark it as «entered by hand».
+
+## If it is missing
+
+- Without a value the estimate is not calibrated: geometry alone is used, and the range also covers the uncertainty on power.
+- This also happens with `python -m pipeline.run` or `make pipeline` without the value, even if the file contains it.
+- In the file only Italy has a number. The rows of the other countries listed say that no reliable figure was found.
+- Without calibration the estimate usually falls short, because many sites are not mapped.
+
+## Limits
+
+- It is a single national number: it does not say where the power is.
+- The power of sites absent from the map ends up on those present.
+- The source given is the general address of the Observatory: the file holds no specific document and no copied sentence.
+- The [scenario date](potenze-dichiarate.md) is tied to this number: power installed at the end of 2025.

@@ -1,4 +1,4 @@
-# Sito GitHub Pages (issue #69): documentazione Zensical e mappa in sola lettura sotto mappa/.
+# Sito GitHub Pages (issue #69): la mappa in sola lettura come pagina iniziale e la wiki costruita da Zensical (#110).
 # Dati della mappa: solo l'istantanea in pages/data/ (issue #86). Il flusso non chiama Copernicus né OpenStreetMap e
 # non ha segreti: i dati si calcolano altrove, passano da pipeline.publish e arrivano qui con una pull request.
 # Lo sfondo della mappa è un asset della release BASEMAP_TAG (Italia fino allo zoom 10, ~116 MB).
@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: ["docs/**", "pages/**", "web/**", "api/**", "pipeline/**", "scripts/build_pages.py", "zensical.toml",
+    paths: ["docs/**", "pages/**", "web/**", "api/**", "pipeline/**", "scripts/build_pages.py", "scripts/wiki.py", "zensical.toml",
             "requirements.txt", "requirements-docs.txt", "README*.md", "MANIFESTO*.md", "LICENZA_DATI*.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
@@ -51,6 +51,8 @@ jobs:
         run: gh release download "$BASEMAP_TAG" --pattern basemap.pmtiles --dir build/tiles
       - name: Mappa in sola lettura
         run: python -m scripts.build_pages map --data pages/data --out site/mappa --tiles build/tiles/basemap.pmtiles
+      - name: Mappa come pagina iniziale
+        run: python -m scripts.build_pages home --site site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/

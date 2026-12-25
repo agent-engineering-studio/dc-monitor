@@ -1,0 +1,47 @@
+<svg class="schema" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 560" role="img" aria-labelledby="flusso-titolo flusso-testo">
+<title id="flusso-titolo" data-en="From sources to the public site">Dalle fonti al sito pubblico</title>
+<desc id="flusso-testo" data-en="OpenStreetMap, Ember with ISPRA, the national total and declared power feed the estimate. Sentinel-2 and Sentinel-5P feed the check, which can zero or flag an estimate. ENTSO-E gives context only. A person reads and approves, then the site is published.">OpenStreetMap, Ember con ISPRA, il totale nazionale e le potenze dichiarate alimentano la stima. Sentinel-2 e Sentinel-5P alimentano la verifica, che può azzerare o segnalare una stima. ENTSO-E dà solo contesto. Una persona legge e approva, poi il sito si pubblica.</desc>
+<defs><marker id="punta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="p" d="M0 0 8 4 0 8z"/></marker></defs>
+<text class="h" x="110" y="18" data-en="To estimate">Per stimare</text>
+<text class="h" x="340" y="18" data-en="To check">Per verificare</text>
+<rect class="b" x="10" y="32" width="200" height="50" rx="6"/>
+<text class="t" x="110" y="54" data-en="OpenStreetMap">OpenStreetMap</text>
+<text class="s" x="110" y="71" data-en="where sites are, how big they are">dove sono i siti, quanto sono grandi</text>
+<rect class="b" x="10" y="94" width="200" height="50" rx="6"/>
+<text class="t" x="110" y="116" data-en="Ember and ISPRA">Ember e ISPRA</text>
+<text class="s" x="110" y="133" data-en="CO₂ for each kWh from the grid">CO₂ per ogni kWh della rete</text>
+<rect class="b" x="10" y="156" width="200" height="50" rx="6"/>
+<text class="t" x="110" y="178" data-en="Politecnico di Milano">Politecnico di Milano</text>
+<text class="s" x="110" y="195" data-en="total power in Italy">potenza totale in Italia</text>
+<rect class="b" x="10" y="218" width="200" height="50" rx="6"/>
+<text class="t" x="110" y="240" data-en="Operators">Operatori</text>
+<text class="s" x="110" y="257" data-en="declared power">potenze dichiarate</text>
+<rect class="b" x="240" y="32" width="200" height="50" rx="6"/>
+<text class="t" x="340" y="54" data-en="Sentinel-2">Sentinel-2</text>
+<text class="s" x="340" y="71" data-en="building or vegetation?">edificio o vegetazione?</text>
+<rect class="b" x="240" y="94" width="200" height="50" rx="6"/>
+<text class="t" x="340" y="116" data-en="Sentinel-5P">Sentinel-5P</text>
+<text class="s" x="340" y="133" data-en="NO₂ before and after opening">NO₂ prima e dopo l’apertura</text>
+<text class="h" x="340" y="204" data-en="Context only">Solo contesto</text>
+<rect class="b d" x="240" y="218" width="200" height="50" rx="6"/>
+<text class="t" x="340" y="240" data-en="ENTSO-E">ENTSO-E</text>
+<text class="s" x="340" y="257" data-en="mean by bidding zone">media per zona di mercato</text>
+<path class="l" d="M110 268V308" marker-end="url(#punta)"/>
+<rect class="b f" x="10" y="312" width="200" height="66" rx="6"/>
+<text class="t" x="110" y="342" data-en="Estimate">Stima</text>
+<text class="s" x="110" y="359" data-en="power → energy → CO₂">potenza → energia → CO₂</text>
+<rect class="b" x="270" y="312" width="170" height="66" rx="6"/>
+<text class="t" x="355" y="342" data-en="Check">Verifica</text>
+<text class="s" x="355" y="359" data-en="can contradict, not confirm">può smentire, non confermare</text>
+<path class="l" d="M240 57H228V290H340M240 119H228"/>
+<path class="l" d="M340 290V308" marker-end="url(#punta)"/>
+<path class="l" d="M270 345H214" marker-end="url(#punta)"/>
+<path class="l" d="M110 378V418" marker-end="url(#punta)"/>
+<path class="l d" d="M440 243H452V445H444" marker-end="url(#punta)"/>
+<rect class="b" x="10" y="422" width="430" height="46" rx="6"/>
+<text class="t" x="225" y="450" data-en="A person reads and approves">Una persona legge e approva</text>
+<path class="l" d="M225 468V498" marker-end="url(#punta)"/>
+<rect class="b" x="10" y="502" width="430" height="50" rx="6"/>
+<text class="t" x="225" y="524" data-en="Public site">Sito pubblico</text>
+<text class="s" x="225" y="541" data-en="map, site cards and this wiki">mappa, schede dei siti e questa wiki</text>
+</svg>
