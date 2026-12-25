@@ -1,0 +1,7 @@
+# Ricerche di dati pubblici (issue #126): dove si è cercato e con quale esito. Compilato a mano, una riga per ricerca.
+# scope: id OSM del sito, oppure * per tutto il paese. status: pubblico_non_riusabile, non_trovato.
+# Una ricerca non fatta non si scrive. «Non trovato» dice dove abbiamo guardato, non che il dato manchi ovunque.
+country,scope,datum,status,url,checked_at,note,note_en
+IT,*,list,non_trovato,https://www.mase.gov.it/portale/documents/d/guest/faq_datacenter-pdf,2026-12-25,"Le indicazioni del ministero sull'articolo 16 del D.L. 131/2024 non rimandano a un elenco pubblico dei centri dati.","The ministry's guidance on article 16 of Decree-Law 131/2024 does not point to a public list of data centers."
+IT,*,energy,pubblico_non_riusabile,https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en,2026-12-25,"La banca dati europea pubblica solo valori aggregati: quelli dei singoli centri sono riservati.","The European database publishes aggregates only: those of single centres are confidential."
+IT,*,generators,non_trovato,https://www.dati.gov.it/,2026-12-25,"Nel catalogo nazionale dei dati aperti la ricerca «medi impianti di combustione» non dà risultati. Alcune pagine locali ci sono, come quella della Provincia di Ancona.","In the national open data catalogue a search for ""medi impianti di combustione"" (medium combustion plants) gives no results. Some local pages are available, such as that of the Province of Ancona."
