@@ -302,7 +302,7 @@ def test_estimate_reads_only_declared_power(tmp_path, monkeypatch):
     before = run_mod.run("IT", 609, tmp_path / "out", overpass_json=dump)
     pp.append_power(tmp_path / "out", review("chiaro", "chiaro")["rows"])
     after = run_mod.run("IT", 609, tmp_path / "out", overpass_json=dump)
-    assert after["declared_power"]["sites_used"] == 0 and after["total_mtco2_y"] == before["total_mtco2_y"]
+    assert after["declared_power"] == before["declared_power"] and after["total_mtco2_y"] == before["total_mtco2_y"]
     assert "propose_power" not in (ROOT / "pipeline" / "run.py").read_text(encoding="utf-8")
 
 

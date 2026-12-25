@@ -10,7 +10,7 @@ Sometimes whoever runs a data centre says in a press release how much power it h
 - **Key**: none.
 - **Cost**: no payment.
 - **Licence**: cited figures, each with its source.
-- **How often it changes**: when a person adds or corrects a row. Today there are eight rows.
+- **How often it changes**: when a person adds or corrects a row. Today there are nine rows.
 - **Read on**: 24 and 25 December 2026.
 
 ## What it is for here
@@ -68,6 +68,6 @@ Without the file, or without a row for a site, the calibrated geometry estimate 
 ## Limits
 
 - The other six rows are targets, powers of the whole campus or values whose source does not say whether they refer to the computers: the card shows them, with the reason, and they do not change the estimate.
-- Today no figure is an installed IT power with perimeter and date.
+- Today only one figure is an installed IT power with perimeter and date: CINECA's, 1.638 MW in 2024 in Casalecchio di Reno. It leaves one room out.
 - For Eni the configuration changed in 2024, with the announcement of an upgrade. The press release gives no new maximum: the absence of contrary evidence is not the operator's agreement. Whoever finds it insufficient removes `verificato` from the row.
 - A separate scenario asks what would change if Noviglio were exactly {{es:noviglio.declared_it_mw|0}} MW. It is an assumption of the project, outside the main estimate.

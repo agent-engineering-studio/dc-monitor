@@ -10,7 +10,7 @@ A volte chi gestisce un data center dice in un comunicato quanta potenza ha, o q
 - **Chiave**: nessuna.
 - **Costo**: nessun pagamento.
 - **Licenza**: dati citati, ciascuno con la sua fonte.
-- **Quanto spesso cambia**: quando una persona aggiunge o corregge una riga. Oggi le righe sono otto.
+- **Quanto spesso cambia**: quando una persona aggiunge o corregge una riga. Oggi le righe sono nove.
 - **Letto il**: 24 e 25 dicembre 2026.
 
 ## A che cosa serve qui
@@ -68,6 +68,6 @@ Senza il file, o senza una riga per un sito, vale la stima dalla geometria calib
 ## Limiti
 
 - Le altre sei righe sono obiettivi, potenze dell'intero campus o valori che la fonte non dice se riguardino i computer: si vedono nella scheda, con il motivo, e non cambiano la stima.
-- Oggi nessun dato è una potenza IT installata con perimetro e data.
+- Oggi un solo dato è una potenza IT installata con perimetro e data: quello del CINECA, 1,638 MW nel 2024 a Casalecchio di Reno. Non comprende una sala.
 - Per Eni la configurazione è cambiata nel 2024, con l'annuncio di un potenziamento. Il comunicato non dà un nuovo massimo: l'assenza di prove contrarie non è un consenso dell'operatore. Chi non la ritiene sufficiente toglie `verificato` dalla riga.
 - Uno scenario a parte chiede che cosa cambierebbe se Noviglio valesse proprio {{es:noviglio.declared_it_mw|0}} MW. È un'ipotesi del progetto, fuori dalla stima principale.

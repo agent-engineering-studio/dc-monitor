@@ -134,14 +134,17 @@ def run(tmp_path, monkeypatch, declared_file):
     return s, by_id(sites_fc["features"])
 
 
-NOVIGLIO, ENI = "w945724439", "w1361440709"
+NOVIGLIO, ENI, CINECA = "w945724439", "w1361440709", "n10648561696"
 REAL = ROOT / "data_reference" / "declared_power.csv"
 
 
 def test_an_announced_minimum_never_limits_the_estimate(tmp_path, monkeypatch):
     """«48MW+» è un obiettivo di progetto e un minimo (issue #103): la fonte resta visibile, la stima non cambia."""
     base, p0 = run(tmp_path / "senza", monkeypatch, None)
-    s, p = run(tmp_path / "con", monkeypatch, REAL)
+    limits = tmp_path / "limiti.csv"       # senza la potenza installata del CINECA, che sposta di poco la calibrazione di tutti
+    rows = REAL.read_text(encoding="utf-8").splitlines(True)
+    limits.write_text("".join(ln for ln in rows if not ln.startswith(CINECA)), encoding="utf-8")
+    s, p = run(tmp_path / "con", monkeypatch, limits)
     n, d = p[NOVIGLIO], p[NOVIGLIO]["declared"]
     assert n["it_mw"] == p0[NOVIGLIO]["it_mw"] and n["tco2_y"] == p0[NOVIGLIO]["tco2_y"] and n["confidence"] == "bassa"
     assert (d["status"], d["reason"], d["cap"], d["cap_reason"], d["bound_kind"]) == (
@@ -231,6 +234,16 @@ def test_without_a_national_total_a_maximum_only_lowers_the_estimate():
     assert s["total_it_mw"] == {"low": 19.5, "central": 30.0, "high": 30.0} == by_id(f)[ENI]["it_mw"]
 
 
+def test_an_installed_power_replaces_the_standard_value_of_a_point(tmp_path, monkeypatch):
+    """CINECA, Casalecchio di Reno: 1.638 kW IT installati nel 2024 (issue #126)."""
+    s, p = run(tmp_path / "con", monkeypatch, REAL)
+    c = p[CINECA]
+    assert (c["declared"]["status"], c["declared"]["it_mw"], c["confidence"]) == ("used", 1.638, "alta")
+    assert c["it_mw"] == {"low": 1.474, "central": 1.638, "high": 1.802}
+    assert s["declared_power"]["sites_used"] == 1 and s["declared_power"]["rows"] == 9
+    assert s["total_it_mw"]["central"] == 609                      # il resto del totale nazionale si ripartisce fra gli altri
+
+
 def test_old_rows_without_semantics_never_limit():
     text = REAL.read_text(encoding="utf-8")
     rows = declared.parse(text)
@@ -241,7 +254,7 @@ def test_old_rows_without_semantics_never_limit():
     per_site, _ = declared.attach({ENI: "building"}, [r], SCEN, AGE)
     assert per_site[ENI]["cap"] is False and per_site[ENI]["cap_reason"] == "massimo_non_dichiarato"
     assert {r["osm_id"]: r["bound_kind"] for r in rows if r["bound_kind"] != "non_noto"} == {
-        NOVIGLIO: "inferiore", ENI: "superiore"}
+        NOVIGLIO: "inferiore", ENI: "superiore", CINECA: "puntuale"}
 
 
 def cap_row(mw, **kw):
