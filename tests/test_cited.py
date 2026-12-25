@@ -74,14 +74,16 @@ def test_a_power_that_would_change_the_estimate_stops_and_writes_nothing(tmp_pat
     assert {p.name: p.read_bytes() for p in tmp_path.glob("*IT*")} == before
 
 
-def test_only_two_real_rows_weigh_on_the_estimate():
-    """Le righe del repository sull'istantanea pubblicata: pesano solo il massimo di Eni e la potenza installata del CINECA."""
+def test_only_the_known_real_rows_weigh_on_the_estimate():
+    """Le righe del repository sull'istantanea pubblicata: pesano solo il massimo di Eni e le potenze installate di
+    CINECA e Aruba (IT1, IT2 e il Data Center A di Roma)."""
     sites = json.loads((ROOT / "pages" / "data" / "sites_IT.geojson").read_text(encoding="utf-8"))
     kinds = {f["properties"]["id"]: f["properties"]["kind"] for f in sites["features"]}
     rows = declared.parse(cited.DECLARED_FILE.read_text(encoding="utf-8"))
     per_site, unmatched = declared.attach(kinds, rows, cited.DECLARED["reference_date"], cited.DECLARED["max_age_days"])
     assert not unmatched
-    assert {i for i, d in per_site.items() if d["status"] == "used" or d["cap"]} == {"w1361440709", "n10648561696"}
+    assert {i for i, d in per_site.items() if d["status"] == "used" or d["cap"]} == {
+        "w1361440709", "n10648561696", "w182828550", "w45840658", "w1269297686"}
     # il campo che lega fonte e sito è scritto per ogni gestore e ogni apertura, e il sito è pubblicato
     text = cited.FACTS_FILE.read_text(encoding="utf-8")
     for r in csv.DictReader(io.StringIO("\n".join(x for x in text.splitlines() if not x.startswith("#")))):
