@@ -3,10 +3,19 @@
 I confini amministrativi si chiedono a OpenStreetMap nello stesso modo dei siti: per ogni punto, le aree che lo
 contengono. Nessun file di confini da scaricare per paese. I livelli cambiano da uno Stato all'altro: quelli usati
 stanno in PLACES (pipeline/config.py). Serve a dire a chi chiedere i dati, e non entra nella stima.
+
+La pipeline lo fa a ogni esecuzione. Per dati già calcolati, senza rifare la stima né la verifica:
+
+    python -m pipeline.places --country IT --data CARTELLA
 """
 from __future__ import annotations
 
-from . import osm
+import argparse
+import json
+import re
+from pathlib import Path
+
+from . import osm, paths
 from .config import PLACES
 
 
@@ -74,3 +83,36 @@ def attach(features: list[dict], country: str, previous: dict | None = None, fet
         f["properties"]["place"] = place
     return {"performed": True, "read": len(found), "kept": kept, "failed": failed,
             "missing": sum(f["properties"]["place"] is None for f in features)}
+
+
+def update_files(country: str, folder: Path, fetch=osm.fetch_query, log=print) -> dict:
+    """Aggiunge i luoghi ai file già calcolati e cambia solo quelli: numeri e data dei dati restano gli stessi.
+    Se una parte della lettura fallisce non scrive nulla, così i file non restano a metà."""
+    sites_file, summary_file = folder / f"sites_{country}.geojson", folder / f"summary_{country}.json"
+    with paths.exclusive(folder):
+        if not (sites_file.is_file() and summary_file.is_file()):
+            raise SystemExit(f"mancano {sites_file.name} e {summary_file.name} in {folder}")
+        sites, summary = (json.loads(f.read_text(encoding="utf-8")) for f in (sites_file, summary_file))
+        result = attach(sites["features"], country, fetch=fetch, log=log)
+        if result["failed"] or (sites["features"] and not result["read"]):
+            raise SystemExit("Luoghi non letti: i file restano com'erano. Riprova più tardi.")
+        summary["places"] = result
+        paths.replace_text(sites_file, json.dumps(sites, ensure_ascii=False))
+        paths.replace_text(summary_file, json.dumps(summary, ensure_ascii=False, indent=2))
+    return result
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description="Aggiunge regione, provincia e comune ai siti già calcolati.")
+    ap.add_argument("--country", required=True, help="ISO 3166-1 alpha-2, es. IT")
+    ap.add_argument("--data", type=Path, help="cartella dei dati (predefinita: vedi pipeline/paths.py)")
+    a = ap.parse_args(argv)
+    country = a.country.upper()
+    if not re.fullmatch(r"[A-Z]{2}", country):
+        raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
+    r = update_files(country, a.data or paths.data_dir())
+    print(f"Luoghi letti: {r['read']}, siti senza luogo: {r['missing']}")
+
+
+if __name__ == "__main__":
+    main()

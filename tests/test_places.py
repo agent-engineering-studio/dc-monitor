@@ -57,3 +57,31 @@ def test_without_answer_previous_places_stay_only_for_sites_that_did_not_move():
     r = places.attach(fs, "IT", before, fetch=down, log=said.append)
     assert [f["properties"]["place"] for f in fs] == [{"region": None}, None, None]
     assert (r["kept"], r["failed"], r["missing"]) == (1, 3, 2) and "HTTP 504" in said[0]
+
+
+def _files(folder, ids):
+    for name, body in (("sites_IT.geojson", {"generated_at": "x", "features": [feat(i, tco2_y=1) for i in ids]}),
+                       ("summary_IT.json", {"generated_at": "x", "sites": len(ids)})):
+        (folder / name).write_text(json.dumps(body), encoding="utf-8")
+
+
+def test_places_are_added_to_computed_files_and_nothing_else_changes(tmp_path):
+    _files(tmp_path, ["n6697593261", "mare"])
+    places.update_files("IT", tmp_path, fetch=lambda q: ANSWER)
+    sites, summary = (json.loads((tmp_path / n).read_text(encoding="utf-8")) for n in ("sites_IT.geojson", "summary_IT.json"))
+    found = [f["properties"].pop("place") for f in sites["features"]]
+    assert found[0]["municipality"]["name"] == "Roma" and found[1] is None
+    assert sites == {"generated_at": "x", "features": [feat(i, tco2_y=1) for i in ("n6697593261", "mare")]}
+    assert summary.pop("places")["missing"] == 1 and summary == {"generated_at": "x", "sites": 2}
+
+
+def test_a_failed_reading_leaves_the_computed_files_alone(tmp_path):
+    _files(tmp_path, ["n6697593261"])
+    before = {p.name: p.read_bytes() for p in tmp_path.glob("*IT*")}
+
+    def down(q):
+        raise osm.OverpassError("giù")
+    for fetch in (down, lambda q: {"elements": []}):
+        with pytest.raises(SystemExit):
+            places.update_files("IT", tmp_path, fetch=fetch, log=lambda m: None)
+        assert {p.name: p.read_bytes() for p in tmp_path.glob("*IT*")} == before
