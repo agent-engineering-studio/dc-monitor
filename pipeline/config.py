@@ -99,7 +99,7 @@ CALIBRATION = {
     # La parte oltre il massimo non si ridistribuisce sugli altri siti: resta «non attribuita», perché nessun dato
     # dice dove sia. Il totale nazionale non cambia.
     "cap_value_types": ("a_regime", "autorizzata"),
-    # Fattore massimo di calibrazione per sito: None = nessun limite. Con k nazionale circa 3,3 (Italia, 609 MW) un
+    # Fattore massimo di calibrazione per sito: None = nessun limite. Con k nazionale circa 3,4 (Italia, 609 MW) un
     # limite per esempio a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati.
     # Non c'è ancora un dato che giustifichi un valore: resta spento finché non lo si sceglie e documenta.
     "max_site_factor": None,

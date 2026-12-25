@@ -89,7 +89,7 @@ def test_sums_and_sensitivity_use_the_declared_consumption():
 
 def test_the_powers_added_from_known_sources_do_not_change_the_estimate():
     kinds = {"w524879451": "building", "w86005985": "building", "w79191279": "building", "w1269297685": "building",
-             "w1269297686": "building", "w1274052719": "building"}
+             "w1274052719": "building"}
     rows = declared.parse((REF / "declared_power.csv").read_text(encoding="utf-8"))
     site, _ = declared.attach(kinds, rows, DECLARED["reference_date"], DECLARED["max_age_days"])
     assert set(site) == set(kinds)

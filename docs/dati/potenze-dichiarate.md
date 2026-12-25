@@ -10,7 +10,7 @@ A volte chi gestisce un data center dice in un comunicato quanta potenza ha, o q
 - **Chiave**: nessuna.
 - **Costo**: nessun pagamento.
 - **Licenza**: dati citati, ciascuno con la sua fonte.
-- **Quanto spesso cambia**: quando una persona aggiunge o corregge una riga. Oggi le righe sono dieci.
+- **Quanto spesso cambia**: quando una persona aggiunge o corregge una riga. Oggi le righe sono tredici.
 - **Letto il**: 24 e 25 dicembre 2026.
 
 ## A che cosa serve qui
@@ -19,7 +19,7 @@ Un dato **idoneo** sostituisce la stima ricavata da [OpenStreetMap](openstreetma
 
 Un dato che è un **massimo** documentato non sostituisce la stima, ma la limita dall'alto. Vedi [come funziona](../come-funziona.md).
 
-Dieci righe: una, quella del CINECA, è una potenza installata e sostituisce la stima; quella di Eni la limita. Le altre otto si mostrano e basta: la fonte parla di un obiettivo o di un campus intero, o non dice che potenza sia. Due esempi, con le stime calcolate il {{es:generated_at|data}}:
+Tredici righe: quattro, quella del CINECA e tre di Aruba, sono potenze installate e sostituiscono la stima; quella di Eni la limita. Le altre otto si mostrano e basta: la fonte parla di un obiettivo o di un campus intero, o non dice che potenza sia. Due esempi, con le stime calcolate il {{es:generated_at|data}}:
 
 - **Noviglio**: {{es:noviglio.declared_it_mw|0}} MW annunciati da Compass. La frase è «The 2.3 million square foot Noviglio-located site aims to support 48MW+ of IT load with construction to begin in 2023.» È un obiettivo, e il «+» ne fa un minimo: non sostituisce e non limita. La stima resta di {{es:noviglio.it_mw.central|0}} MW, con forbice da {{es:noviglio.it_mw.low|0}} a {{es:noviglio.it_mw.high|0}} e affidabilità bassa.
 - **Eni Ferrera Erbognone**: «5.200 mq utili, fino a 30MW di potenza IT, concentrazione di potenza elettrica fino a 50kW/mq». È un massimo di progetto: senza, il valore centrale della stima sarebbe {{es:eni.calibration.calibrated_mw|0}} MW; con il limite è {{es:eni.it_mw.central|0}}, con forbice da {{es:eni.it_mw.low|0}} a {{es:eni.it_mw.high|0}} e affidabilità media.
@@ -67,6 +67,7 @@ Senza il file, o senza una riga per un sito, vale la stima dalla geometria calib
 
 ## Limiti
 
-- Oggi un solo dato è una potenza IT installata con perimetro e data: quello del CINECA, 1,85 MW nel 2025 a Casalecchio di Reno. Nel 2024 la fonte escludeva una sala; per il 2025 non dice se è compresa.
+- Oggi quattro dati sono potenze IT installate con perimetro e data, tutti del 2025: CINECA a Casalecchio di Reno (1,85 MW), Aruba IT1 e IT2 ad Arezzo (2 e 1,2 MW) e Aruba Data Center A a Roma (3 MW). Aruba calcola il suo dato come la massima potenza IT erogabile: quella usata può essere più bassa.
+- Per il CINECA, nel 2024 la fonte escludeva una sala; per il 2025 non dice se è compresa.
 - Per Eni la configurazione è cambiata nel 2024, con l'annuncio di un potenziamento. Il comunicato non dà un nuovo massimo: l'assenza di prove contrarie non è un consenso dell'operatore. Chi non la ritiene sufficiente toglie `verificato` dalla riga.
 - Uno scenario a parte chiede che cosa cambierebbe se Noviglio valesse proprio {{es:noviglio.declared_it_mw|0}} MW. È un'ipotesi del progetto, fuori dalla stima principale.

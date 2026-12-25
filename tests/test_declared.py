@@ -141,9 +141,9 @@ REAL = ROOT / "data_reference" / "declared_power.csv"
 def test_an_announced_minimum_never_limits_the_estimate(tmp_path, monkeypatch):
     """«48MW+» è un obiettivo di progetto e un minimo (issue #103): la fonte resta visibile, la stima non cambia."""
     base, p0 = run(tmp_path / "senza", monkeypatch, None)
-    limits = tmp_path / "limiti.csv"       # senza la potenza installata del CINECA, che sposta di poco la calibrazione di tutti
+    limits = tmp_path / "limiti.csv"       # senza le potenze installate, che spostano di poco la calibrazione di tutti
     rows = REAL.read_text(encoding="utf-8").splitlines(True)
-    limits.write_text("".join(ln for ln in rows if not ln.startswith(CINECA)), encoding="utf-8")
+    limits.write_text("".join(ln for ln in rows if ",it,installata," not in ln), encoding="utf-8")
     s, p = run(tmp_path / "con", monkeypatch, limits)
     n, d = p[NOVIGLIO], p[NOVIGLIO]["declared"]
     assert n["it_mw"] == p0[NOVIGLIO]["it_mw"] and n["tco2_y"] == p0[NOVIGLIO]["tco2_y"] and n["confidence"] == "bassa"
@@ -240,8 +240,21 @@ def test_an_installed_power_replaces_the_standard_value_of_a_point(tmp_path, mon
     c = p[CINECA]
     assert (c["declared"]["status"], c["declared"]["it_mw"], c["confidence"]) == ("used", 1.85, "alta")
     assert c["it_mw"] == {"low": 1.665, "central": 1.85, "high": 2.035}
-    assert s["declared_power"]["sites_used"] == 1 and s["declared_power"]["rows"] == 10
+    assert s["declared_power"]["sites_used"] == 4 and s["declared_power"]["rows"] == 13
     assert s["total_it_mw"]["central"] == 609                      # il resto del totale nazionale si ripartisce fra gli altri
+
+
+def test_the_installed_powers_of_aruba_fall_on_the_right_buildings(tmp_path, monkeypatch):
+    """Indicatori 2025 di Aruba: IT1, IT2 e il Data Center A di Roma. Il Data Center B non è nell'elenco e resta una stima."""
+    _, p = run(tmp_path / "con", monkeypatch, REAL)
+    for i, mw in (("w182828550", 2.0), ("w45840658", 1.2), ("w1269297686", 3.0)):
+        d = p[i]["declared"]
+        assert (d["status"], d["it_mw"], p[i]["it_mw"]["central"], p[i]["confidence"]) == ("used", mw, mw, "alta")
+        assert "PD IT" in d["quote"] and d["scope_note"] and d["scope_note_en"]
+    # sul Data Center A resta visibile anche la potenza a regime del campus, che non pesa
+    assert [o["it_mw"] for o in p["w1269297686"]["declared"]["others"]] == [30.0]
+    b = p["w1269297685"]
+    assert b["declared"]["status"] == "excluded" and b["confidence"] == "media" and b["it_mw"]["central"] > 3
 
 
 def test_old_rows_without_semantics_never_limit():
@@ -303,6 +316,13 @@ def test_synthetic_installed_value_replaces_the_estimate_and_calibrates_the_resi
 def test_every_declared_row_has_an_https_source():
     rows = declared.parse((ROOT / "data_reference" / "declared_power.csv").read_text(encoding="utf-8"))
     assert rows and all(declared.URL_RE.match(r["source_url"]) and r["quote"] for r in rows)
+
+
+def test_a_real_power_enters_the_estimate_only_after_a_person_checked_it():
+    """Una riga che sostituisce la stima porta `verificato`: lo scrive una persona, non chi ha trovato la fonte."""
+    rows = [r for r in declared.parse(REAL.read_text(encoding="utf-8"))
+            if (r["power_kind"], r["value_type"]) == ("it", "installata")]
+    assert rows and [r["osm_id"] for r in rows if r["scope_check"] != "verificato"] == []
 
 
 def test_a_refuted_site_does_not_use_its_declared_power():
