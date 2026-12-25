@@ -108,7 +108,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `sites_capped`, `max_site_factor`: i siti fermati da un massimo documentato e il limite al moltiplicatore, se è impostato;
 - `unattributed_it_mw`, `unattributed_by_reason`: la potenza non attribuita ad alcun sito, e perché;
 - `declared_power`: quanti valori dichiarati sono stati letti (`rows`), usati (`sites_used`) ed esclusi (`excluded`), quanta potenza coprono (`it_mw`), quanta ne resta (`residual_it_mw`) e se superano il totale nazionale (`exceeds_national_total`). `unmatched` elenca quelli senza un sito sulla mappa, `reference_date` è la data a cui si valutano, `schema` la versione dei campi.
-- `cited`: quanti siti hanno un gestore o una data di apertura da fonti citate.
+- `cited`: quanti siti hanno dati da fonti citate (`sites`), quanti un gestore (`operator`), quanti una data di apertura (`in_service`), e la data dell'ultima lettura (`read_at`).
 
 **L'elettricità**
 
