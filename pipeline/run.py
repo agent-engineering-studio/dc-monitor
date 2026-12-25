@@ -15,7 +15,27 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import analysis, calibration, carbon, coverage, criticality, declared, national, osm, paths, places, s5p, store, verify, zonal
+import requests
+
+from . import (
+    air_stations,
+    analysis,
+    calibration,
+    carbon,
+    coverage,
+    criticality,
+    declared,
+    national,
+    osm,
+    paths,
+    places,
+    s5p,
+    searches,
+    site_facts,
+    store,
+    verify,
+    zonal,
+)
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -39,6 +59,9 @@ ROOT = Path(__file__).resolve().parent.parent
 BOUNDARIES = Path(__file__).resolve().parent / "boundaries"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
 # Date di entrata in esercizio documentate (issue #4): nel controllo NO2 sostituiscono la data ricavata da Sentinel-2.
+ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
+FACTS_FILE = ROOT / "data_reference" / "site_facts.csv"
+SEARCHES_FILE = ROOT / "data_reference" / "source_searches.csv"
 OPENINGS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
@@ -235,6 +258,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         if z:
             f["properties"]["ci_zone"] = z
 
+    # Dati pubblici citati e aria al suolo (issue #126): si mostrano accanto alla stima, che non cambia.
+    open_facts, open_sources = attach_open_facts(country, features, live=not (overpass_json or osm_geojson))
+
     # Scenari di sensibilità (issue #103): ipotesi separate, la stima principale resta quella calcolata sopra.
     scenario_rows = analysis.scenarios(SCENARIOS.get(country, ()), sites, features, summary, ci, a, national_mw,
                                        frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw, rules.min_footprint_m2)
@@ -278,6 +304,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                            "excluded": [{"osm_id": i, "reason": d["reason"], "cap": d["cap"], "cap_reason": d["cap_reason"],
                                          "bound_kind": d["bound_kind"], "source_url": d["source_url"]}
                                         for i, d in sorted(per_site.items()) if d["status"] == "excluded"]},
+        **open_facts,
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
@@ -285,7 +312,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                                 zones_published=zones_summary,
                                 # la scheda mostra ogni dato abbinato a un sito, anche quando non cambia la stima
                                 declared_read_at=dec_read_at if per_site else None,
-                                known=coverage.sources_of(known), no2=no2_summary),
+                                known=coverage.sources_of(known), no2=no2_summary) + open_sources,
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
@@ -323,6 +350,46 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         (out_dir / f"sites_{country}.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
         (out_dir / f"summary_{country}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     return summary
+
+
+def attach_open_facts(country: str, features: list[dict], live: bool) -> tuple[dict, list[dict]]:
+    """Scrive nei siti consumo dichiarato, gestore e apertura citati, centralina vicina (issue #126).
+
+    Restituisce le voci del riepilogo e le fonti usate. Nessuno di questi campi entra nella stima."""
+    def text(path: Path) -> str:
+        return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    props = {f["properties"]["id"]: f["properties"] for f in features}
+    sources = []
+    energy, _ = declared.attach_energy({i: p["kind"] for i, p in props.items()}, declared.parse_energy(text(ENERGY_FILE)),
+                                       DECLARED["reference_date"])
+    for i, d in energy.items():
+        props[i]["declared_energy"] = d
+    if energy:
+        sources.append({**SOURCES["declared_energy"], "read_at": max(d["read_at"] for d in energy.values())})
+    facts = site_facts.parse(text(FACTS_FILE))
+    unmatched = site_facts.attach(features, facts)
+    cited = [p[k] for p in props.values() for k in ("operator_cited", "opening_cited") if k in p]
+    if cited:
+        sources.append({**SOURCES["site_facts"], "read_at": max(c["read_at"] for c in cited)})
+
+    air = {"performed": False}
+    if live and country == "IT":
+        year = int(DECLARED["reference_date"][:4])
+        try:
+            n = air_stations.attach(features, *air_stations.fetch(year), year)
+            air = {"performed": True, "year": year, "sites": n}
+        except (requests.RequestException, KeyError, ValueError, TypeError) as e:     # un servizio in più: non ferma il calcolo
+            for p in props.values():
+                p.pop("air_station", None)
+            print(f"Aria al suolo: centraline non lette ({type(e).__name__}: {str(e)[:120]})")
+        if air["performed"] and air["sites"]:
+            sources.append({**SOURCES["air_stations"], "read_at": datetime.now(UTC).date().isoformat()})
+    summary = {"source_searches": searches.load(text(SEARCHES_FILE), country), "air_stations": air,
+               # il file vale per tutti i paesi: le righe senza sito si segnalano solo dove almeno una ha trovato il suo
+               "cited_facts": {"sites": len({r["osm_id"] for r in facts} & set(props)),
+                               "unmatched": sorted({r["osm_id"] for r in unmatched}) if len(unmatched) < len(facts) else []}}
+    return summary, sources
 
 
 def national_source(country: str, national_mw: float | None) -> dict | None:

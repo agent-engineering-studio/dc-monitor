@@ -1,0 +1,86 @@
+"""I dati citati e l'aria al suolo arrivano nei file dei siti senza toccare la stima (issue #126)."""
+import json
+from pathlib import Path
+
+import pytest
+import requests
+
+from pipeline import air_stations, carbon, declared, osm, places
+from pipeline import run as run_mod
+
+FIX = Path(__file__).parent / "fixtures"
+DUMP = FIX / "overpass_IT_2026-12-13.json"
+ARPA = json.loads((FIX / "arpa_lombardia_no2_2026-12-25.json").read_text(encoding="utf-8"))
+ESTIMATE = ("it_mw", "mwh_y", "tco2_y", "confidence", "operator")
+
+
+@pytest.fixture
+def quiet(monkeypatch):
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
+    monkeypatch.setattr(air_stations, "fetch", lambda *a, **k: pytest.fail("rete non attesa"))
+
+
+@pytest.fixture
+def live(quiet, monkeypatch):
+    """Come una lettura dal vivo, con le risposte registrate."""
+    monkeypatch.setattr(osm, "fetch", lambda country: json.loads(DUMP.read_text(encoding="utf-8")))
+    monkeypatch.setattr(osm, "fetch_query", lambda q: {"elements": []})
+    monkeypatch.setattr(places, "attach", lambda *a: {"performed": False})
+
+
+def props(out):
+    return {f["properties"]["id"]: f["properties"] for f in json.loads((out / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]}
+
+
+def test_cited_data_are_published_and_the_estimate_does_not_move(tmp_path, quiet, monkeypatch):
+    s = run_mod.run("IT", 609, tmp_path / "con", overpass_json=DUMP)
+    for name in ("ENERGY_FILE", "FACTS_FILE", "SEARCHES_FILE"):
+        monkeypatch.setattr(run_mod, name, tmp_path / "manca.csv")
+    s0 = run_mod.run("IT", 609, tmp_path / "senza", overpass_json=DUMP)
+    a, b = props(tmp_path / "con"), props(tmp_path / "senza")
+    assert {i: [p[k] for k in ESTIMATE] for i, p in a.items()} == {i: [p[k] for k in ESTIMATE] for i, p in b.items()}
+    assert s["total_mtco2_y"] == s0["total_mtco2_y"]
+    assert a["w1361440709"]["operator_cited"]["value"] == "Eni" and a["w1361440709"]["opening_cited"]["value"] == "2013-10"
+    assert a["n10648561696"]["declared_energy"]["status"] == "excluded"
+    assert {r["datum"] for r in s["source_searches"]} >= {"list", "energy", "generators"} and s0["source_searches"] == []
+    assert s["air_stations"] == {"performed": False}                       # da un file già salvato la rete non si usa
+    names = [x["name"] for x in s["sources"]]
+    assert any(n.startswith("Consumi annui dichiarati") for n in names) and any(n.startswith("Gestore e data") for n in names)
+    assert not any("ARPA" in n for n in names)
+    assert all(x["license"] and x["attribution"] and x["read_at"] for x in s["sources"])
+
+
+def test_a_live_run_adds_the_stations_with_their_source(tmp_path, live, monkeypatch):
+    means = {}
+    for r in ARPA["values"]:
+        means.setdefault(r["idsensore"], []).append(r)
+    monkeypatch.setattr(air_stations, "fetch", lambda year: (ARPA["stations"], means))
+    s = run_mod.run("IT", 609, tmp_path)
+    assert props(tmp_path)["w1361440709"]["air_station"]["no2_ug_m3"] == 14.4
+    assert {i: p["air_station"]["name"] for i, p in props(tmp_path).items() if "air_station" in p} == {
+        "w1361440709": "Ferrera Erbognone ENI", "n10316973933": "Cornale v.Libertà"}      # il secondo è a Voghera
+    assert s["air_stations"] == {"performed": True, "year": 2025, "sites": 2}
+    assert any("ARPA" in x["name"] and x["license"] == "CC0 1.0" and x["read_at"] for x in s["sources"])
+
+
+@pytest.mark.parametrize("error", [requests.ConnectionError("giù"), KeyError("idsensore"), ValueError("non è JSON")])
+def test_the_run_ends_even_if_the_air_service_does_not_answer(tmp_path, live, monkeypatch, error):
+    def fails(year):
+        raise error
+    monkeypatch.setattr(air_stations, "fetch", fails)
+    s = run_mod.run("IT", 609, tmp_path)
+    assert s["air_stations"] == {"performed": False}
+    assert not any("air_station" in p for p in props(tmp_path).values())
+
+
+def test_a_row_for_a_site_that_left_osm_does_not_stop_the_run(tmp_path, quiet, monkeypatch):
+    f = tmp_path / "facts.csv"
+    f.write_text("osm_id,field,value,source_url,source_title,quote,read_at\n"
+                 "w1361440709,operator,Eni,https://e.org/x,t,q,2026-12-25\nw999,operator,X,https://e.org/x,t,q,2026-12-25\n")
+    monkeypatch.setattr(run_mod, "FACTS_FILE", f)
+    assert run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)["cited_facts"] == {"sites": 1, "unmatched": ["w999"]}
+
+
+def test_declared_module_is_the_only_reader_of_the_energy_file():
+    assert run_mod.ENERGY_FILE.name == "declared_energy.csv" and declared.parse_energy(run_mod.ENERGY_FILE.read_text(encoding="utf-8"))
