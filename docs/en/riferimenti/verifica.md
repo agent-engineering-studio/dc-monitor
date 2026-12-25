@@ -26,7 +26,7 @@ Three limits must be stated clearly. NDVI does not tell a finished building from
 
 On 23 December 2026 the thresholds were compared with two sets of real cases, using the series read from Copernicus and recorded in `tests/fixtures/`. `python -m scripts.calibrate_rules` repeats the comparison without network.
 
-- **Sites with a known history.** `data_reference/calibration_sites.csv` collects 47 figures on 20 Italian sites: start of works, entry into service, power, previous land use. Each figure has its source and a verbatim quote. The most important quotes were rechecked on the page, including ECMWF's statement on the start of works in Bologna in December 2018 and the inauguration of Noviglio on 22 September 2026.
+- **Sites with a known history.** `data_reference/calibration_sites.csv` collects 60 figures on 25 Italian sites: start of works, entry into service, power, previous land use and, since issue #126, operator. Each figure has its source and a verbatim quote. The most important quotes were rechecked on the page, including ECMWF's statement on the start of works in Bologna in December 2018 and the inauguration of Noviglio on 22 September 2026.
 - **Negative controls.** Twelve OSM polygons that are not data centers, south of Milan, chosen with a fixed rule (the first four by identifier in each class): four fields, four car parks, four warehouses.
 
 Outcome of the **building** check, on 14 known sites with an observable footprint: 13 classified as expected.

@@ -11,13 +11,15 @@ These are two small lists of data centres about which something is known from ot
 - **Cost**: no payment.
 - **Licence**: Wikidata is CC0 1.0, free without conditions. The calibration dates are cited each with its source.
 - **How often it changes**: when someone runs the Wikidata command again or adds rows by hand.
-- **Read on**: Wikidata 16 December 2026; calibration dates 23 December 2026.
+- **Read on**: Wikidata 16 December 2026; calibration dates 23 December 2026, operators 25 December 2026.
 
 ## What it is for here
 
 **Coverage.** [known_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/known_sites.csv) is compared with [OpenStreetMap](openstreetmap.md). In the snapshot there are {{s:coverage.known|0}} known sites: {{s:coverage.presente|0}} present, {{s:coverage.generico|0}} generic (there is a building without the data centre tag) and {{s:coverage.assente|0}} absent.
 
-**Calibration.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) holds 47 facts on 20 sites: start of works, entry into service, power, previous land use. It serves to check the [Copernicus](copernicus.md) thresholds. Where the source gives the month of entry into service, that date also enters the NO₂ comparison.
+**Calibration.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) holds 60 facts on 25 sites: operator, start of works, entry into service, power, previous land use. It serves to check the [Copernicus](copernicus.md) thresholds. Where the source gives the month of entry into service, that date also enters the NO₂ comparison.
+
+**Operator and opening.** From the same file a site's card takes the operator and the opening date, with the link to the source. They stand next to what OpenStreetMap says, never in its place. If the link between the source and the building is our inference, the card writes "perhaps" and the operator stays among the missing data.
 
 The calculation is in [how it works](../come-funziona.md).
 
@@ -33,6 +35,12 @@ The calculation is in [how it works](../come-funziona.md).
 3. Run the pipeline:
 
         python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
+
+   To add only cited operators, openings and power to data already calculated, without redoing the estimate:
+
+        python -m pipeline.cited --country IT
+
+   The command updates the files, that is what goes on the site. A local map reading from the database shows them from the next calculation.
 
 4. The comparison goes into `candidates_IT.json` and into the `coverage` field of the summary.
 5. To repeat the calibration, without network:

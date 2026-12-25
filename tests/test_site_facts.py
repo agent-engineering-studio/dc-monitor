@@ -92,18 +92,15 @@ def test_estimate_says_where_the_power_comes_from():
     assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", target) == ["say.how.building", "say.declared.target"]
     assert run("a.map((p) => m.basis(p).key)", {"kind": "point"}, {"kind": "campus"}, FULL) == [
         "say.how.point", "say.how.campus", "say.how.declared"]
-    # con una fonte citata la scheda non dice «chi lo gestisce» fra i dati ignoti; la potenza installata resta ignota
+    # la fonte di una potenza non dice da sola chi gestisce il sito: serve il campo citato (issue #126)
     unknown = run("m.siteFacts(a[0], 'IT').unknown", ENI)
-    assert "say.unknown.operator" not in unknown and "say.unknown.power" in unknown
+    assert "say.unknown.operator" in unknown and "say.unknown.power" in unknown
     # la superficie di Eni dà meno di 30 MW: a superarli è il calcolo riportato al totale nazionale
     assert "totale nazionale" in IT["say.how.capped"] and "national total" in EN["say.how.capped"]
     assert run("a.map((p) => m.basis(p).scaled)", {"calibration": {"factor": 3.3}}, {"calibration": {"factor": 1}}, {}) == [
         True, False, False]
     old = {**ENI, "declared": {**ENI["declared"], "bound_kind": None}}
     assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", old) == ["say.how.cappedOld", "say.declared.old"]
-    # un collegamento che la pagina non mostra non vale come fonte citata
-    unsafe = {**ENI, "declared": {**ENI["declared"], "source_url": "http://example.org"}}
-    assert "say.unknown.operator" in run("m.siteFacts(a[0], 'IT').unknown", unsafe)
     for key in ("building", "campus", "point", "capped", "cappedOld", "declared", "scaled"):
         assert "say.how." + key in IT and "say.how." + key in EN
     for key in ("used", "max", "target", "other", "old"):
@@ -134,3 +131,22 @@ def test_every_origin_has_a_label_and_the_page_says_its_purpose():
     assert {"est", "decl", "open"} <= used and all("origin." + k in IT and "origin." + k in EN for k in used)
     assert 'data-i18n="purpose.text"' in (WEB / "index.html").read_text(encoding="utf-8")
     assert "stime, non misure" in IT["purpose.values"] and "estimates, not measurements" in EN["purpose.values"]
+
+
+def test_operator_from_a_source_never_replaces_the_one_on_osm():
+    def cited(link):
+        return {"cited": {"operator": {"value": "Eni", "site_link": link}}}
+    got = run("a.map(m.operatorOf)", {"operator": "X", **cited("certo")}, cited("certo"), cited("probabile"), {}, {"cited": None})
+    none = {"name": "", "from": None}
+    assert got == [{"name": "X", "from": "osm"}, {"name": "Eni", "from": "cited"}, {"name": "Eni", "from": "probable"}, none, none]
+    # più gestori: contano quelli certi, e un nome probabile non passa per certo
+    def two(a, b):
+        return {"cited": {"operator": {"value": "A", "site_link": a, "others": [{"value": "B", "site_link": b}]}}}
+    assert run("a.map(m.operatorOf)", two("certo", "probabile"), two("probabile", "certo"), two("probabile", "probabile")) == [
+        {"name": "A", "from": "cited"}, {"name": "B", "from": "cited"}, {"name": "A, B", "from": "probable"}]
+    # un legame solo probabile non fa sparire la lacuna
+    unknown = run("a.map((p) => m.siteFacts(p, 'IT').unknown.includes('say.unknown.operator'))", cited("certo"), cited("probabile"))
+    assert unknown == [False, True]
+    keys = ["site.operator." + k for k in ("osm", "cited", "probable")] + ["cited.operator", "cited.probable"]
+    keys += ["cited.in_service" + k for k in ("", ".entro", ".prevista")]
+    assert set(keys) <= set(IT) & set(EN)

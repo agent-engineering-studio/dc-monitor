@@ -11,13 +11,15 @@ Sono due piccoli elenchi di data center di cui si sa qualcosa da altre fonti. Il
 - **Costo**: nessun pagamento.
 - **Licenza**: Wikidata è CC0 1.0, cioè libera senza condizioni. Le date di taratura sono citate ciascuna con la sua fonte.
 - **Quanto spesso cambia**: quando qualcuno rilancia il comando di Wikidata o aggiunge righe a mano.
-- **Letto il**: Wikidata 16 dicembre 2026; date di taratura 23 dicembre 2026.
+- **Letto il**: Wikidata 16 dicembre 2026; date di taratura 23 dicembre 2026, gestori 25 dicembre 2026.
 
 ## A che cosa serve qui
 
 **Copertura.** [known_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/known_sites.csv) si confronta con [OpenStreetMap](openstreetmap.md). Nell'istantanea i siti noti sono {{s:coverage.known|0}}: {{s:coverage.presente|0}} presenti, {{s:coverage.generico|0}} generici (c'è un edificio senza il tag da data center) e {{s:coverage.assente|0}} assenti.
 
-**Taratura.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) contiene 47 dati su 20 siti: inizio lavori, entrata in esercizio, potenza, uso del suolo precedente. Serve a controllare le soglie di [Copernicus](copernicus.md). Dove la fonte indica il mese di entrata in esercizio, quella data entra anche nel confronto NO₂.
+**Taratura.** [calibration_sites.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv) contiene 60 dati su 25 siti: gestore, inizio lavori, entrata in esercizio, potenza, uso del suolo precedente. Serve a controllare le soglie di [Copernicus](copernicus.md). Dove la fonte indica il mese di entrata in esercizio, quella data entra anche nel confronto NO₂.
+
+**Gestore e apertura.** Dallo stesso file la scheda di un sito prende il gestore e la data di apertura, con il collegamento alla fonte. Stanno accanto a ciò che dice OpenStreetMap, mai al suo posto. Se il legame fra la fonte e l'edificio è una nostra deduzione, la scheda scrive «forse» e il gestore resta fra i dati che mancano.
 
 Il calcolo è in [come funziona](../come-funziona.md).
 
@@ -33,6 +35,12 @@ Il calcolo è in [come funziona](../come-funziona.md).
 3. Esegui la pipeline:
 
         python -m pipeline.run --country IT --national-mw {{s:national_it_mw_reference|cmd}}
+
+   Per aggiungere solo gestori, aperture e potenze citate a dati già calcolati, senza rifare la stima:
+
+        python -m pipeline.cited --country IT
+
+   Il comando aggiorna i file, cioè ciò che va sul sito. Una mappa locale che legge dalla base di dati li mostra dal calcolo successivo.
 
 4. Il confronto va in `candidates_IT.json` e nel campo `coverage` del riepilogo.
 5. Per ripetere la taratura, senza rete:

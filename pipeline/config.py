@@ -366,8 +366,8 @@ SOURCES = {
         "read_at": "2026-12-23",
     },
     "calibration_sites": {
-        "name": "Date di entrata in esercizio documentate, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
-        "name_en": "Documented entry-into-service dates, one public source per figure (data_reference/calibration_sites.csv)",
+        "name": "Gestori e date di entrata in esercizio documentati, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
+        "name_en": "Documented operators and entry-into-service dates, one public source per figure (data_reference/calibration_sites.csv)",
         "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
         "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
         "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv",

@@ -15,7 +15,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import analysis, calibration, carbon, coverage, criticality, declared, national, osm, paths, places, s5p, store, verify, zonal
+from . import analysis, calibration, carbon, cited, coverage, criticality, declared, national, osm, paths, places, s5p, store, verify, zonal
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -235,6 +235,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         if z:
             f["properties"]["ci_zone"] = z
 
+    # Gestore e data di apertura da fonti citate (issue #126): accanto al dato di OSM, mai al suo posto.
+    cited_summary = cited.attach(features, OPENINGS_FILE.read_text(encoding="utf-8") if OPENINGS_FILE.is_file() else "")
+
     # Scenari di sensibilità (issue #103): ipotesi separate, la stima principale resta quella calcolata sopra.
     scenario_rows = analysis.scenarios(SCENARIOS.get(country, ()), sites, features, summary, ci, a, national_mw,
                                        frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw, rules.min_footprint_m2)
@@ -273,11 +276,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "verification": verification,
         "no2_layer": no2_summary,
         "criticality": criticality_summary,
-        "declared_power": {**summary["declared_power"], "reference_date": DECLARED["reference_date"],
-                           "schema": declared.SCHEMA, "rows": len(rows), "unmatched": unmatched,
-                           "excluded": [{"osm_id": i, "reason": d["reason"], "cap": d["cap"], "cap_reason": d["cap_reason"],
-                                         "bound_kind": d["bound_kind"], "source_url": d["source_url"]}
-                                        for i, d in sorted(per_site.items()) if d["status"] == "excluded"]},
+        "declared_power": {**summary["declared_power"], **cited.declared_summary(per_site, unmatched, len(rows))},
+        "cited": cited_summary,
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
                                 national_source(country, national_mw), verification, meta.get("osm_input", "overpass"),
@@ -285,7 +285,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                                 zones_published=zones_summary,
                                 # la scheda mostra ogni dato abbinato a un sito, anche quando non cambia la stima
                                 declared_read_at=dec_read_at if per_site else None,
-                                known=coverage.sources_of(known), no2=no2_summary),
+                                known=coverage.sources_of(known), no2=no2_summary,
+                                cited_read_at=cited_summary["read_at"]),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
@@ -362,7 +363,7 @@ def declared_read_at(rows: list[dict]) -> str | None:
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national: dict | None, verification: dict,
                  osm_input: str = "overpass", regions: bool = False, regional_ci: bool = False, zones_published=None,
                  declared_read_at: str | None = None, known: list[dict] | None = None,
-                 no2: dict | None = None) -> list[dict]:
+                 no2: dict | None = None, cited_read_at: str | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
     if osm_input == "osmium":
@@ -379,8 +380,9 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national
     elif no2 and no2.get("performed"):    # solo il livello visivo NO2 (issue #7)
         out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
                     "attribution": no2["attribution"], "attribution_en": no2["attribution"]})
-    if verification.get("openings_used"):
-        out.append({**SOURCES["calibration_sites"], "read_at": verification.get("openings_read_at")})
+    if verification.get("openings_used") or cited_read_at:
+        read = max(filter(None, (verification.get("openings_read_at"), cited_read_at)), default=None)
+        out.append({**SOURCES["calibration_sites"], "read_at": read})
     if regions:
         out.append(dict(SOURCES["boundaries"]))
     if regional_ci:
