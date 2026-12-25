@@ -10,7 +10,10 @@ Un dato che non è potenza installata può limitare la stima dall'alto solo se l
 persona ha verificato che vale per il sito e per la sua configurazione (issue #103). Un minimo annunciato («48 MW+»),
 un obiettivo o un dato di cui non si sa se sia un minimo o un massimo non limitano nulla.
 
-Funzioni pure. Il file è data_reference/declared_power.csv, compilato a mano da fonti pubbliche.
+Lo stesso vale per il consumo annuo (issue #126): è idoneo solo se copre l'anno dello scenario o il precedente, ha il
+perimetro del sito e una persona ha verificato che lo descrive.
+
+Funzioni pure. I file sono data_reference/declared_power.csv e declared_energy.csv, compilati a mano da fonti pubbliche.
 """
 from __future__ import annotations
 
@@ -36,6 +39,8 @@ PERIMETERS = ("edificio", "fase", "campus")
 SITE_PERIMETER = {"building": ("edificio",), "campus": ("campus",), "point": ("edificio", "campus")}
 # Per un massimo basta un perimetro che contenga il sito: il massimo del centro intero vale per ogni suo edificio.
 CAP_PERIMETER = {**SITE_PERIMETER, "building": ("edificio", "campus")}
+ENERGY_COLUMNS = ("osm_id", "year", "energy_mwh", "pue", "perimeter", "source_url", "source_title", "quote", "read_at",
+                  "scope_check", "scope_note", "scope_note_en")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 URL_RE = re.compile(r"^https://[^\s\"<>]+$")
 
@@ -48,12 +53,16 @@ def _num(v: str) -> float | None:
     return n if n is not None and math.isfinite(n) else None      # «NaN» e «inf» si leggono come numeri
 
 
-def parse(text: str) -> list[dict]:
-    """Righe del CSV, con i numeri convertiti. Le righe che iniziano con # sono commenti."""
+def _rows(text: str, columns: tuple[str, ...]) -> list[dict]:
+    """Righe del CSV come testo. Le righe che iniziano con # sono commenti."""
     lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    return [{k: (r.get(k) or "").strip() for k in columns} for r in csv.DictReader(io.StringIO("\n".join(lines)))]
+
+
+def parse(text: str) -> list[dict]:
+    """Potenze dichiarate, con i numeri convertiti."""
     rows = []
-    for r in csv.DictReader(io.StringIO("\n".join(lines))):
-        row = {k: (r.get(k) or "").strip() for k in COLUMNS}
+    for row in _rows(text, COLUMNS):
         row["it_mw"], row["pue"] = _num(row["it_mw"]), _num(row["pue"])
         if row["bound_kind"] not in BOUND_KINDS:
             row["bound_kind"] = "non_noto"
@@ -148,6 +157,53 @@ def attach(site_kinds: dict[str, str], rows: list[dict], scenario_date: str, max
                     i["cap"], i["cap_reason"] = False, "massimi_in_conflitto"
         best = min(infos, key=lambda i: (i["status"] != "used", not i["cap"]))       # a parità resta la prima
         per_site[osm_id] = {**best, "others": [i for i in infos if i is not best]}
+    return per_site, unmatched
+
+
+def parse_energy(text: str) -> list[dict]:
+    """Consumi annui dichiarati, con i numeri convertiti."""
+    rows = _rows(text, ENERGY_COLUMNS)
+    for row in rows:
+        row["energy_mwh"], row["pue"] = _num(row["energy_mwh"]), _num(row["pue"])
+        row["year"] = int(row["year"]) if re.fullmatch(r"\d{4}", row["year"]) else None
+    return rows
+
+
+def energy_eligibility(row: dict, site_kind: str | None, scenario_date: str) -> str:
+    """Motivo per cui il consumo non descrive il sito nell'anno dello scenario, oppure stringa vuota se è idoneo."""
+    if site_kind is None:
+        return "sito_non_trovato"
+    if not row["energy_mwh"] or row["energy_mwh"] <= 0:
+        return "valore_non_valido"
+    if not URL_RE.match(row["source_url"]):
+        return "fonte_non_valida"
+    if row["perimeter"] not in PERIMETERS:
+        return "perimetro_non_indicato"
+    if row["perimeter"] not in SITE_PERIMETER[site_kind]:
+        return "perimetro_diverso"
+    if row["year"] is None:
+        return "data_non_indicata"
+    scen = int(scenario_date[:4])
+    if row["year"] > scen:
+        return "anno_successivo"
+    if row["year"] < scen - 1:
+        return "anno_troppo_vecchio"
+    if row["pue"] is not None and not 1.0 <= row["pue"] <= 3.0:
+        return "pue_non_valido"
+    return "" if row["scope_check"] == "verificato" else "applicabilita_non_verificata"
+
+
+def attach_energy(site_kinds: dict[str, str], rows: list[dict], scenario_date: str) -> tuple[dict, list[dict]]:
+    """Per ogni sito il consumo da mostrare (il primo idoneo, altrimenti il primo) con il motivo; e le righe senza sito."""
+    per_site, unmatched = {}, []
+    for row in rows:
+        reason = energy_eligibility(row, site_kinds.get(row["osm_id"]), scenario_date)
+        info = {**{k: row[k] for k in ENERGY_COLUMNS if k != "osm_id"}, "status": "excluded" if reason else "eligible",
+                "reason": reason or None}
+        if reason == "sito_non_trovato":
+            unmatched.append({"osm_id": row["osm_id"], **info})
+        elif row["osm_id"] not in per_site or (not reason and per_site[row["osm_id"]]["reason"]):
+            per_site[row["osm_id"]] = info
     return per_site, unmatched
 
 

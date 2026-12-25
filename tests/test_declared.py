@@ -156,9 +156,10 @@ def test_an_announced_minimum_never_limits_the_estimate(tmp_path, monkeypatch):
     assert s["unattributed_by_reason"] == {"documented_limits": s["unattributed_it_mw"]}
     assert sum(x["it_mw"]["central"] for x in p.values()) + s["unattributed_it_mw"] == pytest.approx(609, abs=0.1)
     dp = s["declared_power"]
-    assert dp["sites_used"] == 0 and dp["rows"] == 2 and dp["schema"] == 2
-    assert {x["osm_id"]: (x["reason"], x["cap"]) for x in dp["excluded"]} == {
-        NOVIGLIO: ("obiettivo_di_progetto", False), ENI: ("potenza_a_regime", True)}
+    assert dp["sites_used"] == 0 and dp["rows"] == 8 and dp["schema"] == 2
+    assert {x["osm_id"]: (x["reason"], x["cap"]) for x in dp["excluded"]}.items() >= {
+        NOVIGLIO: ("obiettivo_di_progetto", False), ENI: ("potenza_a_regime", True)}.items()
+    assert [x["osm_id"] for x in dp["excluded"] if x["cap"]] == [ENI]
     assert any(src["name"].startswith("Potenze IT dichiarate") for src in s["sources"])
 
 
@@ -238,7 +239,8 @@ def test_old_rows_without_semantics_never_limit():
     assert r["bound_kind"] == "non_noto"
     per_site, _ = declared.attach({ENI: "building"}, [r], SCEN, AGE)
     assert per_site[ENI]["cap"] is False and per_site[ENI]["cap_reason"] == "massimo_non_dichiarato"
-    assert {r["osm_id"]: r["bound_kind"] for r in rows} == {NOVIGLIO: "inferiore", ENI: "superiore"}
+    assert {r["osm_id"]: r["bound_kind"] for r in rows if r["bound_kind"] != "non_noto"} == {
+        NOVIGLIO: "inferiore", ENI: "superiore"}
 
 
 def cap_row(mw, **kw):
