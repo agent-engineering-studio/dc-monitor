@@ -15,7 +15,7 @@ def check(building, air):
     return {"building": {"result": building}, "no2": {"result": air}}
 
 
-FULL = {"kind": "building", "operator": "X", "onsite_generation": {"by_class": {}}, "declared": {"status": "used"}}
+FULL = {"kind": "building", "operator": "X", "onsite_generation": {"by_class": {"combustione": 1}}, "declared": {"status": "used"}}
 CASES = [
     ({**FULL, "verification": check("compatibile", "nessuna_anomalia")},
      ["say.building.compatibile", "say.air.nessuna_anomalia", "say.notProof"], ["say.unknown.energy"]),
@@ -26,6 +26,9 @@ CASES = [
      ["say.unknown.power", "say.unknown.energy", "say.unknown.size", "say.unknown.operator", "say.unknown.generators"]),
     ({**FULL, "verification": check("non_costruito", "anomalia")},
      ["say.building.non_costruito", "say.air.anomalia", "say.notProof"], ["say.unknown.energy"]),
+    # accanto c'è solo una centrale di rete: dei generatori del sito non si sa nulla
+    ({**FULL, "onsite_generation": {"by_class": {}, "nearby_grid_plants": [{}]}, "verification": None},
+     ["say.notRun"], ["say.unknown.energy", "say.unknown.generators"]),
     ({**FULL, "verification": None}, ["say.notRun"], ["say.unknown.energy"]),
 ]
 
@@ -35,12 +38,14 @@ def test_card_sentences():
     if not node:
         pytest.skip("serve Node")
     script = ("import(process.argv[1]).then((m) => console.log(JSON.stringify("
-              "JSON.parse(process.argv[2]).map((p) => m.siteFacts(p)))))")
+              "JSON.parse(process.argv[2]).map((p) => m.siteFacts(p, 'IT')).concat([m.siteFacts({}, 'GB')]))))")
     r = subprocess.run([node, "-e", script, (WEB / "facts.js").as_uri(), json.dumps([c[0] for c in CASES])],  # noqa: S603
                        capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
-    for got, (_, seen, unknown) in zip(json.loads(r.stdout), CASES, strict=True):
-        assert got == {"seen": seen, "unknown": unknown}
+    *site, abroad = json.loads(r.stdout)
+    assert abroad["who"] == "say.whoElsewhere" and "say.whoElsewhere" in IT      # fuori dall'UE l'obbligo non vale
+    for got, (_, seen, unknown) in zip(site, CASES, strict=True):
+        assert got == {"seen": seen, "unknown": unknown, "who": "say.who"}
         assert set(seen + unknown) <= set(IT) & set(EN)
 
 
@@ -50,6 +55,8 @@ def test_every_check_result_has_a_sentence_and_none_confirms_the_estimate():
                            ("say.air.", ("nessuna_anomalia", "anomalia", "non_verificabile"))):
         for v in values:
             assert f'"{v}"' in src and prefix + v in IT and prefix + v in EN
+    # NDVI basso vuol dire costruito o suolo nudo: la frase non può promettere un edificio finito
+    assert "cantiere" in IT["say.building.compatibile"] and "construction site" in EN["say.building.compatibile"]
     assert "non conferma la stima" in IT["say.notProof"] and "does not confirm the estimate" in EN["say.notProof"]
 
 

@@ -739,7 +739,7 @@ Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mapp
 
 La pagina dice che cosa ha visto il satellite con i fatti, non con la parola «coerente», che si leggeva come una conferma della stima (issue #113). Per lo stesso motivo «edificio visto» è color inchiostro e non verde. Nei dati, nell'API e nell'indirizzo gli stati conservano i loro nomi.
 
-La mappa occupa quasi tutto lo schermo. La barra in alto porta a «Siti», «Lacune» (la pagina «Dati aperti»), «Come funziona» e al cambio di lingua; con più paesi c'è anche la scelta del paese. Un riquadro piccolo mostra il totale stimato con la forbice, la riga «Nessun sito ha emissioni misurate», la scelta dei colori con la legenda e la scala dell'NO2. Tutto il resto (potenza, consumo, metodo, calibrazione, fonti, scaricamento) si apre da «Altri numeri, fonti e dati». La legenda elenca solo le classi presenti. Caricamento, assenza di dati ed errore compaiono nel riquadro; in caso di errore c'è il pulsante «Riprova». Su schermo stretto il riquadro sta in basso con il totale e l'NO2, e un pulsante apre colori e legenda. L'attribuzione resta sempre visibile.
+La mappa occupa quasi tutto lo schermo. La barra in alto porta a «Siti», «Lacune» (la pagina «Dati aperti»), «Come funziona» e al cambio di lingua; con più paesi c'è anche la scelta del paese. Un riquadro piccolo mostra il totale stimato con la forbice, la riga «Nessun sito ha emissioni misurate», la scelta dei colori con la legenda e la scala dell'NO2. Tutto il resto (potenza, consumo, metodo, calibrazione, fonti, scaricamento) si apre da «Altri numeri, fonti e dati». La legenda elenca solo le classi presenti. Caricamento, assenza di dati ed errore compaiono nel riquadro; in caso di errore c'è il pulsante «Riprova». Su schermo stretto il riquadro sta in basso con il totale e l'NO2, e un pulsante apre colori e legenda. L'attribuzione resta visibile, tranne su schermo stretto mentre una scheda o l'elenco coprono la mappa.
 
 Controllato il 25 dicembre 2026 con Chrome senza interfaccia sui dati pubblicati, a 1440×900, 900×700 e 390×844, nei due temi e nelle due lingue: nessun errore, nessuna richiesta a domini esterni, nessuno scorrimento orizzontale.
 
@@ -758,9 +758,9 @@ Sotto, a richiesta, si aprono:
 - emissioni stimate e potenza IT, ciascuna con la forbice disegnata: la barra va dal valore basso al valore alto e la tacca segna il centrale, così si vede da che parte la forbice è più larga;
 - potenza dichiarata, se c'è, con la fonte e il motivo per cui è usata o no;
 - consumo stimato, tipo di mappatura e superficie, generazione in loco mappata in OSM e le relative avvertenze;
+- «Come è cambiata la stima»: le emissioni stimate del sito nelle esecuzioni successive, con la forbice come area, dall'archivio PostGIS (`/api/sites/<id>/history`). Senza archivio la scheda dice che lo storico non è disponibile; con una sola esecuzione, che comparirà dalla prossima;
 - «Che cosa ha visto il satellite»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla la superficie e l'aria attorno al sito, non misura le emissioni del data center;
 - sotto, i grafici delle serie mensili (issue #57). Il primo mostra l'NDVI Sentinel-2 dentro l'impronta, con le due soglie (vegetato 0,40, costruito o suolo nudo 0,25) e il mese in cui la vegetazione risulta rimossa. Il secondo mostra il rapporto NO2 sito/sfondo Sentinel-5P con le finestre prima e dopo l'avvio usate dal confronto e la linea «come i dintorni». I mesi che le regole non usano, perché nuvolosi o con meno di 5 giorni osservati, restano visibili come punti vuoti. Sotto i grafici compare l'ultimo mese con un dato satellitare. Ogni grafico ha una frase che ne riassume il contenuto, letta anche dai lettori di schermo. I grafici sono SVG disegnati dalla pagina, senza librerie, con i colori del tema chiaro e scuro. Le serie le scrive la pipeline con `--verify` in `data/observations_XX.json`, e la pagina le legge da `/api/countries/XX/sites/<id>/observations`. Senza verifica la sezione dice che non ci sono osservazioni;
-- «Come è cambiata la stima»: le emissioni stimate del sito nelle esecuzioni successive, con la forbice come area, dall'archivio PostGIS (`/api/sites/<id>/history`). Senza archivio la scheda dice che lo storico non è disponibile; con una sola esecuzione, che comparirà dalla prossima;
 - «Criticità»: i segnali del sito, con il collegamento a come colmare ciascuna lacuna;
 - il link a OpenStreetMap, mostrato solo se ha la forma `https://www.openstreetmap.org/node|way|relation/<numero>`. Nome e operatore arrivano da OpenStreetMap ed entrano solo come testo.
 
@@ -778,7 +778,7 @@ Il punto centrale riguarda l'articolo 12 della direttiva (UE) 2023/1791 e l'arti
 
 ### Elenco dei siti
 
-«Siti», nella barra in alto, apre l'elenco dei siti, che rende ogni sito raggiungibile anche quando il suo cerchio è coperto da uno più grande, da tastiera e con un lettore di schermo. Ogni riga mostra nome, operatore, emissioni stimate con la forbice ed etichetta di affidabilità; nome e operatore entrano solo come testo. Il clic o Invio su una riga centra la mappa sul sito e apre la scheda; alla chiusura il fuoco torna sulla riga.
+«Siti», nella barra in alto, apre l'elenco dei siti, che rende ogni sito raggiungibile anche quando il suo cerchio è coperto da uno più grande, da tastiera e con un lettore di schermo. Ogni riga mostra nome, operatore, emissioni stimate con la forbice ed etichetta di affidabilità; nome e operatore entrano solo come testo. Il clic o Invio su una riga centra la mappa sul sito e apre la scheda; alla chiusura il fuoco torna sulla riga o, su finestre sotto i 1100 pixel, dove elenco e scheda si aprono uno alla volta, sul pulsante «Siti».
 
 - Ricerca per nome e operatore, senza distinzione fra maiuscole e accenti.
 - Filtri per esito del satellite (solo se la verifica è stata eseguita), affidabilità della stima e tipo di mappatura. I filtri valgono anche per la mappa e per i conteggi della legenda, e a elenco chiuso il pulsante dice quanti siti si vedono, per esempio «Siti (12 su 72)».
@@ -805,7 +805,7 @@ Le immagini le scrive la pipeline con `--no2-layer` (`pipeline/no2_layer.py`), c
 
 - Il browser non parla mai con Copernicus e non riceve credenziali né identificativi di istanza. La Content-Security-Policy non cambia.
 - La quota si consuma una volta per mese e per paese, non a ogni visitatore. Un mese già scritto non si richiede. Si rileggono solo gli ultimi due mesi, se letti in un mese precedente.
-- Se il servizio non risponde, restano le immagini già scritte. Senza immagini il riquadro dice perché il livello manca, e il resto della mappa funziona.
+- Se il servizio non risponde, restano le immagini già scritte, anche quando è cambiata la resa: le nuove le sostituiscono solo se coprono almeno altrettanti mesi. Senza immagini il riquadro dice perché il livello manca, e il resto della mappa funziona.
 
 La scala è fissa, da 0 a 200 µmol/m², la stessa per tutti i mesi, così due mesi si confrontano a occhio. I colori sono cividis rovesciati, distinti dai cerchi. Fino a 30 µmol/m² l'immagine è trasparente, poi l'opacità cresce con il valore: la mappa resta pulita e risaltano le zone più cariche. Un pixel trasparente può quindi essere aria poco carica o assenza di dati. La trasparenza è scritta nelle immagini: quelle generate prima della issue #113 tingono anche l'aria pulita, finché non si rigenerano con `--no2-layer`.
 

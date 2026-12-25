@@ -188,11 +188,12 @@ def render(token, country: str, bbox: list[float], months: list[str], out_dir: P
            refresh_months: int = 2, fetch=None) -> dict:
     """Scrive le immagini mancanti e l'indice. Un mese già scritto non si richiede, salvo gli ultimi `refresh_months`
     letti in un mese precedente (Sentinel-5P OFFL arriva con qualche giorno di ritardo). Un mese che fallisce resta
-    fuori dall'indice; gli altri restano disponibili."""
+    fuori dall'indice; gli altri restano disponibili. Se è cambiata la resa, le immagini vecchie si sostituiscono solo
+    quando le nuove coprono almeno altrettanti mesi: un servizio in difficoltà non deve svuotare la mappa."""
     cfg = NO2_LAYER
     today = today or datetime.now(UTC).date().isoformat()
     fetch = fetch or (lambda body: post_process(token, body))
-    old = {}
+    old, replaced = {}, None
     ip = index_path(out_dir, country)
     if ip.is_file():
         prev = json.loads(ip.read_text(encoding="utf-8"))
@@ -201,8 +202,10 @@ def render(token, country: str, bbox: list[float], months: list[str], out_dir: P
             prev.get(k) == cfg[k] for k in ("min_alpha", "alpha_from", "alpha_full_at", "res_deg", "min_qa", "min_orbits"))
         if same:
             old = {m["month"]: m for m in prev["months"]}
+        else:
+            replaced = prev
     recent = set(months[-refresh_months:]) if refresh_months else set()
-    done, failed = [], []
+    done, failed, written = [], [], {}
     for m in months:
         prev = old.get(m)
         if prev and image_path(out_dir, country, m).is_file() and not (m in recent and prev["read_at"][:7] < today[:7]):
@@ -215,10 +218,13 @@ def render(token, country: str, bbox: list[float], months: list[str], out_dir: P
             if prev and image_path(out_dir, country, m).is_file():
                 done.append(prev)      # resta la lettura precedente
             continue
-        p = image_path(out_dir, country, m)
+        written[image_path(out_dir, country, m)] = png
+        done.append({"month": m, "read_at": today})
+    if replaced and len(done) < len(replaced["months"]):
+        return {**replaced, "failed": failed}        # restano le immagini e l'indice di prima, coerenti fra loro
+    for p, png in written.items():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(png)
-        done.append({"month": m, "read_at": today})
     years = sorted({m["month"][:4] for m in done})
     period = f"{years[0]}-{years[-1]}" if len(years) > 1 else (years[0] if years else "")
     index = {

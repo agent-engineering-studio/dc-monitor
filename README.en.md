@@ -741,7 +741,7 @@ Each class can be recognised without colour too, from the shape of the circle, o
 
 The page says what the satellite saw with facts, not with the word "consistent", which read as a confirmation of the estimate (issue #113). For the same reason "building seen" is ink-coloured, not green. In the data, the API and the address the statuses keep their names.
 
-The map fills almost the whole screen. The top bar leads to "Sites", "Gaps" (the "Open data" page), "How it works" and the language switch; with more than one country it also has the country choice. A small box shows the estimated total with its range, the line "No site has measured emissions", the colour choice with the legend, and the NO2 scale. Everything else (power, consumption, method, calibration, sources, download) opens from "More figures, sources and data". The legend lists only the classes present. Loading, no data and errors appear in the box; on error there is a "Retry" button. On narrow screens the box sits at the bottom with the total and the NO2, and a button opens colours and legend. The attribution is always visible.
+The map fills almost the whole screen. The top bar leads to "Sites", "Gaps" (the "Open data" page), "How it works" and the language switch; with more than one country it also has the country choice. A small box shows the estimated total with its range, the line "No site has measured emissions", the colour choice with the legend, and the NO2 scale. Everything else (power, consumption, method, calibration, sources, download) opens from "More figures, sources and data". The legend lists only the classes present. Loading, no data and errors appear in the box; on error there is a "Retry" button. On narrow screens the box sits at the bottom with the total and the NO2, and a button opens colours and legend. The attribution stays visible, except on narrow screens while a card or the list covers the map.
 
 Checked on 25 December 2026 with headless Chrome on the published data, at 1440×900, 900×700 and 390×844, in both themes and both languages: no errors, no requests to external domains, no horizontal scrolling.
 
@@ -760,9 +760,9 @@ Below, on request, open:
 - estimated emissions and IT power, each with its range drawn: the bar runs from the low to the high value and the tick marks the central one, so it shows on which side the range is wider;
 - declared power, if any, with its source and the reason why it is used or not;
 - estimated consumption, mapping type and floor area, on-site generation mapped in OSM and the related warnings;
+- "How the estimate changed": the site's estimated emissions over successive runs, with the range as an area, from the PostGIS archive (`/api/sites/<id>/history`). Without an archive the card says the history is not available; with only one run, that it will appear from the next one;
 - "What the satellite saw": outcome and reason of the two checks, and the fixed sentence that the satellite checks the surface and the air around the site and does not measure the data center's emissions;
 - below, the charts of the monthly series (issue #57). The first shows the Sentinel-2 NDVI inside the footprint, with the two thresholds (vegetated 0.40, built or bare soil 0.25) and the month in which the vegetation appears removed. The second shows the Sentinel-5P site/background NO2 ratio with the before and after windows used by the comparison and the "same as surroundings" line. The months the rules do not use, because cloudy or with fewer than 5 observed days, stay visible as hollow points. Below the charts appears the latest month with satellite data. Every chart has a sentence summarising its content, read by screen readers too. The charts are SVG drawn by the page, without libraries, with the colours of the light and dark theme. The pipeline writes the series with `--verify` in `data/observations_XX.json`, and the page reads them from `/api/countries/XX/sites/<id>/observations`. Without a check the section says there are no observations;
-- "How the estimate changed": the site's estimated emissions over successive runs, with the range as an area, from the PostGIS archive (`/api/sites/<id>/history`). Without an archive the card says the history is not available; with only one run, that it will appear from the next one;
 - "Critical issues": the site's signals, with the link to how to fill each gap;
 - the link to OpenStreetMap, shown only if it has the form `https://www.openstreetmap.org/node|way|relation/<number>`. Name and operator come from OpenStreetMap and enter the page only as text.
 
@@ -780,7 +780,7 @@ The central point concerns Article 12 of Directive (EU) 2023/1791 and Article 16
 
 ### List of sites
 
-"Sites", in the top bar, opens the list of sites, which makes every site reachable even when its circle is covered by a larger one, with the keyboard and with a screen reader. Each row shows name, operator, estimated emissions with their range and the reliability label; name and operator enter only as text. Clicking a row or pressing Enter on it centres the map on the site and opens the card; on closing, focus returns to the row.
+"Sites", in the top bar, opens the list of sites, which makes every site reachable even when its circle is covered by a larger one, with the keyboard and with a screen reader. Each row shows name, operator, estimated emissions with their range and the reliability label; name and operator enter only as text. Clicking a row or pressing Enter on it centres the map on the site and opens the card; on closing, focus returns to the row or, in windows under 1100 pixels, where list and card open one at a time, to the "Sites" button.
 
 - Search by name and operator, ignoring case and accents.
 - Filters by satellite result (only if the check was run), reliability of the estimate and mapping type. The filters apply to the map and to the legend counts too, and with the list closed the button says how many sites are shown, for example "Sites (12 of 72)".
@@ -807,7 +807,7 @@ The pipeline writes the images with `--no2-layer` (`pipeline/no2_layer.py`), whi
 
 - The browser never talks to Copernicus and receives no credentials or instance identifiers. The Content-Security-Policy does not change.
 - The quota is used once per month and per country, not for every visitor. A month already written is not requested again. Only the last two months are re-read, if read in an earlier month.
-- If the service does not answer, the images already written stay. Without images the box says why the layer is missing, and the rest of the map works.
+- If the service does not answer, the images already written stay, even when the rendering has changed: new ones replace them only if they cover at least as many months. Without images the box says why the layer is missing, and the rest of the map works.
 
 The scale is fixed, from 0 to 200 µmol/m², the same for every month, so two months can be compared by eye. The colours are reversed cividis, distinct from the circles. Up to 30 µmol/m² the image is transparent, then the opacity grows with the value: the map stays clean and the most loaded areas stand out. A transparent pixel can therefore be lightly loaded air or missing data. The transparency is written in the images: those generated before issue #113 also tint clean air, until they are generated again with `--no2-layer`.
 

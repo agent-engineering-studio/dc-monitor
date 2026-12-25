@@ -216,9 +216,15 @@ import { siteFacts } from "./facts.js";
     map.addLayer({ id: "no2", type: "raster", source: "no2", paint: { "raster-opacity": NO2_OPACITY, "raster-fade-duration": 0 } },
       map.getLayer("sites-halo") ? "sites-halo" : undefined);
   }
-  function no2Off(message) {
+  // Il messaggio è una chiave del dizionario: al cambio di lingua lo riscrive setLang.
+  function no2Say(key) {
+    const e = $("no2-status");
+    if (key) e.dataset.i18n = key; else delete e.dataset.i18n;
+    e.textContent = key ? t(key) : "";
+  }
+  function no2Off(key) {
     $("no2-month").hidden = $("no2-legend").hidden = true;
-    $("no2-status").textContent = message || "";
+    no2Say(key);
     $("no2-attr").textContent = "";
     hideNo2();
   }
@@ -244,16 +250,16 @@ import { siteFacts } from "./facts.js";
   async function loadNo2(country) {
     no2 = null;
     no2Off("");
-    $("no2-status").textContent = t("no2.loading");
+    no2Say("no2.loading");
     let idx = null;
     try { idx = await getJson("/api/countries/" + encodeURIComponent(country) + "/no2"); } catch (e) { idx = null; }
     if (!current || current.summary.country !== country) return;   // nel frattempo si è cambiato paese
     if (!idx || !Array.isArray(idx.months) || !idx.months.length || !Array.isArray(idx.bbox) || idx.bbox.length !== 4) {
-      no2Off(t("no2.unavailable"));
+      no2Off("no2.unavailable");
       return;
     }
     no2 = idx;
-    $("no2-status").textContent = "";
+    no2Say("");
     $("no2-month").hidden = $("no2-legend").hidden = false;
     const sel = $("no2-month");
     sel.replaceChildren(...idx.months.map((m) => { const o = el("option", monthName(m.month)); o.value = m.month; return o; }));
@@ -272,7 +278,7 @@ import { siteFacts } from "./facts.js";
   }
   function setupNo2() {
     $("no2-month").addEventListener("change", () => {
-      $("no2-status").textContent = "";
+      no2Say("");
       const src = map && map.getSource("no2");
       if (src) src.updateImage({ url: no2Url($("no2-month").value) }); else showNo2();
     });
@@ -314,6 +320,7 @@ import { siteFacts } from "./facts.js";
     $("mt-range").textContent = t("headline.range", spanOf(w.total_mtco2_y, n2));
     $("mt-measured").textContent = t("headline.measured", { n: n0.format(w.sites) });
     title(null);
+    $("mt-basis").textContent = t("headline.world", { n: n0.format(w.countries_done) });
     $("mt-reliability").textContent = t("world.reliability", { n: n0.format(w.countries_done), cal: n0.format(w.countries_calibrated) });
     $("f-sites").textContent = n0.format(w.sites);
     $("f-kinds").textContent = t("world.countries", { n: n0.format(w.countries_done) });
@@ -396,6 +403,7 @@ import { siteFacts } from "./facts.js";
       url.hash = "paese=WORLD";
       if (url.href !== window.location.href) window.history.replaceState(null, "", url);
     } catch (e) {
+      closeCard({ fromHash: true });
       setState("error", "state.error", "state.errorText", () => loadWorld());
     }
   }
@@ -413,7 +421,7 @@ import { siteFacts } from "./facts.js";
       addWorldLayers();
       // un'immagine NO2 che non si carica non deve fermare la mappa: il livello risulta non disponibile
       map.on("error", (e) => {
-        if (e && e.sourceId === "no2") { hideNo2(); $("no2-status").textContent = t("no2.failed"); }
+        if (e && e.sourceId === "no2") { hideNo2(); no2Say("no2.failed"); }
       });
       map.on("click", "world-clusters", async (e) => {
         const f = e.features && e.features[0];
@@ -601,14 +609,16 @@ import { siteFacts } from "./facts.js";
     const body = $("card-body"), v = p.verification;
     const opened = new Set([...body.querySelectorAll("details[open]")].map((d) => d.dataset.k));   // resta aperto ciò che si leggeva
     body.replaceChildren();
-    const facts0 = siteFacts(p);
+    const facts0 = siteFacts(p, current && current.summary.country);
     const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
 
-    const est = say("card.estimated", "is-estimate",
-      phrase("say.estimate", n0.format(p.tco2_y.central) + " " + t("unit.tYear"), spanOf(p.tco2_y, n0)));
+    // un sito smentito vale zero perché escluso dal calcolo: non è una stima di zero emissioni
+    const zeroed = !!v && v.status === "smentito";
+    const est = say("card.estimated", "is-estimate", zeroed ? el("p", t("say.zeroed"), "say")
+      : phrase("say.estimate", n0.format(p.tco2_y.central) + " " + t("unit.tYear"), spanOf(p.tco2_y, n0)));
     const rel = el("p", undefined, "card-rel");
     rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t("confidenceHelp." + p.confidence)));
-    est.append(rel);
+    if (!zeroed) est.append(rel);
     if (p.change) {
       est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
         : t("changes.cardStatus", { before: label("status", p.change.status_before) }), "note strong"));
@@ -619,7 +629,7 @@ import { siteFacts } from "./facts.js";
     body.append(est,
       say("card.seen", "is-seen", el("p", facts0.seen.map((k) => t(k)).join(" "), "say")),
       say("card.unknown", "is-unknown", el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say")),
-      say("card.who", "is-who", el("p", t("say.who"), "say"), why));
+      say("card.who", "is-who", el("p", t(facts0.who), "say"), why));
 
     // --- numeri della stima
     const em = el("section", undefined, "card-block");
@@ -942,7 +952,7 @@ import { siteFacts } from "./facts.js";
   }
 
   // Margini coperti da elenco, riquadro e scheda: su schermo largo stanno ai lati, su schermo stretto in basso.
-  function room(pad = 40) {
+  function room(pad = 40, fallback = true) {
     const m = map.getContainer().getBoundingClientRect(), r = { top: pad, right: pad, bottom: pad, left: pad };
     ["drawer", "panel", "card"].forEach((id) => {
       const e = $(id);
@@ -954,11 +964,11 @@ import { siteFacts } from "./facts.js";
       else r.right = Math.max(r.right, m.right - b.left + pad / 2);
     });
     // se i margini si mangiano la mappa, si torna al minimo: MapLibre rifiuta margini più grandi della vista
-    return r.left + r.right < m.width - 80 && r.top + r.bottom < m.height - 80 ? r : { top: pad, right: pad, bottom: pad, left: pad };
+    return !fallback || r.left + r.right < m.width - 80 && r.top + r.bottom < m.height - 80 ? r : { top: pad, right: pad, bottom: pad, left: pad };
   }
   // Porta il sito nella parte di mappa che i riquadri non coprono.
   function showBeside(id, zoom) {
-    const m = map.getContainer().getBoundingClientRect(), r = room(32), pt = map.project(coords.get(id));
+    const m = map.getContainer().getBoundingClientRect(), r = room(16, false), pt = map.project(coords.get(id));
     if (zoom === undefined && pt.x > r.left && pt.x < m.width - r.right && pt.y > r.top && pt.y < m.height - r.bottom) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || zoom !== undefined;
     map.easeTo({
@@ -970,6 +980,7 @@ import { siteFacts } from "./facts.js";
   // ---------- elenco che si apre dalla barra (issue #113) ----------
   function toggleList(open, { focus = true } = {}) {
     const was = !$("drawer").hidden;
+    if (open && selected && window.innerWidth < 1100) closeCard();   // vale anche al contrario: uno alla volta
     $("drawer").hidden = !open;
     document.body.classList.toggle("has-list", open);
     $("list-open").setAttribute("aria-expanded", String(open));
@@ -993,7 +1004,9 @@ import { siteFacts } from "./facts.js";
     markSelected();
     if (!fromHash) writeHash(null, false);
     if (hadFocus || !fromHash) {
-      const back = returnFocus && returnFocus.isConnected && returnFocus.offsetParent ? returnFocus : map && map.getCanvas();
+      // la riga da cui si è partiti; se l'elenco si è chiuso, il pulsante che lo riapre; altrimenti la mappa
+      const from = returnFocus && returnFocus.isConnected ? returnFocus : null;
+      const back = from && from.offsetParent ? from : from && $("drawer").contains(from) ? $("list-open") : map && map.getCanvas();
       if (back) back.focus({ preventScroll: true });
     }
     returnFocus = null;
@@ -1237,6 +1250,7 @@ import { siteFacts } from "./facts.js";
     $("mt-range").textContent = t("headline.range", spanOf(s.total_mtco2_y, n2));
     $("mt-measured").textContent = t("headline.measured", { n: n0.format(s.sites) });
     title(s.country);
+    $("mt-basis").textContent = t(s.national_it_mw_reference ? "headline.calibrated" : "headline.uncalibrated");
     $("mt-reliability").textContent = t(s.national_it_mw_reference ? "reliability.calibrated" : "reliability.uncalibrated");
     $("f-sites").textContent = n0.format(s.sites);
     $("f-kinds").textContent = ["building", "campus", "point"]

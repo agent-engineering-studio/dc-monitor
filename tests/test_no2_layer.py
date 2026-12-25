@@ -99,6 +99,21 @@ def test_changed_bbox_or_rendering_rewrites_everything(tmp_path, monkeypatch):
     assert f.months == ["2026-11"]
 
 
+def test_changed_rendering_keeps_the_old_set_until_the_new_one_is_complete(tmp_path, monkeypatch):
+    """La prima rigenerazione dopo la issue #113, con il servizio che risponde a metà: la mappa non si svuota."""
+    months = ["2026-10", "2026-11"]
+    before = nl.render(None, "IT", BBOX, months, tmp_path, today="2026-12-05", fetch=Fetch())
+    monkeypatch.setitem(nl.NO2_LAYER, "alpha_from", 1e-5)
+    new = PNG + b"nuova"
+    half = nl.render(None, "IT", BBOX, months, tmp_path, today="2026-12-06",
+                     fetch=lambda body: new if "2026-10-01" in json.dumps(body) else Fetch(fail=set(months))(body))
+    assert half["months"] == before["months"] and [x["month"] for x in half["failed"]] == ["2026-11"]
+    assert json.loads(nl.index_path(tmp_path, "IT").read_text())["alpha_from"] == before["alpha_from"]
+    assert (tmp_path / "no2" / "IT_2026-10.png").read_bytes() == PNG
+    done = nl.render(None, "IT", BBOX, months, tmp_path, today="2026-12-06", fetch=lambda body: new)
+    assert done["alpha_from"] == 1e-5 and (tmp_path / "no2" / "IT_2026-10.png").read_bytes() == new
+
+
 def test_post_process_retries_and_counts_units():
     calls = []
 
