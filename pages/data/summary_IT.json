@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-24T20:01:33+00:00",
+  "generated_at": "2026-12-25T20:48:09+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -172,7 +172,7 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-24T19:07:09Z",
+  "osm_timestamp": "2026-12-25T20:41:51Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 9,
@@ -187,7 +187,7 @@
   },
   "raw_it_mw_from_geometry": 182.4,
   "national_it_mw_reference": 609.0,
-  "calibration_factor_k": 3.339,
+  "calibration_factor_k": 3.338,
   "unattributed_it_mw": 21.8,
   "unattributed_by_reason": {
     "documented_limits": 21.8
@@ -197,13 +197,13 @@
   ],
   "max_site_factor": null,
   "declared_power": {
-    "sites_used": 0,
-    "it_mw": 0,
-    "residual_it_mw": 609.0,
+    "sites_used": 1,
+    "it_mw": 1.9,
+    "residual_it_mw": 607.1,
     "exceeds_national_total": false,
     "reference_date": "2025-12-31",
     "schema": 2,
-    "rows": 9,
+    "rows": 10,
     "unmatched": [],
     "excluded": [
       {
@@ -286,12 +286,12 @@
     "high": 609.0
   },
   "total_twh_y": {
-    "low": 2.56,
+    "low": 2.57,
     "central": 4.8,
     "high": 7.68
   },
   "total_mtco2_y": {
-    "low": 0.72,
+    "low": 0.73,
     "central": 1.36,
     "high": 2.17
   },
@@ -330,12 +330,12 @@
       "w524879451",
       "w945724439"
     ],
-    "openings_read_at": "2026-12-23",
+    "openings_read_at": "2026-12-25",
     "cdse_usage": {
-      "requests": 142,
-      "processing_units": 223.66
+      "requests": 0,
+      "processing_units": 0.0
     },
-    "published_sha256": "5b8d68461069edbcbee55b0f1c500d3b49e894630c5771871fcec7b649b6a8f8"
+    "published_sha256": "7f2596c101445dd2d1f35c830c3d1f70caf75fb4a7ad5263dc79b85979613a89"
   },
   "no2_layer": {
     "performed": true,
@@ -344,8 +344,8 @@
     "failed": [],
     "attribution": "Contains modified Copernicus Sentinel data 2025-2026 processed by Sentinel Hub (Copernicus Data Space Ecosystem)",
     "cdse_usage": {
-      "requests": 12,
-      "processing_units": 37.83
+      "requests": 0,
+      "processing_units": 0.0
     }
   },
   "criticality": {
@@ -364,6 +364,105 @@
       "blind_min_mw": 5.0,
       "no2_min_it_mw": 20
     }
+  },
+  "cited": {
+    "sites": 22,
+    "operator": 12,
+    "in_service": 13,
+    "read_at": "2026-12-25"
+  },
+  "source_searches": [
+    {
+      "scope": "*",
+      "datum": "list",
+      "status": "non_trovato",
+      "url": "https://www.mase.gov.it/portale/documents/d/guest/faq_datacenter-pdf",
+      "checked_at": "2026-12-25",
+      "note": "Le indicazioni del ministero sull'articolo 16 del D.L. 131/2024 non rimandano a un elenco pubblico dei centri dati.",
+      "note_en": "The ministry's guidance on article 16 of Decree-Law 131/2024 does not point to a public list of data centers."
+    },
+    {
+      "scope": "*",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj",
+      "checked_at": "2026-12-25",
+      "note": "La banca dati europea pubblica solo valori aggregati: per il regolamento (UE) 2024/1364 quelli dei singoli centri sono riservati.",
+      "note_en": "The European database publishes aggregates only: under Regulation (EU) 2024/1364 those of single centres are confidential."
+    },
+    {
+      "scope": "*",
+      "datum": "generators",
+      "status": "non_trovato",
+      "url": "https://www.dati.gov.it/",
+      "checked_at": "2026-12-25",
+      "note": "Nel catalogo nazionale dei dati aperti la ricerca «medi impianti di combustione» non dà risultati. Alcune pagine locali ci sono, come quella della Provincia di Ancona.",
+      "note_en": "In the national open data catalogue a search for \"medi impianti di combustione\" (medium combustion plants) gives no results. Some local pages are available, such as that of the Province of Ancona."
+    },
+    {
+      "scope": "w1419931331",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.gruppotim.it/content/dam/gt/sostenibilit%C3%A0/doc-varie/2025/Gestione%20delle%20risorse%20e%20dei%20rifiuti-Approfondimento-2025.pdf",
+      "checked_at": "2026-12-25",
+      "note": "TIM pubblica solo il totale di tutti i centri gestiti da Noovle: 304.105 MWh nel 2024, PUE medio 1,52 dei centri principali. Il valore di questo sito non c'è.",
+      "note_en": "TIM publishes only the total of all the centres run by Noovle: 304,105 MWh in 2024, average PUE 1.52 for the core centres. The value of this site is not given."
+    },
+    {
+      "scope": "w1433345058",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.gruppotim.it/content/dam/gt/sostenibilit%C3%A0/doc-varie/2025/Gestione%20delle%20risorse%20e%20dei%20rifiuti-Approfondimento-2025.pdf",
+      "checked_at": "2026-12-25",
+      "note": "TIM pubblica solo il totale di tutti i centri gestiti da Noovle: 304.105 MWh nel 2024, PUE medio 1,52 dei centri principali. Il valore di questo sito non c'è.",
+      "note_en": "TIM publishes only the total of all the centres run by Noovle: 304,105 MWh in 2024, average PUE 1.52 for the core centres. The value of this site is not given."
+    },
+    {
+      "scope": "n12886503841",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.gruppotim.it/content/dam/gt/sostenibilit%C3%A0/doc-varie/2025/Gestione%20delle%20risorse%20e%20dei%20rifiuti-Approfondimento-2025.pdf",
+      "checked_at": "2026-12-25",
+      "note": "TIM pubblica solo il totale di tutti i centri gestiti da Noovle: 304.105 MWh nel 2024, PUE medio 1,52 dei centri principali. Il valore di questo sito non c'è.",
+      "note_en": "TIM publishes only the total of all the centres run by Noovle: 304,105 MWh in 2024, average PUE 1.52 for the core centres. The value of this site is not given."
+    },
+    {
+      "scope": "w59973122",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.wwf.it/uploads/WWF-Report-Data-Center-2026.pdf",
+      "checked_at": "2026-12-25",
+      "note": "Il WWF riporta da Equinix un consumo «oltre 150 GWh all'anno» per quattro centri di Milano insieme (ML2, ML3, ML4, ML5). Il valore di questo sito non c'è.",
+      "note_en": "WWF quotes from Equinix a consumption of over 150 GWh a year for four Milan centres together (ML2, ML3, ML4, ML5). The value of this site is not given."
+    },
+    {
+      "scope": "w1482049978",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.wwf.it/uploads/WWF-Report-Data-Center-2026.pdf",
+      "checked_at": "2026-12-25",
+      "note": "Il WWF riporta da Equinix un consumo «oltre 150 GWh all'anno» per quattro centri di Milano insieme (ML2, ML3, ML4, ML5). Il valore di questo sito non c'è.",
+      "note_en": "WWF quotes from Equinix a consumption of over 150 GWh a year for four Milan centres together (ML2, ML3, ML4, ML5). The value of this site is not given."
+    },
+    {
+      "scope": "w1361440709",
+      "datum": "energy",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.zerounoweb.it/data-center/i-vertici-eni-e-il-governo-al-nuovo-green-data-center/",
+      "checked_at": "2026-12-25",
+      "note": "C'è solo una stima di progetto del 2013, al massimo carico: 315 GWh all'anno. Non è un consumo avvenuto.",
+      "note_en": "There is only a 2013 design estimate, at maximum load: 315 GWh a year. It is not actual consumption."
+    }
+  ],
+  "air_stations": {
+    "performed": true,
+    "year": 2025,
+    "sites": 31
+  },
+  "declared_energy": {
+    "sites": 1,
+    "used": 1,
+    "unmatched": []
   },
   "assumptions": {
     "density_kw_m2": {
@@ -397,7 +496,7 @@
       "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright",
-      "read_at": "2026-12-24"
+      "read_at": "2026-12-25"
     },
     {
       "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
@@ -427,7 +526,7 @@
       "attribution": "Contiene dati Copernicus Sentinel modificati (2018-2026)",
       "attribution_en": "Contains modified Copernicus Sentinel data (2018-2026)",
       "url": "https://dataspace.copernicus.eu/",
-      "read_at": "2026-12-24"
+      "read_at": "2026-12-25"
     },
     {
       "name": "Gestori e date di entrata in esercizio documentati, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
@@ -493,6 +592,26 @@
       "url": "https://www.wikidata.org/",
       "license": "CC0 1.0",
       "read_at": "2026-12-16"
+    },
+    {
+      "name": "Consumi annui dichiarati dai gestori, una fonte pubblica per sito (data_reference/declared_energy.csv)",
+      "name_en": "Yearly consumption declared by operators, one public source per site (data_reference/declared_energy.csv)",
+      "license": "dati citati con la loro fonte",
+      "license_en": "figures cited with their source",
+      "license_url": "",
+      "attribution": "Fonti indicate sito per sito",
+      "attribution_en": "Sources given site by site",
+      "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_energy.csv",
+      "read_at": "2026-12-25"
+    },
+    {
+      "name": "ARPA Lombardia, stazioni e misure orarie di qualità dell'aria (NO2)",
+      "name_en": "ARPA Lombardia, air quality stations and hourly measurements (NO2)",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "ARPA Lombardia, Open Data Regione Lombardia",
+      "url": "https://www.dati.lombardia.it/d/ib47-atvt",
+      "read_at": "2026-12-25"
     }
   ],
   "license": {
@@ -524,13 +643,6 @@
   },
   "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
   "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). Does not include on-site generators, renewable PPAs, water or embodied emissions.",
-  "changes": {
-    "previous_generated_at": "2026-12-22T13:45:50+00:00",
-    "new": 0,
-    "gone": [],
-    "status_changed": 0
-  },
-  "run_id": 2,
   "places": {
     "performed": true,
     "read": 72,
@@ -538,10 +650,11 @@
     "failed": 0,
     "missing": 0
   },
-  "cited": {
-    "sites": 23,
-    "operator": 12,
-    "in_service": 14,
-    "read_at": "2026-12-25"
-  }
+  "changes": {
+    "previous_generated_at": "2026-12-24T20:01:33+00:00",
+    "new": 0,
+    "gone": [],
+    "status_changed": 0
+  },
+  "run_id": 3
 }
