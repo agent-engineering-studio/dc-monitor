@@ -108,7 +108,7 @@ The country totals and everything needed to redo the calculation.
 - `sites_capped`, `max_site_factor`: the sites stopped by a documented maximum and the limit on the multiplier, if set;
 - `unattributed_it_mw`, `unattributed_by_reason`: the power not attributed to any site, and why;
 - `declared_power`: how many declared values were read (`rows`), used (`sites_used`) and excluded (`excluded`), how much power they cover (`it_mw`), how much is left (`residual_it_mw`) and whether they exceed the national total (`exceeds_national_total`). `unmatched` lists those without a site on the map, `reference_date` is the date at which they are assessed, `schema` the version of the fields.
-- `cited`: how many sites have an operator or an opening date from cited sources.
+- `cited`: how many sites have data from cited sources (`sites`), how many an operator (`operator`), how many an opening date (`in_service`), and the date of the last reading (`read_at`).
 
 **The electricity**
 
