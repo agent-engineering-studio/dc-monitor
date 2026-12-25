@@ -50,7 +50,7 @@ The range is huge, and it does not cover everything: the built share of the land
 - **Building.** The recent vegetation index is {{es:noviglio.verification.building.ndvi_recent|2}}, below the threshold of {{es:s.rules.ndvi_built|2}}. The vegetation has been gone since {{es:noviglio.verification.building.built_since|mese}}: before that there was a field.
 - **Air.** The data centre opened in September 2026. The comparison needs {{es:s.rules.no2_after_gap_months}} months of start-up and at least {{es:s.rules.min_months}} more of observations: until then this check cannot be made.
 
-The state is **consistent**: the satellite found no contradiction. It says nothing about the tonnes.
+The state is **consistent**, "building seen" on the map: the satellite found no contradiction. It says nothing about the tonnes.
 
 ## 8. What if it were 48 MW?
 

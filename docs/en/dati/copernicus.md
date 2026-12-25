@@ -18,7 +18,7 @@ Copernicus is the European Union's Earth observation programme. Sentinel-2 photo
 - **Sentinel-2** reads the NDVI, a vegetation index, inside the outline taken from [OpenStreetMap](openstreetmap.md). Above {{s:verification.rules.ndvi_vegetated|2}} it is vegetated land and the estimate for the site is set to zero. Below {{s:verification.rules.ndvi_built|2}} it is built or bare ground.
 - **Sentinel-5P** compares NO₂ over the site with that of the surroundings, before and after opening. A rise flags possible on-site combustion. It applies only from {{s:verification.rules.no2_min_it_mw|0}} MW estimated.
 
-The statuses are consistent, underestimated, refuted and not checkable. In the snapshot: {{s:verification.by_status.coerente|0}} consistent, {{s:verification.by_status.non verificabile|0}} not checkable, {{s:verification.by_status.sottostimato|0}} underestimated, {{s:verification.by_status.smentito|0}} refuted. See [how it works](../come-funziona.md).
+The statuses are consistent, underestimated, refuted and not checkable. In the snapshot: {{s:verification.by_status.coerente|0}} consistent, {{s:verification.by_status.non verificabile|0}} not checkable, {{s:verification.by_status.sottostimato|0}} underestimated, {{s:verification.by_status.smentito|0}} refuted. See [how it works](../come-funziona.md). On the map they read "building seen", "NO₂ rising", "building not seen" and "not checkable".
 
 ## How to get it
 

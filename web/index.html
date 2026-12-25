@@ -10,26 +10,27 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="is-loading">
-  <aside id="panel" aria-label="Riepilogo del paese" data-i18n-aria="panel.aria">
-    <button id="sheet-toggle" class="sheet-toggle" type="button" aria-controls="panel-body" aria-expanded="false">
-      <span class="sheet-grip" aria-hidden="true"></span>
-      <span class="sheet-label" data-i18n="sheet.show">Mostra i dettagli</span>
-    </button>
+  <header id="topbar" class="topbar">
+    <h1 id="page-title" data-i18n="page.title">Data center e emissioni</h1>
+    <div id="country-box" class="country-box" hidden>
+      <label for="country" data-i18n="country.label">Paese</label>
+      <select id="country"></select>
+    </div>
+    <nav class="topnav" aria-label="Pagine" data-i18n-aria="nav.aria">
+      <button id="list-open" class="nav-item" type="button" aria-controls="drawer" aria-expanded="false" data-i18n="nav.sites">Siti</button>
+      <a class="nav-item" href="dati-aperti.html" data-i18n="nav.gaps" data-i18n-href="links.openDataHref">Lacune</a>
+      <a class="nav-item" href="https://agentengineering.it/dc-monitor/come-funziona/" data-i18n="docs.how" data-i18n-href="docs.howHref">Come funziona</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Lingua" data-i18n-aria="lang.label">
+      <button type="button" data-lang="it" lang="it" aria-pressed="true" title="Italiano">IT</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
+    </div>
+  </header>
 
-    <header class="panel-head">
-      <div class="title-row">
-        <h1 data-i18n="page.title">Data center e emissioni</h1>
-        <div class="lang-switch" role="group" aria-label="Lingua" data-i18n-aria="lang.label">
-          <button type="button" data-lang="it" lang="it" aria-pressed="true" title="Italiano">IT</button>
-          <button type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
-        </div>
-      </div>
-      <div class="field">
-        <label for="country" data-i18n="country.label">Paese</label>
-        <select id="country"></select>
-      </div>
-    </header>
+  <main id="map" aria-label="Mappa dei data center" data-i18n-aria="map.aria"></main>
 
+  <!-- Riquadro piccolo (issue #113): il totale stimato, i colori e l'NO2. Tutto il resto si apre a richiesta. -->
+  <aside id="panel" class="panel" aria-label="Riepilogo del paese" data-i18n-aria="panel.aria">
     <div id="state" class="state" role="status" aria-live="polite" hidden>
       <span class="state-icon" aria-hidden="true"></span>
       <div>
@@ -40,29 +41,39 @@
     </div>
 
     <section id="headline" class="headline" aria-live="polite">
-      <p class="kicker" data-i18n="headline.kicker">Emissioni stimate da consumo elettrico</p>
-      <div class="headline-row">
-        <p class="big"><span id="mt" class="value">–</span> <small data-i18n="unit.mtYear">Mt CO₂ / anno</small></p>
-        <p class="range-box">
-          <span class="range-label" data-i18n="range.label">forbice</span>
-          <span id="mt-range" class="value">–</span>
-        </p>
-      </div>
-      <p id="mt-reliability" class="reliability"></p>
+      <p class="big"><span id="mt" class="value">–</span> <small data-i18n="unit.mtYear">Mt CO₂ / anno</small></p>
+      <p class="headline-line"><strong data-i18n="headline.estimate">Stima</strong><span id="mt-range" class="value"></span></p>
+      <p id="mt-measured" class="headline-line"></p>
+      <p id="mt-basis" class="headline-line basis"></p>
     </section>
 
-    <div id="panel-body" class="panel-body">
-      <!-- Documentazione (issue #110): subito sotto il numero principale, perché dalla mappa si arrivi a tutto il resto. -->
-      <nav class="docs-nav" aria-labelledby="docs-title">
-        <h2 id="docs-title" data-i18n="docs.title">Capire questi numeri</h2>
-        <ul>
-          <li><a href="https://agentengineering.it/dc-monitor/come-funziona/" data-i18n="docs.how" data-i18n-href="docs.howHref">Come funziona</a></li>
-          <li><a href="https://agentengineering.it/dc-monitor/dati/" data-i18n="docs.data" data-i18n-href="docs.dataHref">Da dove vengono i dati</a></li>
-          <li><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a></li>
-          <li><a href="dati-aperti.html" data-i18n="links.openData" data-i18n-href="links.openDataHref">Dati aperti: che cosa manca e come aiutare</a></li>
-          <li><a href="https://agentengineering.it/dc-monitor/wiki/" data-i18n="docs.all" data-i18n-href="docs.allHref">Tutta la documentazione</a></li>
-        </ul>
-      </nav>
+    <section id="colors" class="colors">
+      <div id="colorby-box" class="field field-row" hidden>
+        <label for="colorby" data-i18n="colorby.label">Colora per</label>
+        <select id="colorby">
+          <option value="verification" data-i18n="colorby.verification">Satellite</option>
+          <option value="confidence" data-i18n="colorby.confidence">Affidabilità della stima</option>
+          <option value="criticality" id="colorby-crit" data-i18n="colorby.criticality" hidden>Criticità</option>
+        </select>
+      </div>
+      <ul class="legend" id="legend"></ul>
+      <p id="legend-crit" class="hint" hidden><span data-i18n="legend.critHint">Il segnale più importante colora il sito; la scheda li elenca tutti. Nessun segnale misura le emissioni: dicono dove guardare.</span> <a href="dati-aperti.html#criticita" data-i18n="legend.critLink" data-i18n-href="legend.critHref">Come colmare queste lacune</a></p>
+    </section>
+
+    <!-- L'NO2 è sempre acceso: scala, mese e la riga che dice che cos'è restano in vista (issue #113). -->
+    <section id="no2-box" class="no2-box" aria-labelledby="no2-title">
+      <div class="no2-head">
+        <h2 id="no2-title" data-i18n="no2.title">NO₂ nell'aria</h2>
+        <select id="no2-month" aria-label="Mese" data-i18n-aria="no2.month" hidden></select>
+      </div>
+      <p id="no2-status" class="hint"></p>
+      <div id="no2-legend" class="no2-legend" role="img" hidden></div>
+      <p class="hint" data-i18n="no2.note">È l'aria della zona: traffico, riscaldamento, industria. Non sono le emissioni dei data center.</p>
+    </section>
+
+    <details id="more" class="disclosure more">
+      <summary data-i18n="more.title">Altri numeri, fonti e dati</summary>
+      <p id="mt-reliability" class="reliability"></p>
       <dl id="facts" class="facts">
         <div><dt data-i18n="facts.sites">Siti mappati</dt><dd><span id="f-sites" class="value">–</span><span id="f-kinds" class="sub"></span></dd></div>
         <div><dt data-i18n="facts.mw">Potenza IT</dt><dd><span id="f-mw" class="value">–</span><span id="f-mw-range" class="sub"></span></dd></div>
@@ -72,7 +83,16 @@
         <div id="f-world-row" hidden><dt data-i18n="world.shareLabel">Quota del riferimento mondiale</dt><dd><span id="f-world" class="value">–</span><span id="f-world-note" class="sub"></span></dd></div>
         <div id="f-ci-row"><dt data-i18n="facts.ci">Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
       </dl>
-
+      <h2 data-i18n="legend.title">Come leggere la mappa</h2>
+      <p class="hint" data-i18n="legend.hint">L'area del cerchio è proporzionale alle emissioni stimate del sito. Forma e riempimento distinguono le classi anche senza colore.</p>
+      <p class="hint" data-i18n="card.keyboardHint">Da tastiera: porta il fuoco sulla mappa, spostala con le frecce e premi Invio per aprire la scheda del sito più vicino al centro.</p>
+      <p id="verification" class="hint"></p>
+      <p id="no2-attr" class="hint"></p>
+      <h2 data-i18n="method.title">Che cosa è stimato e che cosa no</h2>
+      <p id="method" class="hint"></p>
+      <h2 data-i18n="calibration.title">Come è calibrato il totale</h2>
+      <p id="calibration" class="hint"></p>
+      <p class="hint"><a href="metodologia.html" data-i18n="links.methodology" data-i18n-href="links.methodologyHref">Metodologia, limiti e segnalazioni</a> · <a href="https://agentengineering.it/dc-monitor/dati/" data-i18n="docs.data" data-i18n-href="docs.dataHref">Da dove vengono i dati</a> · <a href="https://agentengineering.it/dc-monitor/wiki/" data-i18n="docs.all" data-i18n-href="docs.allHref">Tutta la documentazione</a></p>
       <!-- Solo nella versione statica (issue #87): dove trovare le istruzioni per installare quella completa. -->
       <section id="full-version" class="block full-version" aria-labelledby="full-title" hidden>
         <h2 id="full-title" data-i18n="full.title">Questa è la versione dimostrativa</h2>
@@ -85,98 +105,6 @@
           <li><a href="https://github.com/agent-engineering-studio/dc-monitor" rel="noopener" target="_blank" data-i18n="full.code">Il progetto su GitHub</a></li>
         </ul>
       </section>
-
-      <section class="block">
-        <h2 data-i18n="legend.title">Come leggere la mappa</h2>
-        <div id="colorby-box" class="field" hidden>
-          <label for="colorby" data-i18n="colorby.label">Colora i siti per</label>
-          <select id="colorby">
-            <option value="verification" data-i18n="colorby.verification">Stato di verifica satellitare</option>
-            <option value="criticality" id="colorby-crit" data-i18n="colorby.criticality" hidden>Criticità</option>
-            <option value="confidence" data-i18n="colorby.confidence">Affidabilità della stima</option>
-          </select>
-        </div>
-        <ul class="legend" id="legend"></ul>
-        <p id="legend-crit" class="hint" hidden><span data-i18n="legend.critHint">Il segnale più importante colora il sito; la scheda li elenca tutti. Nessun segnale misura le emissioni: dicono dove guardare.</span> <a href="dati-aperti.html#criticita" data-i18n="legend.critLink" data-i18n-href="legend.critHref">Come colmare queste lacune</a></p>
-        <div id="no2-box" class="no2-box">
-          <label class="check"><input type="checkbox" id="no2-on" disabled> <span data-i18n="no2.toggle">Mostra l'NO2 dell'aria (Sentinel-5P)</span></label>
-          <p id="no2-status" class="hint"></p>
-          <div id="no2-controls" hidden>
-            <div class="field">
-              <label for="no2-month" data-i18n="no2.month">Mese</label>
-              <select id="no2-month"></select>
-            </div>
-            <div class="field">
-              <label for="no2-opacity" data-i18n="no2.opacity">Opacità del livello</label>
-              <input type="range" id="no2-opacity" min="0.2" max="1" step="0.05" value="0.75">
-            </div>
-            <div id="no2-legend" class="no2-legend"></div>
-            <p class="hint strong" data-i18n="no2.note">La mappa mostra l'NO2 dell'aria, prodotto soprattutto da traffico, riscaldamento e industria, non le emissioni dei data center.</p>
-            <p id="no2-attr" class="hint"></p>
-          </div>
-        </div>
-        <p class="hint" data-i18n="card.keyboardHint">Da tastiera: porta il fuoco sulla mappa, spostala con le frecce e premi Invio per aprire la scheda del sito più vicino al centro.</p>
-        <p class="hint" data-i18n="legend.hint">L'area del cerchio è proporzionale alle emissioni stimate del sito. Forma e riempimento distinguono le classi anche senza colore.</p>
-        <p id="verification" class="hint"></p>
-      </section>
-
-      <section id="ranking-block" class="block" aria-labelledby="ranking-title" hidden>
-        <h2 id="ranking-title" data-i18n="world.ranking">Paesi elaborati</h2>
-        <ol id="ranking" class="site-list ranking"></ol>
-        <p id="ranking-missing" class="hint"></p>
-      </section>
-
-      <section id="sites-block" class="block sites-block" aria-labelledby="list-title">
-        <h2 id="list-title" data-i18n="list.title">Elenco dei siti</h2>
-        <form id="list-search" class="list-controls" role="search">
-          <div class="field field-wide">
-            <label for="q" data-i18n="list.search">Cerca per nome o operatore</label>
-            <input id="q" type="search" autocomplete="off" spellcheck="false" maxlength="80">
-          </div>
-          <div id="f-stato-box" class="field">
-            <label for="f-stato" data-i18n="list.status">Stato di verifica</label>
-            <select id="f-stato"></select>
-          </div>
-          <div id="f-crit-box" class="field" hidden>
-            <label for="f-crit" data-i18n="list.crit">Criticità</label>
-            <select id="f-crit"></select>
-          </div>
-          <div class="field">
-            <label for="f-aff" data-i18n="list.confidence">Affidabilità</label>
-            <select id="f-aff"></select>
-          </div>
-          <div class="field">
-            <label for="f-tipo" data-i18n="list.kind">Mappato come</label>
-            <select id="f-tipo"></select>
-          </div>
-          <div id="f-cambio-box" class="field" hidden>
-            <label for="f-cambio" data-i18n="list.change">Cambi</label>
-            <select id="f-cambio"></select>
-          </div>
-          <div class="field">
-            <label for="f-ordine" data-i18n="list.sort">Ordina per</label>
-            <select id="f-ordine"></select>
-          </div>
-        </form>
-        <div class="list-summary" aria-live="polite">
-          <p id="list-count" class="list-count"></p>
-          <p id="list-sum" class="list-sum"></p>
-          <button id="list-reset" class="link-button" type="button" data-i18n="list.reset" hidden>Azzera ricerca e filtri</button>
-        </div>
-        <ul id="site-list" class="site-list" aria-labelledby="list-title"></ul>
-        <button id="list-more" class="button list-more" type="button" hidden></button>
-      </section>
-
-      <details class="block disclosure">
-        <summary data-i18n="method.title">Che cosa è stimato e che cosa no</summary>
-        <p id="method"></p>
-      </details>
-
-      <details class="block disclosure">
-        <summary data-i18n="calibration.title">Come è calibrato il totale</summary>
-        <p id="calibration"></p>
-      </details>
-
       <footer class="panel-foot">
         <p class="links"><span id="download-wrap"><a id="download" href="#" download data-i18n="links.download">Scarica i dati (CSV e GeoJSON)</a></span><span id="report-wrap" hidden> · <a id="report-link" href="report.html" data-i18n="links.report">Report del paese</a></span></p>
         <p id="updated"></p>
@@ -186,14 +114,67 @@
         </details>
         <p><span data-i18n="footer.dataLicense">Dati pubblicati sotto</span> <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL 1.0</a><span data-i18n="footer.rest">, codice sotto licenza MIT. Le emissioni sono stimate, non misurate.</span></p>
       </footer>
-    </div>
+    </details>
+
+    <button id="sheet-toggle" class="sheet-toggle" type="button" aria-controls="panel" aria-expanded="false">
+      <span class="sheet-label" data-i18n="sheet.show">Colori, legenda e altri numeri</span>
+    </button>
   </aside>
-  <main id="map" aria-label="Mappa dei data center" data-i18n-aria="map.aria"></main>
+
+  <!-- Elenco dei siti (o dei paesi), aperto dalla barra in alto. -->
+  <aside id="drawer" class="drawer" aria-label="Elenco dei siti" data-i18n-aria="list.title" hidden>
+    <button id="list-close" class="card-close" type="button" aria-label="Chiudi l'elenco" data-i18n-aria="list.close"><span aria-hidden="true">×</span></button>
+    <section id="ranking-block" class="block" aria-labelledby="ranking-title" hidden>
+      <h2 id="ranking-title" data-i18n="world.ranking">Paesi elaborati</h2>
+      <ol id="ranking" class="site-list ranking"></ol>
+      <p id="ranking-missing" class="hint"></p>
+    </section>
+
+    <section id="sites-block" class="block sites-block" aria-labelledby="list-title">
+      <h2 id="list-title" data-i18n="list.title">Elenco dei siti</h2>
+      <form id="list-search" class="list-controls" role="search">
+        <div class="field field-wide">
+          <label for="q" data-i18n="list.search">Cerca per nome o operatore</label>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" maxlength="80">
+        </div>
+        <div id="f-stato-box" class="field">
+          <label for="f-stato" data-i18n="list.status">Stato di verifica</label>
+          <select id="f-stato"></select>
+        </div>
+        <div id="f-crit-box" class="field" hidden>
+          <label for="f-crit" data-i18n="list.crit">Criticità</label>
+          <select id="f-crit"></select>
+        </div>
+        <div class="field">
+          <label for="f-aff" data-i18n="list.confidence">Affidabilità</label>
+          <select id="f-aff"></select>
+        </div>
+        <div class="field">
+          <label for="f-tipo" data-i18n="list.kind">Mappato come</label>
+          <select id="f-tipo"></select>
+        </div>
+        <div id="f-cambio-box" class="field" hidden>
+          <label for="f-cambio" data-i18n="list.change">Cambi</label>
+          <select id="f-cambio"></select>
+        </div>
+        <div class="field">
+          <label for="f-ordine" data-i18n="list.sort">Ordina per</label>
+          <select id="f-ordine"></select>
+        </div>
+      </form>
+      <div class="list-summary" aria-live="polite">
+        <p id="list-count" class="list-count"></p>
+        <p id="list-sum" class="list-sum"></p>
+        <button id="list-reset" class="link-button" type="button" data-i18n="list.reset" hidden>Azzera ricerca e filtri</button>
+      </div>
+      <ul id="site-list" class="site-list" aria-labelledby="list-title"></ul>
+      <button id="list-more" class="button list-more" type="button" hidden></button>
+    </section>
+  </aside>
 
   <section id="card" class="card" role="dialog" aria-modal="false" aria-labelledby="card-title" hidden>
     <header class="card-head">
       <div class="card-titles">
-        <p id="card-kind" class="kicker"></p>
         <h2 id="card-title" class="card-title" tabindex="-1"></h2>
         <p id="card-operator" class="card-operator"></p>
       </div>

@@ -93,10 +93,25 @@ def test_changed_bbox_or_rendering_rewrites_everything(tmp_path, monkeypatch):
     f = Fetch()
     nl.render(None, "IT", [6, 35, 19, 48], ["2026-11"], tmp_path, today="2026-12-06", fetch=f)
     assert f.months == ["2026-11"]
-    monkeypatch.setitem(nl.NO2_LAYER, "min_alpha", 0)            # cambia la resa: l'immagine vecchia non vale più
+    monkeypatch.setitem(nl.NO2_LAYER, "min_alpha", 9)            # cambia la resa: l'immagine vecchia non vale più
     f = Fetch()
     nl.render(None, "IT", [6, 35, 19, 48], ["2026-11"], tmp_path, today="2026-12-06", fetch=f)
     assert f.months == ["2026-11"]
+
+
+def test_changed_rendering_keeps_the_old_set_until_the_new_one_is_complete(tmp_path, monkeypatch):
+    """La prima rigenerazione dopo la issue #113, con il servizio che risponde a metà: la mappa non si svuota."""
+    months = ["2026-10", "2026-11"]
+    before = nl.render(None, "IT", BBOX, months, tmp_path, today="2026-12-05", fetch=Fetch())
+    monkeypatch.setitem(nl.NO2_LAYER, "alpha_from", 1e-5)
+    new = PNG + b"nuova"
+    half = nl.render(None, "IT", BBOX, months, tmp_path, today="2026-12-06",
+                     fetch=lambda body: new if "2026-10-01" in json.dumps(body) else Fetch(fail=set(months))(body))
+    assert half["months"] == before["months"] and [x["month"] for x in half["failed"]] == ["2026-11"]
+    assert json.loads(nl.index_path(tmp_path, "IT").read_text())["alpha_from"] == before["alpha_from"]
+    assert (tmp_path / "no2" / "IT_2026-10.png").read_bytes() == PNG
+    done = nl.render(None, "IT", BBOX, months, tmp_path, today="2026-12-06", fetch=lambda body: new)
+    assert done["alpha_from"] == 1e-5 and (tmp_path / "no2" / "IT_2026-10.png").read_bytes() == new
 
 
 def test_post_process_retries_and_counts_units():
@@ -168,6 +183,15 @@ def test_page_never_talks_to_copernicus_and_says_what_the_layer_is():
     assert '"/no2/"' in js and 'map.getLayer("sites-halo") ? "sites-halo"' in js          # sotto i cerchi
     assert 'e.sourceId === "no2"' in js                                                   # errore: livello spento
     it = json.loads((WEB / "i18n" / "it.json").read_text(encoding="utf-8"))
-    assert "non le emissioni dei data center" in it["no2.note"]
+    assert "Non sono le emissioni dei data center" in it["no2.note"]
+    # sempre acceso (issue #113): nessun interruttore, e la nota sta nel riquadro, non dietro un'apertura a richiesta
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    assert 'id="no2-on" disabled' in html                       # spento finché l'indice non arriva
+    assert 'type="checkbox"' not in html and "no2-on" not in js and "no2-opacity" not in js
+    assert html.index('data-i18n="no2.note"') < html.index('<details id="more"')
+
+
+def test_light_air_leaves_the_map_clean():
+    """Sotto alpha_from il pixel è trasparente; la pagina disegna la scala con la stessa regola."""
+    assert NO2_LAYER["min_alpha"] == 0 and 0 < NO2_LAYER["alpha_from"] < NO2_LAYER["alpha_full_at"]
+    assert "(x - AFROM) / (AFULL - AFROM)" in nl.evalscript(NO2_LAYER["stops"])
+    assert "(v - from) / (no2.alpha_full_at - from)" in (WEB / "app.js").read_text(encoding="utf-8")

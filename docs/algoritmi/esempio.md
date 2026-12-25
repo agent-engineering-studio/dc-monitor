@@ -50,7 +50,7 @@ Con densità, carico e PUE tutti bassi o tutti alti si ottiene:
 - **Edificio.** L'indice di vegetazione recente è {{es:noviglio.verification.building.ndvi_recent|2}}, sotto la soglia di {{es:s.rules.ndvi_built|2}}. La vegetazione è sparita da {{es:noviglio.verification.building.built_since|mese}}: prima lì c'era un campo.
 - **Aria.** Il data center ha aperto a settembre 2026. Per il confronto servono {{es:s.rules.no2_after_gap_months}} mesi di avviamento e almeno altri {{es:s.rules.min_months}} di osservazioni: fino ad allora questo controllo non si può fare.
 
-Lo stato è **coerente**: il satellite non ha trovato contraddizioni. Non dice nulla sulle tonnellate.
+Lo stato è **coerente**, «edificio visto» sulla mappa: il satellite non ha trovato contraddizioni. Non dice nulla sulle tonnellate.
 
 ## 8. E se valesse 48 MW?
 
