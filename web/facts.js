@@ -63,15 +63,20 @@ const PART = { power: (p) => cited(p.declared), energy: (p) => cited(p.declared_
   opening: (p) => !!openedAt(p).value, operator: (p) => operatorOf(p).from === "probable" };
 export const STATES = ["partial", "closed", "notfound", "unsearched"];
 export const SEARCHED = { pubblico_non_riusabile: "closed", non_trovato: "notfound" };
+// Ricerca che vale per il sito: la riga più precisa fra sito, regione e paese.
+const searchFor = (p, datum, rows) => [p.id, ((p.place || {}).region || {}).code, "*"]
+  .map((k) => k && rows.find((r) => r.scope === k && r.datum === datum)).find(Boolean);
 export function datumState(p, datum, summary) {
   if (HAVE[datum](p)) return "known";
   if (PART[datum] && PART[datum](p)) return "partial";
   const rows = (summary || {}).source_searches;
   if (!Array.isArray(rows)) return null;
-  const region = ((p.place || {}).region || {}).code;
-  const hit = [p.id, region, "*"].map((k) => k && rows.find((r) => r.scope === k && r.datum === datum)).find(Boolean);
+  const hit = searchFor(p, datum, rows);
   return hit ? SEARCHED[hit.status] : "unsearched";
 }
+// La riga da cui viene lo stato del sito; `null` se lo stato non viene da una ricerca.
+export const searchBehind = (p, datum, summary) =>
+  (Object.values(SEARCHED).includes(datumState(p, datum, summary)) ? searchFor(p, datum, summary.source_searches) : null);
 
 export function siteFacts(p, country, summary) {
   const v = p.verification;

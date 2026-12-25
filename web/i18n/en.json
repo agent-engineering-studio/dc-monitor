@@ -507,7 +507,7 @@
   "gaps.satelliteLead": "These are not data to ask for: they are limits of the satellite check.",
   "gaps.weight.ground_air": "It does not change the estimate: it says what the air people breathe near the sites is like, whatever its source.",
   "gaps.weight.opening": "It tells from when to count consumption, and allows comparing the air before and after.",
-  "gaps.weight.list": "We found no public official list: a site nobody has mapped is not in the estimate.",
+  "gaps.weight.list": "It would say which sites are missing on the map: a site nobody has mapped is not in the estimate.",
   "datum.position": "Location",
   "datum.power": "Installed IT power",
   "datum.energy": "Yearly electricity consumption",
@@ -523,5 +523,8 @@
   "state.datum.unsearched": "not looked for yet",
   "say.unknown.generatorsUse": "how much its generators run",
   "say.unknown.opening": "when it opened",
-  "say.searched": "{datum}: {state}."
+  "say.searched": "{datum}: {state}.",
+  "gaps.lookedSites": "It applies to: {list}.",
+  "gaps.lookedN": "It applies to {n} sites of {of}.",
+  "gaps.ready": "Texts ready: {list}."
 }

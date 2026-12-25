@@ -102,7 +102,7 @@ def test_a_zone_does_not_show_national_counts(tmp_path, quiet):
     s = run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)
     fs = json.loads((tmp_path / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
     z = zone.summary(s, fs, zone.Zone("IT", (8.8, 45.0, 8.9, 45.2), "Ferrera"))
-    assert not {"cited_facts", "air_stations", "declared_energy"} & set(z)
+    assert not {"cited_facts", "declared_energy"} & set(z) and z["air_stations"] == {"performed": False}
     assert {r["scope"] for r in z["source_searches"]} == {"*", "w1361440709"}
 
 
@@ -115,3 +115,14 @@ def test_a_zone_keeps_the_searches_about_its_regions():
     rows = [{"scope": x, "datum": "ground_air"} for x in ("*", "IT-25", "IT-62", "w9")]
     here = [{"id": "w1", "place": {"region": {"code": "IT-25"}}}, {"id": "w2", "place": None}, {"id": "w3"}]
     assert [r["scope"] for r in zone.searches_for(rows, here)] == ["*", "IT-25"]
+
+
+def test_a_zone_never_invents_a_record_of_searches():
+    """Istantanea vecchia: senza registro la pagina non deve leggere «non ancora cercato» (issue #127)."""
+    from pipeline import zone
+    here = [{"id": "w1", "air_station": {"no2_ug_m3": None}}, {"id": "w2"}]
+    assert zone.open_facts({}, here) == {}
+    air = {"performed": True, "year": 2025, "sites": 31}
+    assert zone.open_facts({"source_searches": [], "air_stations": air}, here) == {
+        "source_searches": [], "air_stations": {**air, "sites": 1}}
+    assert zone.open_facts({"air_stations": {"performed": False}}, here) == {"air_stations": {"performed": False}}

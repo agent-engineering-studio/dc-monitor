@@ -65,8 +65,8 @@
         "en": "in the area under your responsibility ({country})"
       },
       "basis": {
-        "it": "La richiesta è fatta ai sensi della direttiva 2003/4/CE e della legge nazionale che la attua. Per i medi impianti di combustione i dati stanno nel registro previsto dall'articolo 5 della direttiva (UE) 2015/2193.",
-        "en": "This request is made under Directive 2003/4/EC and the national law implementing it. For medium combustion plants the data are in the register provided for by Article 5 of Directive (EU) 2015/2193."
+        "it": "La richiesta è fatta ai sensi della direttiva 2003/4/CE e della legge nazionale che la attua.",
+        "en": "This request is made under Directive 2003/4/EC and the national law implementing it."
       },
       "how": {
         "it": "Traduci la richiesta e aggiungi la legge nazionale che attua la direttiva. Chiunque può chiedere, senza dichiarare un interesse. La risposta è dovuta entro un mese, due per le richieste complesse.",
@@ -169,6 +169,10 @@
       "ask": {
         "it": "i dati degli impianti di combustione al servizio dei centri dati, gruppi elettrogeni di emergenza compresi: gestore, posizione, potenza termica nominale, combustibile, ore di funzionamento e data di autorizzazione",
         "en": "the details of the combustion plants serving the data centers, emergency generators included: operator, location, rated thermal power, fuel, running hours and date of authorisation"
+      },
+      "basis": {
+        "it": "Per i medi impianti di combustione i dati stanno nel registro previsto dall'articolo 5 della direttiva (UE) 2015/2193.",
+        "en": "For medium combustion plants the data are in the register provided for by Article 5 of Directive (EU) 2015/2193."
       }
     },
     "ground_air": {

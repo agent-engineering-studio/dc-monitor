@@ -99,7 +99,7 @@ function drawMissing(g, feats, region) {
     if (looked.length) {
       const more = el("details"), ul = el("ul");
       ul.append(...looked.map((r) => {
-        const li = el("li", inLang(r, "note") + " ");
+        const li = el("li", inLang(r, "note") + " " + (r.names.length ? t("gaps.lookedSites", { list: r.names.join(", ") }) + " " : r.n && r.n < feats.length ? t("gaps.lookedN", { n: r.n, of: feats.length }) + " " : ""));
         li.append(link(t("gaps.lookedAt", { date: date(r.checked_at) }), r.url));
         return li;
       }));
@@ -137,6 +137,7 @@ function drawChoice(g, feats, name) {
 function drawLetters(feats, name) {
   const { pack, summary, country } = data;
   const list = letters({ pack, summary, feats, chosen: [...chosen], place: name, country: countryName(country), lang: currentLang() });
+  $("letters-state").textContent = list.length ? t("gaps.ready", { list: list.map((x) => own(pack.recipients[x.recipient].title)).join(", ") }) : "";
   $("letters").replaceChildren(...(list.length ? list.map((x) => letter(x, pack.recipients[x.recipient])) : [el("p", t("gaps.nothing"), "gaps-note")]));
 }
 

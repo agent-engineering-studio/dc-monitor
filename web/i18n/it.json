@@ -507,7 +507,7 @@
   "gaps.satelliteLead": "Non sono dati da chiedere: sono limiti del controllo da satellite.",
   "gaps.weight.ground_air": "Non cambia la stima: dice com'è l'aria che si respira vicino ai siti, da qualunque fonte venga.",
   "gaps.weight.opening": "Serve a sapere da quando contare i consumi e a confrontare l'aria prima e dopo.",
-  "gaps.weight.list": "Non abbiamo trovato un elenco ufficiale pubblico: un sito che nessuno ha mappato non entra nella stima.",
+  "gaps.weight.list": "Direbbe quali siti mancano sulla mappa: un sito che nessuno ha mappato non entra nella stima.",
   "datum.position": "Posizione",
   "datum.power": "Potenza IT installata",
   "datum.energy": "Consumo annuo di elettricità",
@@ -523,5 +523,8 @@
   "state.datum.unsearched": "non ancora cercato",
   "say.unknown.generatorsUse": "quanto lavorano i suoi generatori",
   "say.unknown.opening": "quando ha aperto",
-  "say.searched": "{datum}: {state}."
+  "say.searched": "{datum}: {state}.",
+  "gaps.lookedSites": "Vale per: {list}.",
+  "gaps.lookedN": "Vale per {n} siti su {of}.",
+  "gaps.ready": "Testi pronti: {list}."
 }

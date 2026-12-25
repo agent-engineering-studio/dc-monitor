@@ -61,15 +61,29 @@ def test_an_old_snapshot_says_neither_searched_nor_missing_what_it_never_read():
     assert all(v["states"] == {} for v in g["data"].values())
 
 
-def test_where_we_looked_is_listed_once_and_only_for_these_sites():
-    feats = [site(id="w1"), site(id="w2")]
-    assert node("m.searchesFor(a[1], 'energy', a[0]).map((r) => r.url)", feats, SUMMARY) == ["https://e.org/e", "https://e.org/t"]
-    assert node("m.searchesFor(a[1], 'energy', a[0]).map((r) => r.url)", [site(id="w9")], SUMMARY) == ["https://e.org/e"]
+def test_where_we_looked_counts_only_the_sites_whose_state_comes_from_there():
+    feats = [site("Lombardia", "Voghera", id="w1", name="Uno"), site(id="w2", name=""), site(id="w9"),
+             site(id="w8", declared_energy={"status": "excluded", "source_url": "https://e.org/x"})]
+    got = node("m.searchesFor(a[1], 'energy', a[0]).map((r) => [r.url, r.n, r.names])", feats, SUMMARY)
+    assert got == [["https://e.org/t", 2, ["Uno (Voghera)", "w2"]], ["https://e.org/e", 1, []]]
+    assert node("m.searchesFor(a[1], 'list', a[0]).map((r) => [r.url, r.n])", feats, SUMMARY) == [["https://e.org/l", 0]]
+
+
+def test_a_station_without_a_mean_is_never_denied():
+    """Melegnano: la centralina c'è, a 1,5 km, ma senza media valida. La nota «nessuna entro 10 km» vale per altri siti."""
+    s = {**SUMMARY, "source_searches": [{"scope": "IT-Lombardia", "datum": "ground_air", "status": "non_trovato", "url": "u", "note": "n"}]}
+    assert node("m.searchesFor(a[1], 'ground_air', [a[0]])", site("Lombardia", air_station={"no2_ug_m3": None}), s) == []
+    assert node("m.searchesFor(a[1], 'ground_air', [a[0]])[0].n", site("Lombardia"), s) == 1
 
 
 def test_available_data_carry_their_source():
     feats = [site(declared={"status": "used"}), site(kind="point", operator=None)]
     got = {x["datum"]: (x["n"], [s["name"] for s in x["sources"]]) for x in node("m.available(a[0], a[1])", feats, SUMMARY)}
+    cal = {"url": "https://example.org/data_reference/calibration_sites.csv", "name": "C"}
+    both = {**SUMMARY, "sources": [*SUMMARY["sources"], cal]}
+    who = "m.available(a[0], a[1]).find((x) => x.datum === 'operator').sources.map((x) => x.name)"
+    assert node(who, feats, both) == ["OSM"]                     # nessun nome viene da una fonte citata
+    assert node(who, [site(operator="", cited={"operator": {"value": "Eni", "site_link": "certo"}})], both) == ["C"]
     assert got == {"position": (2, ["OSM"]), "size": (1, ["OSM"]), "operator": (1, ["OSM"]), "power": (1, ["P"])}
 
 
@@ -113,6 +127,31 @@ def test_only_what_is_missing_is_asked():
     assert "Quattro" in x["letters"][0]["text"]                       # manca il consumo
     assert ask([known], ["power"], "Lombardia") == []
     assert ask(SITES, ["operator"], "Lombardia") == [] and ask(SITES, []) == []
+
+
+def test_the_same_operator_written_in_two_ways_gets_one_letter():
+    feats = [site("Lombardia", "Voghera", operator="Noovle S.p.A"), site("Lombardia", "Siziano", operator="Noovle S.p.A.")]
+    [x] = ask(feats, ["power"], "Lombardia")
+    assert len(x["letters"]) == 1 and "Voghera" in x["letters"][0]["text"] and "Siziano" in x["letters"][0]["text"]
+
+
+def test_municipalities_with_the_same_name_stay_apart():
+    feats = [site("Lombardia", "Samone", id=i, osm_url=f"https://o.org/{i}") for i in ("w1", "w2")]
+    for f, code in zip(feats, ("001235", "022165"), strict=True):
+        f["properties"]["place"]["municipality"]["code"] = code
+    [x] = ask(feats, ["opening"], "Lombardia")
+    assert len(x["letters"]) == 2 and "o.org/w2" not in x["letters"][0]["text"]
+
+
+def test_a_datum_the_page_does_not_show_is_never_asked():
+    old = {"pack": PACKS["IT"], "summary": {}, "feats": SITES, "chosen": ["opening", "ground_air"],
+           "place": None, "country": "Italia", "lang": "it"}
+    assert node("m.letters(a[0])", old) == []
+
+
+def test_the_register_is_cited_only_when_generators_are_asked():
+    air, both = (ask(SITES, x, None, "EU")[0]["letters"][0]["text"] for x in (["ground_air"], ["ground_air", "generators"]))
+    assert "2015/2193" not in air and "2003/4/CE" in air and "2015/2193" in both
 
 
 def test_a_cited_operator_can_be_written_to():
@@ -201,7 +240,7 @@ def test_pack_is_complete_and_cites_official_texts(name):
     known = set(node("m.DATA")) | {"list"}
     assert set(p["data"]) <= known - {"operator"} and {d["recipient"] for d in p["data"].values()} == set(p["recipients"])
     # testo della richiesta: nella lingua dell'ente, o nelle due lingue dove il paese non ha un pacchetto proprio
-    asked = [*p["request"].values(), *(d["ask"] for d in p["data"].values()),
+    asked = [*p["request"].values(), *(d[k] for d in p["data"].values() for k in ("ask", "basis") if k in d),
              *(r[k] for r in p["recipients"].values() for k in ("everywhere", "basis") if k in r)]
     assert all(isinstance(x, str) for x in asked) if p.get("lang") else all(set(x) == set(LANGS) for x in asked)
 
