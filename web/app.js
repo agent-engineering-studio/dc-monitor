@@ -7,7 +7,7 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
-import { basis, cited, declaredRole, historyKey, satellite, siteFacts } from "./facts.js";
+import { basis, declaredRole, historyKey, operatorOf, satellite, siteFacts } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
 import { subtotal, outsideOf } from "./sums.js";
 import * as territory from "./territory.js";
@@ -571,7 +571,7 @@ import * as territory from "./territory.js";
   }
 
   // Criticità del sito (issue #82): ogni segnale con il suo simbolo, che cosa significa e dove si legge come colmarlo.
-  function criticalityBlock(c) {
+  function criticalityBlock(c, p) {
     const box = el("div", undefined, "crit-block");
     if (!c.signals.length) {
       box.append(el("p", t("card.critNone"), "note"));
@@ -581,7 +581,7 @@ import * as territory from "./territory.js";
     c.signals.forEach((x) => {
       const [, cssVar, mark] = SCHEMES.criticality.items.find((i) => i[0] === x.code);
       const vars = { mw: n1.format(x.it_mw || 0), umol: n0.format(x.umol_m2 || 0), months: x.months || 0 };
-      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? ".point" : ""), vars);
+      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? (p.declared && p.declared.status === "used" ? ".declared" : ".point") : ""), vars);
       const tg = tag(cssVar, mark, t("crit." + x.code), help);
       const a = el("a", t("card.critHow"));
       a.href = page + "#gap-" + x.code;
@@ -628,6 +628,26 @@ import * as territory from "./territory.js";
     return box;
   }
   const siteName = (p) => p.name || (p.place && p.place.municipality ? t("site.noNameIn", { place: p.place.municipality.name }) : t("site.noName"));
+  // Il gestore con la sua provenienza: un nome preso da una fonte non si confonde con quello di OpenStreetMap.
+  function operatorText(p) {
+    const o = operatorOf(p);
+    return o.from ? t("site.operator." + o.from, { name: o.name }) : t("site.noOperator");
+  }
+  // Mese AAAA-MM in parole, es. «ottobre 2013».
+  const monthText = (m) => new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "-01T00:00:00Z"));
+  // Gestore e apertura da fonti citate (issue #126), ciascuno con il collegamento alla fonte.
+  function citedBlock(c) {
+    const all = ["operator", "in_service"].flatMap((k) => (c[k] ? [c[k], ...(c[k].others || [])].map((d) => [k, d]) : []));
+    const lines = all.map(([k, d]) => {
+      const when = k === "in_service" && d.precision !== "esatta" ? "." + d.precision : "";
+      const box = phrase("cited." + k + when, k === "in_service" ? monthText(d.value) : d.value);
+      if (d.site_link !== "certo") box.append(" " + t("cited.probable"));
+      const a = safeLink(d.source_url, d.source_title || t("declared.source"));
+      if (a) box.append(" " + t("declared.source") + ": ", a);
+      return box;
+    });
+    return say("card.cited", "decl", ...lines);
+  }
   function fold2(key, nodes, open) {
     const d = el("details", undefined, "disclosure card-more");
     d.open = !!open;
@@ -638,7 +658,7 @@ import * as territory from "./territory.js";
   // La scheda separa ciò che è stimato, misurato, dichiarato e mancante (issue #113); numeri, grafici e fonti si aprono a richiesta.
   function renderCard(p) {
     $("card-title").textContent = siteName(p);
-    $("card-operator").textContent = p.operator || t(cited(p.declared) ? "site.noOperatorSource" : "site.noOperator");
+    $("card-operator").textContent = operatorText(p);
     const body = $("card-body"), v = p.verification;
     const opened = new Set([...body.querySelectorAll("details[open]")].map((d) => d.dataset.k));   // resta aperto ciò che si leggeva
     body.replaceChildren();
@@ -667,13 +687,14 @@ import * as territory from "./territory.js";
     body.append(est,
       say("card.seen", satellite(p), ...facts0.seen.map((k) => el("p", t(k), "say")),
         ...(satellite(p) !== "nomeas" ? [el("p", t("say.copernicus." + satellite(p)), "note")] : [])));
+    if (p.cited) body.append(citedBlock(p.cited));
     if (p.declared) {
       const d0 = p.declared, line = el("p", undefined, "card-link");
       const src0 = safeLink(d0.source_url, d0.source_title || t("declared.source"));
       if (src0) { line.append(src0); if (d0.published_date) line.append(el("span", " · " + t("declared.published", { date: day(d0.published_date) }))); }
       body.append(say("card.declared", "decl",
         phrase("say.declared", t(declaredView(d0, p.calibration).value, { mw: n1.format(d0.it_mw) }),
-          { kind: label("declaredKind", d0.power_kind), type: label("declaredType", d0.value_type) }),
+          { kind: label("declaredKind", d0.power_kind), type: label("declaredType", d0.value_type), perimeter: label("declaredPerimeter", d0.perimeter) }),
         el("p", t(declaredRole(p)), "say"), line));
     }
     body.append(say("card.unknown", null, el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say"),
@@ -804,7 +825,7 @@ import * as territory from "./territory.js";
     numbers.push(hist);
 
     const folds = [["card.numbers", numbers], ["card.satellite", [sat]]];
-    if (p.criticality) folds.push(["card.crit", [criticalityBlock(p.criticality)]]);
+    if (p.criticality) folds.push(["card.crit", [criticalityBlock(p.criticality, p)]]);
     folds.forEach(([k, nodes]) => { const d = fold2(k, nodes, opened.has(k)); d.dataset.k = k; body.append(d); });
     if (v) fillObservations(p.id, charts);
     fillHistory(p.id, hist);
@@ -1181,7 +1202,7 @@ import * as territory from "./territory.js";
     if (shownCache) return shownCache;
     const q = fold(view.q.trim());
     shownCache = scope().filter(({ properties: p }) =>
-      (!q || fold(siteName(p)).includes(q) || fold(p.operator).includes(q)) &&
+      (!q || fold(siteName(p)).includes(q) || fold(operatorOf(p).name).includes(q)) &&
       (!view.stato || statusOf(p) === view.stato) &&
       (!view.crit || critOf(p).includes(view.crit)) &&
       (!view.aff || p.confidence === view.aff) &&
@@ -1260,7 +1281,7 @@ import * as territory from "./territory.js";
     b.type = "button";
     b.dataset.id = p.id;
     const main = el("span", undefined, "sr-main");
-    main.append(el("span", siteName(p), "sr-name"), el("span", p.operator || t("site.noOperator"), "sr-op"));
+    main.append(el("span", siteName(p), "sr-name"), el("span", operatorText(p), "sr-op"));
     const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
     const rel = el("span", undefined, "sr-rel");
     rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) })));

@@ -48,6 +48,7 @@ One element per site, with the position of its central point or of its mark on t
 - `footprint_m2`: area of the outline, zero for a point;
 - `levels`: number of floors, if written on the map;
 - `place`: where it is according to OpenStreetMap boundaries: `region`, `province` and `municipality`, each with name and code.
+- `cited`: operator (`operator`) and opening (`in_service`) from cited sources, with quote, address and reading date. `site_link` says whether the link with the building is certain (`certo`) or probable (`probabile`); `others` lists further operators of the same building. Empty if there is nothing.
 
 **The estimate**
 
@@ -64,8 +65,8 @@ One element per site, with the position of its central point or of its mark on t
 
 It is `null` for almost all sites. Where present, it contains:
 
-- `it_mw`, `power_kind`, `pue`: the power in MW, whether it is that of the computers (`it`) or the total electrical one (`elettrica`) or the source does not say (`non_indicata`), and the declared PUE;
-- `value_type`: `installata` (installed), `a_regime` (at full build-out), `autorizzata` (authorised) or `obiettivo` (target);
+- `it_mw`, `power_kind`, `pue`: the power in MW, whether it is that of the computers (`it`), the total electrical one (`elettrica`) or not stated by the source (`non_indicata`), and the declared PUE;
+- `value_type`: `installata` (installed), `a_regime` (at full build-out), `autorizzata` (authorised), `obiettivo` (target) or `non_indicato` (not stated);
 - `perimeter`: whether it covers the building, a phase or the whole campus;
 - `bound_kind`: whether the number is a minimum (`inferiore`), a maximum (`superiore`), an exact value (`puntuale`) or unknown (`non_noto`);
 - `source_url`, `source_title`, `quote`: the source and the sentence copied word for word;
@@ -80,8 +81,6 @@ It is `null` for almost all sites. Where present, it contains:
 These fields are there only where the figure was found. Only a consumption with `status` equal to `used` enters the estimate.
 
 - `declared_energy`: the yearly consumption declared by the operator: `energy_mwh` in MWh, `pue`, `year`, `perimeter` what it covers, `status` (`used` if it takes the place of the calculated energy, `excluded` if not) with the reason in `reason`, the note in `scope_note_en` and the source as in `declared`;
-- `operator_cited`: the operator according to a public source, only if missing on OpenStreetMap. `value` is the name, then `source_url`, `source_title`, `quote` and `read_at`;
-- `opening_cited`: the month of opening (`value`), in the same form;
 - `air_station`: the nearest air quality station: `name` and `municipality` say which one, `distance_km` how far, `no2_ug_m3` the NO₂ mean of the year `year` in µg/m³, `hours` the valid hours, `url` the source. It is the air at that point, not the emission of the site. Without enough valid hours the mean is `null`.
 
 **The satellite checks: `verification`**
@@ -116,6 +115,7 @@ The country totals and everything needed to redo the calculation.
 - `sites_capped`, `max_site_factor`: the sites stopped by a documented maximum and the limit on the multiplier, if set;
 - `unattributed_it_mw`, `unattributed_by_reason`: the power not attributed to any site, and why;
 - `declared_power`: how many declared values were read (`rows`), used (`sites_used`) and excluded (`excluded`), how much power they cover (`it_mw`), how much is left (`residual_it_mw`) and whether they exceed the national total (`exceeds_national_total`). `unmatched` lists those without a site on the map, `reference_date` is the date at which they are assessed, `schema` the version of the fields.
+- `cited`: how many sites have data from cited sources (`sites`), how many an operator (`operator`), how many an opening date (`in_service`), and the date of the last reading (`read_at`).
 
 **The electricity**
 
@@ -131,7 +131,6 @@ The country totals and everything needed to redo the calculation.
 - `places`: for how many sites region, province and municipality were read (`read`), for how many the earlier ones were kept (`kept`), how many readings failed (`failed`) and how many sites have none (`missing`);
 - `air_stations`: whether the stations were read (`performed`), for which year (`year`) and for how many sites (`sites`);
 - `declared_energy`: how many sites have a declared consumption (`sites`), how many use it in the estimate (`used`) and the consumptions left without a site (`unmatched`);
-- `cited_facts`: how many sites have an operator or an opening from a cited source (`sites`) and the rows left without a site (`unmatched`);
 - `source_searches`: the searches for data already made: `scope` is the site, the code of a region, or `*` for the whole country, `datum` the figure looked for, `status` the outcome, `url` where, `checked_at` when, `note_en` what was found;
 - `coverage`: how many data centers known from other sources are also on OpenStreetMap. Of the known sites (`known`) it says how many are `presente` (present), how many only a `generico` (generic) building and how many `assente` (absent); `share_mapped` is the share of those present, `generic_checked` whether generic buildings were searched for, `limits` the distances used, `sources` the sources;
 - `changes`: sites new (`new`), gone (`gone`) and with a changed status (`status_changed`) since the previous calculation, of `previous_generated_at`;

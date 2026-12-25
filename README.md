@@ -25,7 +25,7 @@ Ogni dato dice da dove viene:
 - **[Le lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html).** Quali dati ci sono già, quali mancano davvero, chi li ha e una richiesta pronta da copiare, per tutto il paese o per un territorio.
 - **[Come funziona](https://agentengineering.it/dc-monitor/come-funziona/).** Le fonti, gli algoritmi e un sito calcolato passo per passo.
 
-![Scheda di un sito: stimato, visto dal satellite, non si sa, chi può dirlo](docs/immagini/scheda-it.jpg)
+![Scheda di un sito: ogni dato dice se è una stima, una misura del satellite o una dichiarazione](docs/immagini/scheda-it.jpg)
 
 ![Pagina delle lacune della Lombardia, con i dati che mancano](docs/immagini/lacune-it.jpg)
 

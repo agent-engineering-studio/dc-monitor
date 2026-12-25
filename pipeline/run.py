@@ -22,6 +22,7 @@ from . import (
     analysis,
     calibration,
     carbon,
+    cited,
     coverage,
     criticality,
     declared,
@@ -31,7 +32,6 @@ from . import (
     places,
     s5p,
     searches,
-    site_facts,
     store,
     verify,
     zonal,
@@ -58,9 +58,8 @@ from .estimate import estimate
 ROOT = Path(__file__).resolve().parent.parent
 BOUNDARIES = Path(__file__).resolve().parent / "boundaries"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
-# Dati pubblici citati (issue #126): solo un consumo idoneo entra nella stima.
+# Consumi e ricerche (issue #126): solo un consumo idoneo entra nella stima.
 ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
-FACTS_FILE = ROOT / "data_reference" / "site_facts.csv"
 SEARCHES_FILE = ROOT / "data_reference" / "source_searches.csv"
 # Date di entrata in esercizio documentate (issue #4): nel controllo NO2 sostituiscono la data ricavata da Sentinel-2.
 OPENINGS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
@@ -264,9 +263,11 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         if z:
             f["properties"]["ci_zone"] = z
 
-    # Dati pubblici citati e aria al suolo (issue #126). Solo un consumo idoneo entra nella stima, già fatta sopra.
+    # Consumo dichiarato, ricerche e aria al suolo (issue #126). Solo un consumo idoneo entra nella stima, già fatta sopra.
     open_facts, open_sources = attach_open_facts(country, features, energy_site, energy_unmatched,
                                                  live=not (overpass_json or osm_geojson))
+    # Gestore e data di apertura da fonti citate (issue #126): accanto al dato di OSM, mai al suo posto.
+    cited_summary = cited.attach(features, OPENINGS_FILE.read_text(encoding="utf-8") if OPENINGS_FILE.is_file() else "")
 
     # Scenari di sensibilità (issue #103): ipotesi separate, la stima principale resta quella calcolata sopra.
     scenario_rows = analysis.scenarios(SCENARIOS.get(country, ()), sites, features, summary, ci, a, national_mw,
@@ -307,11 +308,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "verification": verification,
         "no2_layer": no2_summary,
         "criticality": criticality_summary,
-        "declared_power": {**summary["declared_power"], "reference_date": DECLARED["reference_date"],
-                           "schema": declared.SCHEMA, "rows": len(rows), "unmatched": unmatched,
-                           "excluded": [{"osm_id": i, "reason": d["reason"], "cap": d["cap"], "cap_reason": d["cap_reason"],
-                                         "bound_kind": d["bound_kind"], "source_url": d["source_url"]}
-                                        for i, d in sorted(per_site.items()) if d["status"] == "excluded"]},
+        "declared_power": {**summary["declared_power"], **cited.declared_summary(per_site, unmatched, len(rows))},
+        "cited": cited_summary,
         **open_facts,
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
@@ -320,7 +318,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                                 zones_published=zones_summary,
                                 # la scheda mostra ogni dato abbinato a un sito, anche quando non cambia la stima
                                 declared_read_at=dec_read_at if per_site else None,
-                                known=coverage.sources_of(known), no2=no2_summary) + open_sources,
+                                known=coverage.sources_of(known), no2=no2_summary,
+                                cited_read_at=cited_summary["read_at"]) + open_sources,
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
@@ -361,7 +360,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
 
 
 def attach_open_facts(country: str, features: list[dict], energy: dict, no_site: list[dict], live: bool) -> tuple[dict, list[dict]]:
-    """Scrive nei siti consumo dichiarato, gestore e apertura citati, centralina vicina (issue #126).
+    """Scrive nei siti consumo dichiarato e centralina vicina (issue #126); gestore e apertura stanno in cited.py.
 
     Restituisce le voci del riepilogo e le fonti usate. Qui la stima non si tocca: il consumo idoneo
     è già entrato in `estimate`."""
@@ -374,11 +373,6 @@ def attach_open_facts(country: str, features: list[dict], energy: dict, no_site:
         props[i]["declared_energy"] = d
     if energy:
         sources.append({**SOURCES["declared_energy"], "read_at": max(d["read_at"] for d in energy.values())})
-    facts = site_facts.parse(text(FACTS_FILE))
-    unmatched = site_facts.attach(features, facts)
-    cited = [p[k] for p in props.values() for k in ("operator_cited", "opening_cited") if k in p]
-    if cited:
-        sources.append({**SOURCES["site_facts"], "read_at": max(c["read_at"] for c in cited)})
 
     air = {"performed": False}
     if live and country == "IT":
@@ -394,10 +388,7 @@ def attach_open_facts(country: str, features: list[dict], energy: dict, no_site:
             sources.append({**SOURCES["air_stations"], "read_at": datetime.now(UTC).date().isoformat()})
     summary = {"source_searches": searches.load(text(SEARCHES_FILE), country), "air_stations": air,
                "declared_energy": {"sites": len(energy), "used": sum(d["status"] == "used" for d in energy.values()),
-                                   "unmatched": sorted({r["osm_id"] for r in no_site})},
-               # il file vale per tutti i paesi: le righe senza sito si segnalano solo dove almeno una ha trovato il suo
-               "cited_facts": {"sites": len({r["osm_id"] for r in facts} & set(props)),
-                               "unmatched": sorted({r["osm_id"] for r in unmatched}) if len(unmatched) < len(facts) else []}}
+                                   "unmatched": sorted({r["osm_id"] for r in no_site})}}
     return summary, sources
 
 
@@ -438,7 +429,7 @@ def declared_read_at(rows: list[dict]) -> str | None:
 def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national: dict | None, verification: dict,
                  osm_input: str = "overpass", regions: bool = False, regional_ci: bool = False, zones_published=None,
                  declared_read_at: str | None = None, known: list[dict] | None = None,
-                 no2: dict | None = None) -> list[dict]:
+                 no2: dict | None = None, cited_read_at: str | None = None) -> list[dict]:
     """Fonti effettivamente usate in questa esecuzione, ciascuna con la sua data di lettura."""
     osm_src = {**SOURCES["osm"], "read_at": (osm_timestamp or "")[:10] or None}
     if osm_input == "osmium":
@@ -455,8 +446,9 @@ def sources_used(osm_timestamp: str | None, carbon_read_at: str | None, national
     elif no2 and no2.get("performed"):    # solo il livello visivo NO2 (issue #7)
         out.append({**SOURCES["copernicus"], "read_at": datetime.now(UTC).date().isoformat(),
                     "attribution": no2["attribution"], "attribution_en": no2["attribution"]})
-    if verification.get("openings_used"):
-        out.append({**SOURCES["calibration_sites"], "read_at": verification.get("openings_read_at")})
+    if verification.get("openings_used") or cited_read_at:
+        read = max(filter(None, (verification.get("openings_read_at"), cited_read_at)), default=None)
+        out.append({**SOURCES["calibration_sites"], "read_at": read})
     if regions:
         out.append(dict(SOURCES["boundaries"]))
     if regional_ci:

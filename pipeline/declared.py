@@ -31,8 +31,8 @@ BASE_COLUMNS = ("osm_id", "it_mw", "power_kind", "value_type", "perimeter", "pue
 COLUMNS = (*BASE_COLUMNS, "bound_kind", "scope_check", "scope_note", "scope_note_en", "scope_source_url")
 SCHEMA = 2                              # versione dei campi di `declared` nei file pubblicati; 1 = senza bound_kind
 BOUND_KINDS = ("inferiore", "superiore", "puntuale", "non_noto")
-POWER_KINDS = ("it", "elettrica")
-VALUE_TYPES = ("installata", "a_regime", "autorizzata", "obiettivo")
+POWER_KINDS = ("it", "elettrica", "non_indicata")        # «non_indicata»: la fonte non dice quale
+VALUE_TYPES = ("installata", "a_regime", "autorizzata", "obiettivo", "non_indicato")
 PERIMETERS = ("edificio", "fase", "campus")
 # Perimetro del dato che corrisponde a ciascun tipo di sito OSM. Un punto non ha perimetro disegnato:
 # vale un dato per l'intero sito, edificio o campus, non quello di una fase.
@@ -41,8 +41,6 @@ SITE_PERIMETER = {"building": ("edificio",), "campus": ("campus",), "point": ("e
 CAP_PERIMETER = {**SITE_PERIMETER, "building": ("edificio", "campus")}
 ENERGY_COLUMNS = ("osm_id", "year", "energy_mwh", "pue", "perimeter", "source_url", "source_title", "quote", "read_at",
                   "scope_check", "scope_note", "scope_note_en")
-# «non_indicata»: la fonte non dice se sia potenza IT. Non si afferma che non lo è.
-POWER_KIND_REASON = {"elettrica": "non_potenza_it"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 URL_RE = re.compile(r"^https://[^\s\"<>]+$")
 
@@ -72,6 +70,11 @@ def parse(text: str) -> list[dict]:
     return rows
 
 
+def _not_it(row: dict) -> str:
+    """Una fonte che non dice quale potenza sia non diventa «potenza elettrica»."""
+    return "potenza_non_indicata" if row["power_kind"] == "non_indicata" else "non_potenza_it"
+
+
 def eligibility(row: dict, site_kind: str | None, scenario_date: str, max_age_days: int) -> str:
     """Motivo per cui il dato non sostituisce la stima, oppure stringa vuota se è idoneo."""
     if site_kind is None:
@@ -81,7 +84,7 @@ def eligibility(row: dict, site_kind: str | None, scenario_date: str, max_age_da
     if not URL_RE.match(row["source_url"]):
         return "fonte_non_valida"
     if row["power_kind"] != "it":
-        return POWER_KIND_REASON.get(row["power_kind"], "potenza_non_specificata")
+        return _not_it(row)
     if row["value_type"] != "installata":
         return {"obiettivo": "obiettivo_di_progetto", "autorizzata": "potenza_autorizzata",
                 "a_regime": "potenza_a_regime"}.get(row["value_type"], "tipo_non_indicato")
@@ -110,7 +113,7 @@ def cap_reason(row: dict, site_kind: str | None, value_types: tuple[str, ...]) -
     if not URL_RE.match(row["source_url"]):
         return "fonte_non_valida"
     if row["power_kind"] != "it":
-        return POWER_KIND_REASON.get(row["power_kind"], "potenza_non_specificata")
+        return _not_it(row)
     if row["bound_kind"] == "inferiore":
         return "minimo_annunciato"
     if row["bound_kind"] != "superiore":

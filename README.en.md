@@ -25,7 +25,7 @@ Every figure says where it comes from:
 - **[The gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en).** Which data are already available, which are really missing, who holds them and a ready-made request to copy, for the whole country or for one area.
 - **[How it works](https://agentengineering.it/dc-monitor/en/come-funziona/).** The sources, the algorithms and one site calculated step by step.
 
-![A site's card: estimated, seen by the satellite, not known, who can tell](docs/immagini/scheda-en.jpg)
+![A site's card: every figure says whether it is an estimate, a satellite measurement or a declaration](docs/immagini/scheda-en.jpg)
 
 ![Gaps page for Lombardy, with the missing data](docs/immagini/lacune-en.jpg)
 

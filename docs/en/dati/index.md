@@ -19,7 +19,7 @@ dc-monitor uses only data that can be cited, and states licence and reading date
 ## To give context
 
 - **[ENTSO-E](entsoe.md):** the mean intensity of each bidding zone. It does not enter the estimate. The published means are already in the project; computing them again needs a **free key**.
-- **[Cited consumption, operators and openings](dati-citati.md):** what operators and newspapers have already published. No key: files already in the project.
+- **[Declared consumption and searches made](dati-citati.md):** the consumption operators have already published, and where we looked for the rest. No key: files already in the project.
 - **[ARPA Lombardia](arpa-lombardia.md):** the air measured at ground level by the nearest station. No key.
 - **[Map background](sfondo-mappa.md):** roads, coasts and names under the circles. No key.
 

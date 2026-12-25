@@ -11,7 +11,7 @@ Once the power of the computers is known, three steps are missing: how hard they
 - **PUE:** all the energy of the site divided by that of the computers alone. {{s:assumptions.pue.central}} is assumed. For example, a PUE of 1.5 means half a kilowatt-hour more, for cooling and equipment, for each kilowatt-hour of the computers. The range goes from {{s:assumptions.pue.low}} to {{s:assumptions.pue.high}}. If an operator has an eligible figure with its own PUE, that one is used.
 - **8760** is the number of hours in a year.
 
-If the operator has published the yearly consumption and a person has checked it, that figure is used in place of the first line, with a range of ±{{c:DECLARED.energy_range|%}}. See [Cited consumption, operators and openings](../dati/dati-citati.md).
+If the operator has published the yearly consumption and a person has checked it, that figure is used in place of the first line, with a range of ±{{c:DECLARED.energy_range|%}}. See [Declared consumption and searches made](../dati/dati-citati.md).
 
 ## Grid intensity
 

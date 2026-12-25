@@ -26,7 +26,7 @@ Tre limiti vanno detti chiaramente. L'NDVI non distingue un edificio finito da u
 
 Le soglie sono state confrontate il 23 dicembre 2026 con due insiemi di casi reali, usando le serie lette da Copernicus e registrate in `tests/fixtures/`. `python -m scripts.calibrate_rules` ripete il confronto senza rete.
 
-- **Siti dalla storia nota.** `data_reference/calibration_sites.csv` raccoglie 47 dati su 20 siti italiani: inizio lavori, entrata in esercizio, potenza, uso del suolo precedente. Ogni dato ha la fonte e la frase copiata alla lettera. Le citazioni più importanti sono state ricontrollate sulla pagina, fra cui il comunicato dell'ECMWF sull'inizio dei lavori a Bologna nel dicembre 2018 e l'inaugurazione di Noviglio il 22 settembre 2026.
+- **Siti dalla storia nota.** `data_reference/calibration_sites.csv` raccoglie 59 dati su 24 siti italiani: inizio lavori, entrata in esercizio, potenza, uso del suolo precedente e, dalla issue #126, gestore. Ogni dato ha la fonte e la frase copiata alla lettera. Le citazioni più importanti sono state ricontrollate sulla pagina, fra cui il comunicato dell'ECMWF sull'inizio dei lavori a Bologna nel dicembre 2018 e l'inaugurazione di Noviglio il 22 settembre 2026.
 - **Controlli negativi.** Dodici poligoni OSM che non sono data center, a sud di Milano, scelti con una regola fissa (i primi quattro per identificativo in ogni classe): quattro campi, quattro parcheggi, quattro capannoni.
 
 Esito del controllo **edificio**, su 14 siti noti con un'impronta osservabile: 13 classificati come atteso.
@@ -51,7 +51,7 @@ La lettura «Criticità» della mappa mostra dove la stima o l'ambiente chiedono
 - **Smentito**: lo stato di verifica omonimo, cioè impronta ancora vegetata.
 - **Combustione senza verifica**: generatori a combustione mappati in OSM, oppure potenza stimata sopra la soglia NO2 (20 MW), e nessun confronto NO2 riuscito.
 - **Aria già carica**: media degli ultimi dodici mesi di NO2 troposferico Sentinel-5P nella cella di 0,1° (circa 11 × 8 km) che contiene il sito, sopra 100 µmol/m². È contesto ambientale: dice quanto è carica l'aria della zona, non quanto NO2 produce il data center.
-- **Punto cieco**: sito che Sentinel-2 non può controllare. Un punto lo è sempre, perché la sua dimensione non si conosce e riceve la potenza ipotizzata uguale per tutti; un'impronta sotto i 1000 m², quando la potenza stimata arriva a 5 MW. Un sito grande senza esito, per nubi, superficie mista o servizio non disponibile, non è un punto cieco: la scheda ne riporta il motivo.
+- **Punto cieco**: sito che Sentinel-2 non può controllare. Un punto lo è sempre, perché la sua dimensione non si conosce e riceve la potenza ipotizzata uguale per tutti, salvo dove una fonte dichiara quella installata; un'impronta sotto i 1000 m², quando la potenza stimata arriva a 5 MW. Un sito grande senza esito, per nubi, superficie mista o servizio non disponibile, non è un punto cieco: la scheda ne riporta il motivo.
 
 Il primo segnale nell'ordine qui sopra colora il sito; la scheda li elenca tutti, ognuno con il link al paragrafo della pagina «Dati aperti». L'NO2 dell'aria si legge solo con le credenziali CDSE, con una richiesta per cella (i siti della stessa cella la condividono, più celle in parallelo) e il registro delle osservazioni come per la verifica; le esecuzioni successive chiedono solo i mesi nuovi. Con il solo pacchetto dei risultati il segnale «aria già carica» manca.
 

@@ -13,7 +13,7 @@ import os
 import re
 from dataclasses import dataclass
 
-from . import analysis
+from . import analysis, cited
 from .config import ANALYSIS, Assumptions, Range
 from .estimate import total_energy
 
@@ -23,7 +23,7 @@ MARGIN_DEG = 0.25    # circa 25 km attorno al riquadro, solo per il controllo di
 
 
 # Conteggi del riepilogo che valgono per tutto il paese
-NATIONAL_COUNTS = ("osm_elements", "dropped_duplicates", "onsite_generators", "places", "cited_facts", "air_stations",
+NATIONAL_COUNTS = ("osm_elements", "dropped_duplicates", "onsite_generators", "places", "air_stations",
                    "declared_energy")
 
 
@@ -182,6 +182,8 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
                          "share": round(tot["tco2_y"]["central"] / nation, 4) if nation else None},
         },
     }
+    if "cited" in s:
+        out["cited"] = cited.count(inside)
     if (s.get("verification") or {}).get("performed"):
         st = [(p.get("verification") or {}).get("status", "non verificabile") for p in props]
         out["verification"] = {**s["verification"], "by_status": {k: st.count(k) for k in s["verification"]["by_status"]},

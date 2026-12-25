@@ -22,7 +22,7 @@ Se OpenStreetMap non dice quanti piani ci sono, se ne conta {{s:assumptions.defa
     superficie = terreno × {{s:assumptions.campus_coverage}}
     potenza    = superficie × densità
 
-**Punto.** Il sito è un segno sulla mappa, senza dimensioni. Riceve una potenza uguale per tutti: {{s:assumptions.point_mw.low}}, {{s:assumptions.point_mw.central}} o {{s:assumptions.point_mw.high}} MW.
+**Punto.** Il sito è un segno sulla mappa, senza dimensioni. Se una fonte non dichiara la potenza installata, riceve un valore uguale per tutti: {{s:assumptions.point_mw.low}}, {{s:assumptions.point_mw.central}} o {{s:assumptions.point_mw.high}} MW.
 
 La densità ipotizzata è {{s:assumptions.density_kw_m2.low}}, {{s:assumptions.density_kw_m2.central}} o {{s:assumptions.density_kw_m2.high}} kW per m².
 
