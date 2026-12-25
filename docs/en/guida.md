@@ -164,7 +164,7 @@ The country is only for the calculation, which stays national: there is nothing 
 
 ### Personal mode (optional)
 
-With a personal ENTSO-E token, the `paese` job for Italy computes grid intensity hour by hour and by zone. How to get the token is explained in the [technical documentation](readme.md#keys-to-put-in-env).
+With a personal ENTSO-E token, the `paese` job for Italy computes grid intensity hour by hour and by zone. How to get the token is explained in the [technical documentation](riferimenti/installazione.md#keys-to-put-in-env).
 
 1. In `.env` set `DC_MONITOR_PERSONAL_DATA=1` and `ENTSOE_API_TOKEN`.
 2. Run `make run`, then `make job KIND=paese COUNTRY=IT`.
@@ -411,7 +411,7 @@ When Claude uses a tool, the answer goes to the model provider, together with wh
     A 503 answer means the database is not responding. Also check the address: it must be `127.0.0.1`, `localhost` or `[::1]`.
 
 - **A source cannot be read.** It needs a public https address, on port 443, with no user name or password. At most 3 redirects and a document of at most 5 MB. If it is not an HTML page or a text, save it in `sources/`.
-- **The page stays without data.** The initial load runs only at start. Look at `docker compose logs -f web` and queue a job. If Overpass rejects the requests, there is the [OSM extract route](readme.md#input-from-an-osm-extract-with-osmium).
+- **The page stays without data.** The initial load runs only at start. Look at `docker compose logs -f web` and queue a job. If Overpass rejects the requests, there is the [OSM extract route](riferimenti/installazione.md#input-from-an-osm-extract-with-osmium).
 - **A job is in `errore`.** The attempts, at most 5, are used up: the worker will not try again. Read the full message with `docker compose exec worker python -m pipeline.jobs show NUMBER`, then queue a new job. While a job is `in coda` (queued), the worker retries it by itself.
 - **A job is `parziale`.** For example the country was skipped, or the report draft was not written. The message says why.
 - **The summary has no breakdowns.** The analysis belongs to another run. Start a new calculation for the country.
@@ -421,4 +421,4 @@ To stop everything:
 
     make down
 
-The data stays. For everything else there is the [technical documentation](readme.md).
+The data stays. For everything else there is the [technical documentation](riferimenti/installazione.md).

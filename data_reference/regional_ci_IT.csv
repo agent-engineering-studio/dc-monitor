@@ -6,7 +6,7 @@
 # fattori effettivi», ottenuta con un «modello concettuale semplificato».
 # Licenza: «Riproduzione autorizzata citando la fonte» (pagina 2 del rapporto). Letta il 23/12/2026.
 # La pipeline non usa questi valori assoluti: usa il rapporto fra la regione e l'Italia, applicato all'intensità
-# nazionale Ember dell'anno più recente (metodo A, vedi README).
+# nazionale Ember dell'anno più recente (metodo A, vedi docs/riferimenti/calcolo.md).
 region_code,region,g_co2_kwh
 IT-21,Piemonte,207.6
 IT-23,Valle d'Aosta,6.4

@@ -253,7 +253,7 @@ def main() -> None:
     args = p.parse_args()
     token = os.environ.get(TOKEN_ENV, "").strip()
     if not token:
-        raise SystemExit("Serve ENTSOE_API_TOKEN nell'ambiente (vedi README, «Chiavi da mettere in .env»)")
+        raise SystemExit("Serve ENTSOE_API_TOKEN nell'ambiente (vedi docs/riferimenti/installazione.md, «Chiavi da mettere in .env»)")
     year = args.year or last_full_year()
     data = compute({}, year, token, load_zones(ZONES_FILE.read_text(encoding="utf-8")))
     if data["errors"]:

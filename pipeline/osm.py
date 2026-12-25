@@ -360,7 +360,7 @@ def _feature_to_site(f: dict) -> Site | None:
 
 
 def parse_geojson(feature_collection: dict) -> tuple[list[Site], dict]:
-    """Come parse, ma da un FeatureCollection esportato da osmium (vedi README).
+    """Come parse, ma da un FeatureCollection esportato da osmium (vedi docs/riferimenti/installazione.md).
 
     Le linee si ignorano: con `--geometry-types=point,polygon` osmium non le scrive, senza
     quell'opzione scrive ogni way chiusa due volte, come linea e come area.

@@ -85,6 +85,8 @@ def rewrite_links(text: str, source: str, dest: str) -> str:
         file = posixpath.normpath(posixpath.join(posixpath.dirname(source), file))
         if file in DOCS:
             new = posixpath.relpath(DOCS[file], posixpath.dirname(dest) or ".")
+        elif file.startswith("docs/"):                    # immagini e pagine già nel sito
+            new = posixpath.relpath(file.removeprefix("docs/"), posixpath.dirname(dest) or ".")
         else:
             new = f"{REPO}/blob/main/{file}"
         return f"]({new}{'#' + anchor if anchor else ''})"

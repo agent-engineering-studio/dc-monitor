@@ -1,0 +1,119 @@
+# Interface
+
+How the map and the other pages are made, and why.
+
+## Interface
+
+Colours, spacing, radii and type scale are CSS properties defined once in `:root`, in `web/style.css`. The page writes no colours in JavaScript: `app.js` also reads the colour of each status from the stylesheet, so there is a single source. Fonts are the system ones, so there is no font file to serve or license.
+
+The dark theme follows the system setting (`prefers-color-scheme`). The dark tokens apply, the map background switches to Protomaps' dark greyscale variant, and MapLibre's controls and attribution follow the theme. If the setting changes with the page open, the map is redrawn. Contrast is calculated with the WCAG formula for both themes: at least 4.5:1 for text and at least 3:1 for status symbols and control borders. Divider lines are decorative and stay lighter.
+
+Each class can be recognised without colour too, from the shape of the circle, on the map and in the legend:
+
+- high reliability, declared power: filled circle with an outer ring;
+- "building seen" (status `coerente` in the data) and medium reliability: filled circle;
+- "NO₂ rising" (`sottostimato`): filled circle with an outer ring;
+- "building not seen" (`smentito`) and very low reliability: empty circle with a thick stroke;
+- "not checkable" (`non verificabile`) and low reliability: circle with a faint fill.
+
+The page says what the satellite saw with facts, not with the word "consistent", which read as a confirmation of the estimate (issue #113). For the same reason "building seen" is ink-coloured, not green. In the data, the API and the address the statuses keep their names.
+
+The map fills almost the whole screen. The top bar leads to "Sites", "Gaps" (what is missing in an area, described below), "How it works" and the language switch; with more than one country it also has the country choice. A small box shows the estimated total with its range, the line "No site has measured emissions", the colour choice with the legend, and the NO2 scale. Everything else (power, consumption, method, calibration, sources, download) opens from "More figures, sources and data". The legend lists only the classes present. Loading, no data and errors appear in the box; on error there is a "Retry" button. On narrow screens the box sits at the bottom with the total and the NO2, and a button opens colours and legend. The attribution stays visible, except on narrow screens while a card or the list covers the map.
+
+Checked on 25 December 2026 with headless Chrome on the published data, at 1440×900, 900×700 and 390×844, in both themes and both languages: no errors, no requests to external domains, no horizontal scrolling.
+
+### Site card
+
+Clicking a circle opens the site card: on the right on wide screens, in place of the box, with the NO2 scale moving to the left; as a bottom sheet on narrow ones. If needed the map moves the site into the free part, and marks it with a double light and dark ring, visible on any background. The card answers four questions in words:
+
+- **Estimated**: the emissions with their range, and the reliability with its meaning;
+- **Seen by the satellite**: whether the building is there and whether the air changed after opening, with the fixed sentence that the satellite does not confirm the estimate;
+- **Not known**: the data missing for that site, chosen by `web/facts.js`;
+- **Who can tell**: the operator and the legal obligation, with the link to how to ask for the data.
+
+Below, on request, open:
+
+- "Figures behind the estimate", with everything that follows up to the satellite;
+- estimated emissions and IT power, each with its range drawn: the bar runs from the low to the high value and the tick marks the central one, so it shows on which side the range is wider;
+- declared power, if any, with its source and the reason why it is used or not;
+- estimated consumption, mapping type and floor area, on-site generation mapped in OSM and the related warnings;
+- "How the estimate changed": the site's estimated emissions over successive runs, with the range as an area, from the PostGIS archive (`/api/sites/<id>/history`). Without an archive the card says the history is not available; with only one run, that it will appear from the next one;
+- "What the satellite saw": outcome and reason of the two checks, and the fixed sentence that the satellite checks the surface and the air around the site and does not measure the data center's emissions;
+- below, the charts of the monthly series (issue #57). The first shows the Sentinel-2 NDVI inside the footprint, with the two thresholds (vegetated 0.40, built or bare soil 0.25) and the month in which the vegetation appears removed. The second shows the Sentinel-5P site/background NO2 ratio with the before and after windows used by the comparison and the "same as surroundings" line. The months the rules do not use, because cloudy or with fewer than 5 observed days, stay visible as hollow points. Below the charts appears the latest month with satellite data. Every chart has a sentence summarising its content, read by screen readers too. The charts are SVG drawn by the page, without libraries, with the colours of the light and dark theme. The pipeline writes the series with `--verify` in `data/observations_XX.json`, and the page reads them from `/api/countries/XX/sites/<id>/observations`. Without a check the section says there are no observations;
+- "Critical issues": the site's signals, with the link to how to fill each gap;
+- the link to OpenStreetMap, shown only if it has the form `https://www.openstreetmap.org/node|way|relation/<number>`. Name and operator come from OpenStreetMap and enter the page only as text.
+
+The chosen site is written into the address, for example `#paese=IT&sito=way/945724439`: the link can be shared and reopens the card on load, and the browser's Back button closes it. An identifier that does not exist in the data, or a different country, opens nothing and the address is cleaned.
+
+With the keyboard: with focus on the map the arrow keys move it and Enter opens the card of the visible site nearest the centre. On opening, focus goes to the card title; Esc or the close button closes it and focus returns where it was, usually the map. The list of sites, described below, gives full keyboard and screen reader access.
+
+Checked on 16 December 2026 with headless Chromium (Playwright), on desktop and mobile, in both themes and in greyscale, with a site whose name and operator contain HTML tags and scripts: they stay text and no element is created.
+
+### "Gaps" page
+
+`web/lacune.html` (issue #113) says, for every area with at least one site, which data are missing, how much they matter for the estimate, whom to ask and with which text. You choose a region and then a municipality, and the page address remembers the choice. The "How to ask for these data" button on a site's card opens it on that site's municipality. At the end it says what the data allow and do not allow us to claim, for those who alarm and for those who reassure alike.
+
+- **Gaps are counted the same way in every country.** `web/gaps.js` counts them from the sites already published, with the same rules as the card (`web/facts.js`), so they follow the area of the installation. Region and municipality come from OpenStreetMap; if the data do not have them yet, the page shows the whole country and says so.
+- **Laws, bodies and request texts live in a pack per country**, `web/countries/XX.json`. Today there is the Italian one (`IT.json`). The other States of the Union use `EU.json`, with the common rules only; the rest of the world uses `other.json`, a request with no legal references. In both cases the page warns that national laws are missing.
+- **The register of medium combustion plants** is marked public only with the address of the official page. Without proof it is "not verified", never "absent". As of 25 December 2026 we found two public registers, both partial: the Province of Ancona, and Basilicata for installations with an integrated environmental authorisation.
+
+To add a country, copy `EU.json` under the country code, replace laws, bodies and requests after reading the official texts, write the reading date in `checked_at` and add the code to `PACKS` in `web/gaps.js`. The tests check that every law points to an official text: for a new country, add the site of its laws in `tests/test_gaps_page.py`. The Italian and European laws in the packs were read on 25 December 2026.
+
+### "Open data" page
+
+`web/dati-aperti.html` and `web/open-data.html` (issue #66) are the project's civic hacking page, linked from the criticality signals on the map, from the "Gaps" page and from the methodology. It says which sources are used and under which licence, which data are missing and whom to ask for them, how they should be published, how to make a civic access request and how to add a data center on OpenStreetMap with the tags the pipeline reads.
+
+The central point concerns Article 12 of Directive (EU) 2023/1791 and Article 16 of Decree-Law 131/2024. They require operators of data centers with at least 500 kW of IT power to make public every year, by 15 May, installed power, energy consumption and other information. According to the guidance of the Ministry of Environment and Energy Security, they publish them on their own website. In the European database the same data are public only in aggregate form (Delegated Regulation (EU) 2024/1364). An installed power figure found on those pages, with source, perimeter and date, goes into `data_reference/declared_power.csv` and replaces the site's estimate. Laws and sources on the page were read on 23 December 2026 in the official texts.
+
+### List of sites
+
+"Sites", in the top bar, opens the list of sites, which makes every site reachable even when its circle is covered by a larger one, with the keyboard and with a screen reader. Each row shows name, operator, estimated emissions with their range and the reliability label; name and operator enter only as text. Clicking a row or pressing Enter on it centres the map on the site and opens the card; on closing, focus returns to the row or, in windows under 1100 pixels, where list and card open one at a time, to the "Sites" button.
+
+- Search by name and operator, ignoring case and accents.
+- Filters by satellite result (only if the check was run), reliability of the estimate and mapping type. The filters apply to the map and to the legend counts too, and with the list closed the button says how many sites are shown, for example "Sites (12 of 72)".
+- Sorting by estimated emissions, estimated IT power or name; sites without a name go last.
+- Above the list: how many sites are shown out of the total and their sum, with the range calculated by `web/sums.js` with the same rule as `pipeline/analysis.py` (see [Analysis of the results](calcolo.md#analysis-of-the-results)); a test compares the two calculations. The page reads the assumptions from the summary, so the rule is not copied with other numbers. Without filters the sum is the total of the mapped sites: the national one also includes the unattributed power.
+- The list shows 50 rows at a time, with a "Show more" button.
+- Search, filters and sorting are kept in the address next to country and site, for example `#paese=IT&stato=coerente&tipo=building&ordine=nome`. Unexpected values are ignored and the search is cut at 80 characters.
+
+Checked on 16 December 2026 with headless Chromium (Playwright) on the 71 Italian sites and on a synthetic file of 3000 sites: with 3000 sites a search, a change of filter or sorting and one more page take about 33 ms, redrawing included.
+
+### Languages
+
+The page is available in Italian and English. The switch is in the top bar. The language is chosen in this order: the `?lang=it` or `?lang=en` parameter in the address, the choice saved in the browser, the browser language (Italian if preferred, English otherwise). Changing language does not reload the page: it updates `<html lang>`, the number and date formats, country names and the map labels.
+
+The interface texts are in `web/i18n/it.json` and `web/i18n/en.json`, with the same keys, and enter the page only through `textContent`. The pipeline writes the texts it produces in both languages: next to `method_note`, the summary has `method_note_en`; every source has `name_en` and, where needed, `license_en` and `attribution_en`; every satellite check reason has `reason_en`, and the on-site generation note has `note_en`. Italian stays the main field; with data produced before this change the English page shows the Italian text where the English one is missing. The methodology page exists as `metodologia.html` and `methodology.html`, linked to each other. The README, manifesto and data licence have their English version in the `.en.md` files, the `docs/` pages in `docs/en/`; the Italian text prevails until the translation is updated.
+
+Tests check that the two dictionaries have the same keys and the same placeholders, that they contain no HTML, that every key used by the pages exists, and that no text in either language says that the satellite confirms or measures emissions.
+
+### NO2 layer on the map
+
+The map always shows, with no switch (issue #113), the monthly mean of the Sentinel-5P tropospheric NO2 column (issue #7). You choose the month. The box keeps in view the scale in µmol/m² and the fixed sentence: this is the air of the whole area, from traffic, heating and industry, not the data centers' emissions. Resolution and the full Copernicus attribution are in "More figures, sources and data". The layer sits below the site circles, which stay clickable.
+
+The pipeline writes the images with `--no2-layer` (`pipeline/no2_layer.py`), which requires Copernicus credentials. The scheduled monthly run updates them when the credentials are there. The pipeline asks the Process API for one PNG per month over the country's box, already projected in Web Mercator like the map. The monthly mean is computed over all orbits with valid data, as in the check. The API serves the images from `/api/countries/XX/no2/YYYY-MM.png`, and the index from `/api/countries/XX/no2`.
+
+- The browser never talks to Copernicus and receives no credentials or instance identifiers. The Content-Security-Policy does not change.
+- The quota is used once per month and per country, not for every visitor. A month already written is not requested again. Only the last two months are re-read, if read in an earlier month.
+- If the service does not answer, the images already written stay, even when the rendering has changed: new ones replace them only if they cover at least as many months. Without images the box says why the layer is missing, and the rest of the map works.
+
+The scale is fixed, from 0 to 200 µmol/m², the same for every month, so two months can be compared by eye. The colours are reversed cividis, distinct from the circles. Up to 30 µmol/m² the image is transparent, then the opacity grows with the value: the map stays clean and the most loaded areas stand out. A transparent pixel can therefore be lightly loaded air or missing data. The transparency is written in the images: those generated before issue #113 also tint clean air, until they are generated again with `--no2-layer`.
+
+The alternative considered was a WMS instance created in the Copernicus Data Space dashboard, with a relay in the API. It would have required a call to the service for every tile seen by every visitor, and an instance identifier to protect.
+
+Costs measured on 23 December 2026: one month over Italy (250 × 326 pixels, about 5 km) costs 3.1 processing units and about 40 seconds. The twelve months written at every run therefore cost about 37 units at the first run, then about 6 a month.
+
+**Terms of use, read on 23 December 2026.** Sentinel data are available "on a free, full and open basis" and are governed by the European Commission's legal notice (Copernicus Data Space terms, https://dataspace.copernicus.eu/terms-and-conditions, chapter 3; legal notice, https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). The legal notice allows reproduction, distribution, "communication to the public" and "adaptation, modification and combination with other data", within the law. Whoever publishes modified data must show the sentence "Contains modified Copernicus Sentinel data [Year]", which appears in the layer's legend, in the summary of sources and in the results package. The service FAQ says commercial services can also be built on the data (https://documentation.dataspace.copernicus.eu/FAQ.html). The terms forbid redistributing the web portal's material, such as the site's texts and images, not Sentinel data processed through the APIs. On the free quota they only forbid opening several accounts to get around it. The FAQ asks whoever uses the APIs in published work to cite the paper describing the service (Kovács et al., Scientific Data, 2026). For a written clarification there is the support form (https://helpcenter.dataspace.copernicus.eu/hc/en-gb/requests/new).
+
+## Map background
+
+The map uses MapLibre GL JS with vector tiles in PMTiles format: a single file, `data/tiles/basemap.pmtiles`, served by the same API and read by the page in pieces with HTTP Range requests. The style is Protomaps' grey one, plain, so that the coloured circles stay readable. Fonts and icons are in `web/vendor/basemaps/`. The page contacts no other domain.
+
+The file is downloaded once with:
+
+    make tiles
+
+The command extracts Italy, up to zoom 12, from the public Protomaps build of 12 December 2026 (about 585 MB, not committed to the repository). Beyond zoom 12 MapLibre enlarges the same tiles, with less detail. Area, zoom and build are changed with `BBOX`, `MAXZOOM` and `PROTOMAPS_BUILD`. At zoom 13 the file weighs 1.2 GB, at zoom 14 2.3 GB.
+
+The variable `DC_MONITOR_BASEMAP` chooses the background: `pmtiles` uses the file, `osm` the public tiles of tile.openstreetmap.org, `auto` (default) uses the file if it exists and otherwise the public tiles. Public tiles are for development only: the OpenStreetMap Foundation usage policy offers the service without guarantees, forbids bulk downloading and may block heavy users without notice. The Content-Security-Policy allows the tile.openstreetmap.org origin only in `osm` mode.
+
+Known limit: the copied fonts cover the Latin alphabet only. Names in other alphabets, which appear outside Italy, are drawn with the system font and the browser console shows a warning for every missing range.

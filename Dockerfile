@@ -40,7 +40,7 @@ COPY tests/ tests/
 COPY scripts/ scripts/
 COPY docs/ docs/
 COPY pages/ pages/
-COPY .env.example .dockerignore compose.yaml Dockerfile ./
+COPY .env.example .dockerignore compose.yaml Dockerfile zensical.toml ./
 COPY README.md README.en.md CLAUDE.md MANIFESTO.md MANIFESTO.en.md LICENZA_DATI.en.md ./
 RUN chown -R app:app /app
 USER app

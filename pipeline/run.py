@@ -402,7 +402,7 @@ def main() -> None:
     p.add_argument("--national-mw", type=float, help="Potenza IT installata nazionale (MW) per la calibrazione")
     src = p.add_mutually_exclusive_group()
     src.add_argument("--overpass-json", type=Path, help="Risposta Overpass già salvata, per lavorare senza rete")
-    src.add_argument("--osm-geojson", type=Path, help="GeoJSON esportato da osmium da un estratto OSM (vedi README)")
+    src.add_argument("--osm-geojson", type=Path, help="GeoJSON esportato da osmium da un estratto OSM (vedi docs/riferimenti)")
     p.add_argument("--osm-date", help="Data dell'estratto OSM letto con --osm-geojson, es. 2026-12-15")
     p.add_argument("--out", type=Path, help="cartella dei risultati (predefinita: quella dei dati, vedi pipeline/paths.py)")
     p.add_argument("--verify", action="store_true", help="Verifica satellitare Sentinel-2 e Sentinel-5P (richiede credenziali CDSE)")

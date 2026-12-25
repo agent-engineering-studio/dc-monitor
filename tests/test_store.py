@@ -1,7 +1,7 @@
 """Archivio PostGIS e storico (issue #10).
 
 Le parti pure si provano sempre. Quelle che usano il database partono solo se DC_MONITOR_TEST_DATABASE_URL punta
-a un PostGIS avviato in contenitore (vedi README e il flusso CI): a ogni sessione si crea un database con nome
+a un PostGIS avviato in contenitore (vedi docs/riferimenti/servizi.md e il flusso CI): a ogni sessione si crea un database con nome
 casuale e lo si elimina alla fine, così i test non toccano mai un database esistente.
 """
 import asyncio

@@ -1,0 +1,119 @@
+# Interfaccia
+
+Come sono fatte la mappa e le altre pagine, e perché.
+
+## Interfaccia
+
+Colori, spaziature, raggi e scala tipografica sono proprietà CSS definite una sola volta in `:root`, in `web/style.css`. La pagina non scrive colori nel codice JavaScript: `app.js` legge dal foglio di stile anche il colore di ogni stato, così la fonte resta una sola. I caratteri sono quelli di sistema, quindi non c'è nessun file di font da servire o da licenziare.
+
+Il tema scuro segue l'impostazione del sistema (`prefers-color-scheme`). Valgono i token scuri, lo sfondo della mappa passa alla variante scura in scala di grigi di Protomaps, e controlli e attribuzione di MapLibre seguono il tema. Se l'impostazione cambia con la pagina aperta, la mappa si ridisegna. Il contrasto è calcolato con la formula WCAG per entrambi i temi: almeno 4,5:1 per i testi e almeno 3:1 per i simboli degli stati e per i bordi dei controlli. Le linee di separazione sono decorative e restano più chiare.
+
+Ogni classe si riconosce anche senza colore, dalla forma del cerchio, sulla mappa e nella legenda:
+
+- affidabilità alta, potenza dichiarata: cerchio pieno con un anello esterno;
+- «edificio visto» (stato `coerente` nei dati) e affidabilità media: cerchio pieno;
+- «NO₂ in aumento» (`sottostimato`): cerchio pieno con un anello esterno;
+- «edificio non visto» (`smentito`) e affidabilità molto bassa: cerchio vuoto con tratto spesso;
+- «non controllabile» (`non verificabile`) e affidabilità bassa: cerchio a riempimento tenue.
+
+La pagina dice che cosa ha visto il satellite con i fatti, non con la parola «coerente», che si leggeva come una conferma della stima (issue #113). Per lo stesso motivo «edificio visto» è color inchiostro e non verde. Nei dati, nell'API e nell'indirizzo gli stati conservano i loro nomi.
+
+La mappa occupa quasi tutto lo schermo. La barra in alto porta a «Siti», «Lacune» (che cosa manca nel territorio, descritta sotto), «Come funziona» e al cambio di lingua; con più paesi c'è anche la scelta del paese. Un riquadro piccolo mostra il totale stimato con la forbice, la riga «Nessun sito ha emissioni misurate», la scelta dei colori con la legenda e la scala dell'NO2. Tutto il resto (potenza, consumo, metodo, calibrazione, fonti, scaricamento) si apre da «Altri numeri, fonti e dati». La legenda elenca solo le classi presenti. Caricamento, assenza di dati ed errore compaiono nel riquadro; in caso di errore c'è il pulsante «Riprova». Su schermo stretto il riquadro sta in basso con il totale e l'NO2, e un pulsante apre colori e legenda. L'attribuzione resta visibile, tranne su schermo stretto mentre una scheda o l'elenco coprono la mappa.
+
+Controllato il 25 dicembre 2026 con Chrome senza interfaccia sui dati pubblicati, a 1440×900, 900×700 e 390×844, nei due temi e nelle due lingue: nessun errore, nessuna richiesta a domini esterni, nessuno scorrimento orizzontale.
+
+### Scheda del sito
+
+Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al posto del riquadro, con la scala dell'NO2 che passa a sinistra; come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte libera, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. La scheda risponde a quattro domande, a parole:
+
+- **Stimato**: le emissioni con la forbice, e l'affidabilità con il suo significato;
+- **Visto dal satellite**: se l'edificio c'è e se l'aria è cambiata dopo l'apertura, con la frase fissa che il satellite non conferma la stima;
+- **Non si sa**: i dati che mancano per quel sito, scelti da `web/facts.js`;
+- **Chi può dirlo**: il gestore e l'obbligo di legge, con il collegamento a come chiedere i dati.
+
+Sotto, a richiesta, si aprono:
+
+- «Numeri della stima», con tutto ciò che segue fino al satellite;
+- emissioni stimate e potenza IT, ciascuna con la forbice disegnata: la barra va dal valore basso al valore alto e la tacca segna il centrale, così si vede da che parte la forbice è più larga;
+- potenza dichiarata, se c'è, con la fonte e il motivo per cui è usata o no;
+- consumo stimato, tipo di mappatura e superficie, generazione in loco mappata in OSM e le relative avvertenze;
+- «Come è cambiata la stima»: le emissioni stimate del sito nelle esecuzioni successive, con la forbice come area, dall'archivio PostGIS (`/api/sites/<id>/history`). Senza archivio la scheda dice che lo storico non è disponibile; con una sola esecuzione, che comparirà dalla prossima;
+- «Che cosa ha visto il satellite»: esito e motivo dei due controlli, e la frase fissa che il satellite controlla la superficie e l'aria attorno al sito, non misura le emissioni del data center;
+- sotto, i grafici delle serie mensili (issue #57). Il primo mostra l'NDVI Sentinel-2 dentro l'impronta, con le due soglie (vegetato 0,40, costruito o suolo nudo 0,25) e il mese in cui la vegetazione risulta rimossa. Il secondo mostra il rapporto NO2 sito/sfondo Sentinel-5P con le finestre prima e dopo l'avvio usate dal confronto e la linea «come i dintorni». I mesi che le regole non usano, perché nuvolosi o con meno di 5 giorni osservati, restano visibili come punti vuoti. Sotto i grafici compare l'ultimo mese con un dato satellitare. Ogni grafico ha una frase che ne riassume il contenuto, letta anche dai lettori di schermo. I grafici sono SVG disegnati dalla pagina, senza librerie, con i colori del tema chiaro e scuro. Le serie le scrive la pipeline con `--verify` in `data/observations_XX.json`, e la pagina le legge da `/api/countries/XX/sites/<id>/observations`. Senza verifica la sezione dice che non ci sono osservazioni;
+- «Criticità»: i segnali del sito, con il collegamento a come colmare ciascuna lacuna;
+- il link a OpenStreetMap, mostrato solo se ha la forma `https://www.openstreetmap.org/node|way|relation/<numero>`. Nome e operatore arrivano da OpenStreetMap ed entrano solo come testo.
+
+Il sito scelto si scrive nell'indirizzo, per esempio `#paese=IT&sito=way/945724439`: il link si può condividere e riapre la scheda al caricamento, e il tasto Indietro del browser la chiude. Un identificativo che non esiste nei dati, o un paese diverso, non apre nulla e l'indirizzo viene ripulito.
+
+Da tastiera: con il fuoco sulla mappa le frecce la spostano e Invio apre la scheda del sito visibile più vicino al centro. All'apertura il fuoco va sul titolo della scheda; Esc o il pulsante di chiusura la chiudono e il fuoco torna dove era, di solito la mappa. L'elenco dei siti, descritto sotto, dà l'accesso completo da tastiera e da lettore di schermo.
+
+Controllata il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su desktop e su mobile, nei due temi e in scala di grigi, con un sito il cui nome e operatore contengono marcatori HTML e script: restano testo, nessun elemento viene creato.
+
+### Pagina «Lacune»
+
+`web/lacune.html` (issue #113) dice, per ogni territorio con almeno un sito, quali dati mancano, quanto contano per la stima, a chi chiederli e con quale testo. Si sceglie una Regione e poi un Comune, e l'indirizzo della pagina ricorda la scelta. Il pulsante «Come chiedere questi dati» della scheda di un sito la apre sul suo Comune. In fondo dice che cosa i dati permettono di affermare e che cosa no, sia per chi allarma sia per chi rassicura.
+
+- **Le lacune si contano allo stesso modo in ogni paese.** `web/gaps.js` le conta dai siti già pubblicati, con le stesse regole della scheda (`web/facts.js`). Seguono quindi la zona dell'installazione. Regione e Comune vengono da OpenStreetMap; se i dati non li hanno ancora, la pagina mostra tutto il paese e lo dice.
+- **Norme, enti e testi della richiesta stanno in un pacchetto per paese**, `web/countries/XX.json`. Oggi c'è quello italiano (`IT.json`). Gli altri Stati dell'Unione usano `EU.json`, con le sole regole comuni; il resto del mondo usa `other.json`, una richiesta senza riferimenti di legge. In entrambi i casi la pagina avverte che le norme nazionali mancano.
+- **Il registro dei medi impianti di combustione** è segnato pubblico solo con l'indirizzo della pagina ufficiale. Senza prova è «non verificato», mai «assente». Al 25 dicembre 2026 abbiamo trovato due registri pubblici, entrambi parziali: Provincia di Ancona, e Basilicata per le installazioni con autorizzazione integrata ambientale.
+
+Per aggiungere un paese si copia `EU.json` con il codice del paese, si sostituiscono norme, enti e richieste leggendo i testi ufficiali, si scrive la data di lettura in `checked_at` e si aggiunge il codice a `PACKS` in `web/gaps.js`. I test controllano che ogni norma porti a un testo ufficiale: per un paese nuovo va aggiunto il sito delle sue leggi in `tests/test_gaps_page.py`. Le norme italiane ed europee dei pacchetti sono state lette il 25 dicembre 2026.
+
+### Pagina «Dati aperti»
+
+`web/dati-aperti.html` e `web/open-data.html` (issue #66) sono la pagina di civic hacking del progetto, collegata dai segnali di criticità della mappa, dalla pagina «Lacune» e dalla metodologia. Dice quali fonti si usano e con quale licenza, quali dati mancano e a chi chiederli, come dovrebbero essere pubblicati, come fare una richiesta di accesso civico e come aggiungere un data center su OpenStreetMap con i tag che la pipeline legge.
+
+Il punto centrale riguarda l'articolo 12 della direttiva (UE) 2023/1791 e l'articolo 16 del decreto-legge 131/2024. Obbligano i gestori di data center con almeno 500 kW di potenza IT a rendere pubbliche ogni anno, entro il 15 maggio, potenza installata, consumo di energia e altre informazioni. Secondo le indicazioni del Ministero dell'ambiente e della sicurezza energetica, li pubblicano sul proprio sito. Nella banca dati europea gli stessi dati sono pubblici solo in forma aggregata (regolamento delegato (UE) 2024/1364). Una potenza installata trovata su quelle pagine, con fonte, perimetro e data, entra in `data_reference/declared_power.csv` e sostituisce la stima del sito. Norme e fonti della pagina sono state lette il 23 dicembre 2026 sui testi ufficiali.
+
+### Elenco dei siti
+
+«Siti», nella barra in alto, apre l'elenco dei siti, che rende ogni sito raggiungibile anche quando il suo cerchio è coperto da uno più grande, da tastiera e con un lettore di schermo. Ogni riga mostra nome, operatore, emissioni stimate con la forbice ed etichetta di affidabilità; nome e operatore entrano solo come testo. Il clic o Invio su una riga centra la mappa sul sito e apre la scheda; alla chiusura il fuoco torna sulla riga o, su finestre sotto i 1100 pixel, dove elenco e scheda si aprono uno alla volta, sul pulsante «Siti».
+
+- Ricerca per nome e operatore, senza distinzione fra maiuscole e accenti.
+- Filtri per esito del satellite (solo se la verifica è stata eseguita), affidabilità della stima e tipo di mappatura. I filtri valgono anche per la mappa e per i conteggi della legenda, e a elenco chiuso il pulsante dice quanti siti si vedono, per esempio «Siti (12 su 72)».
+- Ordinamento per emissioni stimate, potenza IT stimata o nome; i siti senza nome vanno in fondo.
+- Sopra l'elenco: quanti siti sono mostrati sul totale e la loro somma, con la forbice calcolata da `web/sums.js` con la stessa regola di `pipeline/analysis.py` (vedi [Analisi dei risultati](calcolo.md#analisi-dei-risultati)); un test confronta i due calcoli. La pagina legge le ipotesi dal riepilogo, quindi la regola non è ricopiata con altri numeri. Senza filtri la somma è il totale dei siti mappati: quello nazionale comprende in più la potenza non attribuita.
+- L'elenco mostra 50 righe alla volta, con il pulsante «Mostra altri».
+- Ricerca, filtri e ordinamento stanno nell'indirizzo accanto al paese e al sito, per esempio `#paese=IT&stato=coerente&tipo=building&ordine=nome`. Valori non previsti si ignorano e la ricerca si tronca a 80 caratteri.
+
+Controllato il 16 dicembre 2026 con Chromium senza interfaccia (Playwright) sui 71 siti italiani e su un file sintetico di 3000 siti: con 3000 siti una ricerca, un cambio di filtro o di ordinamento e una pagina in più richiedono circa 33 ms, ridisegno compreso.
+
+### Lingue
+
+La pagina è in italiano e in inglese. Il selettore sta nella barra in alto. La lingua si sceglie in quest'ordine: il parametro `?lang=it` o `?lang=en` nell'indirizzo, la scelta salvata nel browser, la lingua del browser (italiano se è quella preferita, altrimenti inglese). Il cambio non ricarica la pagina: aggiorna `<html lang>`, il formato dei numeri e delle date, i nomi dei paesi e le etichette della mappa.
+
+I testi dell'interfaccia stanno in `web/i18n/it.json` e `web/i18n/en.json`, con le stesse chiavi, ed entrano nella pagina solo con `textContent`. La pipeline scrive in due lingue i testi che produce: accanto a `method_note` il riepilogo ha `method_note_en`; ogni fonte ha `name_en` e, dove serve, `license_en` e `attribution_en`; ogni motivo della verifica satellitare ha `reason_en` e la nota sulla generazione in loco ha `note_en`. L'italiano resta il campo principale. Con dati prodotti prima di questa modifica, la pagina inglese mostra il testo italiano dove manca quello inglese. La pagina di metodologia esiste come `metodologia.html` e `methodology.html`, collegate fra loro. README, manifesto e licenza dei dati hanno la versione inglese nei file `.en.md`, le pagine di `docs/` in `docs/en/`; fa fede la versione italiana finché la traduzione non è aggiornata.
+
+I test controllano che i due dizionari abbiano le stesse chiavi e gli stessi segnaposto, che non contengano HTML, che ogni chiave usata dalle pagine esista, e che nessun testo, in nessuna delle due lingue, dica che il satellite conferma o misura le emissioni.
+
+### Livello NO2 sulla mappa
+
+La mappa mostra sempre, senza interruttore (issue #113), la media mensile della colonna troposferica di NO2 Sentinel-5P (issue #7). Si sceglie il mese. Nel riquadro restano in vista la scala in µmol/m² e la frase fissa: è l'aria della zona, prodotta da traffico, riscaldamento e industria, non sono le emissioni dei data center. Risoluzione e attribuzione Copernicus completa stanno in «Altri numeri, fonti e dati». Il livello sta sotto i cerchi dei siti, che restano cliccabili.
+
+Le immagini le scrive la pipeline con `--no2-layer` (`pipeline/no2_layer.py`), che richiede le credenziali Copernicus. L'esecuzione mensile pianificata le aggiorna quando le credenziali ci sono. La pipeline chiede alla Process API un PNG per mese sul riquadro del paese, già proiettato in Web Mercator come la mappa. La media del mese è calcolata su tutte le orbite con dati validi, come nella verifica. L'API serve le immagini da `/api/countries/XX/no2/AAAA-MM.png`, e l'indice da `/api/countries/XX/no2`.
+
+- Il browser non parla mai con Copernicus e non riceve credenziali né identificativi di istanza. La Content-Security-Policy non cambia.
+- La quota si consuma una volta per mese e per paese, non a ogni visitatore. Un mese già scritto non si richiede. Si rileggono solo gli ultimi due mesi, se letti in un mese precedente.
+- Se il servizio non risponde, restano le immagini già scritte, anche quando è cambiata la resa: le nuove le sostituiscono solo se coprono almeno altrettanti mesi. Senza immagini il riquadro dice perché il livello manca, e il resto della mappa funziona.
+
+La scala è fissa, da 0 a 200 µmol/m², la stessa per tutti i mesi, così due mesi si confrontano a occhio. I colori sono cividis rovesciati, distinti dai cerchi. Fino a 30 µmol/m² l'immagine è trasparente, poi l'opacità cresce con il valore: la mappa resta pulita e risaltano le zone più cariche. Un pixel trasparente può quindi essere aria poco carica o assenza di dati. La trasparenza è scritta nelle immagini: quelle generate prima della issue #113 tingono anche l'aria pulita, finché non si rigenerano con `--no2-layer`.
+
+L'alternativa valutata era un'istanza WMS creata nella dashboard del Copernicus Data Space, con un tramite nell'API. Avrebbe richiesto una chiamata al servizio per ogni riquadro visto da ogni visitatore, e un identificativo di istanza da proteggere.
+
+Costi misurati il 23 dicembre 2026: un mese sull'Italia (250 × 326 pixel, circa 5 km) costa 3,1 unità di elaborazione e circa 40 secondi. I dodici mesi scritti a ogni esecuzione costano quindi circa 37 unità alla prima esecuzione, poi circa 6 al mese.
+
+**Termini d'uso, letti il 23 dicembre 2026.** I dati Sentinel sono disponibili «on a free, full and open basis» e sono regolati dalla nota legale della Commissione europea (termini del Copernicus Data Space, https://dataspace.copernicus.eu/terms-and-conditions, capitolo 3; nota legale, https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). La nota legale consente riproduzione, distribuzione, «communication to the public» e «adaptation, modification and combination with other data», nei limiti della legge. Chi pubblica dati modificati deve riportare la frase «Contains modified Copernicus Sentinel data [Year]», che compare nella legenda del livello, nel riepilogo delle fonti e nel pacchetto dei risultati. Le FAQ del servizio dicono che sui dati si possono costruire anche servizi commerciali (https://documentation.dataspace.copernicus.eu/FAQ.html). I termini vietano di ridistribuire il materiale del portale web, come testi e immagini del sito, non i dati Sentinel elaborati con le API. Sulla quota gratuita vietano solo di aprire più account per aggirarla. Le FAQ chiedono di citare l'articolo che descrive il servizio (Kovács e altri, Scientific Data, 2026) a chi usa le API in un lavoro pubblicato. Per un chiarimento scritto c'è il modulo del servizio di assistenza (https://helpcenter.dataspace.copernicus.eu/hc/en-gb/requests/new).
+
+## Sfondo della mappa
+
+La mappa usa MapLibre GL JS con tile vettoriali in formato PMTiles: un unico file, `data/tiles/basemap.pmtiles`, servito dalla stessa API e letto dalla pagina a pezzi con richieste HTTP Range. Lo stile è quello grigio di Protomaps, sobrio, perché i cerchi colorati restino leggibili. Font e icone sono in `web/vendor/basemaps/`. La pagina non contatta nessun altro dominio.
+
+Il file si scarica una volta con:
+
+    make tiles
+
+Il comando estrae l'Italia, fino allo zoom 12, dalla build pubblica di Protomaps del 12 dicembre 2026 (circa 585 MB, non va nel repository). Oltre lo zoom 12 MapLibre ingrandisce gli stessi tile, con meno dettaglio. Area, zoom e build si cambiano con `BBOX`, `MAXZOOM` e `PROTOMAPS_BUILD`. Allo zoom 13 il file pesa 1,2 GB, allo zoom 14 2,3 GB.
+
+La variabile `DC_MONITOR_BASEMAP` sceglie lo sfondo: `pmtiles` usa il file, `osm` i tile pubblici di tile.openstreetmap.org, `auto` (predefinito) usa il file se esiste e altrimenti i tile pubblici. I tile pubblici servono solo allo sviluppo: la politica d'uso della OpenStreetMap Foundation offre il servizio senza garanzie, vieta lo scarico massivo e può bloccare senza preavviso chi ne fa un uso pesante. La Content-Security-Policy ammette l'origine tile.openstreetmap.org solo in modalità `osm`.
+
+Limite noto: i font copiati coprono solo l'alfabeto latino. I nomi in altri alfabeti, che compaiono fuori dall'Italia, vengono disegnati con il carattere di sistema e la console del browser mostra un avviso per ogni intervallo mancante.

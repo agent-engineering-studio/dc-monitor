@@ -32,7 +32,7 @@ I satelliti europei Copernicus controllano due ingredienti del conto: se sul ter
 - **Vuoi calcolare tutto da te?** La [guida](guida.md) accompagna nell'installazione. Le [chiavi](dati/chiavi.md) che servono sono gratuite.
 - **Vuoi sapere che cosa manca nel tuo territorio?** La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) dice a chi chiedere i dati e prepara il testo della richiesta.
 - **Vuoi aiutare?** La pagina [Dati aperti](https://agentengineering.it/dc-monitor/mappa/dati-aperti.html) dice quali dati mancano e a chi chiederli.
-- **Vuoi tutti i dettagli?** Sono nella [documentazione tecnica](readme.md) e nella pagina di [metodologia](https://agentengineering.it/dc-monitor/mappa/metodologia.html).
+- **Vuoi tutti i dettagli?** Sono nella [documentazione tecnica](riferimenti/calcolo.md) e nella pagina di [metodologia](https://agentengineering.it/dc-monitor/mappa/metodologia.html).
 
 Il codice è aperto, con licenza MIT, [su GitHub](https://github.com/agent-engineering-studio/dc-monitor). I dati prodotti sono sotto [ODbL 1.0](licenza-dati.md). Gli impegni del progetto stanno nel [manifesto](manifesto.md).
 
