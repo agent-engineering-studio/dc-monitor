@@ -1,7 +1,7 @@
 {
   "country": "IT",
   "generated_at": "2026-12-24T20:01:33+00:00",
-  "code_version": "8b22183441b8d0493d80b8602f7cb055507a27b2",
+  "code_version": "7238eda1270812fb37a7d50749e38093c43c2b9d",
   "files": {
     "analysis_IT.json": {
       "sha256": "2120e744fbb2fd7dd6afbc456198d9acf967bc1cffb3e0b5ba6fa9215a203c0f",
@@ -72,12 +72,12 @@
       "bytes": 174366
     },
     "sites_IT.geojson": {
-      "sha256": "f55a4c8ef4688f221c3eee3107e273b71cc8f1c58f03cf5d474de78feb031230",
-      "bytes": 104730
+      "sha256": "e7268ca5f471c8bfc554b08975b0f39b5fa4d0fc9c6f8bd50e3644d8bc6b2394",
+      "bytes": 116898
     },
     "summary_IT.json": {
-      "sha256": "60eb9730cd307960b2158c9918d9583b32dba40bfd0e525ea718431792658800",
-      "bytes": 16115
+      "sha256": "c19452e927d933378fc7cd51f4a1085f7e1a3942ff18f6a7698fef20c86720d5",
+      "bytes": 16222
     }
   }
 }
