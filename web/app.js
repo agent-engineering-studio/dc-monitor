@@ -8,8 +8,9 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
 import { siteFacts } from "./facts.js";
-import { siteHash } from "./gaps.js";
+import { makeHash, siteHash } from "./gaps.js";
 import { subtotal, outsideOf } from "./sums.js";
+import * as territory from "./territory.js";
 
 (function () {
   "use strict";
@@ -382,7 +383,7 @@ import { subtotal, outsideOf } from "./sums.js";
   const spanOf = (r, f) => ({ low: f.format(r.low), high: f.format(r.high) });
   // «Data center in Italia» solo dove la frase è scritta nel dizionario: le preposizioni cambiano da paese a paese.
   function title(country, zone) {
-    if (zone) { $("page-title").textContent = zone.name ? t("title.zone", { name: zone.name }) : t("title.zoneUnnamed"); return; }
+    if (zone) { $("page-title").textContent = zone.name ? t(zone.level && zone.level !== "regione" ? "title." + zone.level : "title.zone", { name: zone.name }) : t("title.zoneUnnamed"); return; }
     const k = "title." + country, s = t(k);
     $("page-title").textContent = country && s !== k ? s : t("page.title");
   }
@@ -402,6 +403,7 @@ import { subtotal, outsideOf } from "./sums.js";
     $("f-ci-row").hidden = w;
     $("download-wrap").hidden = w;
     if (w) methodologyLink(null);
+    if (w) { $("place-box").hidden = true; $("mt-gaps").hidden = true; }
     if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
     if (w) { $("f-coverage-row").hidden = true; $("f-changes-row").hidden = true; }
   }
@@ -933,7 +935,10 @@ import { subtotal, outsideOf } from "./sums.js";
   }
   function readHash() {
     const h = new URLSearchParams(window.location.hash.slice(1));
-    return { country: h.get("paese"), site: refToId(h.get("sito")), view: cleanView(h) };
+    const v = cleanView(h), c = h.get("paese");
+    // il territorio si controlla sui siti caricati: un codice che non c'è si ignora
+    if (current && (!c || c === current.summary.country)) Object.assign(v, territory.clean(current.sites.features, v));
+    return { country: c, site: refToId(h.get("sito")), view: v };
   }
   function writeHash(id, push) {
     const h = new URLSearchParams();
@@ -1005,7 +1010,7 @@ import { subtotal, outsideOf } from "./sums.js";
   }
   // Il pulsante dice anche quando la mappa mostra solo una parte dei siti.
   function listLabel() {
-    const total = current ? current.sites.features.length : 0, n = current ? shown().length : 0;
+    const total = current ? scope().length : 0, n = current ? shown().length : 0;
     $("list-open").textContent = mode === "world" ? t("nav.countries")
       : current && n !== total ? t("nav.sitesFiltered", { n: n0.format(n), total: n0.format(total) }) : t("nav.sites");
   }
@@ -1051,7 +1056,7 @@ import { subtotal, outsideOf } from "./sums.js";
     const ul = $("legend");
     ul.replaceChildren();
     const feats = mode === "world" && world ? world.sites.features : current ? shown() : [];
-    const all = mode === "world" ? feats : current ? current.sites.features : [];
+    const all = mode === "world" ? feats : current ? scope() : [];
     // solo le classi che esistono in questi dati; i filtri cambiano i conteggi, non le voci
     scheme().items.filter(([key]) => all.some((f) => scheme().key(f.properties) === key)).forEach(([key, cssVar, mark, textKey]) => {
       const li = el("li"), text = el("span", t(textKey) + " ");
@@ -1088,7 +1093,7 @@ import { subtotal, outsideOf } from "./sums.js";
     map.getSource("sites").setData({ type: "FeatureCollection", features: flat });
     map.getSource("zone").setData(zoneShape());
     const zone = current.summary.zone;
-    if (fit && zone) map.fitBounds([zone.bbox.slice(0, 2), zone.bbox.slice(2)], { padding: room(16) });
+    if (fit && zone && !territory.picked(view)) map.fitBounds([zone.bbox.slice(0, 2), zone.bbox.slice(2)], { padding: room(16) });
     else if (fit && flat.length) map.fitBounds(bounds, { padding: room(), maxZoom: 12 });
     legend();
     markSelected();
@@ -1096,7 +1101,7 @@ import { subtotal, outsideOf } from "./sums.js";
 
   // ---------- elenco dei siti (issue #18) ----------
   // Ricerca, filtri e ordinamento valgono per l'elenco, per la mappa e per la legenda, e stanno nell'indirizzo.
-  const VIEW0 = { q: "", stato: "", crit: "", aff: "", tipo: "", cambio: "", ordine: "emissioni" };
+  const VIEW0 = { ...territory.NOWHERE, q: "", stato: "", crit: "", aff: "", tipo: "", cambio: "", ordine: "emissioni" };
   const VIEW_VALUES = {
     stato: SCHEMES.verification.items.map((i) => i[0]),
     crit: CRIT_CODES,
@@ -1112,16 +1117,19 @@ import { subtotal, outsideOf } from "./sums.js";
   function cleanView(h) {
     const v = { ...VIEW0 };
     v.q = (h.get("q") || "").slice(0, 80);
+    for (const k of Object.keys(territory.NOWHERE)) v[k] = (h.get(k) || "").slice(0, 80);
     for (const k of ["stato", "crit", "aff", "tipo", "cambio", "ordine"]) if (VIEW_VALUES[k].includes(h.get(k))) v[k] = h.get(k);
     return v;
   }
   const fold = (x) => (x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const statusOf = (p) => (p.verification ? p.verification.status : "non verificabile");
 
+  // Siti del territorio scelto: i filtri dell'elenco lavorano dentro questi.
+  const scope = () => territory.inside(current.sites.features, view);
   function shown() {
     if (shownCache) return shownCache;
     const q = fold(view.q.trim());
-    shownCache = current.sites.features.filter(({ properties: p }) =>
+    shownCache = scope().filter(({ properties: p }) =>
       (!q || fold(p.name).includes(q) || fold(p.operator).includes(q)) &&
       (!view.stato || statusOf(p) === view.stato) &&
       (!view.crit || critOf(p).includes(view.crit)) &&
@@ -1163,8 +1171,26 @@ import { subtotal, outsideOf } from "./sums.js";
     $("f-stato-box").hidden = !(v && v.performed) && !view.stato;
     const cr = current && current.summary.criticality;
     $("f-crit-box").hidden = !(cr && cr.performed) && !view.crit;
-    $("list-reset").hidden = JSON.stringify({ ...view, ordine: "" }) === JSON.stringify({ ...VIEW0, ordine: "" });
+    $("list-reset").hidden = JSON.stringify({ ...view, ...territory.NOWHERE, ordine: "" }) === JSON.stringify({ ...VIEW0, ordine: "" });
+    fillPlaces();
   }
+
+  // Regione, provincia e comune: si vedono solo i livelli che i dati hanno e che ha senso scegliere ora.
+  function fillPlaces() {
+    const lists = current && mode === "country" ? territory.choices(current.sites.features, view) : {};
+    for (const k of Object.keys(territory.NOWHERE)) {
+      const sel = $("p-" + k), list = lists[k] || [];
+      sel.hidden = !list.length;
+      sel.replaceChildren(new Option(t(current && current.summary.zone && k === "regione" ? "place.allZone" : "place.all." + k), ""),
+        ...list.map((x) => new Option(x.name + " (" + n0.format(x.n) + ")", x.key)));
+      sel.value = view[k];
+    }
+    $("place-box").hidden = !Object.values(lists).some((x) => x.length);
+    const c = current && mode === "country" ? current.summary.country : null;
+    document.querySelectorAll(".to-gaps").forEach((a) => { a.href = "lacune.html" + (c ? makeHash(c, ...territory.forGaps(view)) : ""); });
+  }
+  // Riepilogo mostrato: quello del paese (o della zona dell'installazione), oppure del territorio scelto.
+  const inView = () => (territory.picked(view) ? territory.summaryOf(current.summary, current.sites.features, view) : current.summary);
 
   const collator = () => new Intl.Collator(locale(), { sensitivity: "base" });
   function sorted(feats) {
@@ -1197,7 +1223,7 @@ import { subtotal, outsideOf } from "./sums.js";
 
   function renderList() {
     if (!current) return;
-    const feats = sorted(shown()), total = current.sites.features.length;
+    const feats = sorted(shown()), total = scope().length;
     const ul = $("site-list");
     ul.replaceChildren(...feats.slice(0, listLimit).map((f) => row(f.properties)));
     const more = feats.length - listLimit;
@@ -1213,16 +1239,26 @@ import { subtotal, outsideOf } from "./sums.js";
   // Cambio di ricerca o filtri: elenco, mappa, legenda e indirizzo insieme.
   function setView(next, { fromHash = false } = {}) {
     const changed = JSON.stringify(next) !== JSON.stringify(view);
+    const moved = JSON.stringify(territory.only(next)) !== JSON.stringify(territory.only(view));
     view = next; shownCache = null;
     if (changed) listLimit = PAGE;                       // tornare indietro senza cambiare filtri non accorcia l'elenco
     syncControls();
     if (!current || !changed) return;
+    if (moved) {
+      if (selected && !shown().some((f) => f.properties.id === selected)) closeCard({ fromHash: true });
+      describe(inView());
+    }
     renderList();
-    draw(false);
-    if (!fromHash) writeHash(selected, false);
+    draw(moved);
+    if (!fromHash) writeHash(selected, moved);           // un territorio è una tappa: «Indietro» torna al precedente
   }
 
   function setupList() {
+    for (const k of Object.keys(territory.NOWHERE)) {
+      $("p-" + k).addEventListener("change", (e) => {
+        if (current) setView({ ...view, ...territory.choose(current.sites.features, view, k, e.target.value) });
+      });
+    }
     $("q").addEventListener("input", () => {
       clearTimeout(typing);
       typing = setTimeout(() => { typing = null; setView({ ...view, q: $("q").value.slice(0, 80) }); }, 150);
@@ -1230,7 +1266,7 @@ import { subtotal, outsideOf } from "./sums.js";
     [["f-stato", "stato"], ["f-crit", "crit"], ["f-aff", "aff"], ["f-tipo", "tipo"], ["f-cambio", "cambio"], ["f-ordine", "ordine"]].forEach(([id, k]) => {
       $(id).addEventListener("change", () => setView({ ...view, [k]: $(id).value }));
     });
-    $("list-reset").addEventListener("click", () => { setView({ ...VIEW0, ordine: view.ordine }); $("q").focus(); });
+    $("list-reset").addEventListener("click", () => { setView({ ...VIEW0, ...territory.only(view), ordine: view.ordine }); $("q").focus(); });
     $("list-more").addEventListener("click", () => {
       const first = listLimit;
       listLimit += PAGE;
@@ -1255,7 +1291,8 @@ import { subtotal, outsideOf } from "./sums.js";
 
   function describe(s) {
     // una zona piccola sta sotto il centesimo di milione di tonnellate: si passa alle tonnellate
-    const small = !!s.zone && s.total_mtco2_y.central < 0.1;
+    const part = s.zone || s.territory;                 // una parte del paese, non il totale calibrato
+    const small = !!part && s.total_mtco2_y.central < 0.1;
     const mt = small ? { low: s.total_mtco2_y.low * 1e6, central: s.total_mtco2_y.central * 1e6, high: s.total_mtco2_y.high * 1e6 } : s.total_mtco2_y;
     $("mt").textContent = (small ? n0 : n2).format(mt.central);
     $("mt-unit").dataset.i18n = small ? "unit.tYear" : "unit.mtYear";
@@ -1267,19 +1304,27 @@ import { subtotal, outsideOf } from "./sums.js";
     const none = !!s.zone && !s.sites;
     if (none) $("mt").textContent = "–";
     ["mt-estimate", "mt-measured", "mt-basis"].forEach((id) => { $(id).hidden = none; });
-    title(s.country, s.zone);
-    $("mt-zone").textContent = s.zone ? zoneText(s) : "";
-    $("mt-basis").textContent = t(s.national_it_mw_reference ? "headline.calibrated" : "headline.uncalibrated");
+    title(s.country, part);
+    $("mt-zone").textContent = s.zone ? zoneText(s) : s.territory && s.territory.share !== null
+      ? t("zone.share", { share: new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1 }).format(s.territory.share) }) : "";
+    $("mt-gaps").hidden = !s.territory;
+    $("download").dataset.i18n = s.territory ? "links.downloadAll" : "links.download";
+    $("download").textContent = t($("download").dataset.i18n);
+    $("mt-basis").textContent = t(!s.national_it_mw_reference ? "headline.uncalibrated" : part ? "headline.part" : "headline.calibrated");
     $("mt-reliability").textContent = none ? "" : t(!s.national_it_mw_reference ? "reliability.uncalibrated"
-      : s.zone ? "reliability.zone" : "reliability.calibrated");
+      : part ? "reliability.zone" : "reliability.calibrated");
     ["f-mw", "f-twh"].forEach((id) => { $(id).closest("div").hidden = none; });
     $("f-sites").textContent = n0.format(s.sites);
     $("f-kinds").textContent = ["building", "campus", "point"]
       .filter((kind) => k[kind]).map((kind) => t("facts.kind." + kind, { n: n0.format(k[kind]) })).join(" · ");
-    $("f-mw").textContent = n0.format(s.total_it_mw.central) + " MW";
-    $("f-mw-range").textContent = spread(s.total_it_mw, n0, "MW") || (s.national_it_mw_reference && !s.zone ? t("facts.mwReference") : "");
-    $("f-twh").textContent = n2.format(s.total_twh_y.central) + " " + t("unit.twhYear");
-    $("f-twh-range").textContent = spread(s.total_twh_y, n2, "TWh");
+    const mwf = s.total_it_mw.central < 10 ? n1 : n0;
+    $("f-mw").textContent = mwf.format(s.total_it_mw.central) + " MW";
+    $("f-mw-range").textContent = spread(s.total_it_mw, mwf, "MW") || (s.national_it_mw_reference && !part ? t("facts.mwReference") : "");
+    // un territorio con pochi siti sta sotto il centesimo di TWh: si passa ai GWh
+    const gwh = s.total_twh_y.central < 0.1, e = s.total_twh_y;
+    const energy = gwh ? { low: e.low * 1000, central: e.central * 1000, high: e.high * 1000 } : e;
+    $("f-twh").textContent = (gwh ? n1 : n2).format(energy.central) + " " + t(gwh ? "unit.gwhYear" : "unit.twhYear");
+    $("f-twh-range").textContent = spread(energy, gwh ? n1 : n2, gwh ? "GWh" : "TWh");
     // Cambi rispetto all'esecuzione precedente (issue #10).
     const ch = s.changes;
     $("f-changes-row").hidden = !ch;
@@ -1301,7 +1346,7 @@ import { subtotal, outsideOf } from "./sums.js";
       + (rc && rc.performed ? "; " + t("facts.ciRegional", { year: rc.reference_year }) : "");
     $("method").textContent = pick(s, "method_note");
     $("calibration").textContent = s.national_it_mw_reference
-      ? t(s.zone ? "calibration.zone" : "calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })
+      ? t(part ? "calibration.zone" : "calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })
         + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length }) : "")
       : t("calibration.none");
     const v = s.verification || { performed: false };
@@ -1385,7 +1430,7 @@ import { subtotal, outsideOf } from "./sums.js";
       const h = readHash();
       view = !h.country || h.country === country ? h.view : { ...VIEW0 };
       syncControls();
-      describe(summary); renderList(); await draw(true);
+      describe(inView()); renderList(); await draw(true);
       setState(null);
       syncFromHash();
       if (!selected && window.location.hash) writeHash(null, false);   // id inesistente o altro paese: indirizzo ripulito
@@ -1444,7 +1489,7 @@ import { subtotal, outsideOf } from "./sums.js";
     fillCountries();
     if (lastState && lastState[0] !== null) setState(...lastState);
     if (mode === "world" && world) describeWorld(world.summary);
-    else if (current) describe(current.summary);
+    else if (current) describe(inView());
     if (selected && byId.has(selected)) renderCard(byId.get(selected));
     fillFilters();
     renderList();

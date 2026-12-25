@@ -18,7 +18,7 @@
     </div>
     <nav class="topnav" aria-label="Pagine" data-i18n-aria="nav.aria">
       <button id="list-open" class="nav-item" type="button" aria-controls="drawer" aria-expanded="false" data-i18n="nav.sites">Siti</button>
-      <a class="nav-item" href="lacune.html" data-i18n="nav.gaps">Lacune</a>
+      <a class="nav-item to-gaps" href="lacune.html" data-i18n="nav.gaps">Lacune</a>
       <a class="nav-item" href="https://agentengineering.it/dc-monitor/come-funziona/" data-i18n="docs.how" data-i18n-href="docs.howHref">Come funziona</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Lingua" data-i18n-aria="lang.label">
@@ -40,12 +40,20 @@
       </div>
     </div>
 
+    <!-- Territorio (issue #115): regione, provincia o comune; cambia mappa, elenco e totale. -->
+    <section id="place-box" class="place-box" aria-label="Territorio" data-i18n-aria="place.aria" hidden>
+      <select id="p-regione" aria-label="Regione" data-i18n-aria="place.region"></select>
+      <select id="p-provincia" aria-label="Provincia" data-i18n-aria="place.province"></select>
+      <select id="p-comune" aria-label="Comune" data-i18n-aria="place.municipality"></select>
+    </section>
+
     <section id="headline" class="headline" aria-live="polite">
       <p class="big"><span id="mt" class="value">–</span> <small id="mt-unit" data-i18n="unit.mtYear">Mt CO₂ / anno</small></p>
       <p id="mt-estimate" class="headline-line"><strong data-i18n="headline.estimate">Stima</strong><span id="mt-range" class="value"></span></p>
       <p id="mt-measured" class="headline-line"></p>
       <p id="mt-basis" class="headline-line basis"></p>
       <p id="mt-zone" class="headline-line basis"></p>
+      <p id="mt-gaps" class="headline-line" hidden><a class="to-gaps" href="lacune.html" data-i18n="place.gaps">Che cosa manca qui e a chi chiederlo</a></p>
     </section>
 
     <section id="colors" class="colors">

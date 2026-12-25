@@ -47,7 +47,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `docs/guida.md` e `docs/en/guida.md`: installazione, primo calcolo e collegamento di Claude (issue #90).
 - `scripts/build_pages.py`, `docs/`, `zensical.toml`, `pages/data/` e `.github/workflows/pages.yml`: sito GitHub Pages (issue #69), con la mappa in sola lettura come pagina iniziale, dalle risposte dell'API salvate come file, e la wiki; il flusso usa solo l'istantanea in `pages/data/`, senza Copernicus né segreti (issue #86); il pacchetto dei risultati non si pubblica.
 - `docs/` e `scripts/wiki.py`: wiki del progetto (issue #110), per chi non lo conosce; ogni pagina ha la gemella in `docs/en/` e una voce nel menu di `zensical.toml`. I numeri dell'istantanea e le ipotesi si scrivono come segnaposto (`{{s:…}}`, `{{c:…}}`, `{{es:…}}` per gli esempi fissi di `docs/esempio.json`), mai a mano; un percorso sbagliato lo ferma `tests/test_wiki.py`.
-- `web/`: mappa MapLibre GL JS senza build, con sfondo PMTiles servito in proprio; librerie in `web/vendor/`, testi in `web/i18n/`. Le frasi della scheda («Visto dal satellite», «Non si sa») le sceglie `web/facts.js`, funzione pura (issue #113); il livello NO2 è sempre acceso, con la riga che dice che non sono le emissioni dei data center.
+- `web/`: mappa MapLibre GL JS senza build, con sfondo PMTiles servito in proprio; librerie in `web/vendor/`, testi in `web/i18n/`. Le frasi della scheda («Visto dal satellite», «Non si sa») le sceglie `web/facts.js`, funzione pura (issue #113); il territorio scelto (regione, provincia, comune) e il suo totale stanno in `web/territory.js`, funzioni pure (issue #115); il livello NO2 è sempre acceso, con la riga che dice che non sono le emissioni dei data center.
 
 ## Comandi
 

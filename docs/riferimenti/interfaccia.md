@@ -22,6 +22,15 @@ La mappa occupa quasi tutto lo schermo. La barra in alto porta a «Siti», «Lac
 
 Controllato il 25 dicembre 2026 con Chrome senza interfaccia sui dati pubblicati, a 1440×900, 900×700 e 390×844, nei due temi e nelle due lingue: nessun errore, nessuna richiesta a domini esterni, nessuno scorrimento orizzontale.
 
+### Scelta del territorio
+
+In cima al riquadro si sceglie una Regione, una Provincia o un Comune (issue #115). La mappa si sposta lì; totale, forbice, legenda ed elenco riguardano solo quel territorio, e il collegamento «Che cosa manca qui e a chi chiederlo» apre la pagina «Lacune» sullo stesso posto. Funziona allo stesso modo in locale e nella versione statica, perché usa solo i siti già scaricati.
+
+- **Livelli.** Si vedono solo i territori con almeno un sito mappato. Provincia e Comune compaiono dopo la prima scelta; scegliere un Comune compila la Provincia. Dove OpenStreetMap non ha un livello, come le regioni in Irlanda, si parte dal successivo. Se i siti non hanno ancora i luoghi, la scelta non compare. Su schermo stretto, a riquadro chiuso, si vedono solo Regione e Comune.
+- **Totale.** `web/territory.js` somma i siti con la regola di `web/sums.js`, la stessa della pipeline; un test confronta i due calcoli. La potenza installata in un territorio non è nota: è una quota stimata di quella nazionale, e la pagina lo dice. Copertura, cambi e potenza non attribuita valgono solo per il paese intero e in un territorio non ci sono.
+- **Indirizzo.** La scelta si può condividere, per esempio `#paese=IT&regione=IT-25` o soltanto `#paese=IT&comune=015146`: provincia e regione si ricavano. I codici sono quelli di OpenStreetMap (ISO 3166-2 e ISTAT), oppure il nome dove il codice manca. Un valore sconosciuto si ignora. «Indietro» torna al territorio precedente.
+- **Filtri.** Ricerca e filtri dell'elenco lavorano dentro il territorio, e «Azzera ricerca e filtri» non lo cambia. Lo scaricamento dei dati resta completo.
+
 ### Scheda del sito
 
 Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al posto del riquadro, con la scala dell'NO2 che passa a sinistra; come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte libera, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. La scheda risponde a quattro domande, a parole:
