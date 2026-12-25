@@ -127,7 +127,7 @@ function draw() {
   const feats = (town || region || { feats: all }).feats, name = (town || region || { name: wholeName() }).name;
   drawRegions(list, all);
   // «Mappa» apre lo stesso territorio; dove mancano le regioni il primo livello è la provincia
-  const first = all.some((f) => (f.properties.place || {}).region) ? "regione" : "provincia";
+  const first = region && !region.feats[0].properties.place.region ? "provincia" : "regione";
   const spot = place.municipality ? choose(all, { ...NOWHERE, [first]: place.region }, "comune", place.municipality)
     : clean(all, { ...NOWHERE, [first]: place.region });
   const q = new URLSearchParams([["paese", country], ...Object.entries(spot).filter(([, v]) => v)]);

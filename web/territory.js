@@ -40,16 +40,21 @@ export function choices(feats, v) {
 }
 
 /* Scelta valida per questi siti, anche da un indirizzo scritto a mano: dal primo valore che non trova siti in poi si
-   ignora, e i livelli sopra si completano (dal solo comune si ricavano provincia e regione). */
+   ignora, e il primo livello si completa (dal solo comune si ricava la regione). La provincia non si aggiunge: un
+   filtro che nessuno ha scelto ridurrebbe l'elenco dei comuni senza dirlo. */
 export function clean(feats, v) {
-  let ok = { ...NOWHERE }, found = feats, last = -1;
-  for (const [i, k] of NAMES.entries()) {
+  const ok = { ...NOWHERE };
+  let found = feats;
+  for (const k of NAMES) {
     if (!v[k]) continue;
     const next = inside(found, { [k]: v[k] });
     if (!next.length) break;
-    ok[k] = v[k]; found = next; last = i;
+    ok[k] = v[k]; found = next;
   }
-  for (let i = 0; i < last; i += 1) ok[NAMES[i]] = ok[NAMES[i]] || keyOf(area(found[0], NAMES[i]));
+  if (picked(ok)) {
+    const first = NAMES.find((k) => found.some((f) => area(f, k)));
+    ok[first] = ok[first] || keyOf(area(found.find((f) => area(f, first)), first));
+  }
   return ok;
 }
 
@@ -75,12 +80,15 @@ export function summaryOf(s, all, v) {
   const feats = inside(all, v), t = totals(feats, s, outsideOf(feats, all, s));
   const kinds = { building: 0, campus: 0, point: 0 };
   feats.forEach((f) => { kinds[f.properties.kind] += 1; });
+  const each = (x) => ({ low: x, central: x, high: x });     // potenza non attribuita, con la rete media del paese
   const scale = (r, k) => ({ low: r.low * k, central: r.central * k, high: r.high * k });
-  const whole = (s.zone ? s.zone.national.total_mtco2_y : s.total_mtco2_y).central;
+  // il totale del paese rifatto dai siti, non quello arrotondato del riepilogo: conta nei paesi piccoli
+  const whole = s.zone ? s.zone.national.total_mtco2_y.central
+    : totals(s.unattributed_it_mw ? [...all, { properties: { it_mw: each(s.unattributed_it_mw) } }] : all, s).tco2.central * 1e-6;
   const mt = scale(t.tco2, 1e-6);
   return {
     ...s, zone: undefined, sites: feats.length, sites_by_kind: kinds, total_mtco2_y: mt, total_it_mw: t.mw,
     total_twh_y: scale(t.mwh, 1e-6), coverage: null, changes: null, unattributed_it_mw: 0,
-    territory: { name: nameOf(all, v), level: NAMES.filter((k) => v[k]).pop(), share: whole > 0 ? mt.central / whole : null },
+    territory: { name: nameOf(all, v), level: NAMES.filter((k) => v[k]).pop(), boxed: !!s.zone, share: whole > 0 ? mt.central / whole : null },
   };
 }

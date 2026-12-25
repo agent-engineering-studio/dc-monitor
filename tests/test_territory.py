@@ -50,11 +50,14 @@ def test_choices_follow_what_is_picked():
     assert {x["key"] for x in got["comune"]} == {code(f, "municipality") for f in inside}
 
 
-def test_a_municipality_brings_its_province_and_region():
+def test_a_municipality_brings_its_region_but_not_a_province_nobody_chose():
     f = SITES[0]
     full = {"regione": code(f, "region"), "provincia": code(f, "province"), "comune": code(f, "municipality")}
-    assert node("m.clean(a[0], a[1])", SITES, {**NOWHERE, "comune": full["comune"]}) == full
-    assert node("m.choose(a[0], a[1], 'comune', a[2])", SITES, {**NOWHERE, "regione": full["regione"]}, full["comune"]) == full
+    free = {**full, "provincia": ""}
+    assert node("m.clean(a[0], a[1])", SITES, {**NOWHERE, "comune": full["comune"]}) == free
+    assert node("m.clean(a[0], a[1])", SITES, full) == full
+    assert node("m.choose(a[0], a[1], 'comune', '')", SITES, free) == {**NOWHERE, "regione": full["regione"]}
+    assert node("m.choose(a[0], a[1], 'comune', a[2])", SITES, {**NOWHERE, "regione": full["regione"]}, full["comune"]) == free
     assert node("m.choose(a[0], a[1], 'provincia', '')", SITES, full) == {**NOWHERE, "regione": full["regione"]}
     assert node("m.choose(a[0], a[1], 'regione', '')", SITES, full) == NOWHERE
 
@@ -89,8 +92,28 @@ def test_total_of_a_territory_is_the_one_of_the_pipeline():
     assert got["total_twh_y"]["central"] * 1e6 == pytest.approx(sum(f["properties"]["mwh_y"]["central"] for f in lomb), rel=1e-3)
     assert got["territory"]["name"] == lomb[0]["properties"]["place"]["region"]["name"]
     assert got["territory"]["level"] == "regione"
-    assert got["territory"]["share"] == pytest.approx(want["tco2_y"]["central"] / 1e6 / SUMMARY["total_mtco2_y"]["central"], rel=1e-3)
+    # la quota è sul totale non arrotondato, con la potenza non attribuita: come in pipeline/zone.py
+    nation = analysis.subtotal(SITES + [analysis.unattributed_feature(SUMMARY["unattributed_it_mw"])], Assumptions(),
+                               SUMMARY["carbon_intensity_g_kwh"], True)
+    assert got["territory"]["share"] == pytest.approx(want["tco2_y"]["central"] / nation["tco2_y"]["central"], rel=1e-5)
     assert got["coverage"] is None and got["changes"] is None and got["unattributed_it_mw"] == 0   # valgono solo per il paese
+
+
+def test_share_uses_the_unrounded_total_and_the_box_is_said():
+    every = {**NOWHERE, "regione": "R"}
+    sites = [{"properties": {**f["properties"], "place": place("R")["properties"]["place"]}} for f in SITES]
+    s = {**SUMMARY, "total_mtco2_y": {"low": 0.0, "central": 0.0, "high": 0.01}, "unattributed_it_mw": 0}
+    whole = node("m.summaryOf(a[0], a[1], a[2])", s, sites, every)
+    assert whole["territory"]["share"] == pytest.approx(1) and whole["territory"]["boxed"] is False
+    zone = {"outside_it_mw": {"low": 0, "central": 0, "high": 0}, "national": {"total_mtco2_y": {"central": 2 * whole["total_mtco2_y"]["central"]}}}
+    got = node("m.summaryOf(a[0], a[1], a[2])", {**s, "zone": zone}, sites, every)["territory"]
+    assert got["share"] == pytest.approx(0.5) and got["boxed"] is True
+
+
+def test_world_view_puts_the_unit_back():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    world = js[js.index("function describeWorld"):js.index("function title(")]
+    assert '$("mt-unit").dataset.i18n = "unit.mtYear"' in world
 
 
 def test_page_has_the_choice_and_its_texts():

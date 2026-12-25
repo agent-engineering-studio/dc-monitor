@@ -387,6 +387,7 @@
   "place.allZone": "Whole area",
   "place.all.provincia": "All provinces",
   "place.all.comune": "All municipalities",
+  "place.gapsRegion": "What is missing in the region and who to ask",
   "place.gaps": "What is missing here and who to ask",
   "links.downloadAll": "Download all data, not only this territory (CSV and GeoJSON)",
   "unit.gwhYear": "GWh/year",

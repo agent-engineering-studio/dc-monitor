@@ -387,6 +387,7 @@
   "place.allZone": "Tutta l'area",
   "place.all.provincia": "Tutte le province",
   "place.all.comune": "Tutti i comuni",
+  "place.gapsRegion": "Che cosa manca nella regione e a chi chiederlo",
   "place.gaps": "Che cosa manca qui e a chi chiederlo",
   "links.downloadAll": "Scarica tutti i dati, non solo questo territorio (CSV e GeoJSON)",
   "unit.gwhYear": "GWh/anno",

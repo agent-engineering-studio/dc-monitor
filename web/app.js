@@ -333,6 +333,8 @@ import * as territory from "./territory.js";
     $("mt").textContent = n2.format(w.total_mtco2_y.central);
     $("mt-range").textContent = t("headline.range", spanOf(w.total_mtco2_y, n2));
     $("mt-measured").textContent = t("headline.measured", { n: n0.format(w.sites) });
+    $("mt-unit").dataset.i18n = "unit.mtYear";          // un territorio piccolo l'aveva messa in tonnellate
+    $("mt-unit").textContent = t("unit.mtYear");
     title(null);
     $("mt-zone").textContent = "";
     $("mt-basis").textContent = t("headline.world", { n: n0.format(w.countries_done) });
@@ -403,7 +405,7 @@ import * as territory from "./territory.js";
     $("f-ci-row").hidden = w;
     $("download-wrap").hidden = w;
     if (w) methodologyLink(null);
-    if (w) { $("place-box").hidden = true; $("mt-gaps").hidden = true; }
+    if (w) { fillPlaces(); $("mt-gaps").hidden = true; }
     if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
     if (w) { $("f-coverage-row").hidden = true; $("f-changes-row").hidden = true; }
   }
@@ -1091,10 +1093,12 @@ import * as territory from "./territory.js";
       };
     });
     map.getSource("sites").setData({ type: "FeatureCollection", features: flat });
+    // si inquadra il territorio, anche se i filtri dell'elenco ne nascondono dei siti
+    if (territory.picked(view)) scope().forEach((f) => bounds.extend(f.geometry.coordinates));
     map.getSource("zone").setData(zoneShape());
     const zone = current.summary.zone;
     if (fit && zone && !territory.picked(view)) map.fitBounds([zone.bbox.slice(0, 2), zone.bbox.slice(2)], { padding: room(16) });
-    else if (fit && flat.length) map.fitBounds(bounds, { padding: room(), maxZoom: 12 });
+    else if (fit && !bounds.isEmpty()) map.fitBounds(bounds, { padding: room(), maxZoom: 12 });
     legend();
     markSelected();
   }
@@ -1184,6 +1188,7 @@ import * as territory from "./territory.js";
       sel.replaceChildren(new Option(t(current && current.summary.zone && k === "regione" ? "place.allZone" : "place.all." + k), ""),
         ...list.map((x) => new Option(x.name + " (" + n0.format(x.n) + ")", x.key)));
       sel.value = view[k];
+      sel.classList.toggle("set", !!view[k]);
     }
     $("place-box").hidden = !Object.values(lists).some((x) => x.length);
     const c = current && mode === "country" ? current.summary.country : null;
@@ -1306,8 +1311,12 @@ import * as territory from "./territory.js";
     ["mt-estimate", "mt-measured", "mt-basis"].forEach((id) => { $(id).hidden = none; });
     title(s.country, part);
     $("mt-zone").textContent = s.zone ? zoneText(s) : s.territory && s.territory.share !== null
-      ? t("zone.share", { share: new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1 }).format(s.territory.share) }) : "";
+      ? (s.territory.boxed ? t("zone.box") + " " : "") + t("zone.share", { share: new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1 }).format(s.territory.share) }) : "";
     $("mt-gaps").hidden = !s.territory;
+    // le lacune non hanno il livello della provincia: il collegamento dice che si apre la regione
+    const gapsLink = $("mt-gaps").firstElementChild;
+    gapsLink.dataset.i18n = view.regione && view.provincia && !view.comune ? "place.gapsRegion" : "place.gaps";
+    gapsLink.textContent = t(gapsLink.dataset.i18n);
     $("download").dataset.i18n = s.territory ? "links.downloadAll" : "links.download";
     $("download").textContent = t($("download").dataset.i18n);
     $("mt-basis").textContent = t(!s.national_it_mw_reference ? "headline.uncalibrated" : part ? "headline.part" : "headline.calibrated");

@@ -24,11 +24,11 @@ Checked on 25 December 2026 with headless Chrome on the published data, at 1440Ã
 
 ### Choosing a territory
 
-At the top of the box you choose a Region, a Province or a Municipality (issue #115). The map moves there; total, range, legend and list concern only that territory, and the link "What is missing here and who to ask" opens the "Gaps" page on the same place. It works the same way locally and in the static version, because it uses only the sites already downloaded.
+At the top of the box you choose a Region, a Province or a Municipality (issue #115). The map moves there; total, range, legend and list concern only that territory, and the link "What is missing here and who to ask" opens the "Gaps" page on the same Municipality or Region; that page has no provinces, so from a Province it opens its Region. It works the same way locally and in the static version, because it uses only the sites already downloaded.
 
-- **Levels.** Only territories with at least one mapped site are shown. Province and Municipality appear after the first choice; choosing a Municipality fills in the Province. Where OpenStreetMap lacks a level, like regions in Ireland, the choice starts from the next one. If the sites have no places yet, the choice does not appear. On narrow screens, with the box closed, only Region and Municipality are shown.
+- **Levels.** Only territories with at least one mapped site are shown. Province and Municipality appear after the first choice; the Province narrows down the Municipalities and can be skipped. Where OpenStreetMap lacks a level, like regions in Ireland, the choice starts from the next one. If the sites have no places yet, the choice does not appear. On narrow screens, with the box closed, the Province is shown only if chosen.
 - **Total.** `web/territory.js` adds up the sites with the rule of `web/sums.js`, the same as the pipeline; a test compares the two calculations. The power installed in a territory is not known: it is an estimated share of the national one, and the page says so. Coverage, changes and unattributed power hold only for the whole country and are not shown for a territory.
-- **Address.** The choice can be shared, for example `#paese=IT&regione=IT-25` or just `#paese=IT&comune=015146`: province and region are derived. The codes are those of OpenStreetMap (ISO 3166-2 and ISTAT), or the name where the code is missing. An unknown value is ignored. "Back" returns to the previous territory.
+- **Address.** The choice can be shared, for example `#paese=IT&regione=IT-25` or just `#paese=IT&comune=015146`: the region is derived. The codes are those of OpenStreetMap (ISO 3166-2 and ISTAT), or the name where the code is missing. An unknown value is ignored. "Back" returns to the previous territory.
 - **Filters.** Search and filters of the list work inside the territory, and clearing them does not change it. The data download stays complete.
 
 ### Site card
