@@ -22,7 +22,7 @@ If OpenStreetMap does not say how many floors there are, {{s:assumptions.default
     floor area = land × {{s:assumptions.campus_coverage}}
     power      = floor area × density
 
-**Point.** The site is a mark on the map, with no size. It gets a power that is the same for all: {{s:assumptions.point_mw.low}}, {{s:assumptions.point_mw.central}} or {{s:assumptions.point_mw.high}} MW.
+**Point.** The site is a mark on the map, with no size. Unless a source states the installed power, it gets a value that is the same for all: {{s:assumptions.point_mw.low}}, {{s:assumptions.point_mw.central}} or {{s:assumptions.point_mw.high}} MW.
 
 The assumed density is {{s:assumptions.density_kw_m2.low}}, {{s:assumptions.density_kw_m2.central}} or {{s:assumptions.density_kw_m2.high}} kW per m².
 

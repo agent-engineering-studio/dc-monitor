@@ -571,7 +571,7 @@ import * as territory from "./territory.js";
   }
 
   // Criticità del sito (issue #82): ogni segnale con il suo simbolo, che cosa significa e dove si legge come colmarlo.
-  function criticalityBlock(c) {
+  function criticalityBlock(c, p) {
     const box = el("div", undefined, "crit-block");
     if (!c.signals.length) {
       box.append(el("p", t("card.critNone"), "note"));
@@ -581,7 +581,7 @@ import * as territory from "./territory.js";
     c.signals.forEach((x) => {
       const [, cssVar, mark] = SCHEMES.criticality.items.find((i) => i[0] === x.code);
       const vars = { mw: n1.format(x.it_mw || 0), umol: n0.format(x.umol_m2 || 0), months: x.months || 0 };
-      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? ".point" : ""), vars);
+      const help = t("crit.help." + x.code + (x.code === "combustione" ? (x.mapped ? ".mapped" : ".power") : x.code === "cieco" && x.point ? (p.declared && p.declared.status === "used" ? ".declared" : ".point") : ""), vars);
       const tg = tag(cssVar, mark, t("crit." + x.code), help);
       const a = el("a", t("card.critHow"));
       a.href = page + "#gap-" + x.code;
@@ -817,7 +817,7 @@ import * as territory from "./territory.js";
     numbers.push(hist);
 
     const folds = [["card.numbers", numbers], ["card.satellite", [sat]]];
-    if (p.criticality) folds.push(["card.crit", [criticalityBlock(p.criticality)]]);
+    if (p.criticality) folds.push(["card.crit", [criticalityBlock(p.criticality, p)]]);
     folds.forEach(([k, nodes]) => { const d = fold2(k, nodes, opened.has(k)); d.dataset.k = k; body.append(d); });
     if (v) fillObservations(p.id, charts);
     fillHistory(p.id, hist);

@@ -1,5 +1,7 @@
 # Dati recuperabili: piano della pull request 1
 
+> Nota del 25 dicembre 2026: gestori e aperture sono poi entrati con la #132, in `pipeline/cited.py` e `calibration_sites.csv`. `site_facts.py` e `site_facts.csv`, nominati sotto, non esistono.
+
 > **Per chi esegue:** SUB-SKILL RICHIESTA: superpowers:subagent-driven-development oppure superpowers:executing-plans. I passi usano caselle `- [ ]`.
 
 **Obiettivo:** portare nei dati pubblicati ciò che è già pubblico: gestori, aperture, potenze e consumi citati, aria al suolo in Lombardia, registro delle ricerche.

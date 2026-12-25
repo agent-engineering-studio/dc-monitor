@@ -1,5 +1,7 @@
 # Dati recuperabili, lacune vere e manifesto
 
+> Nota del 25 dicembre 2026: gestori e aperture sono poi entrati con la #132, in `pipeline/cited.py` e `calibration_sites.csv`. `site_facts.py` e `site_facts.csv`, nominati sotto, non esistono.
+
 Data: 25 dicembre 2026. Base: `origin/main` a 5240826. Stato: approvato dal maintainer il 25 dicembre 2026; la parte sull'Excel per regione è stata chiesta nello stesso messaggio e i suoi dettagli sono proposte.
 
 ## Perché

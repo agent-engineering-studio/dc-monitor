@@ -110,3 +110,15 @@ def test_a_zone_counts_only_its_own_sites():
     summary["cited"] = cited.attach(sites, cited.FACTS_FILE.read_text(encoding="utf-8"))
     inside = zone.summary(summary, sites, zone.Zone("IT", (9.8, 44.0, 11.5, 45.0)))["cited"]      # Emilia, con Bologna
     assert 0 < inside["sites"] < summary["cited"]["sites"] and inside["operator"] == 1
+
+
+def test_a_consumption_that_would_change_the_estimate_stops_too(tmp_path):
+    write(tmp_path, [feat("w1")])
+    before = {p.name: p.read_bytes() for p in tmp_path.glob("*IT*")}
+    energy = ",".join(declared.ENERGY_COLUMNS) + "\nw1,2025,1000,1.4,edificio,https://e.org/c,T,frase,2026-12-25,verificato,n,n\n"
+    with pytest.raises(SystemExit, match="w1 cambiano la stima"):
+        cited.update_files("IT", tmp_path, FACTS, DHEAD + TARGET, energy)
+    assert {p.name: p.read_bytes() for p in tmp_path.glob("*IT*")} == before
+    # se i dati usano già quel consumo, il comando prosegue
+    write(tmp_path, [feat("w1", declared_energy={"status": "used", "energy_mwh": 1000.0, "pue": 1.4})])
+    assert cited.update_files("IT", tmp_path, FACTS, DHEAD + TARGET, energy)["sites"] == 1
