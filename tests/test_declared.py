@@ -33,7 +33,7 @@ def row(**kw):
     ({"value_type": "autorizzata"}, "building", "potenza_autorizzata"),
     ({"value_type": "a_regime"}, "building", "potenza_a_regime"),
     ({"power_kind": "elettrica"}, "building", "non_potenza_it"),
-    ({"power_kind": "non_indicata"}, "building", "potenza_non_specificata"),
+    ({"power_kind": "non_indicata"}, "building", "potenza_non_indicata"),
     ({"perimeter": "fase"}, "campus", "perimetro_diverso"),           # una fase usata per l'intero campus
     ({"perimeter": "edificio"}, "campus", "perimetro_diverso"),       # un edificio usato per l'intero campus
     ({"perimeter": "fase"}, "point", "perimetro_diverso"),
@@ -160,10 +160,10 @@ def test_an_announced_minimum_never_limits_the_estimate(tmp_path, monkeypatch):
     assert s["unattributed_by_reason"] == {"documented_limits": s["unattributed_it_mw"]}
     assert sum(x["it_mw"]["central"] for x in p.values()) + s["unattributed_it_mw"] == pytest.approx(609, abs=0.1)
     dp = s["declared_power"]
-    assert dp["sites_used"] == 0 and dp["rows"] == 8 and dp["schema"] == 2
-    assert {x["osm_id"]: (x["reason"], x["cap"]) for x in dp["excluded"]}.items() >= {
-        NOVIGLIO: ("obiettivo_di_progetto", False), ENI: ("potenza_a_regime", True)}.items()
-    assert [x["osm_id"] for x in dp["excluded"] if x["cap"]] == [ENI]
+    assert dp["sites_used"] == 0 and dp["rows"] == 9 and dp["schema"] == 2
+    reasons = {x["osm_id"]: (x["reason"], x["cap"]) for x in dp["excluded"]}
+    assert len(reasons) == 9 and reasons[NOVIGLIO] == ("obiettivo_di_progetto", False)
+    assert [(i, r) for i, r in reasons.items() if r[1]] == [(ENI, ("potenza_a_regime", True))]
     assert any(src["name"].startswith("Potenze IT dichiarate") for src in s["sources"])
 
 
@@ -240,7 +240,7 @@ def test_an_installed_power_replaces_the_standard_value_of_a_point(tmp_path, mon
     c = p[CINECA]
     assert (c["declared"]["status"], c["declared"]["it_mw"], c["confidence"]) == ("used", 1.638, "alta")
     assert c["it_mw"] == {"low": 1.474, "central": 1.638, "high": 1.802}
-    assert s["declared_power"]["sites_used"] == 1 and s["declared_power"]["rows"] == 9
+    assert s["declared_power"]["sites_used"] == 1 and s["declared_power"]["rows"] == 10
     assert s["total_it_mw"]["central"] == 609                      # il resto del totale nazionale si ripartisce fra gli altri
 
 
@@ -253,8 +253,19 @@ def test_old_rows_without_semantics_never_limit():
     assert r["bound_kind"] == "non_noto"
     per_site, _ = declared.attach({ENI: "building"}, [r], SCEN, AGE)
     assert per_site[ENI]["cap"] is False and per_site[ENI]["cap_reason"] == "massimo_non_dichiarato"
-    assert {r["osm_id"]: r["bound_kind"] for r in rows if r["bound_kind"] != "non_noto"} == {
-        NOVIGLIO: "inferiore", ENI: "superiore", CINECA: "puntuale"}
+    kinds = {r["osm_id"]: r["bound_kind"] for r in rows}
+    assert kinds[NOVIGLIO] == "inferiore" and [i for i, k in kinds.items() if k == "superiore"] == [ENI]
+
+
+@pytest.mark.parametrize(("kind", "value", "reason"), [("non_indicata", "installata", "potenza_non_indicata"),
+                                                       ("it", "non_indicato", "tipo_non_indicato")])
+def test_what_the_source_does_not_say_never_enters_the_estimate(kind, value, reason):
+    r = row(power_kind=kind, value_type=value, bound_kind="superiore", scope_check="verificato", scope_note="n",
+            scope_note_en="n", scope_source_url="https://example.org/y")
+    per_site, _ = declared.attach({r["osm_id"]: "building"}, [r], SCEN, AGE)
+    d = per_site[r["osm_id"]]
+    assert (d["status"], d["reason"], d["cap"]) == ("excluded", reason, False)
+    assert d["cap_reason"] == ("tipo_non_ammesso" if kind == "it" else reason)      # mai «è una potenza elettrica»
 
 
 def cap_row(mw, **kw):

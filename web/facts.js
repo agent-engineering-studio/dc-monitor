@@ -23,8 +23,14 @@ export function declaredRole(p) {
   return { "declared.used": "say.declared.used", "declared.cap": "say.declared.max", "declared.capLoose": "say.declared.max",
     "declared.target": "say.declared.target", "declared.oldCap": "say.declared.old" }[title] || "say.declared.other";
 }
-// Una fonte si cita solo se il collegamento si può mostrare: stesso controllo di safeLink in app.js.
-export const cited = (d) => !!d && /^https:\/\/[^\s"<>]+$/.test(d.source_url || "");
+// Chi gestisce il sito: prima OpenStreetMap, poi una fonte citata (issue #126). `from` dice da dove viene il nome;
+// «probable» è un legame dedotto da noi fra fonte e sito, e non basta a dire che il gestore è noto.
+export function operatorOf(p) {
+  if (p.operator) return { name: p.operator, from: "osm" };
+  const c = (p.cited || {}).operator, all = c ? [c, ...(c.others || [])] : [];
+  const sure = all.filter((x) => x.site_link === "certo"), names = (sure.length ? sure : all).map((x) => x.value).join(", ");
+  return { name: names, from: sure.length ? "cited" : all.length ? "probable" : null };
+}
 // Che cosa ha misurato il satellite su questo sito: tutti e due, solo il terreno, solo l'aria o nulla di utile.
 export function satellite(p) {
   const v = p.verification, ok = (x) => !!v && v[x].result !== "non_verificabile";
@@ -44,8 +50,7 @@ export function siteFacts(p, country) {
   if (!(d && d.status === "used")) unknown.push("say.unknown.power");
   if (!(p.declared_energy && p.declared_energy.status === "used")) unknown.push("say.unknown.energy");
   if (p.kind === "point") unknown.push("say.unknown.size");
-  // con una fonte citata nella scheda il gestore si legge lì: manca solo su OpenStreetMap
-  if (!p.operator && !cited(d)) unknown.push("say.unknown.operator");
+  if (!["osm", "cited"].includes(operatorOf(p).from)) unknown.push("say.unknown.operator");
   // una centrale di rete accanto non dice nulla sui generatori del sito
   if (!Object.keys((p.onsite_generation || {}).by_class || {}).length) unknown.push("say.unknown.generators");
   return { seen, unknown, who: EU.has(country) ? "say.who" : "say.whoElsewhere" };

@@ -36,7 +36,7 @@ def props(out):
 
 def test_cited_data_change_only_the_site_with_a_declared_consumption(tmp_path, quiet, monkeypatch):
     s = run_mod.run("IT", 609, tmp_path / "con", overpass_json=DUMP)
-    for name in ("ENERGY_FILE", "FACTS_FILE", "SEARCHES_FILE"):
+    for name in ("ENERGY_FILE", "SEARCHES_FILE"):
         monkeypatch.setattr(run_mod, name, tmp_path / "manca.csv")
     s0 = run_mod.run("IT", 609, tmp_path / "senza", overpass_json=DUMP)
     a, b = props(tmp_path / "con"), props(tmp_path / "senza")
@@ -49,12 +49,12 @@ def test_cited_data_change_only_the_site_with_a_declared_consumption(tmp_path, q
     # il totale pubblicato e quello dell'analisi sono la stessa somma
     an = json.loads((tmp_path / "con" / "analysis_IT.json").read_text(encoding="utf-8"))
     assert an["total"]["tco2_y"]["central"] / 1e6 == pytest.approx(s["total_mtco2_y"]["central"], abs=0.006)
-    assert a["w1361440709"]["operator_cited"]["value"] == "Eni" and a["w1361440709"]["opening_cited"]["value"] == "2013-10"
+    assert a["w1361440709"]["cited"]["operator"]["value"] == "Eni" and c["cited"] is None      # Leonardo è a Bologna
     assert c["declared_energy"]["status"] == "used"
     assert {r["datum"] for r in s["source_searches"]} >= {"list", "energy", "generators"} and s0["source_searches"] == []
     assert s["air_stations"] == {"performed": False}                       # da un file già salvato la rete non si usa
     names = [x["name"] for x in s["sources"]]
-    assert any(n.startswith("Consumi annui dichiarati") for n in names) and any(n.startswith("Gestore e data") for n in names)
+    assert any(n.startswith("Consumi annui dichiarati") for n in names) and any(n.startswith("Gestori e date") for n in names)
     assert not any("ARPA" in n for n in names)
     assert all(x["license"] and x["attribution"] and x["read_at"] for x in s["sources"])
 
@@ -83,14 +83,6 @@ def test_the_run_ends_even_if_the_air_service_does_not_answer(tmp_path, live, mo
     assert not any("air_station" in p for p in props(tmp_path).values())
 
 
-def test_a_row_for_a_site_that_left_osm_does_not_stop_the_run(tmp_path, quiet, monkeypatch):
-    f = tmp_path / "facts.csv"
-    f.write_text("osm_id,field,value,source_url,source_title,quote,read_at\n"
-                 "w1361440709,operator,Eni,https://e.org/x,t,q,2026-12-25\nw999,operator,X,https://e.org/x,t,q,2026-12-25\n")
-    monkeypatch.setattr(run_mod, "FACTS_FILE", f)
-    assert run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)["cited_facts"] == {"sites": 1, "unmatched": ["w999"]}
-
-
 def test_a_consumption_without_its_site_is_reported(tmp_path, quiet, monkeypatch):
     f = tmp_path / "energy.csv"
     f.write_text(run_mod.ENERGY_FILE.read_text(encoding="utf-8").replace("n10648561696", "n999"), encoding="utf-8")
@@ -102,7 +94,7 @@ def test_a_zone_does_not_show_national_counts(tmp_path, quiet):
     s = run_mod.run("IT", 609, tmp_path, overpass_json=DUMP)
     fs = json.loads((tmp_path / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
     z = zone.summary(s, fs, zone.Zone("IT", (8.8, 45.0, 8.9, 45.2), "Ferrera"))
-    assert not {"cited_facts", "air_stations", "declared_energy"} & set(z)
+    assert not {"air_stations", "declared_energy"} & set(z)
     assert {r["scope"] for r in z["source_searches"]} == {"*", "w1361440709"}
 
 

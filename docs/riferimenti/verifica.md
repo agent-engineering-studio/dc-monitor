@@ -26,7 +26,7 @@ Tre limiti vanno detti chiaramente. L'NDVI non distingue un edificio finito da u
 
 Le soglie sono state confrontate il 23 dicembre 2026 con due insiemi di casi reali, usando le serie lette da Copernicus e registrate in `tests/fixtures/`. `python -m scripts.calibrate_rules` ripete il confronto senza rete.
 
-- **Siti dalla storia nota.** `data_reference/calibration_sites.csv` raccoglie 47 dati su 20 siti italiani: inizio lavori, entrata in esercizio, potenza, uso del suolo precedente. Ogni dato ha la fonte e la frase copiata alla lettera. Le citazioni più importanti sono state ricontrollate sulla pagina, fra cui il comunicato dell'ECMWF sull'inizio dei lavori a Bologna nel dicembre 2018 e l'inaugurazione di Noviglio il 22 settembre 2026.
+- **Siti dalla storia nota.** `data_reference/calibration_sites.csv` raccoglie 59 dati su 24 siti italiani: inizio lavori, entrata in esercizio, potenza, uso del suolo precedente e, dalla issue #126, gestore. Ogni dato ha la fonte e la frase copiata alla lettera. Le citazioni più importanti sono state ricontrollate sulla pagina, fra cui il comunicato dell'ECMWF sull'inizio dei lavori a Bologna nel dicembre 2018 e l'inaugurazione di Noviglio il 22 settembre 2026.
 - **Controlli negativi.** Dodici poligoni OSM che non sono data center, a sud di Milano, scelti con una regola fissa (i primi quattro per identificativo in ogni classe): quattro campi, quattro parcheggi, quattro capannoni.
 
 Esito del controllo **edificio**, su 14 siti noti con un'impronta osservabile: 13 classificati come atteso.

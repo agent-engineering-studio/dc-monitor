@@ -48,6 +48,7 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 - `footprint_m2`: superficie del contorno, zero per un punto;
 - `levels`: numero di piani, se è scritto sulla mappa;
 - `place`: dove si trova secondo i confini di OpenStreetMap: `region`, `province` e `municipality`, ciascuno con nome e codice.
+- `cited`: gestore (`operator`) e apertura (`in_service`) da fonti citate, con frase, indirizzo e data di lettura. `site_link` dice se il legame con l'edificio è `certo` o `probabile`; `others` elenca altri gestori dello stesso edificio. Vuoto se non c'è nulla.
 
 **La stima**
 
@@ -64,8 +65,8 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 
 Vale `null` per quasi tutti i siti. Dove c'è, contiene:
 
-- `it_mw`, `power_kind`, `pue`: la potenza in MW, se è quella dei computer (`it`) o quella elettrica totale (`elettrica`) o se la fonte non lo dice (`non_indicata`), e il PUE dichiarato;
-- `value_type`: `installata`, `a_regime` (a pieno sviluppo), `autorizzata` o `obiettivo`;
+- `it_mw`, `power_kind`, `pue`: la potenza in MW, se è quella dei computer (`it`), quella elettrica totale (`elettrica`) o se la fonte non lo dice (`non_indicata`), e il PUE dichiarato;
+- `value_type`: `installata`, `a_regime` (a pieno sviluppo), `autorizzata`, `obiettivo` o `non_indicato`;
 - `perimeter`: se riguarda l'edificio, una fase o tutto il campus;
 - `bound_kind`: se il numero è un minimo (`inferiore`), un massimo (`superiore`), un valore esatto (`puntuale`) o non si sa (`non_noto`);
 - `source_url`, `source_title`, `quote`: la fonte e la frase copiata alla lettera;
@@ -80,8 +81,6 @@ Vale `null` per quasi tutti i siti. Dove c'è, contiene:
 Questi campi ci sono solo dove il dato è stato trovato. Nella stima entra solo un consumo con `status` uguale a `used`.
 
 - `declared_energy`: il consumo annuo dichiarato dal gestore: `energy_mwh` in MWh, `pue`, `year` l'anno, `perimeter` che cosa copre, `status` (`used` se prende il posto dell'energia calcolata, `excluded` se no) con il motivo in `reason`, la nota in `scope_note` e la fonte come in `declared`;
-- `operator_cited`: il gestore secondo una fonte pubblica, solo se su OpenStreetMap manca. `value` è il nome, poi `source_url`, `source_title`, `quote` e `read_at`;
-- `opening_cited`: il mese di apertura (`value`), con la stessa forma;
 - `air_station`: la centralina di qualità dell'aria più vicina: `name` e `municipality` dicono qual è, `distance_km` quanto dista, `no2_ug_m3` la media di NO₂ dell'anno `year` in µg/m³, `hours` le ore valide, `url` la fonte. È l'aria di quel punto, non l'emissione del sito. Senza abbastanza ore valide la media è `null`.
 
 **I controlli dal satellite: `verification`**
@@ -116,6 +115,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `sites_capped`, `max_site_factor`: i siti fermati da un massimo documentato e il limite al moltiplicatore, se è impostato;
 - `unattributed_it_mw`, `unattributed_by_reason`: la potenza non attribuita ad alcun sito, e perché;
 - `declared_power`: quanti valori dichiarati sono stati letti (`rows`), usati (`sites_used`) ed esclusi (`excluded`), quanta potenza coprono (`it_mw`), quanta ne resta (`residual_it_mw`) e se superano il totale nazionale (`exceeds_national_total`). `unmatched` elenca quelli senza un sito sulla mappa, `reference_date` è la data a cui si valutano, `schema` la versione dei campi.
+- `cited`: quanti siti hanno dati da fonti citate (`sites`), quanti un gestore (`operator`), quanti una data di apertura (`in_service`), e la data dell'ultima lettura (`read_at`).
 
 **L'elettricità**
 
@@ -131,7 +131,6 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `places`: per quanti siti si sono letti Regione, provincia e Comune (`read`), per quanti restano quelli di prima (`kept`), quante letture sono fallite (`failed`) e quanti siti ne sono senza (`missing`);
 - `air_stations`: se le centraline sono state lette (`performed`), per quale anno (`year`) e per quanti siti (`sites`);
 - `declared_energy`: quanti siti hanno un consumo dichiarato (`sites`), quanti lo usano nella stima (`used`) e i consumi rimasti senza sito (`unmatched`);
-- `cited_facts`: quanti siti hanno un gestore o un'apertura da una fonte citata (`sites`) e le righe rimaste senza sito (`unmatched`);
 - `source_searches`: le ricerche di dati già fatte: `scope` è il sito, o `*` per tutto il paese, `datum` il dato cercato, `status` l'esito, `url` dove, `checked_at` quando, `note` che cosa si è trovato;
 - `coverage`: quanti data center noti da altre fonti ci sono anche su OpenStreetMap. Dei siti noti (`known`) dice quanti sono `presente`, quanti solo un edificio `generico` e quanti `assente`; `share_mapped` è la quota dei presenti, `generic_checked` se si sono cercati gli edifici generici, `limits` le distanze usate, `sources` le fonti;
 - `changes`: siti nuovi (`new`), spariti (`gone`) e con stato cambiato (`status_changed`) rispetto al calcolo precedente, del `previous_generated_at`;

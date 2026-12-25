@@ -96,13 +96,13 @@ def test_the_powers_added_from_known_sources_do_not_change_the_estimate():
     assert all(d["status"] == "excluded" and not d["cap"] and d["quote"] and d["read_at"] for d in site.values())
     assert all(d["scope_note"] and d["scope_note_en"] for d in site.values())      # la scheda mostra queste, non `note`
     # la fonte non dice se sia potenza IT: la scheda non deve affermare che non lo è
-    assert site["w86005985"]["reason"] == site["w1274052719"]["reason"] == "potenza_non_specificata"
+    assert site["w86005985"]["reason"] == site["w1274052719"]["reason"] == "potenza_non_indicata"
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])
 def test_every_reason_has_its_text(lang):
     texts = json.loads((REF.parent / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
-    assert {"declaredReason.potenza_non_specificata", "declaredKind.non_indicata", "energy.used",
+    assert {"declaredReason.potenza_non_indicata", "declaredKind.non_indicata", "energy.used",
             "energy.excluded", "say.how.energy"} <= set(texts)
     reasons = {declared.energy_eligibility(erow(**c), k, SCEN) for c, k in [
         ({"year": 2023}, "building"), ({"year": 2026}, "building"), ({"year": None}, "building"), ({"energy_mwh": None}, "building"),
