@@ -8,6 +8,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
 import { siteFacts } from "./facts.js";
+import { subtotal, outsideOf } from "./sums.js";
 
 (function () {
   "use strict";
@@ -123,8 +124,19 @@ import { siteFacts } from "./facts.js";
   const byId = new Map(), coords = new Map();
   const EMPTY = { type: "FeatureCollection", features: [] };
 
+  function zoneShape() {
+    const z = mode === "country" && current && current.summary.zone;
+    if (!z) return EMPTY;
+    const [w, s, e, n] = z.bbox;
+    return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[w, s], [e, s], [e, n], [w, n], [w, s]] } };
+  }
   // Sorgente e strati dei siti. Vanno rimessi a ogni cambio di stile (cambio di tema).
   function addSiteLayers() {
+    // contorno della zona dell'installazione (issue #115), sotto i siti
+    map.addSource("zone", { type: "geojson", data: zoneShape() });
+    // due tratti, chiaro e scuro: si legge su ogni sfondo
+    map.addLayer({ id: "zone-under", type: "line", source: "zone", paint: { "line-color": css("--bg"), "line-width": 5, "line-opacity": 0.85 } });
+    map.addLayer({ id: "zone", type: "line", source: "zone", paint: { "line-color": css("--ink"), "line-width": 2, "line-dasharray": [3, 2] } });
     map.addSource("sites", { type: "geojson", data: EMPTY });
     map.addLayer({
       id: "sites-halo", type: "circle", source: "sites", filter: ["==", ["get", "_halo"], true],
@@ -320,6 +332,7 @@ import { siteFacts } from "./facts.js";
     $("mt-range").textContent = t("headline.range", spanOf(w.total_mtco2_y, n2));
     $("mt-measured").textContent = t("headline.measured", { n: n0.format(w.sites) });
     title(null);
+    $("mt-zone").textContent = "";
     $("mt-basis").textContent = t("headline.world", { n: n0.format(w.countries_done) });
     $("mt-reliability").textContent = t("world.reliability", { n: n0.format(w.countries_done), cal: n0.format(w.countries_calibrated) });
     $("f-sites").textContent = n0.format(w.sites);
@@ -366,7 +379,8 @@ import { siteFacts } from "./facts.js";
   }
   const spanOf = (r, f) => ({ low: f.format(r.low), high: f.format(r.high) });
   // «Data center in Italia» solo dove la frase è scritta nel dizionario: le preposizioni cambiano da paese a paese.
-  function title(country) {
+  function title(country, zone) {
+    if (zone) { $("page-title").textContent = zone.name ? t("title.zone", { name: zone.name }) : t("title.zoneUnnamed"); return; }
     const k = "title." + country, s = t(k);
     $("page-title").textContent = country && s !== k ? s : t("page.title");
   }
@@ -1070,7 +1084,10 @@ import { siteFacts } from "./facts.js";
       };
     });
     map.getSource("sites").setData({ type: "FeatureCollection", features: flat });
-    if (fit && flat.length) map.fitBounds(bounds, { padding: room(), maxZoom: 12 });
+    map.getSource("zone").setData(zoneShape());
+    const zone = current.summary.zone;
+    if (fit && zone) map.fitBounds([zone.bbox.slice(0, 2), zone.bbox.slice(2)], { padding: room(16) });
+    else if (fit && flat.length) map.fitBounds(bounds, { padding: room(), maxZoom: 12 });
     legend();
     markSelected();
   }
@@ -1112,25 +1129,6 @@ import { siteFacts } from "./facts.js";
     return shownCache;
   }
 
-  // Somma dei siti mostrati con la regola del totale nazionale (pipeline/estimate.py): con la calibrazione
-  // la potenza della somma è un dato e la forbice viene solo da carico e PUE; senza, si sommano anche
-  // i valori bassi e alti della potenza.
-  function subtotal(feats, s) {
-    const a = s.assumptions;
-    if (!a || !a.load_factor || !a.pue) {   // dati senza ipotesi: somma semplice delle emissioni dei siti
-      const tsum = (k) => feats.reduce((acc, f) => acc + f.properties.tco2_y[k], 0);
-      return { low: tsum("low"), central: tsum("central"), high: tsum("high") };
-    }
-    // Sito per sito, perché un sito con PUE dichiarato (issue #5) usa il suo al posto della forbice ipotizzata.
-    const cal = !!s.national_it_mw_reference;
-    const tco2 = (k) => feats.reduce((acc, f) => {
-      const q = f.properties, d = q.declared;
-      const pue = d && d.status === "used" && d.pue ? d.pue : a.pue[k];
-      const ci = q.ci_g_kwh || s.carbon_intensity_g_kwh;   // intensità del sito: regionale dove c'è (issue #14)
-      return acc + (cal ? q.it_mw.central : q.it_mw[k]) * a.load_factor[k] * pue * 8760 * ci / 1000;
-    }, 0);
-    return { low: tco2("low"), central: tco2("central"), high: tco2("high") };
-  }
   // Tonnellate o milioni di tonnellate, secondo la grandezza.
   function tonnes(r) {
     if (r.central >= 1e5) {
@@ -1203,9 +1201,9 @@ import { siteFacts } from "./facts.js";
     const more = feats.length - listLimit;
     $("list-more").hidden = more <= 0;
     $("list-more").textContent = t("list.more", { n: n0.format(Math.min(PAGE, Math.max(more, 0))) });
-    const sum = tonnes(subtotal(feats, current.summary));
+    const sum = tonnes(subtotal(feats, current.summary, outsideOf(feats, current.sites.features, current.summary)));
     $("list-count").textContent = t("list.count", { shown: n0.format(feats.length), total: n0.format(total) });
-    $("list-sum").textContent = feats.length ? t("list.sum", sum) : t("list.empty");
+    $("list-sum").textContent = feats.length ? t("list.sum", sum) : t(current.summary.sites || !current.summary.zone ? "list.empty" : "zone.empty");
     listLabel();
     markSelected();
   }
@@ -1244,12 +1242,31 @@ import { siteFacts } from "./facts.js";
   // Forbice accanto a un totale. Se basso e alto coincidono il valore è un riferimento fissato, non una stima.
   const spread = (r, f, unit) => (r.low === r.high ? "" : t("range.prefix", { range: range(r, f), unit }));
 
+  // Zona dell'installazione (issue #115): il riquadro non segue i confini, quindi si dice quanti siti sono di ogni regione.
+  function zoneText(s) {
+    const z = s.zone, pf = new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1 });
+    if (!s.sites) return t("zone.empty");
+    const by = (z.by_region || []).map((r) => r.label + " " + n0.format(r.sites)).join(", ");
+    return (by ? t("zone.byRegion", { list: by }) : t("zone.box"))
+      + (z.national.share === null ? "" : " " + t("zone.share", { share: pf.format(z.national.share) }));
+  }
+
   function describe(s) {
-    $("mt").textContent = n2.format(s.total_mtco2_y.central);
+    // una zona piccola sta sotto il centesimo di milione di tonnellate: si passa alle tonnellate
+    const small = !!s.zone && s.total_mtco2_y.central < 0.1;
+    const mt = small ? { low: s.total_mtco2_y.low * 1e6, central: s.total_mtco2_y.central * 1e6, high: s.total_mtco2_y.high * 1e6 } : s.total_mtco2_y;
+    $("mt").textContent = (small ? n0 : n2).format(mt.central);
+    $("mt-unit").dataset.i18n = small ? "unit.tYear" : "unit.mtYear";
+    $("mt-unit").textContent = t($("mt-unit").dataset.i18n);
     const k = s.sites_by_kind || {};
-    $("mt-range").textContent = t("headline.range", spanOf(s.total_mtco2_y, n2));
+    $("mt-range").textContent = t("headline.range", spanOf(mt, small ? n0 : n2));
     $("mt-measured").textContent = t("headline.measured", { n: n0.format(s.sites) });
-    title(s.country);
+    // un riquadro senza siti non è una stima di zero emissioni
+    const none = !!s.zone && !s.sites;
+    if (none) $("mt").textContent = "–";
+    ["mt-estimate", "mt-measured", "mt-basis"].forEach((id) => { $(id).hidden = none; });
+    title(s.country, s.zone);
+    $("mt-zone").textContent = s.zone ? zoneText(s) : "";
     $("mt-basis").textContent = t(s.national_it_mw_reference ? "headline.calibrated" : "headline.uncalibrated");
     $("mt-reliability").textContent = t(s.national_it_mw_reference ? "reliability.calibrated" : "reliability.uncalibrated");
     $("f-sites").textContent = n0.format(s.sites);
@@ -1263,7 +1280,7 @@ import { siteFacts } from "./facts.js";
     const ch = s.changes;
     $("f-changes-row").hidden = !ch;
     if (ch) {
-      $("f-changes").textContent = t("changes.value", { new: n0.format(ch.new), changed: n0.format(ch.status_changed), gone: n0.format(ch.gone.length) });
+      $("f-changes").textContent = t(ch.gone ? "changes.value" : "changes.valueZone", { new: n0.format(ch.new), changed: n0.format(ch.status_changed), gone: ch.gone ? n0.format(ch.gone.length) : "" });
       $("f-changes-note").textContent = ch.previous_generated_at ? t("changes.since", { date: day(ch.previous_generated_at) }) : "";
     }
     // Copertura di OSM (issue #21): limite dichiarato, non una correzione della stima.
@@ -1368,7 +1385,7 @@ import { siteFacts } from "./facts.js";
       setState(null);
       syncFromHash();
       if (!selected && window.location.hash) writeHash(null, false);   // id inesistente o altro paese: indirizzo ripulito
-      if (!summary.sites) setState("empty", "state.noSites", "state.noSitesText");
+      if (!summary.sites) setState("empty", "state.noSites", summary.zone ? "state.noSitesZone" : "state.noSitesText");
     } catch (e) {
       current = null;
       closeCard({ fromHash: true });

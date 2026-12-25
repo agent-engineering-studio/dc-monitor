@@ -152,6 +152,16 @@ The first check takes a while: in the test of 23 December 2026 on Italy it took 
 
 To repeat it every month, add the country to `SCHEDULE_COUNTRIES` in `.env`, for example `IT,FR`, then run `make run`.
 
+### One area only
+
+To show only one territory, write the box (west, south, east, north) and, if you like, a name in `.env`, then `make run`:
+
+    DC_MONITOR_COUNTRY=IT
+    DC_MONITOR_BBOX=8.498,44.679,11.421,46.627
+    DC_MONITOR_ZONE_NAME=Lombardia
+
+The country is only for the calculation, which stays national: there is nothing to recalculate. The box is a rectangle and can contain sites of neighbouring regions; the page says how many.
+
 ### Personal mode (optional)
 
 With a personal ENTSO-E token, the `paese` job for Italy computes grid intensity hour by hour and by zone. How to get the token is explained in the [technical documentation](readme.md#keys-to-put-in-env).

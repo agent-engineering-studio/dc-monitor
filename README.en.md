@@ -250,7 +250,11 @@ Two known sites say nothing about the real coverage: the figure becomes meaningf
 
 ## Analysis of the results
 
-Every run also writes `data/analysis_XX.json`, served at `/api/countries/{country}/analysis`. The functions are in `pipeline/analysis.py` and are all calculation: no model. Every sum uses the rule of the national total, so the sum of the aggregates equals the total, range included, and a site without an operator or outside every region ends up under "non attribuito" (unattributed) instead of disappearing. The file contains:
+Every run also writes `data/analysis_XX.json`, served at `/api/countries/{country}/analysis`. The functions are in `pipeline/analysis.py` and are all calculation: no model. The central values of the aggregates add up to the total of the mapped sites; the low and high ones do not, because the groups cannot all be at their minimum or maximum together. A site without an operator or outside every region ends up under "non attribuito" (unattributed) instead of disappearing.
+
+The sum of part of the sites uses one more rule (issue #115). The national total is known, so a part can be worth more only if the rest is worth less: its power lies between the greater of "sum of the low values" and "total minus the high values of the rest", and the lesser of "sum of the high values" and "total minus the low values of the rest". For one site among many it is the site's own range; for all sites together the power is the national figure and only load and PUE count.
+
+The file contains:
 
 - aggregates by operator, by mapping type, by reliability class and by region, each with number of sites, IT power, emissions with range and share of the total. Operator names are compared ignoring case, accents, punctuation and legal form, so "Aruba S.p.A." and "aruba spa" are the same operator; the name shown is the most frequent spelling;
 - concentration: the share of estimated emissions due to the top ten sites;
@@ -531,9 +535,28 @@ All keys go in the `.env` file, created from `.env.example` with `cp .env.exampl
 - `DC_MONITOR_PUBLIC_INSTANCE=1`: to be set only on a public instance; it stops the API from serving personal-mode data.
 - `DC_MONITOR_PERSONAL_DATA=1` and `ENTSOE_API_TOKEN` also reach the containers. The proxy answers on ports 80 and 443 of every interface: anyone who can reach the computer over the network also sees the personal data as long as the file in `personal/` exists, even with the mode off. To close them, set `DC_MONITOR_PUBLIC_INSTANCE=1` or delete the file.
 - `DATA_ROOT`: root for large data, for example on an external disk (see the deployment section).
+- `DC_MONITOR_COUNTRY`, `DC_MONITOR_BBOX`, `DC_MONITOR_ZONE_NAME`: area shown by the installation (see "One area instead of the whole country").
 - `DC_MONITOR_AUTOLOAD`, `SCHEDULE_COUNTRIES`, `DC_MONITOR_BASEMAP`, `DC_MONITOR_API_DOCS`, `DC_MONITOR_RATE_LIMIT`: application behaviour, explained in the comments of `.env.example`.
 
 After editing `.env`, `make run` restarts the containers with the new values. Without containers, the variables are loaded into the shell with `set -a; . ./.env; set +a`.
+
+### One area instead of the whole country
+
+An installation can show only part of the territory (issue #115). The area is set in `.env`; visitors of the map cannot change it.
+
+    DC_MONITOR_COUNTRY=IT
+    DC_MONITOR_BBOX=8.498,44.679,11.421,46.627
+    DC_MONITOR_ZONE_NAME=Lombardia
+
+- `DC_MONITOR_COUNTRY` is only for the calculation: it selects the national power total and the electricity grid. Another country must also be added to `SCHEDULE_COUNTRIES`.
+- `DC_MONITOR_BBOX` decides what is shown: west, south, east, north in degrees, separated by commas. Empty, the whole country is shown.
+- `DC_MONITOR_ZONE_NAME` is the name in the title, optional.
+
+The calculation stays national, because the estimate shares out the country's IT power among all sites. The API filters results already calculated: changing the area only needs a restart. Map, list, total, analysis and download contain the sites in the box. Report, history of the total, sensitivity to the assumptions and world view concern national figures and are not available for an area. The MCP server, which works only locally, still sees the whole country.
+
+A rectangle does not follow borders. On the data of 24 December 2026 the one for Lombardy contains 39 sites, 32 of them in Lombardy; the one for Piedmont 30, 7 of them in Piedmont. So the page says how many sites belong to each region and how much they weigh in the national estimate.
+
+Coordinates that are incomplete, swapped or far from the country stop the start with a message saying what to fix. A box without sites says "no site mapped in OpenStreetMap": it does not mean that there are no data centers.
 
 ### Input from an OSM extract with osmium
 
@@ -785,7 +808,7 @@ The central point concerns Article 12 of Directive (EU) 2023/1791 and Article 16
 - Search by name and operator, ignoring case and accents.
 - Filters by satellite result (only if the check was run), reliability of the estimate and mapping type. The filters apply to the map and to the legend counts too, and with the list closed the button says how many sites are shown, for example "Sites (12 of 72)".
 - Sorting by estimated emissions, estimated IT power or name; sites without a name go last.
-- Above the list: how many sites are shown out of the total and their sum, with the range calculated with the same rule as the national total in `pipeline/estimate.py`. With calibration the power of the sum is a given and the range comes only from load factor and PUE; without calibration the low and high power values are summed too. The page reads the assumptions from the summary, so the rule is not copied with other numbers. Without filters the sum equals the national total.
+- Above the list: how many sites are shown out of the total and their sum, with the range calculated by `web/sums.js` with the same rule as `pipeline/analysis.py` (see "Analysis of the results"); a test compares the two calculations. The page reads the assumptions from the summary, so the rule is not copied with other numbers. Without filters the sum is the total of the mapped sites: the national one also includes the unattributed power.
 - The list shows 50 rows at a time, with a "Show more" button.
 - Search, filters and sorting are kept in the address next to country and site, for example `#paese=IT&stato=coerente&tipo=building&ordine=nome`. Unexpected values are ignored and the search is cut at 80 characters.
 

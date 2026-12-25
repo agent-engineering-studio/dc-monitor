@@ -27,6 +27,8 @@ Each assumption has a low, a central and a high value. The low result takes them
 
 **For the Italian total** power is a known figure, and only load and PUE count. That is why the range of the total is narrower than that of the single sites.
 
+**For part of the sites**, such as a region, the range is in between: the part can be worth more only if the rest of Italy is worth less, because the total does not change.
+
 ## Today's total
 
 - Electricity: {{s:total_twh_y.central|2}} TWh a year, from {{s:total_twh_y.low|2}} to {{s:total_twh_y.high|2}}.

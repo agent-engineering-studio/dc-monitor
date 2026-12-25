@@ -373,5 +373,13 @@
   "say.whoElsewhere": "Il gestore, che conosce la potenza installata e i consumi del sito.",
   "headline.calibrated": "Calibrata sulla potenza nazionale nota; i singoli siti sono meno affidabili.",
   "headline.uncalibrated": "Solo dalla superficie mappata: poco affidabile.",
-  "headline.world": "Somma di {n} paesi elaborati, non è un totale mondiale."
+  "headline.world": "Somma di {n} paesi elaborati, non è un totale mondiale.",
+  "title.zone": "Data center: {name}",
+  "title.zoneUnnamed": "Data center nell'area scelta",
+  "zone.byRegion": "Siti nel riquadro, per regione: {list}.",
+  "zone.box": "Solo i siti nel riquadro scelto.",
+  "zone.share": "Sono il {share} delle emissioni stimate per tutto il paese.",
+  "zone.empty": "Nessun sito mappato in OpenStreetMap in questo riquadro.",
+  "state.noSitesZone": "OpenStreetMap non contiene siti con i tag dei data center in questo riquadro. Potrebbero esserci data center non ancora mappati.",
+  "changes.valueZone": "nuovi {new} · cambi di stato {changed}"
 }

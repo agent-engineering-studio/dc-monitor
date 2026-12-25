@@ -72,6 +72,8 @@ def license_text(summary: dict) -> str:
     lic = summary["license"]
     lines = [
         f'dc-monitor, dati per il paese {summary["country"]}, elaborati il {summary["generated_at"][:10]}.',
+        *([f'Solo i siti nel riquadro {",".join(map(str, z["bbox"]))} (ovest,sud,est,nord)'
+           + (f', chiamato «{z["name"]}»' if z["name"] else "") + "."] if (z := summary.get("zone")) else []),
         "",
         f'Licenza dei dati: {lic["license"]} ({lic["license_url"]}).',
         lic["notice"],
