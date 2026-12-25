@@ -36,14 +36,14 @@
       "label": "Stack Infrastructure",
       "sites": 5,
       "it_mw": {
-        "low": 108.4,
+        "low": 40.7,
         "central": 108.4,
-        "high": 108.4
+        "high": 203.3
       },
       "tco2_y": {
-        "low": 125459.0,
+        "low": 47048.0,
         "central": 235236.0,
-        "high": 376378.0
+        "high": 705704.0
       },
       "share": 0.1846
     },
@@ -52,14 +52,14 @@
       "label": "Data4 Italia",
       "sites": 9,
       "it_mw": {
-        "low": 66.3,
+        "low": 24.9,
         "central": 66.3,
-        "high": 66.3
+        "high": 124.3
       },
       "tco2_y": {
-        "low": 76729.0,
+        "low": 28772.0,
         "central": 143867.0,
-        "high": 230187.0
+        "high": 431596.0
       },
       "share": 0.1129
     },
@@ -68,14 +68,14 @@
       "label": "Noovle S.p.A",
       "sites": 2,
       "it_mw": {
-        "low": 28.4,
+        "low": 10.7,
         "central": 28.4,
-        "high": 28.4
+        "high": 53.3
       },
       "tco2_y": {
-        "low": 36685.0,
+        "low": 13757.0,
         "central": 68785.0,
-        "high": 110056.0
+        "high": 206349.0
       },
       "share": 0.0484
     },
@@ -84,14 +84,14 @@
       "label": "Equinix",
       "sites": 4,
       "it_mw": {
-        "low": 27.2,
+        "low": 9.9,
         "central": 27.2,
-        "high": 27.2
+        "high": 54.5
       },
       "tco2_y": {
-        "low": 31219.0,
+        "low": 11406.0,
         "central": 58535.0,
-        "high": 93656.0
+        "high": 186515.0
       },
       "share": 0.0463
     },
@@ -100,14 +100,14 @@
       "label": "Aruba s.p.a.",
       "sites": 4,
       "it_mw": {
-        "low": 28.2,
+        "low": 10.6,
         "central": 28.2,
-        "high": 28.2
+        "high": 52.9
       },
       "tco2_y": {
-        "low": 29908.0,
+        "low": 11216.0,
         "central": 56077.0,
-        "high": 89724.0
+        "high": 168232.0
       },
       "share": 0.0481
     },
@@ -116,14 +116,14 @@
       "label": "Quadrivium Digital",
       "sites": 1,
       "it_mw": {
-        "low": 21.1,
+        "low": 7.9,
         "central": 21.1,
-        "high": 21.1
+        "high": 39.6
       },
       "tco2_y": {
-        "low": 21675.0,
+        "low": 8128.0,
         "central": 40640.0,
-        "high": 65024.0
+        "high": 121922.0
       },
       "share": 0.036
     },
@@ -132,14 +132,14 @@
       "label": "Retelit",
       "sites": 1,
       "it_mw": {
-        "low": 10.2,
+        "low": 3.8,
         "central": 10.2,
-        "high": 10.2
+        "high": 19.1
       },
       "tco2_y": {
-        "low": 11790.0,
+        "low": 4422.0,
         "central": 22107.0,
-        "high": 35371.0
+        "high": 66323.0
       },
       "share": 0.0174
     },
@@ -148,14 +148,14 @@
       "label": "Unipol",
       "sites": 1,
       "it_mw": {
-        "low": 3.8,
+        "low": 1.4,
         "central": 3.8,
-        "high": 3.8
+        "high": 7.2
       },
       "tco2_y": {
-        "low": 5884.0,
+        "low": 2206.0,
         "central": 11033.0,
-        "high": 17652.0
+        "high": 33096.0
       },
       "share": 0.0065
     },
@@ -164,14 +164,14 @@
       "label": "TIM",
       "sites": 3,
       "it_mw": {
-        "low": 5.0,
+        "low": 1.3,
         "central": 5.0,
-        "high": 5.0
+        "high": 16.5
       },
       "tco2_y": {
-        "low": 4800.0,
+        "low": 1014.0,
         "central": 9001.0,
-        "high": 14401.0
+        "high": 55636.0
       },
       "share": 0.0085
     },
@@ -180,14 +180,14 @@
       "label": "Lepida",
       "sites": 1,
       "it_mw": {
-        "low": 2.9,
+        "low": 1.1,
         "central": 2.9,
-        "high": 2.9
+        "high": 5.4
       },
       "tco2_y": {
-        "low": 4427.0,
+        "low": 1660.0,
         "central": 8300.0,
-        "high": 13281.0
+        "high": 24905.0
       },
       "share": 0.0049
     },
@@ -196,14 +196,14 @@
       "label": "CINECA",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 2562.0,
+        "low": 512.0,
         "central": 4803.0,
-        "high": 7685.0
+        "high": 30730.0
       },
       "share": 0.0028
     },
@@ -212,14 +212,14 @@
       "label": "Università di Pisa",
       "sites": 1,
       "it_mw": {
-        "low": 2.4,
+        "low": 0.9,
         "central": 2.4,
-        "high": 2.4
+        "high": 4.5
       },
       "tco2_y": {
-        "low": 2381.0,
+        "low": 893.0,
         "central": 4464.0,
-        "high": 7142.0
+        "high": 13394.0
       },
       "share": 0.0041
     },
@@ -228,14 +228,14 @@
       "label": "Andrea",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 2336.0,
+        "low": 467.0,
         "central": 4380.0,
-        "high": 7009.0
+        "high": 28026.0
       },
       "share": 0.0028
     },
@@ -244,14 +244,14 @@
       "label": "Arpac",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 2336.0,
+        "low": 467.0,
         "central": 4380.0,
-        "high": 7009.0
+        "high": 28026.0
       },
       "share": 0.0028
     },
@@ -260,14 +260,14 @@
       "label": "Ministero dei Beni e delle Attività Culturali",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 2336.0,
+        "low": 467.0,
         "central": 4380.0,
-        "high": 7009.0
+        "high": 28026.0
       },
       "share": 0.0028
     },
@@ -276,14 +276,14 @@
       "label": "Irideos",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 1932.0,
+        "low": 386.0,
         "central": 3623.0,
-        "high": 5797.0
+        "high": 23183.0
       },
       "share": 0.0028
     },
@@ -292,14 +292,14 @@
       "label": "Roma Capitale",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 1809.0,
+        "low": 362.0,
         "central": 3392.0,
-        "high": 5427.0
+        "high": 21700.0
       },
       "share": 0.0028
     },
@@ -308,14 +308,14 @@
       "label": "Bari Bianciardi Vanni",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 1662.0,
+        "low": 332.0,
         "central": 3116.0,
-        "high": 4986.0
+        "high": 19939.0
       },
       "share": 0.0028
     },
@@ -324,14 +324,14 @@
       "label": "TRENTINO DATAMINE S.r.l.",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 308.0,
+        "low": 62.0,
         "central": 578.0,
-        "high": 925.0
+        "high": 3698.0
       },
       "share": 0.0028
     },
@@ -340,14 +340,14 @@
       "label": "non attribuito",
       "sites": 32,
       "it_mw": {
-        "low": 269.9,
+        "low": 105.6,
         "central": 269.9,
-        "high": 269.9
+        "high": 471.4
       },
       "tco2_y": {
-        "low": 330815.0,
+        "low": 129408.0,
         "central": 620279.0,
-        "high": 992446.0
+        "high": 1721803.0
       },
       "share": 0.4596
     }
@@ -358,14 +358,14 @@
       "label": "building",
       "sites": 43,
       "it_mw": {
-        "low": 431.2,
+        "low": 209.5,
         "central": 431.2,
-        "high": 431.2
+        "high": 535.7
       },
       "tco2_y": {
-        "low": 517973.0,
+        "low": 251412.0,
         "central": 971199.0,
-        "high": 1553918.0
+        "high": 1931652.0
       },
       "share": 0.7343
     },
@@ -374,14 +374,14 @@
       "label": "campus",
       "sites": 5,
       "it_mw": {
-        "low": 116.0,
+        "low": 43.5,
         "central": 116.0,
-        "high": 116.0
+        "high": 217.4
       },
       "tco2_y": {
-        "low": 134178.0,
+        "low": 50318.0,
         "central": 251584.0,
-        "high": 402535.0
+        "high": 754767.0
       },
       "share": 0.1975
     },
@@ -390,14 +390,14 @@
       "label": "point",
       "sites": 24,
       "it_mw": {
-        "low": 40.1,
+        "low": 8.0,
         "central": 40.1,
-        "high": 40.1
+        "high": 160.3
       },
       "tco2_y": {
-        "low": 44904.0,
+        "low": 8981.0,
         "central": 84194.0,
-        "high": 134711.0
+        "high": 538683.0
       },
       "share": 0.0683
     }
@@ -408,14 +408,14 @@
       "label": "media",
       "sites": 43,
       "it_mw": {
-        "low": 431.2,
+        "low": 209.5,
         "central": 431.2,
-        "high": 431.2
+        "high": 535.7
       },
       "tco2_y": {
-        "low": 517973.0,
+        "low": 251412.0,
         "central": 971199.0,
-        "high": 1553918.0
+        "high": 1931652.0
       },
       "share": 0.7343
     },
@@ -424,14 +424,14 @@
       "label": "bassa",
       "sites": 5,
       "it_mw": {
-        "low": 116.0,
+        "low": 43.5,
         "central": 116.0,
-        "high": 116.0
+        "high": 217.4
       },
       "tco2_y": {
-        "low": 134178.0,
+        "low": 50318.0,
         "central": 251584.0,
-        "high": 402535.0
+        "high": 754767.0
       },
       "share": 0.1975
     },
@@ -440,14 +440,14 @@
       "label": "molto bassa",
       "sites": 24,
       "it_mw": {
-        "low": 40.1,
+        "low": 8.0,
         "central": 40.1,
-        "high": 40.1
+        "high": 160.3
       },
       "tco2_y": {
-        "low": 44904.0,
+        "low": 8981.0,
         "central": 84194.0,
-        "high": 134711.0
+        "high": 538683.0
       },
       "share": 0.0683
     }
@@ -458,14 +458,14 @@
       "label": "Lombardia",
       "sites": 32,
       "it_mw": {
-        "low": 402.8,
+        "low": 170.5,
         "central": 402.8,
-        "high": 402.8
+        "high": 523.9
       },
       "tco2_y": {
-        "low": 466091.0,
+        "low": 197251.0,
         "central": 873920.0,
-        "high": 1398272.0
+        "high": 1818748.0
       },
       "share": 0.6859
     },
@@ -474,14 +474,14 @@
       "label": "Emilia-Romagna",
       "sites": 10,
       "it_mw": {
-        "low": 64.6,
+        "low": 22.5,
         "central": 64.6,
-        "high": 64.6
+        "high": 142.5
       },
       "tco2_y": {
-        "low": 99146.0,
+        "low": 34488.0,
         "central": 185899.0,
-        "high": 297438.0
+        "high": 655623.0
       },
       "share": 0.1101
     },
@@ -490,14 +490,14 @@
       "label": "Piemonte",
       "sites": 7,
       "it_mw": {
-        "low": 35.5,
+        "low": 13.3,
         "central": 35.5,
-        "high": 35.5
+        "high": 66.6
       },
       "tco2_y": {
-        "low": 45817.0,
+        "low": 17182.0,
         "central": 85907.0,
-        "high": 137451.0
+        "high": 257727.0
       },
       "share": 0.0604
     },
@@ -506,14 +506,14 @@
       "label": "Lazio",
       "sites": 3,
       "it_mw": {
-        "low": 22.2,
+        "low": 8.1,
         "central": 22.2,
-        "high": 22.2
+        "high": 45.3
       },
       "tco2_y": {
-        "low": 24096.0,
+        "low": 8720.0,
         "central": 45180.0,
-        "high": 72288.0
+        "high": 147068.0
       },
       "share": 0.0379
     },
@@ -522,14 +522,14 @@
       "label": "Liguria",
       "sites": 2,
       "it_mw": {
-        "low": 22.8,
+        "low": 8.3,
         "central": 22.8,
-        "high": 22.8
+        "high": 46.3
       },
       "tco2_y": {
-        "low": 23388.0,
+        "low": 8470.0,
         "central": 43853.0,
-        "high": 70164.0
+        "high": 142477.0
       },
       "share": 0.0388
     },
@@ -538,14 +538,14 @@
       "label": "Toscana",
       "sites": 7,
       "it_mw": {
-        "low": 16.7,
+        "low": 5.1,
         "central": 16.7,
-        "high": 16.7
+        "high": 45.6
       },
       "tco2_y": {
-        "low": 16650.0,
+        "low": 5080.0,
         "central": 31219.0,
-        "high": 49950.0
+        "high": 136016.0
       },
       "share": 0.0285
     },
@@ -554,14 +554,14 @@
       "label": "Campania",
       "sites": 4,
       "it_mw": {
-        "low": 11.7,
+        "low": 3.5,
         "central": 11.7,
-        "high": 11.7
+        "high": 32.7
       },
       "tco2_y": {
-        "low": 16433.0,
+        "low": 4935.0,
         "central": 30812.0,
-        "high": 49300.0
+        "high": 137093.0
       },
       "share": 0.02
     },
@@ -570,14 +570,14 @@
       "label": "Veneto",
       "sites": 4,
       "it_mw": {
-        "low": 5.8,
+        "low": 1.3,
         "central": 5.8,
-        "high": 5.8
+        "high": 21.5
       },
       "tco2_y": {
-        "low": 3705.0,
+        "low": 829.0,
         "central": 6947.0,
-        "high": 11115.0
+        "high": 41243.0
       },
       "share": 0.0099
     },
@@ -586,14 +586,14 @@
       "label": "Marche",
       "sites": 1,
       "it_mw": {
-        "low": 1.7,
+        "low": 0.3,
         "central": 1.7,
-        "high": 1.7
+        "high": 6.7
       },
       "tco2_y": {
-        "low": 1114.0,
+        "low": 223.0,
         "central": 2089.0,
-        "high": 3343.0
+        "high": 13369.0
       },
       "share": 0.0028
     },
@@ -602,14 +602,14 @@
       "label": "Trentino-Alto Adige",
       "sites": 2,
       "it_mw": {
-        "low": 3.3,
+        "low": 1.0,
         "central": 3.3,
-        "high": 3.3
+        "high": 9.8
       },
       "tco2_y": {
-        "low": 615.0,
+        "low": 176.0,
         "central": 1152.0,
-        "high": 1844.0
+        "high": 5421.0
       },
       "share": 0.0057
     }
