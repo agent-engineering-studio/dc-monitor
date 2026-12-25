@@ -217,6 +217,16 @@ WORLD_REFERENCE = {
     "quote": "Data centres accounted for around 1.5% of the world's electricity consumption in 2024, or 415 terawatt-hours (TWh).",
 }
 
+# Luogo di ogni sito, dai confini amministrativi di OpenStreetMap (issue #113). Livelli di admin_level: vedi
+# https://wiki.openstreetmap.org/wiki/Tag:boundary%3Dadministrative. Quelli predefiniti valgono per Italia, Francia,
+# Spagna e Germania; un paese diverso si aggiunge con il suo codice, per esempio "XX": {"municipality": 7}.
+PLACES = {
+    "levels": {"default": {"region": 4, "province": 6, "municipality": 8}},
+    # Codice ufficiale dell'ente, il primo che c'è: ISO per regioni e province, poi i registri nazionali.
+    "code_tags": ("ISO3166-2", "ref:ISTAT", "ref:INSEE", "de:amtlicher_gemeindeschluessel", "ine:municipio", "ref"),
+    "batch": 80,           # siti per richiesta a Overpass: 80 siti, prova del 25/12/2026, 4,5 secondi e 2 MB
+}
+
 # Analisi dei risultati (issue #22). Le soglie dei controlli segnalano valori da guardare a mano:
 # non cambiano la stima e non tolgono siti.
 ANALYSIS = {

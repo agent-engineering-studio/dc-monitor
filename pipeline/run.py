@@ -15,7 +15,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import analysis, calibration, carbon, coverage, criticality, declared, national, osm, paths, s5p, store, verify, zonal
+from . import analysis, calibration, carbon, coverage, criticality, declared, national, osm, paths, places, s5p, store, verify, zonal
 from . import no2_layer as no2_layer_mod
 from . import verification_bundle as verification_bundle_mod
 from .config import (
@@ -303,6 +303,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         previous_at = None
         if previous and (out_dir / f"summary_{country}.json").is_file():
             previous_at = json.loads((out_dir / f"summary_{country}.json").read_text(encoding="utf-8")).get("generated_at")
+    # Regione, provincia e comune di ogni sito (issue #113), solo quando si legge OSM dal vivo. Non toccano la stima.
+    summary["places"] = {"performed": False} if overpass_json or osm_geojson else places.attach(features, country, previous)
     # Cambi rispetto all'esecuzione precedente, mostrati sulla mappa (issue #10).
     summary["changes"] = analysis.changes(previous, features, previous_at)
     report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),

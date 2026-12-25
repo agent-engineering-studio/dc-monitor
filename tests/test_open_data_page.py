@@ -60,7 +60,7 @@ def test_osm_guide_uses_the_tags_the_pipeline_reads():
     assert "<code>building:levels</code>" in s and "<code>power=generator</code>" in s
 
 
-def test_map_and_methodology_link_the_page():
-    assert 'data-i18n-href="links.openDataHref"' in (WEB / "index.html").read_text(encoding="utf-8")
+def test_gaps_page_and_methodology_link_the_page():
+    assert 'data-i18n-href="links.openDataHref"' in (WEB / "lacune.html").read_text(encoding="utf-8")
     assert 'href="dati-aperti.html"' in (WEB / "metodologia.html").read_text(encoding="utf-8")
     assert 'href="open-data.html"' in (WEB / "methodology.html").read_text(encoding="utf-8")

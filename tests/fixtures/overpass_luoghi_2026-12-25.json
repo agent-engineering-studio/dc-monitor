@@ -1,0 +1,535 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API via overpass-rust v.0.3.6",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-25T16:33:36Z",
+  "timestamp_areas_base": "2026-12-25T12:53:06Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "sito",
+   "id": 1,
+   "tags": {
+    "id": "n6697593261"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600040784,
+   "tags": {
+    "ISO3166-2": "IT-62",
+    "admin_level": "4",
+    "name": "Lazio",
+    "ref:ISTAT": "12"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600041313,
+   "tags": {
+    "ISO3166-2": "IT-RM",
+    "admin_level": "6",
+    "name": "Roma Capitale",
+    "ref:ISTAT": "058"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600041485,
+   "tags": {
+    "admin_level": "8",
+    "name": "Roma",
+    "ref:ISTAT": "058091"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600365331,
+   "tags": {
+    "admin_level": "2",
+    "name": "Italia"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3601459381,
+   "tags": {
+    "admin_level": "10",
+    "name": "Municipio Roma IX"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 2,
+   "tags": {
+    "id": "bolzano"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600045757,
+   "tags": {
+    "ISO3166-2": "IT-32",
+    "admin_level": "4",
+    "name": "Trentino-Alto Adige/Südtirol",
+    "ref:ISTAT": "04"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600047046,
+   "tags": {
+    "ISO3166-2": "IT-BZ",
+    "admin_level": "6",
+    "name": "Bolzano - Bozen",
+    "ref:ISTAT": "021"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600047207,
+   "tags": {
+    "admin_level": "8",
+    "name": "Bolzano - Bozen",
+    "ref:ISTAT": "021008"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600365331,
+   "tags": {
+    "admin_level": "2",
+    "name": "Italia"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3610923498,
+   "tags": {
+    "admin_level": "10",
+    "name": "Centro-Piani-Rencio - Zentrum-Bozner Boden-Rentsch"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 3,
+   "tags": {
+    "id": "aosta"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600045155,
+   "tags": {
+    "ISO3166-2": "IT-23",
+    "admin_level": "4",
+    "name": "Valle d'Aosta / Vallée d'Aoste",
+    "ref:ISTAT": "02"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600045916,
+   "tags": {
+    "admin_level": "8",
+    "name": "Aosta / Aoste",
+    "ref:ISTAT": "007003"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600365331,
+   "tags": {
+    "admin_level": "2",
+    "name": "Italia"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 4,
+   "tags": {
+    "id": "parigi"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600007444,
+   "tags": {
+    "admin_level": "8",
+    "name": "Paris",
+    "ref:INSEE": "75056"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600008649,
+   "tags": {
+    "ISO3166-2": "FR-IDF",
+    "admin_level": "4",
+    "name": "Île-de-France",
+    "ref:INSEE": "11"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600009597,
+   "tags": {
+    "admin_level": "9",
+    "name": "Paris 4e Arrondissement",
+    "ref:INSEE": "75104"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600071525,
+   "tags": {
+    "ISO3166-2": "FR-75C",
+    "admin_level": "6",
+    "name": "Paris",
+    "ref": "75",
+    "ref:INSEE": "75"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3601403916,
+   "tags": {
+    "admin_level": "3",
+    "name": "France métropolitaine"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3601641193,
+   "tags": {
+    "admin_level": "7",
+    "name": "Paris",
+    "ref:INSEE": "751"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3602172738,
+   "tags": {
+    "admin_level": "10",
+    "name": "Quartier Les Îles"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3602202162,
+   "tags": {
+    "admin_level": "2",
+    "name": "France"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 5,
+   "tags": {
+    "id": "berlino"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600016347,
+   "tags": {
+    "admin_level": "9",
+    "name": "Mitte"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600016566,
+   "tags": {
+    "admin_level": "10",
+    "name": "Mitte"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600051477,
+   "tags": {
+    "admin_level": "2",
+    "name": "Deutschland"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600062422,
+   "tags": {
+    "ISO3166-2": "DE-BE",
+    "admin_level": "4",
+    "de:amtlicher_gemeindeschluessel": "11000000",
+    "name": "Berlin",
+    "ref": "BE"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 6,
+   "tags": {
+    "id": "monaco"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600051477,
+   "tags": {
+    "admin_level": "2",
+    "name": "Deutschland"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600056391,
+   "tags": {
+    "admin_level": "9",
+    "name": "Altstadt-Lehel",
+    "ref": "1"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600062428,
+   "tags": {
+    "admin_level": "6",
+    "de:amtlicher_gemeindeschluessel": "09162000",
+    "name": "München"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3602145268,
+   "tags": {
+    "ISO3166-2": "DE-BY",
+    "admin_level": "4",
+    "de:amtlicher_gemeindeschluessel": "09",
+    "name": "Bayern",
+    "ref": "BY"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3602145274,
+   "tags": {
+    "admin_level": "5",
+    "de:amtlicher_gemeindeschluessel": "091",
+    "name": "Oberbayern"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 7,
+   "tags": {
+    "id": "mare"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 8,
+   "tags": {
+    "id": "madrid"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600349055,
+   "tags": {
+    "ISO3166-2": "ES-MD",
+    "admin_level": "4",
+    "name": "Comunidad de Madrid"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600356761,
+   "tags": {
+    "admin_level": "9",
+    "name": "Centro"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3601311341,
+   "tags": {
+    "admin_level": "2",
+    "name": "España"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3605326784,
+   "tags": {
+    "admin_level": "8",
+    "ine:municipio": "28079",
+    "name": "Madrid"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3606426653,
+   "tags": {
+    "ISO3166-2": "ES-M",
+    "admin_level": "6",
+    "name": "Comunidad de Madrid"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3608815802,
+   "tags": {
+    "admin_level": "10",
+    "name": "Justicia"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 9,
+   "tags": {
+    "id": "londra"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600051800,
+   "tags": {
+    "ISO3166-2": "GB-LND",
+    "admin_level": "6",
+    "name": "City of London"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600058447,
+   "tags": {
+    "ISO3166-2": "GB-ENG",
+    "admin_level": "4",
+    "name": "England"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600062149,
+   "tags": {
+    "admin_level": "2",
+    "name": "United Kingdom"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600175342,
+   "tags": {
+    "admin_level": "5",
+    "name": "Greater London"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 10,
+   "tags": {
+    "id": "dublino"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600062273,
+   "tags": {
+    "admin_level": "2",
+    "name": "Éire / Ireland"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600278746,
+   "tags": {
+    "ISO3166-2": "IE-L",
+    "admin_level": "5",
+    "name": "Leinster"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600282800,
+   "tags": {
+    "ISO3166-2": "IE-D",
+    "admin_level": "6",
+    "name": "County Dublin"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3601117469,
+   "tags": {
+    "admin_level": "7",
+    "name": "South Dublin"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3602255466,
+   "tags": {
+    "admin_level": "10",
+    "name": "Tymon North"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3605437160,
+   "tags": {
+    "admin_level": "9",
+    "name": "Tallaght-Tymon DED 1986"
+   }
+  },
+  {
+   "type": "sito",
+   "id": 11,
+   "tags": {
+    "id": "amsterdam"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600047654,
+   "tags": {
+    "ISO3166-2": "NL-NH",
+    "admin_level": "4",
+    "name": "Noord-Holland",
+    "ref": "NH"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600047796,
+   "tags": {
+    "admin_level": "3",
+    "name": "Nederland"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600047811,
+   "tags": {
+    "admin_level": "8",
+    "name": "Amsterdam"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600271110,
+   "tags": {
+    "admin_level": "10",
+    "name": "Amsterdam"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3602323309,
+   "tags": {
+    "admin_level": "2",
+    "name": "Nederland"
+   }
+  }
+ ]
+}

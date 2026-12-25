@@ -1,0 +1,142 @@
+{
+  "country": "EU",
+  "checked_at": "2026-12-25",
+  "placeholders": {
+    "region": {
+      "it": "[TERRITORIO]",
+      "en": "[TERRITORY]"
+    },
+    "municipality": {
+      "it": "[COMUNE]",
+      "en": "[MUNICIPALITY]"
+    }
+  },
+  "holders": [
+    {
+      "id": "authority",
+      "title": {
+        "it": "All'autorità ambientale",
+        "en": "The environmental authority"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Generatori e centrali sul posto",
+            "en": "Generators and plants on site"
+          },
+          "why": {
+            "it": "La stima conta solo l'elettricità di rete. In ogni Stato dell'Unione l'autorità competente tiene un registro degli impianti di combustione da 1 a 50 MW termici e lo rende disponibile al pubblico, anche via internet. Quale sia l'autorità lo stabilisce la legge nazionale.",
+            "en": "The estimate counts grid electricity only. In every State of the Union the competent authority keeps a register of combustion plants between 1 and 50 MW thermal and makes it available to the public, including online. National law says which authority it is."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "Direttiva (UE) 2015/2193, art. 5",
+                "en": "Directive (EU) 2015/2193, art. 5"
+              },
+              "url": {
+                "it": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32015L2193",
+                "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32015L2193"
+              }
+            },
+            {
+              "text": {
+                "it": "Direttiva 2003/4/CE, art. 3 e 4",
+                "en": "Directive 2003/4/EC, arts. 3 and 4"
+              },
+              "url": {
+                "it": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32003L0004",
+                "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32003L0004"
+              }
+            }
+          ]
+        }
+      ],
+      "request": {
+        "it": "Ai sensi della direttiva 2003/4/CE e della legge nazionale che la attua chiedo, per i centri dati in questo territorio, {region} ({country}), i dati contenuti nel registro dei medi impianti di combustione previsto dall'articolo 5 della direttiva (UE) 2015/2193: gestore, posizione, potenza termica, combustibile e ore di funzionamento previste, in formato aperto, e l'indirizzo internet del registro.",
+        "en": "Under Directive 2003/4/EC and the national law implementing it I request, for the data centers in {region} ({country}), the data held in the register of medium combustion plants provided for by Article 5 of Directive (EU) 2015/2193: operator, location, thermal power, fuel and expected running hours, in an open format, and the web address of the register."
+      },
+      "how": {
+        "it": "Traduci la richiesta e aggiungi la legge nazionale che attua la direttiva. Chiunque può chiedere, senza dichiarare un interesse. La risposta è dovuta entro un mese, due per le richieste complesse.",
+        "en": "Translate the request and add the national law that implements the directive. Anyone can ask, without stating an interest. The answer is due within one month, two for complex requests."
+      }
+    },
+    {
+      "id": "operator",
+      "title": {
+        "it": "Al gestore",
+        "en": "The operator"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Potenza installata e prestazioni",
+            "en": "Installed power and performance"
+          },
+          "why": {
+            "it": "È il dato che pesa di più. La direttiva chiede agli Stati di obbligare i centri dati da 500 kW di potenza IT in su a pubblicare ogni anno le loro informazioni, salvo difesa, protezione civile e segreti commerciali. Come farlo lo dice la legge nazionale.",
+            "en": "This is the figure that weighs most. The directive asks States to require data centers of 500 kW of IT power or more to publish their information every year, except for defence, civil protection and trade secrets. National law says how."
+          },
+          "laws": [
+            {
+              "text": {
+                "it": "Direttiva (UE) 2023/1791, art. 12",
+                "en": "Directive (EU) 2023/1791, art. 12"
+              },
+              "url": {
+                "it": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32023L1791",
+                "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L1791"
+              }
+            },
+            {
+              "text": {
+                "it": "Regolamento delegato (UE) 2024/1364, art. 5",
+                "en": "Delegated Regulation (EU) 2024/1364, art. 5"
+              },
+              "url": {
+                "it": "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32024R1364",
+                "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1364"
+              }
+            }
+          ]
+        }
+      ],
+      "request": {
+        "it": "L'articolo 12 della direttiva (UE) 2023/1791 prevede che i centri dati con una potenza IT installata di almeno 500 kW rendano pubbliche ogni anno le informazioni sul centro. Vi chiedo l'indirizzo internet in cui sono pubblicate quelle dei vostri centri in questo territorio, {region} ({country}).",
+        "en": "Article 12 of Directive (EU) 2023/1791 provides that data centers with an installed IT power of at least 500 kW make information about the centre public every year. Please tell me the web address where the information on your centres in {region} ({country}) is published."
+      },
+      "how": {
+        "it": "Un gestore privato può non rispondere: il suo obbligo dipende dalla legge nazionale.",
+        "en": "A private operator may not answer: its duty depends on national law."
+      }
+    },
+    {
+      "id": "municipality",
+      "title": {
+        "it": "Al Comune",
+        "en": "The municipality"
+      },
+      "items": [
+        {
+          "title": {
+            "it": "Che cosa è stato autorizzato, e quando ha aperto",
+            "en": "What has been authorised, and when it opened"
+          },
+          "why": {
+            "it": "Superficie e piani stringono la forbice della stima. Per i siti di potenza maggiore la data di apertura serve a confrontare l'aria prima e dopo.",
+            "en": "Floor area and storeys narrow the range of the estimate. For sites of greater power the opening date is needed to compare the air before and after."
+          },
+          "laws": []
+        }
+      ],
+      "request": {
+        "it": "Chiedo, per i centri dati nel territorio di {municipality} ({country}), i permessi di costruire rilasciati, la superficie autorizzata, il numero di piani e la data di entrata in funzione, in formato aperto.",
+        "en": "For the data centers in {municipality} ({country}) I request the building permits issued, the authorised floor area, the number of storeys and the date of entry into operation, in an open format."
+      },
+      "how": {
+        "it": "La norma da citare è la legge nazionale sull'accesso ai documenti pubblici, che qui manca ancora.",
+        "en": "The rule to cite is the national law on access to public documents, still missing here."
+      }
+    }
+  ]
+}

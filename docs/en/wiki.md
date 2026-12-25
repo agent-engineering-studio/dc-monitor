@@ -30,6 +30,7 @@ The European Copernicus satellites check two inputs of the calculation: whether 
 - **Want to redo a calculation by hand?** [One site, step by step](algoritmi/esempio.md) shows every step on a real case.
 - **Want to know where the data come from?** Each of [the sources](dati/index.md) has its own page: address, licence, role in the calculation.
 - **Want to compute everything yourself?** The [guide](guida.md) walks you through installation. The [keys](dati/chiavi.md) you need are free.
+- **Want to know what is missing in your area?** The [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page says whom to ask for the data and prepares the text of the request.
 - **Want to help?** The [Open data](https://agentengineering.it/dc-monitor/mappa/open-data.html) page says which data are missing and whom to ask.
 - **Want every detail?** See the [technical documentation](readme.md) and the [methodology](https://agentengineering.it/dc-monitor/mappa/methodology.html) page.
 

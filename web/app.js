@@ -8,6 +8,7 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
 import { siteFacts } from "./facts.js";
+import { siteHash } from "./gaps.js";
 import { subtotal, outsideOf } from "./sums.js";
 
 (function () {
@@ -640,7 +641,7 @@ import { subtotal, outsideOf } from "./sums.js";
     }
     const list = new Intl.ListFormat(locale(), { type: "conjunction" });
     const why = el("a", t("card.ask"), "button card-ask");
-    why.href = t("links.openDataHref") + (p.criticality && p.criticality.main ? "#gap-" + p.criticality.main : "");
+    why.href = "lacune.html" + siteHash(p, current ? current.summary.country : "");   // si apre sul territorio del sito
     body.append(est,
       say("card.seen", "is-seen", el("p", facts0.seen.map((k) => t(k)).join(" "), "say")),
       say("card.unknown", "is-unknown", el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say")),

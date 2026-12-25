@@ -141,7 +141,7 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
     nation = analysis.subtotal(features + rest, a, ci, cal)["tco2_y"]["central"]
     out = {
         # conteggi della lettura di tutto il paese: in una zona direbbero il falso
-        **{k: v for k, v in s.items() if k not in ("osm_elements", "dropped_duplicates", "onsite_generators")},
+        **{k: v for k, v in s.items() if k not in ("osm_elements", "dropped_duplicates", "onsite_generators", "places")},
         "sites": len(inside),
         "sites_by_kind": {k: sum(p["kind"] == k for p in props) for k in ("building", "campus", "point")},
         "total_it_mw": tot["it_mw"], "total_twh_y": twh.round(4),

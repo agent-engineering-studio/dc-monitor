@@ -220,6 +220,14 @@ With 609 MW of IT capacity, the central assumptions and the 2025 intensity of th
 
 This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.35 Mt CO2/year (range 0.72 – 2.17), with the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
 
+## Region, province and municipality of each site
+
+To say whom to ask for a figure one must know which authority each site falls under (issue #113). `pipeline/places.py` asks OpenStreetMap, through the administrative areas that contain the point: it works in every country and needs no boundary files. The place is in the site's `place` field, with name and official code (ISO 3166-2, ISTAT, INSEE and similar), and does not enter the estimate.
+
+- The `admin_level` values are in `PLACES` in `pipeline/config.py`: 4 for the region, 6 for the province, 8 for the municipality. A country with different levels is added there. A city that is also a region, such as Berlin, counts as a municipality.
+- Tried on 25 December 2026: all 72 Italian sites in 2.6 seconds, 80 French sites in 4.5, and one point each in Germany, Spain, the United Kingdom, Ireland and the Netherlands. In Ireland OpenStreetMap has no regional level: the "Gaps" page uses the county instead. In other countries the levels must be checked before use.
+- If OpenStreetMap does not answer, the places of the previous run stay, for the sites that have not moved, and the calculation goes on. With `--overpass-json` and `--osm-geojson`, which work offline, the place is not read.
+
 ## OpenStreetMap coverage
 
 OSM coverage is uneven: many data centers are not mapped, or are mapped as generic buildings. With calibration the national total stays right, but the power of the missing sites ends up on the ones present. To know how many are missing, the pipeline compares OSM with a list of data centers known from public sources (issue #21). Functions in `pipeline/coverage.py`.
@@ -764,7 +772,7 @@ Each class can be recognised without colour too, from the shape of the circle, o
 
 The page says what the satellite saw with facts, not with the word "consistent", which read as a confirmation of the estimate (issue #113). For the same reason "building seen" is ink-coloured, not green. In the data, the API and the address the statuses keep their names.
 
-The map fills almost the whole screen. The top bar leads to "Sites", "Gaps" (the "Open data" page), "How it works" and the language switch; with more than one country it also has the country choice. A small box shows the estimated total with its range, the line "No site has measured emissions", the colour choice with the legend, and the NO2 scale. Everything else (power, consumption, method, calibration, sources, download) opens from "More figures, sources and data". The legend lists only the classes present. Loading, no data and errors appear in the box; on error there is a "Retry" button. On narrow screens the box sits at the bottom with the total and the NO2, and a button opens colours and legend. The attribution stays visible, except on narrow screens while a card or the list covers the map.
+The map fills almost the whole screen. The top bar leads to "Sites", "Gaps" (what is missing in an area, described below), "How it works" and the language switch; with more than one country it also has the country choice. A small box shows the estimated total with its range, the line "No site has measured emissions", the colour choice with the legend, and the NO2 scale. Everything else (power, consumption, method, calibration, sources, download) opens from "More figures, sources and data". The legend lists only the classes present. Loading, no data and errors appear in the box; on error there is a "Retry" button. On narrow screens the box sits at the bottom with the total and the NO2, and a button opens colours and legend. The attribution stays visible, except on narrow screens while a card or the list covers the map.
 
 Checked on 25 December 2026 with headless Chrome on the published data, at 1440×900, 900×700 and 390×844, in both themes and both languages: no errors, no requests to external domains, no horizontal scrolling.
 
@@ -795,9 +803,19 @@ With the keyboard: with focus on the map the arrow keys move it and Enter opens 
 
 Checked on 16 December 2026 with headless Chromium (Playwright), on desktop and mobile, in both themes and in greyscale, with a site whose name and operator contain HTML tags and scripts: they stay text and no element is created.
 
+### "Gaps" page
+
+`web/lacune.html` (issue #113) says, for every area with at least one site, which data are missing, how much they matter for the estimate, whom to ask and with which text. You choose a region and then a municipality, and the page address remembers the choice. The "How to ask for these data" button on a site's card opens it on that site's municipality. At the end it says what the data allow and do not allow us to claim, for those who alarm and for those who reassure alike.
+
+- **Gaps are counted the same way in every country.** `web/gaps.js` counts them from the sites already published, with the same rules as the card (`web/facts.js`), so they follow the area of the installation. Region and municipality come from OpenStreetMap; if the data do not have them yet, the page shows the whole country and says so.
+- **Laws, bodies and request texts live in a pack per country**, `web/countries/XX.json`. Today there is the Italian one (`IT.json`). The other States of the Union use `EU.json`, with the common rules only; the rest of the world uses `other.json`, a request with no legal references. In both cases the page warns that national laws are missing.
+- **The register of medium combustion plants** is marked public only with the address of the official page. Without proof it is "not verified", never "absent". As of 25 December 2026 we found two public registers, both partial: the Province of Ancona, and Basilicata for installations with an integrated environmental authorisation.
+
+To add a country, copy `EU.json` under the country code, replace laws, bodies and requests after reading the official texts, write the reading date in `checked_at` and add the code to `PACKS` in `web/gaps.js`. The tests check that every law points to an official text: for a new country, add the site of its laws in `tests/test_gaps_page.py`. The Italian and European laws in the packs were read on 25 December 2026.
+
 ### "Open data" page
 
-`web/dati-aperti.html` and `web/open-data.html` (issue #66) are the project's civic hacking page, linked from the map and the methodology. It says which sources are used and under which licence, which data are missing and whom to ask for them, how they should be published, how to make a civic access request and how to add a data center on OpenStreetMap with the tags the pipeline reads.
+`web/dati-aperti.html` and `web/open-data.html` (issue #66) are the project's civic hacking page, linked from the criticality signals on the map, from the "Gaps" page and from the methodology. It says which sources are used and under which licence, which data are missing and whom to ask for them, how they should be published, how to make a civic access request and how to add a data center on OpenStreetMap with the tags the pipeline reads.
 
 The central point concerns Article 12 of Directive (EU) 2023/1791 and Article 16 of Decree-Law 131/2024. They require operators of data centers with at least 500 kW of IT power to make public every year, by 15 May, installed power, energy consumption and other information. According to the guidance of the Ministry of Environment and Energy Security, they publish them on their own website. In the European database the same data are public only in aggregate form (Delegated Regulation (EU) 2024/1364). An installed power figure found on those pages, with source, perimeter and date, goes into `data_reference/declared_power.csv` and replaces the site's estimate. Laws and sources on the page were read on 23 December 2026 in the official texts.
 
