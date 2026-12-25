@@ -81,8 +81,8 @@
             "en": "What has been authorised, and when it opened"
           },
           "why": {
-            "it": "Superficie, piani e data di apertura stringono la forbice della stima e permettono di confrontare l'aria prima e dopo.",
-            "en": "Floor area, storeys and opening date narrow the range of the estimate and make it possible to compare the air before and after."
+            "it": "Superficie e piani stringono la forbice della stima. Per i siti di potenza maggiore la data di apertura serve a confrontare l'aria prima e dopo.",
+            "en": "Floor area and storeys narrow the range of the estimate. For sites of greater power the opening date is needed to compare the air before and after."
           },
           "laws": []
         }

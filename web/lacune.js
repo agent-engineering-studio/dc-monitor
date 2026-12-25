@@ -2,8 +2,7 @@
    dell'installazione, e il pacchetto del paese. Tutto entra come testo. */
 import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
-import { outsideOf, subtotal } from "./sums.js";
-import { fill, gaps, makeHash, municipalities, packFor, parseHash, regions, unplaced } from "./gaps.js";
+import { estimate, fill, gaps, makeHash, municipalities, packFor, parseHash, regions, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -17,6 +16,7 @@ const link = (text, url) => {
   if (/^https:\/\//.test(url)) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
   return a;
 };
+const REPORT = "https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml";
 const own = (v) => (typeof v === "string" ? v : v[currentLang()]);   // testo del pacchetto nella lingua della pagina
 
 let countries = [], data = null, holder = 0, place = { region: "", municipality: "" };
@@ -29,7 +29,11 @@ async function getJson(url) {
 const countryName = (c) => {
   try { return new Intl.DisplayNames([currentLang()], { type: "region" }).of(c) || c; } catch (e) { return c; }
 };
-function state(key) {
+let shownState = "state.loadingData";
+function state(key, retry) {
+  shownState = key;
+  $("gaps-retry").hidden = !retry;
+  $("gaps-retry").onclick = retry || null;
   $("gaps-state").hidden = !key;
   $("gaps-body").hidden = !!key;
   if (key) $("gaps-state").textContent = t(key);
@@ -79,7 +83,7 @@ function drawHolder(vars, region) {
       p.append(el("b", t(r && r.status === "public" ? "gaps.regPublic" : "gaps.regUnknown")), " ");
       if (r && r.note) p.append(own(r.note) + " ");
       if (r && r.url) p.append(link(t("gaps.regLink"), r.url));
-      else p.append(t("gaps.regUnknownText"));
+      else p.append(t("gaps.regUnknownText") + " ", link(t("gaps.report"), REPORT));
       d.append(p);
     }
     if (it.laws && it.laws.length) {
@@ -101,7 +105,11 @@ function drawHolder(vars, region) {
   req.append(el("h4", t("gaps.request")));
   if (typeof h.request === "string" && pack.lang !== currentLang()) req.append(el("p", t("gaps.requestLang"), "gaps-status"));
   req.append(text, copy, done);
-  if (h.how) req.append(el("p", own(h.how), "gaps-status"));
+  if (h.how) {
+    const p = el("p", own(h.how) + " ", "gaps-status");
+    p.append(link(t("gaps.report"), REPORT));
+    req.append(p);
+  }
   if (h.request_laws && h.request_laws.length) {
     const p = el("p", t("gaps.requestLaw") + " ", "gaps-law");
     h.request_laws.forEach((l) => p.append(link(own(l.text), own(l.url))));
@@ -123,14 +131,15 @@ function draw() {
   $("town").replaceChildren(new Option(t("gaps.allTowns"), ""), ...towns.map((m) => new Option(m.name + " (" + m.feats.length + ")", m.key)));
   $("town").value = place.municipality;
 
-  const mt = s.total_mtco2_y, whole = feats.length === all.length;
-  const sum = whole ? { low: mt.low * 1e6, central: mt.central * 1e6, high: mt.high * 1e6 } : subtotal(feats, s, outsideOf(feats, all, s));
+  const sum = estimate(feats, all, s, !!region);
   const g = gaps(feats, country), vars = { ...amount(sum), n: g.sites };
-  $("gaps-estimate").textContent = t("gaps.estimate", vars);
+  $("gaps-estimate").textContent = [t(sum.none ? "gaps.estimateNone" : "gaps.estimate", vars),
+    sum.extra ? t("gaps.extra") : "", sum.excluded ? t("gaps.excluded", { n: sum.excluded }) : ""].filter(Boolean).join(" ");
+  $("gaps-reliability").hidden = sum.none;
   $("gaps-reliability").textContent = t(!s.national_it_mw_reference ? "reliability.uncalibrated"
-    : whole && !s.zone ? "reliability.calibrated" : "reliability.zone");
-  $("can").textContent = t("gaps.canText", vars);
-  const kinds = ["power", "operator", "generators", "size"].concat(g.checked ? ["building", "air"] : []);
+    : !region && !s.zone ? "reliability.calibrated" : "reliability.zone");
+  $("can").textContent = t(sum.none ? "gaps.canNone" : "gaps.canText", vars);
+  const kinds = ["power", "energy", "operator", "generators", "size"].concat(g.checked ? ["building", "air"] : []);
   $("counts").replaceChildren(...kinds.map((k) => {
     const d = el("div", undefined, "gaps-box"), n = el("p", String(g.n[k]), "gaps-n");
     n.append(el("span", " " + t("gaps.of", { n: k === "building" || k === "air" ? g.checked : g.sites })));
@@ -140,7 +149,8 @@ function draw() {
 
   $("pack-note").hidden = data.packId === country;
   $("pack-note").textContent = t(data.packId === "EU" ? "gaps.packEu" : "gaps.packOther", { country: countryName(country) });
-  $("pack-date").textContent = t("gaps.packDate", { date: new Date(pack.checked_at + "T12:00:00").toLocaleDateString(locale()) });
+  $("pack-date").hidden = data.packId === "other";
+  $("pack-date").textContent = t(pack.registers ? "gaps.packDate" : "gaps.packDateLaws", { date: new Date(pack.checked_at + "T12:00:00").toLocaleDateString(locale()) });
   const blank = pack.placeholders;
   drawHolder({ region: region ? region.name : own(blank.region), municipality: town ? town.name : own(blank.municipality), country: countryName(country) }, region);
 }
@@ -151,16 +161,24 @@ function go(region, municipality) {
   window.location.hash = h;                       // il disegno segue l'indirizzo: «Indietro» torna al territorio precedente
 }
 
+let loads = 0;
+// Restituisce false se nel frattempo è stato chiesto un altro paese: la risposta in ritardo si scarta.
 async function load(country) {
+  data = null;
   state("state.loadingData");
-  const packId = packFor(country), base = "/api/countries/" + encodeURIComponent(country);
+  const turn = ++loads, packId = packFor(country), base = "/api/countries/" + encodeURIComponent(country);
   try {
     const [summary, sites, pack] = await Promise.all([getJson(api(base + "/summary")), getJson(api(base + "/sites")), getJson("countries/" + packId + ".json")]);
+    if (turn !== loads) return false;
     data = { country, packId, pack, summary, sites };
     holder = 0;
-  } catch (e) { data = null; state("state.errorText"); return; }
-  if (!sites0()) { state(data.summary.zone ? "state.noSitesZone" : "state.noSitesText"); return; }
+  } catch (e) {
+    if (turn === loads) state("state.errorText", follow);
+    return turn === loads;
+  }
+  if (!sites0()) { state(data.summary.zone ? "state.noSitesZone" : "state.noSitesText"); return true; }
   state(null);
+  return true;
 }
 const sites0 = () => data && data.sites.features.length;
 
@@ -168,7 +186,7 @@ async function follow() {
   const h = parseHash(window.location.hash), country = countries.includes(h.country) ? h.country : countries.includes("IT") ? "IT" : countries[0];
   $("country").value = country;
   const moved = !data || data.country !== country;
-  if (moved) await load(country);
+  if (moved && !(await load(country))) return;
   place = { region: h.region, municipality: h.municipality };
   if (!sites0()) return;
   const focus = document.activeElement, back = !moved && $("regions").contains(focus);
@@ -181,16 +199,21 @@ async function follow() {
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", async () => {
     await setLang(b.dataset.lang);
     fillCountries();
-    if (sites0()) draw(); else if (!data) state("state.errorText");
+    if (sites0()) draw(); else $("gaps-state").textContent = t(shownState);
   }));
   $("town").addEventListener("change", (e) => go(place.region, e.target.value));
   $("country").addEventListener("change", (e) => { window.location.hash = makeHash(e.target.value); });
-  try { countries = await getJson(api("/api/countries")); } catch (e) { /* gestito sotto */ }
+  window.addEventListener("hashchange", () => { if (countries.length) follow(); });
+  await start();
+})();
+
+async function start() {
+  state("state.loadingData");
+  try { countries = await getJson(api("/api/countries")); } catch (e) { state("gaps.offline", start); return; }
   if (!countries.length) { state("state.noDataText"); return; }
   fillCountries();
-  window.addEventListener("hashchange", follow);
   await follow();
-})();
+}
 
 function fillCountries() {
   const v = $("country").value;

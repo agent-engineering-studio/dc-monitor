@@ -225,7 +225,7 @@ This number, with the national average alone, does not depend on OSM. With the r
 To say whom to ask for a figure one must know which authority each site falls under (issue #113). `pipeline/places.py` asks OpenStreetMap, through the administrative areas that contain the point: it works in every country and needs no boundary files. The place is in the site's `place` field, with name and official code (ISO 3166-2, ISTAT, INSEE and similar), and does not enter the estimate.
 
 - The `admin_level` values are in `PLACES` in `pipeline/config.py`: 4 for the region, 6 for the province, 8 for the municipality. A country with different levels is added there. A city that is also a region, such as Berlin, counts as a municipality.
-- Tried on 25 December 2026: all 72 Italian sites in 2.6 seconds, 80 French sites in 4.5, and one point each in Germany, Spain, the United Kingdom, Ireland and the Netherlands.
+- Tried on 25 December 2026: all 72 Italian sites in 2.6 seconds, 80 French sites in 4.5, and one point each in Germany, Spain, the United Kingdom, Ireland and the Netherlands. In Ireland OpenStreetMap has no regional level: the "Gaps" page uses the county instead. In other countries the levels must be checked before use.
 - If OpenStreetMap does not answer, the places of the previous run stay, for the sites that have not moved, and the calculation goes on. With `--overpass-json` and `--osm-geojson`, which work offline, the place is not read.
 
 ## OpenStreetMap coverage
@@ -807,7 +807,7 @@ Checked on 16 December 2026 with headless Chromium (Playwright), on desktop and 
 
 `web/lacune.html` (issue #113) says, for every area with at least one site, which data are missing, how much they matter for the estimate, whom to ask and with which text. You choose a region and then a municipality, and the page address remembers the choice. The "How to ask for these data" button on a site's card opens it on that site's municipality. At the end it says what the data allow and do not allow us to claim, for those who alarm and for those who reassure alike.
 
-- **The gaps work in every country.** `web/gaps.js` counts them from the sites already published, with the same rules as the card (`web/facts.js`), so they follow the area of the installation. Region and municipality come from OpenStreetMap; if the data do not have them yet, the page shows the whole country and says so.
+- **Gaps are counted the same way in every country.** `web/gaps.js` counts them from the sites already published, with the same rules as the card (`web/facts.js`), so they follow the area of the installation. Region and municipality come from OpenStreetMap; if the data do not have them yet, the page shows the whole country and says so.
 - **Laws, bodies and request texts live in a pack per country**, `web/countries/XX.json`. Today there is the Italian one (`IT.json`). The other States of the Union use `EU.json`, with the common rules only; the rest of the world uses `other.json`, a request with no legal references. In both cases the page warns that national laws are missing.
 - **The register of medium combustion plants** is marked public only with the address of the official page. Without proof it is "not verified", never "absent". As of 25 December 2026 we found two public registers, both partial: the Province of Ancona, and Basilicata for installations with an integrated environmental authorisation.
 

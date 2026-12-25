@@ -38,7 +38,7 @@ def test_gaps_are_counted_from_the_sites():
                   onsite_generation={"by_class": {"combustione": 1}}),
              site(declared={"status": "excluded"})]
     assert node("m.gaps(a[0], 'IT')", feats) == {
-        "sites": 3, "checked": 2, "n": {"power": 2, "operator": 1, "size": 1, "generators": 2, "building": 1, "air": 2}}
+        "sites": 3, "checked": 2, "n": {"power": 2, "energy": 3, "operator": 1, "size": 1, "generators": 2, "building": 1, "air": 2}}
 
 
 def test_areas_are_grouped_by_code_or_name():
@@ -47,6 +47,26 @@ def test_areas_are_grouped_by_code_or_name():
                " m.municipalities(m.regions(a[0])[0].feats).map((r) => [r.key, r.feats.length]),"
                " m.unplaced(a[0]).length]", feats)
     assert got == [[["IT-A", 3], ["IT-B", 1]], [["x", 2], ["y", 1]], 2]
+
+
+def test_without_a_region_the_province_is_the_area():
+    f = {"properties": {"place": {"region": None, "province": {"name": "County Dublin", "code": "IE-D"},
+                                  "municipality": {"name": "South Dublin"}}}}
+    assert node("[m.regions([a[0]])[0].key, m.unplaced([a[0]]).length, m.siteHash(a[0].properties, 'IE')]", f) == [
+        "IE-D", 0, "#IE/IE-D/South%20Dublin"]
+
+
+def test_estimate_says_what_it_includes_and_never_reads_as_zero():
+    """Il totale del paese comprende potenza non attribuita; un territorio di soli siti smentiti non ha una stima."""
+    zero = {"low": 0, "central": 0, "high": 0}
+    ok = {"properties": {"it_mw": {"low": 1, "central": 2, "high": 3}, "tco2_y": {"low": 10, "central": 20, "high": 30}}}
+    no = {"properties": {"it_mw": zero, "tco2_y": zero, "verification": {"status": "smentito"}}}
+    s = {"total_mtco2_y": {"low": 1, "central": 2, "high": 3}, "unattributed_it_mw": 5}
+    whole, one, denied = node("[m.estimate(a[0], a[0], a[1], false), m.estimate([a[0][0]], a[0], a[1], true),"
+                              " m.estimate([a[0][1]], a[0], a[1], true)]", [ok, no], s)
+    assert whole == {"low": 1e6, "central": 2e6, "high": 3e6, "excluded": 1, "none": False, "extra": True}
+    assert one == {"low": 10, "central": 20, "high": 30, "excluded": 0, "none": False, "extra": False}
+    assert denied["none"] and denied["excluded"] == 1
 
 
 def test_address_round_trip_and_bad_values():
@@ -79,6 +99,10 @@ def test_pack_is_complete_and_cites_official_texts(name):
     p = PACKS[name]
     assert p["country"] == name and date.fromisoformat(p["checked_at"])
     assert all(v.strip() and "<" not in v for t in _texts(p) for v in t.values())
+    for lang, no in {"it": ("non ", "nessun"), "en": ("not ", "cannot", "no ", "never")}.items():
+        for text in (t[lang].lower() for t in _texts(p)):
+            for m in re.finditer(r"conferm|misur|confirm|measur", text):
+                assert any(n in text[max(0, m.start() - 40):m.start()] for n in no), text
     laws = [law for h in p["holders"] for law in h.get("request_laws", []) + [x for i in h["items"] for x in i.get("laws", [])]]
     official = r"https://(www\.normattiva\.it|eur-lex\.europa\.eu|va\.mite\.gov\.it)/"
     for law in laws:

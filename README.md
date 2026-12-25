@@ -223,7 +223,7 @@ Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità
 Per dire a chi chiedere un dato serve sapere in quale ente cade ogni sito (issue #113). `pipeline/places.py` lo chiede a OpenStreetMap, con le aree amministrative che contengono il punto: vale in ogni paese e non richiede file di confini. Il luogo sta nel campo `place` del sito, con nome e codice ufficiale (ISO 3166-2, ISTAT, INSEE e simili), e non entra nella stima.
 
 - I livelli di `admin_level` sono in `PLACES` in `pipeline/config.py`: 4 per la regione, 6 per la provincia, 8 per il comune. Un paese con livelli diversi si aggiunge lì. Una città che è anche regione, come Berlino, vale come comune.
-- Provato il 25 dicembre 2026: tutti i 72 siti italiani in 2,6 secondi, 80 siti francesi in 4,5, e un punto in Germania, Spagna, Regno Unito, Irlanda e Paesi Bassi.
+- Provato il 25 dicembre 2026: tutti i 72 siti italiani in 2,6 secondi, 80 siti francesi in 4,5, e un punto in Germania, Spagna, Regno Unito, Irlanda e Paesi Bassi. In Irlanda OpenStreetMap non ha un livello regionale: al suo posto la pagina «Lacune» usa la contea. Negli altri paesi i livelli vanno controllati prima dell'uso.
 - Se OpenStreetMap non risponde restano i luoghi dell'esecuzione precedente, per i siti che non si sono spostati, e il calcolo prosegue. Con `--overpass-json` e `--osm-geojson`, che lavorano senza rete, il luogo non si legge.
 
 ## Copertura di OpenStreetMap
@@ -805,7 +805,7 @@ Controllata il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su 
 
 `web/lacune.html` (issue #113) dice, per ogni territorio con almeno un sito, quali dati mancano, quanto contano per la stima, a chi chiederli e con quale testo. Si sceglie una Regione e poi un Comune, e l'indirizzo della pagina ricorda la scelta. Il pulsante «Come chiedere questi dati» della scheda di un sito la apre sul suo Comune. In fondo dice che cosa i dati permettono di affermare e che cosa no, sia per chi allarma sia per chi rassicura.
 
-- **Le lacune valgono in ogni paese.** `web/gaps.js` le conta dai siti già pubblicati, con le stesse regole della scheda (`web/facts.js`). Seguono quindi la zona dell'installazione. Regione e Comune vengono da OpenStreetMap; se i dati non li hanno ancora, la pagina mostra tutto il paese e lo dice.
+- **Le lacune si contano allo stesso modo in ogni paese.** `web/gaps.js` le conta dai siti già pubblicati, con le stesse regole della scheda (`web/facts.js`). Seguono quindi la zona dell'installazione. Regione e Comune vengono da OpenStreetMap; se i dati non li hanno ancora, la pagina mostra tutto il paese e lo dice.
 - **Norme, enti e testi della richiesta stanno in un pacchetto per paese**, `web/countries/XX.json`. Oggi c'è quello italiano (`IT.json`). Gli altri Stati dell'Unione usano `EU.json`, con le sole regole comuni; il resto del mondo usa `other.json`, una richiesta senza riferimenti di legge. In entrambi i casi la pagina avverte che le norme nazionali mancano.
 - **Il registro dei medi impianti di combustione** è segnato pubblico solo con l'indirizzo della pagina ufficiale. Senza prova è «non verificato», mai «assente». Al 25 dicembre 2026 abbiamo trovato due registri pubblici, entrambi parziali: Provincia di Ancona, e Basilicata per le installazioni con autorizzazione integrata ambientale.
 

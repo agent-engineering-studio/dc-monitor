@@ -101,8 +101,8 @@
             "en": "When it opened"
           },
           "why": {
-            "it": "Senza la data di entrata in funzione non si può confrontare l'aria prima e dopo l'apertura.",
-            "en": "Without the date it entered into operation, the air before and after the opening cannot be compared."
+            "it": "Dice da quando contare i consumi. Per i siti di potenza maggiore serve anche a confrontare l'aria prima e dopo l'apertura.",
+            "en": "It says from when to count consumption. For sites of greater power it is also needed to compare the air before and after the opening."
           },
           "laws": [
             {
@@ -169,8 +169,8 @@
       ],
       "request": "Ai sensi dell'articolo 16 del decreto-legge 131/2024, convertito dalla legge 166/2024, i gestori di centri dati con una potenza IT installata di almeno 500 kW rendono pubbliche ogni anno le informazioni sul centro. Vi chiedo l'indirizzo internet in cui sono pubblicate quelle dei vostri centri in questo territorio, {region}: denominazione, Comune, data di entrata in funzione, superficie, potenza installata e indicatori di prestazione dell'ultimo anno. Se un centro è sotto la soglia, vi chiedo di indicarlo.",
       "how": {
-        "it": "Un gestore privato non è tenuto a rispondere alla lettera: il suo obbligo è pubblicare i dati. Se rispondono, segnala la pagina al progetto.",
-        "en": "A private operator does not have to answer the letter: its duty is to publish the data. If they answer, report the page to the project."
+        "it": "Un gestore privato non è tenuto a rispondere alla lettera: il suo obbligo è pubblicare i dati. Se rispondono, la pagina è utile a tutti.",
+        "en": "A private operator does not have to answer the letter: its duty is to publish the data. If they answer, the page is useful to everyone."
       },
       "request_laws": [
         {

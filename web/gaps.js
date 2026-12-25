@@ -2,32 +2,35 @@
    Vale per ogni paese: le lacune si ricavano dai siti. Norme, enti e testi della richiesta stanno invece nel
    pacchetto del paese, web/countries/XX.json. */
 import { EU, siteFacts } from "./facts.js";
+import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
 export const PACKS = ["IT"];
 export const packFor = (country) => (PACKS.includes(country) ? country : EU.has(country) ? "EU" : "other");
 
+// Dove manca il livello regionale (Irlanda) il primo territorio è la provincia.
+const areaOf = (p) => { const a = p.place || {}; return a.region || a.province || null; };
 const keyOf = (area) => (area ? area.code || area.name : "");
 
 // Territori con almeno un sito, dal più popolato: regioni, e comuni dentro una regione.
-function group(feats, level) {
+function group(feats, area) {
   const out = new Map();
   for (const f of feats) {
-    const a = (f.properties.place || {})[level], k = keyOf(a);
+    const a = area(f.properties), k = keyOf(a);
     if (!k) continue;
     if (!out.has(k)) out.set(k, { key: k, name: a.name, code: a.code || null, feats: [] });
     out.get(k).feats.push(f);
   }
   return [...out.values()].sort((a, b) => b.feats.length - a.feats.length || a.name.localeCompare(b.name));
 }
-export const regions = (feats) => group(feats, "region");
-export const municipalities = (feats) => group(feats, "municipality");
-export const unplaced = (feats) => feats.filter((f) => !keyOf((f.properties.place || {}).region));
+export const regions = (feats) => group(feats, areaOf);
+export const municipalities = (feats) => group(feats, (p) => (p.place || {}).municipality);
+export const unplaced = (feats) => feats.filter((f) => !keyOf(areaOf(f.properties)));
 
 /* Siti a cui manca ciascun dato. `checked` dice quanti siti il satellite ha controllato: senza verifica
    le due voci del satellite non si contano, perché «non controllato» non è «non controllabile». */
 export function gaps(feats, country) {
-  const n = { power: 0, operator: 0, size: 0, generators: 0, building: 0, air: 0 };
+  const n = { power: 0, energy: 0, operator: 0, size: 0, generators: 0, building: 0, air: 0 };
   let checked = 0;
   for (const { properties: p } of feats) {
     for (const k of siteFacts(p, country).unknown) {
@@ -51,7 +54,15 @@ export function parseHash(hash) {
 export const makeHash = (country, region, municipality) =>
   "#" + [country, region, region && municipality].filter(Boolean).map(encodeURIComponent).join("/");
 export const siteHash = (p, country) =>
-  makeHash(country, keyOf((p.place || {}).region), keyOf((p.place || {}).municipality));
+  makeHash(country, keyOf(areaOf(p)), keyOf((p.place || {}).municipality));
+
+/* Stima delle emissioni di un territorio in t/anno. Per il paese intero vale il totale pubblicato, che può comprendere
+   potenza nazionale non attribuita ad alcun sito: `extra` lo dice. `excluded`: siti smentiti, fuori dalla stima. */
+export function estimate(feats, all, s, picked) {
+  const mt = s.total_mtco2_y, excluded = feats.filter((f) => (f.properties.verification || {}).status === "smentito").length;
+  const sum = picked ? subtotal(feats, s, outsideOf(feats, all, s)) : { low: mt.low * 1e6, central: mt.central * 1e6, high: mt.high * 1e6 };
+  return { ...sum, excluded, none: !(sum.high > 0), extra: !picked && s.unattributed_it_mw > 0 };
+}
 
 // Riempie i segnaposto {region}, {municipality} e {country}; dove il territorio non è scelto resta il testo di ripiego.
 export const fill = (text, vars) => text.replace(/\{(region|municipality|country)\}/g, (m, k) => vars[k]);

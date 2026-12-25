@@ -28,6 +28,12 @@ def test_one_rule_for_every_country(country, point, region, municipality):
     assert (p["municipality"]["name"], p["municipality"]["code"]) == municipality
 
 
+def test_a_country_without_a_regional_level_keeps_the_county():
+    p = places.parse(ANSWER, "IE")["dublino"]
+    assert p["region"] is None and p["province"]["name"] == "County Dublin" and p["municipality"]["name"] == "South Dublin"
+    assert places.parse(ANSWER, "GB")["londra"]["region"]["name"] == "England"
+
+
 def test_points_at_sea_or_abroad_have_no_place():
     it = places.parse(ANSWER, "IT")
     assert set(it) & {"mare", "parigi", "berlino", "monaco", "madrid", "londra", "dublino", "amsterdam"} == set()
