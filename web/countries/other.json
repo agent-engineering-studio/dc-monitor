@@ -10,6 +10,10 @@
       "it": "in questo territorio, {place},",
       "en": "in this area, {place},"
     },
+    "only": {
+      "it": "(solo per questi numeri dell'elenco qui sotto: {n})",
+      "en": "(only for these numbers in the list below: {n})"
+    },
     "sites": {
       "it": "I centri interessati, come risultano su OpenStreetMap:",
       "en": "The centres concerned, as mapped on OpenStreetMap:"

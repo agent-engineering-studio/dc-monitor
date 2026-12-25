@@ -33,6 +33,12 @@ export function operatorOf(p) {
   const sure = all.filter((x) => x.site_link === "certo"), names = (sure.length ? sure : all).map((x) => x.value).join(", ");
   return { name: names, from: sure.length ? "cited" : all.length ? "probable" : null };
 }
+// I gestori certi, uno per uno: a ciascuno si può scrivere.
+export function sureOperators(p) {
+  if (p.operator) return [p.operator];
+  const c = (p.cited || {}).operator;
+  return (c ? [c, ...(c.others || [])] : []).filter((x) => x.site_link === "certo").map((x) => x.value);
+}
 // Che cosa ha misurato il satellite su questo sito: tutti e due, solo il terreno, solo l'aria o nulla di utile.
 export function satellite(p) {
   const v = p.verification, ok = (x) => !!v && v[x].result !== "non_verificabile";

@@ -124,9 +124,41 @@ def test_a_municipality_is_asked_only_about_its_own_sites():
 def test_only_what_is_missing_is_asked():
     known = site("Lombardia", "Voghera", id="w4", name="Quattro", operator="TIM", declared={"status": "used"})
     [x] = ask([known, SITES[0]], ["power", "energy"], "Lombardia")
-    assert "Quattro" in x["letters"][0]["text"]                       # manca il consumo
+    text = x["letters"][0]["text"]
+    assert "1. Quattro (Voghera)" in text and "2. Uno (Voghera)" in text
+    power, energy = (next(r for r in text.split("\n") if w in r) for w in ("potenza IT installata di", "consumo elettrico"))
+    assert power.endswith("elenco qui sotto: 2)") and energy.endswith("dell'ultimo anno")     # a Quattro manca solo il consumo
     assert ask([known], ["power"], "Lombardia") == []
     assert ask(SITES, ["operator"], "Lombardia") == [] and ask(SITES, []) == []
+
+
+def test_each_letter_carries_its_own_data():
+    feats = [site("Lombardia", "Basiglio"), site("Lombardia", "Voghera", kind="point")]
+    [x] = ask(feats, ["size", "opening"], "Lombardia")
+    assert [(y["name"], y["data"]) for y in x["letters"]] == [("Basiglio", ["opening"]), ("Voghera", ["size", "opening"])]
+
+
+def test_ready_lists_only_recipients_with_a_letter():
+    nobody = [site("Veneto", "Padova", operator="")]
+    got = ask(nobody, ["power", "opening"], "Veneto")
+    assert [(x["recipient"], len(x["letters"]), x["skipped"]) for x in got] == [("operator", 0, 1), ("municipality", 1, 0)]
+    assert node("m.ready(a[0])", got) == ["municipality"] and node("m.ready(a[0])", got[:1]) == []
+
+
+def test_the_chosen_recipient_is_kept_if_still_there():
+    x = [{"key": "aruba"}, {"key": "tim"}]
+    assert node("[m.pickLetter(a[0], 'tim'), m.pickLetter(a[0], 'eni'), m.pickLetter(a[0]), m.pickLetter([], 'tim')]", x) == [1, 0, 0, 0]
+
+
+def test_a_site_with_two_certain_operators_writes_to_both():
+    def both(a, b):
+        return site("Emilia", "Bologna", name="Tecnopolo", operator="", cited={"operator": {
+            "value": "ECMWF", "site_link": a, "others": [{"value": "INFN-CNAF", "site_link": b}]}})
+    [x] = ask([both("certo", "certo")], ["power"], "Emilia")
+    assert [y["name"] for y in x["letters"]] == ["ECMWF", "INFN-CNAF"] and x["skipped"] == 0
+    assert all("Tecnopolo" in y["text"] for y in x["letters"])
+    [x] = ask([both("certo", "probabile")], ["power"], "Emilia")
+    assert [y["name"] for y in x["letters"]] == ["ECMWF"]
 
 
 def test_the_same_operator_written_in_two_ways_gets_one_letter():

@@ -451,7 +451,7 @@
   "open.liveSitesZone": "Today the map counts {n} data centers in the area of this installation, read from OpenStreetMap on {date}.",
   "open.liveSitesOther": "Today the map counts {n} data centers, read from OpenStreetMap on {date}.",
   "gaps.title": "Which data are missing on data centers",
-  "gaps.lead": "Without these data nobody can say how much a data center weighs, neither to alarm nor to reassure. Here are the data already available, those really missing and a ready-made request for whoever holds them.",
+  "gaps.lead": "Without these data nobody can say how much a data center weighs, neither to alarm nor to reassure. Here are the data already available, those we do not have and a ready-made request for whoever holds them.",
   "gaps.map": "Map",
   "gaps.zone": "The area of this installation",
   "gaps.town": "Municipality",
@@ -459,10 +459,10 @@
   "gaps.others": "Areas not listed have no sites on OpenStreetMap: the data center may be missing, or only the mapping.",
   "gaps.unplaced": "Sites without an area: {n}.",
   "gaps.noPlaces": "These data do not yet say in which region and municipality each site falls. It will come with the next update.",
-  "gaps.estimate": "Mapped data centers: {n}. The estimate of emissions is {v} {unit} of CO₂ a year, but the value may lie between {low} and {high}. The data below would narrow this range.",
+  "gaps.estimate": "Mapped data centers: {n}. The estimate of emissions is {v} {unit} of CO₂ a year, but the value may lie between {low} and {high}. Declared power and consumption would narrow this range.",
   "gaps.unitMt": "million tonnes",
   "gaps.unitT": "tonnes",
-  "gaps.missing": "Really missing",
+  "gaps.missing": "What we do not have",
   "gaps.of": "of {n}",
   "gaps.weight.power": "It weighs most: today power is derived from floor area or from an assumption.",
   "gaps.weight.operator": "It does not change the estimate, but nobody knows whom to ask.",
@@ -536,5 +536,6 @@
   "say.searched": "{datum}: {state}.",
   "gaps.lookedSites": "It applies to: {list}.",
   "gaps.lookedN": "It applies to {n} sites of {of}.",
-  "gaps.ready": "Texts ready: {list}."
+  "gaps.ready": "Texts ready: {list}.",
+  "gaps.nobody": "There is nobody to write to yet: the reason is below."
 }

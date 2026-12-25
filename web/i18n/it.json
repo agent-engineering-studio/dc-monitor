@@ -451,7 +451,7 @@
   "open.liveSitesZone": "Oggi la mappa conta {n} data center nella zona di questa installazione, letti da OpenStreetMap il {date}.",
   "open.liveSitesOther": "Oggi la mappa conta {n} data center, letti da OpenStreetMap il {date}.",
   "gaps.title": "Quali dati mancano sui data center",
-  "gaps.lead": "Senza questi dati nessuno può dire quanto pesa un data center, né per allarmare né per rassicurare. Qui trovi quelli che ci sono già, quelli che mancano davvero e una richiesta pronta per chi li ha.",
+  "gaps.lead": "Senza questi dati nessuno può dire quanto pesa un data center, né per allarmare né per rassicurare. Qui trovi quelli che ci sono già, quelli che non abbiamo e una richiesta pronta per chi li ha.",
   "gaps.map": "Mappa",
   "gaps.zone": "La zona di questa installazione",
   "gaps.town": "Comune",
@@ -459,10 +459,10 @@
   "gaps.others": "I territori che non compaiono non hanno siti su OpenStreetMap: può mancare il data center, o solo la mappatura.",
   "gaps.unplaced": "Siti senza territorio: {n}.",
   "gaps.noPlaces": "Questi dati non dicono ancora in quale Regione e Comune cade ogni sito. Arriverà con il prossimo aggiornamento.",
-  "gaps.estimate": "Data center mappati: {n}. La stima delle emissioni è di {v} {unit} di CO₂ all'anno, ma il valore può stare fra {low} e {high}. I dati qui sotto servono a stringere questa forbice.",
+  "gaps.estimate": "Data center mappati: {n}. La stima delle emissioni è di {v} {unit} di CO₂ all'anno, ma il valore può stare fra {low} e {high}. Potenza e consumo dichiarati stringerebbero questa forbice.",
   "gaps.unitMt": "milioni di tonnellate",
   "gaps.unitT": "tonnellate",
-  "gaps.missing": "Manca davvero",
+  "gaps.missing": "Che cosa non abbiamo",
   "gaps.of": "su {n}",
   "gaps.weight.power": "Pesa più di tutto: oggi la potenza si ricava dalla superficie o da un'ipotesi.",
   "gaps.weight.operator": "Non cambia la stima, ma non si sa a chi chiedere.",
@@ -536,5 +536,6 @@
   "say.searched": "{datum}: {state}.",
   "gaps.lookedSites": "Vale per: {list}.",
   "gaps.lookedN": "Vale per {n} siti su {of}.",
-  "gaps.ready": "Testi pronti: {list}."
+  "gaps.ready": "Testi pronti: {list}.",
+  "gaps.nobody": "Non c'è ancora nessuno a cui scrivere: qui sotto c'è il perché."
 }

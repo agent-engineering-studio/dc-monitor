@@ -1,7 +1,7 @@
 /* Che cosa manca in un territorio e a chi chiederlo (issue #113 e #127). Funzioni pure, provate con Node in tests/test_gaps_page.py.
    Vale per ogni paese: le lacune si ricavano dai siti. Norme, enti e testi della richiesta stanno invece nel
    pacchetto del paese, web/countries/XX.json. */
-import { datumState, EU, operatorOf, searchBehind, SEARCHED } from "./facts.js";
+import { datumState, EU, operatorOf, searchBehind, SEARCHED, sureOperators } from "./facts.js";
 import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
@@ -64,7 +64,7 @@ export function searchesFor(s, datum, feats) {
 }
 
 // Dati che ci sono già, con quanti siti li hanno e da quali fonti del riepilogo vengono.
-const FROM = { position: ["openstreetmap.org"], size: ["openstreetmap.org"], 
+const FROM = { position: ["openstreetmap.org"], size: ["openstreetmap.org"],
   power: ["declared_power.csv"], energy: ["declared_energy.csv"], opening: ["calibration_sites.csv"], ground_air: ["dati.lombardia.it"] };
 export function available(feats, s) {
   const from = (k) => (k !== "operator" ? FROM[k] : Object.entries({ osm: "openstreetmap.org", cited: "calibration_sites.csv" })
@@ -76,17 +76,20 @@ export function available(feats, s) {
     .filter((x) => x.n > 0);
 }
 
-// Nome del gestore a cui si può scrivere: da OpenStreetMap o da una fonte citata.
-const writeTo = (p) => { const o = operatorOf(p); return o.from === "probable" ? "" : o.name; };
 const townOf = (p) => ((p.place || {}).municipality || {}).name || "";
-// Chi riceve una lettera propria: «S.p.A» e «S.p.A.» sono lo stesso gestore; due Comuni omonimi restano distinti.
-const PARTY = { operator: { name: writeTo, key: (p) => writeTo(p).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") },
-  municipality: { name: townOf, key: (p) => keyOf((p.place || {}).municipality) } };
+/* Chi riceve una lettera propria, come coppie chiave e nome: «S.p.A» e «S.p.A.» sono lo stesso gestore, due gestori
+   certi dello stesso sito ne ricevono una ciascuno, due Comuni omonimi restano distinti. */
+const PARTIES = {
+  operator: (p) => sureOperators(p).map((n) => [n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), n]),
+  municipality: (p) => [[keyOf((p.place || {}).municipality), townOf(p)]],
+};
+const partiesOf = (by, p) => new Map(PARTIES[by](p).filter(([k]) => k));
 
 /* La richiesta (issue #127): apertura e chiusura uguali per tutti; cambiano dati, norma e destinatario. Una voce per
    tipo di destinatario, e chiede solo ciò che manca. Con un territorio scelto (`place`) il testo elenca i siti, e
    gestori e Comuni hanno una lettera ciascuno con i soli siti propri: `skipped` conta quelli di cui non si sa il
-   gestore. Senza territorio il testo è generale. Nessun segnaposto da riempire. */
+   gestore. I siti sono numerati: accanto a un dato che manca solo ad alcuni ci sono i loro numeri. Ogni lettera porta
+   i propri dati (`data`). Senza territorio il testo è generale. Nessun segnaposto da riempire. */
 export function letters({ pack, summary, feats, chosen, place, country, lang }) {
   const own = (v) => (typeof v === "string" ? v : v[lang]), txt = pack.request;
   const lacks = (f, k) => k === "list" || datumState(f.properties, k, summary) !== "known";
@@ -94,9 +97,13 @@ export function letters({ pack, summary, feats, chosen, place, country, lang }) 
   const write = (r, asked, sites) => {
     const where = put(place ? txt.where : r.everywhere, { place, country });
     const basis = [r.basis, ...asked.map((k) => pack.data[k].basis)].filter(Boolean).map(own);
-    const list = !place || asked.every((k) => k === "list") ? [] : ["", own(txt.sites), ...sites.map(({ properties: p }) =>
-      "- " + (p.name || own(txt.unnamed)) + (townOf(p) ? " (" + townOf(p) + ")" : "") + (p.osm_url ? ": " + p.osm_url : ""))];
-    return [put(txt.open, { where }), ...asked.map((k) => "- " + own(pack.data[k].ask)), ...(basis.length ? ["", basis.join(" ")] : []),
+    const list = !place || asked.every((k) => k === "list") ? [] : ["", own(txt.sites), ...sites.map(({ properties: p }, i) =>
+      (i + 1) + ". " + (p.name || own(txt.unnamed)) + (townOf(p) ? " (" + townOf(p) + ")" : "") + (p.osm_url ? ": " + p.osm_url : ""))];
+    const only = (k) => {
+      const n = sites.flatMap((f, i) => (lacks(f, k) ? [i + 1] : []));
+      return !list.length || n.length === sites.length ? "" : " " + own(txt.only).replace("{n}", n.join(", "));
+    };
+    return [put(txt.open, { where }), ...asked.map((k) => "- " + own(pack.data[k].ask) + only(k)), ...(basis.length ? ["", basis.join(" ")] : []),
       ...list, "", own(txt.close)].join("\n");
   };
   const out = [], known = [...shown(summary), "list"];
@@ -106,18 +113,24 @@ export function letters({ pack, summary, feats, chosen, place, country, lang }) 
     const asked = (some) => mine.filter((k) => k === "list" || some.some((f) => lacks(f, k)));
     const all = asked(sites);
     if (!all.length) continue;
-    if (!place || !r.by) { out.push({ recipient: id, data: all, skipped: 0, letters: [{ name: "", text: write(r, all, sites) }] }); continue; }
-    const groups = new Map(), { name, key } = PARTY[r.by];
+    if (!place || !r.by) { out.push({ recipient: id, data: all, skipped: 0, letters: [{ key: "", name: "", data: all, text: write(r, all, sites) }] }); continue; }
+    const groups = new Map();
     for (const f of sites) {
-      const k = key(f.properties);
-      if (k) groups.set(k, (groups.get(k) || []).concat(f));
+      for (const [k, name] of partiesOf(r.by, f.properties)) {
+        if (!groups.has(k)) groups.set(k, { key: k, name, some: [] });
+        groups.get(k).some.push(f);
+      }
     }
-    const named = [...groups.values()].map((some) => ({ name: name(some[0].properties), some })).sort((a, b) => a.name.localeCompare(b.name));
-    out.push({ recipient: id, data: all, skipped: sites.filter((f) => !key(f.properties)).length,
-      letters: named.map((x) => ({ name: x.name, text: write(r, asked(x.some), x.some) })) });
+    const named = [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
+    out.push({ recipient: id, data: all, skipped: sites.filter((f) => !partiesOf(r.by, f.properties).size).length,
+      letters: named.map(({ key, name, some }) => ({ key, name, data: asked(some), text: write(r, asked(some), some) })) });
   }
   return out;
 }
+// Destinatari per cui c'è davvero un testo: dove non si conosce alcun gestore non c'è a chi scrivere.
+export const ready = (list) => list.filter((x) => x.letters.length).map((x) => x.recipient);
+// Lettera da mostrare: quella già scelta, se c'è ancora, altrimenti la prima.
+export const pickLetter = (list, key) => Math.max(0, list.findIndex((y) => y.key === key));
 
 // Territorio dall'indirizzo: #IT, #IT/IT-25, #IT/IT-25/015146. Un valore sconosciuto si ignora.
 export function parseHash(hash) {

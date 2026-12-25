@@ -4,7 +4,7 @@ import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
 import { choose, clean, NOWHERE } from "./territory.js";
 import { STATES } from "./facts.js";
-import { available, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, regions, searchesFor, unplaced } from "./gaps.js";
+import { available, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, pickLetter, ready, regions, searchesFor, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -22,6 +22,7 @@ const REPORT = "https://github.com/agent-engineering-studio/dc-monitor/issues/ne
 const own = (v) => (typeof v === "string" ? v : v[currentLang()]);   // testo del pacchetto nella lingua della pagina
 
 const chosen = new Set(["power", "energy"]);      // dati spuntati: restano cambiando territorio e lingua
+const picked = new Map();                          // destinatario scelto per ciascun tipo: resta anche se il testo si ricompone
 let countries = [], data = null, place = { region: "", municipality: "" };
 
 async function getJson(url) {
@@ -137,19 +138,30 @@ function drawChoice(g, feats, name) {
 function drawLetters(feats, name) {
   const { pack, summary, country } = data;
   const list = letters({ pack, summary, feats, chosen: [...chosen], place: name, country: countryName(country), lang: currentLang() });
-  $("letters-state").textContent = list.length ? t("gaps.ready", { list: list.map((x) => own(pack.recipients[x.recipient].title)).join(", ") }) : "";
+  const done = ready(list);
+  $("letters-state").textContent = done.length ? t("gaps.ready", { list: done.map((id) => own(pack.recipients[id].title)).join(", ") })
+    : list.length ? t("gaps.nobody") : "";
   $("letters").replaceChildren(...(list.length ? list.map((x) => letter(x, pack.recipients[x.recipient])) : [el("p", t("gaps.nothing"), "gaps-note")]));
 }
 
 function letter(x, r) {
   const { pack } = data, box = el("article", undefined, "gaps-box gaps-letter");
-  box.append(el("h4", own(r.title)), el("p", t("gaps.asks", { list: x.data.map((k) => t("datum." + k)).join(", ") }), "gaps-status"));
-  const text = el("blockquote", x.letters.length ? x.letters[0].text : "", "gaps-request");
+  const asks = el("p", undefined, "gaps-status"), text = el("blockquote", undefined, "gaps-request");
+  const show = (y) => { asks.textContent = t("gaps.asks", { list: y.data.map((k) => t("datum." + k)).join(", ") }); text.textContent = y.text; };
+  const first = pickLetter(x.letters, picked.get(x.recipient));
+  box.append(el("h4", own(r.title)));
+  if (x.letters.length) { show(x.letters[first]); box.append(asks); }
   if (pack.lang) text.lang = pack.lang;
   if (r.by && x.letters.length && x.letters[0].name) {
     const l = el("label", t("gaps.to." + r.by) + " "), pickOne = el("select");
     pickOne.replaceChildren(...x.letters.map((y, i) => new Option(y.name, i)));
-    pickOne.addEventListener("change", () => { text.textContent = x.letters[pickOne.value].text; done.textContent = ""; });
+    pickOne.value = first;
+    pickOne.addEventListener("change", () => {
+      const y = x.letters[pickOne.value];
+      picked.set(x.recipient, y.key);
+      show(y);
+      done.textContent = "";
+    });
     l.append(pickOne);
     const f = el("div", undefined, "field");
     f.append(l);

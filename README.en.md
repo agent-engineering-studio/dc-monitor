@@ -22,7 +22,7 @@ Every figure says where it comes from:
 
 - **The map.** Every Italian data center on OpenStreetMap, with estimated emissions, range and reliability. You can choose a Region, a Province or a Municipality and share its address.
 - **A site's card.** What is estimated, what the satellite measured, what a source declares, which data are missing and who can give them.
-- **[The gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en).** Which data are already available, which are really missing, who holds them and a ready-made request to copy, for the whole country or for one area.
+- **[The gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en).** Which data are already available, which we do not have, who holds them and a ready-made request to copy, for the whole country or for one area.
 - **[How it works](https://agentengineering.it/dc-monitor/en/come-funziona/).** The sources, the algorithms and one site calculated step by step.
 
 ![A site's card: every figure says whether it is an estimate, a satellite measurement or a declaration](docs/immagini/scheda-en.jpg)
