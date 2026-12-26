@@ -2,7 +2,7 @@
    Il resto della pagina è testo fisso. Tutto entra come testo. */
 import { locale, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
-import { available } from "./gaps.js";
+import { declaredCounts } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -19,17 +19,17 @@ async function getJson(url) {
 
 (async function () {
   // La pagina è già nella sua lingua: si carica solo il dizionario, senza salvare una scelta.
-  try { await setLang(document.documentElement.lang, { remember: false }); } catch (e) { $("now-note").textContent = ""; return; }
+  try { await setLang(document.documentElement.lang, { remember: false }); } catch (e) { return; }
   try {
     const list = await getJson("/api/countries"), country = list.includes("IT") ? "IT" : list[0];
     if (!country) throw new Error("nessun paese");
     const base = "/api/countries/" + encodeURIComponent(country);
     const [s, sites] = await Promise.all([getJson(base + "/summary"), getJson(base + "/sites")]);
-    const have = available(sites.features, s), f = new Intl.NumberFormat(locale());
+    const n = declaredCounts(sites.features, s), f = new Intl.NumberFormat(locale());
     $("now").replaceChildren(...["power", "energy"].map((k) => {
-      const box = el("div", undefined, "gaps-box"), n = el("p", f.format((have.find((x) => x.datum === k) || { n: 0 }).n) + " ", "gaps-n");
-      n.append(el("span", t("manifesto.of", { total: f.format(sites.features.length) })));
-      box.append(n, el("p", t("manifesto." + k)));
+      const box = el("div", undefined, "gaps-box"), big = el("p", f.format(n[k]) + " ", "gaps-n");
+      big.append(el("span", t("manifesto.of", { total: f.format(n.total) })));
+      box.append(big, el("p", t("manifesto." + k)));
       return box;
     }));
     $("now").hidden = false;

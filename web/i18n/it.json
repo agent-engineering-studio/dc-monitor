@@ -539,6 +539,6 @@
   "manifesto.of": "su {total}",
   "manifesto.power": "siti con una potenza installata dichiarata",
   "manifesto.energy": "siti con un consumo annuo dichiarato",
-  "manifesto.date": "{country}, dati calcolati il {date}. Contiamo solo i valori con una fonte, controllati da una persona. Per gli altri siti c’è una stima.",
+  "manifesto.date": "{country}, dati calcolati il {date}. Contiamo solo i valori con una fonte, controllati da una persona. Le emissioni restano una stima per tutti i siti.",
   "manifesto.noData": "I numeri non sono disponibili in questo momento."
 }

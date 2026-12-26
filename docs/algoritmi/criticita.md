@@ -26,7 +26,7 @@ Un punto lo è sempre. Un'impronta sotto {{s:verification.rules.min_footprint_m2
 
 ## Come colmare ciascun segnale
 
-La [pagina Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) prepara le richieste. La guida [Contribuire](../contribuire.md) spiega come correggere la mappa e segnalare una fonte.
+La [pagina Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) prepara le richieste. La guida [Contribuire](../contribuire.md) spiega come correggere la mappa e segnalare una fonte.
 
 <a id="gap-sottostimato"></a>
 
@@ -35,7 +35,7 @@ La [pagina Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) pre
 Un data center alimentato dalla rete non produce NO₂ sul posto; gruppi elettrogeni e cogenerazione sì, e la stima non li conta. Per quel sito è quindi probabilmente troppo bassa, ma il segnale non dice di quanto.
 
 - **Che cosa manca:** potenza termica, combustibile e ore di funzionamento degli impianti.
-- **Chi lo ha:** l'autorità che autorizza le emissioni in aria. Per gli impianti da 1 a 50 MW termici ([direttiva (UE) 2015/2193](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32015L2193)) la legge prevede un registro pubblico ([D.Lgs 152/2006, art. 273-bis](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art273bis)).
+- **Chi lo ha:** l'autorità che autorizza le emissioni in aria ([D.Lgs 152/2006, art. 269](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art269)). Per gli impianti da 1 a 50 MW termici ([direttiva (UE) 2015/2193](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32015L2193)) la legge prevede un registro pubblico ([D.Lgs 152/2006, art. 273-bis](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art273bis)).
 - **Che cosa puoi fare:** chiedere il registro, o disegnare i generatori che vedi.
 
 <a id="gap-smentito"></a>
@@ -55,7 +55,7 @@ Può essere un errore della mappa, un progetto non ancora costruito o un edifici
 Di solito manca la data di apertura: senza, non c'è un prima e un dopo da confrontare. Oppure il sito è aperto da troppo poco.
 
 - **Che cosa manca:** la data di entrata in funzione e i dati dei generatori.
-- **Chi lo ha:** il gestore, che deve già pubblicare la data se il sito ha almeno 500 kW di potenza IT ([D.L. 131/2024, art. 16](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16)). Per i generatori, l'autorità che li autorizza.
+- **Chi lo ha:** il gestore, che deve già pubblicare la data se il sito ha almeno 500 kW di potenza IT, salvo le eccezioni qui sotto ([D.L. 131/2024, art. 16](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16)). Per i generatori, l'autorità che li autorizza.
 - **Che cosa puoi fare:** segnalare un documento pubblico con la data di apertura.
 
 <a id="gap-aria"></a>
@@ -75,10 +75,12 @@ Riguarda la zona: traffico, industria e riscaldamento pesano molto di più. Cont
 È la lacuna più facile da colmare.
 
 - **Che cosa manca:** il contorno dell'edificio e la potenza IT installata.
-- **Chi lo ha:** il contorno si vede dalle immagini aeree. Potenza e superficie le deve pubblicare il gestore, da 500 kW in su.
+- **Chi lo ha:** il contorno si vede dalle immagini aeree. Potenza e superficie le deve pubblicare il gestore, da 500 kW in su, con le stesse eccezioni.
 - **Che cosa puoi fare:** disegnare l'edificio su OpenStreetMap. Al calcolo successivo il satellite lo controlla, se è abbastanza grande.
 
-I segnali non cambiano la stima.
+L'obbligo di pubblicazione dei gestori viene dalla [direttiva (UE) 2023/1791](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32023L1791). Restano esclusi i dati coperti da segreto commerciale e i centri per la difesa e la protezione civile. Secondo le [indicazioni del Ministero](https://mase.gov.it/sites/default/files/Archivio_Energia/Efficienza_Energetica/faq_datacenter.pdf), i dati vanno sul sito del gestore.
+
+I segnali non cambiano la stima. Norme lette il 23 e il 25 dicembre 2026.
 
 ## Nel codice
 

@@ -539,6 +539,6 @@
   "manifesto.of": "out of {total}",
   "manifesto.power": "sites with a declared installed power",
   "manifesto.energy": "sites with a declared annual consumption",
-  "manifesto.date": "{country}, data calculated on {date}. We count only figures with a source, checked by a person. For the other sites there is an estimate.",
+  "manifesto.date": "{country}, data calculated on {date}. We count only figures with a source, checked by a person. Emissions remain an estimate for every site.",
   "manifesto.noData": "The figures are not available right now."
 }

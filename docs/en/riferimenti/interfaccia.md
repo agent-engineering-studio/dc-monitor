@@ -80,7 +80,7 @@ To add a country, copy `EU.json` under the country code, replace laws, recipient
 
 ### "Manifesto" page
 
-`web/manifesto.html` and `web/manifesto-en.html` (issue #128) say in a few lines why open data are needed, what we ask for, our commitments and what the reader can do. The text is fixed and holds for every country; laws and recipients are on the "Gaps" page. Only "Where we are" updates: `web/manifesto.js` counts the sites with declared installed power and consumption with the same function as the "Gaps" page, `available` in `web/gaps.js`.
+`web/manifesto.html` and `web/manifesto-en.html` (issue #128) say in a few lines why open data are needed, what we ask for, our commitments and what the reader can do. The text is fixed and holds for every country; laws and recipients are on the "Gaps" page. Only "Where we are" updates: `web/manifesto.js` counts the sites with declared installed power and consumption with the same rule as the "Gaps" page, `declaredCounts` in `web/gaps.js`.
 
 The old addresses `web/dati-aperti.html` and `web/open-data.html` stay as redirects: the anchors of the signals lead to the [criticality page](../algoritmi/criticita.md), everything else to the Manifesto. The OpenStreetMap guide is in [Contributing](../contribuire.md).
 

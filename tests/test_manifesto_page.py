@@ -86,5 +86,17 @@ def test_osm_guide_uses_the_tags_the_pipeline_reads(folder):
     assert "`building:levels`" in s and "`power=generator`" in s
 
 
-def test_counts_use_the_same_rule_as_the_gaps_page():
-    assert 'import { available } from "./gaps.js"' in html("manifesto.js")
+@pytest.mark.skipif(not shutil.which("node"), reason="serve Node")
+def test_counts_come_from_the_published_data():
+    """Sull'istantanea vera: gli stessi siti che la stima usa davvero, contati qui in Python."""
+    data = ROOT / "pages" / "data"
+    feats = json.loads((data / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
+    js = (f'import {{ declaredCounts }} from {json.dumps((WEB / "gaps.js").as_uri())}; import fs from "node:fs";'
+          f'const r = (f) => JSON.parse(fs.readFileSync({json.dumps(str(data))} + "/" + f));'
+          'console.log(JSON.stringify([declaredCounts(r("sites_IT.geojson").features, r("summary_IT.json")), declaredCounts([], {})]))')
+    r = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    used = {k: sum((f["properties"].get(b) or {}).get("status") == "used" for f in feats)
+            for k, b in (("power", "declared"), ("energy", "declared_energy"))}
+    assert json.loads(r.stdout) == [{**used, "total": len(feats)}, {"power": 0, "energy": 0, "total": 0}]
+    assert '["power", "energy"].map' in html("manifesto.js") and "f.format(n[k])" in html("manifesto.js")
