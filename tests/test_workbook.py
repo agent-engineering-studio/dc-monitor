@@ -208,3 +208,20 @@ def test_api_serves_the_file(monkeypatch):
     assert load_workbook(BytesIO(r.content)).sheetnames == SHEETS["en"]
     assert c.get("/api/countries/IT/regions/IT-99/excel").status_code == 404
     assert c.get("/api/countries/IT/regions/xx/excel").status_code == 422
+
+
+@pytest.mark.parametrize("lang, says", [("it", "contiene {n} dei {of} siti mappati in questo territorio"),
+                                        ("en", "has {n} of the {of} sites mapped in this area")])
+def test_a_region_cut_by_the_box_says_how_many_sites_are_in_the_file(lang, says):
+    n = len(in_area("IT-25"))
+
+    def first(**extra):
+        rows = book(lang=lang, summary={**SUMMARY, **extra}).worksheets[0].iter_rows(values_only=True)
+        return "\n".join(str(c) for r in rows for c in r if c)
+
+    def box(total):
+        return {"zone": {"name": "X", "areas": {"IT-25": {"sites": total, "municipalities": {}}}}}
+    assert says.format(n=n, of=n + 3) in first(**box(n + 3))
+    away = {"it": "la Regione o il Comune: 2.", "en": "region or municipality we do not know yet: 2."}[lang]
+    assert away in first(zone={"name": "X", "unplaced_outside": 2}) and away not in first(**box(n + 3))
+    assert all(says.split("{of}")[1] not in first(**x) for x in ({}, box(n), {"zone": {"name": "X"}}))

@@ -18,6 +18,10 @@
       "it": "I centri interessati, come risultano su OpenStreetMap:",
       "en": "The centres concerned, as mapped on OpenStreetMap:"
     },
+    "part": {
+      "it": "L'elenco copre solo una parte di questo territorio: possono esserci altri centri.",
+      "en": "The list covers only part of this area: there may be other centres."
+    },
     "unnamed": {
       "it": "senza nome",
       "en": "unnamed"

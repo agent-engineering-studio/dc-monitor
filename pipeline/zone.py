@@ -142,6 +142,31 @@ def collection(fc: dict, zone: Zone) -> dict:
     return {**fc, "features": split(fc["features"], zone)[0]}
 
 
+def _keys(f: dict) -> tuple[str, str]:
+    """Territorio e Comune di un sito, con le chiavi di web/gaps.js: codice o nome, e la provincia dove mancano le regioni."""
+    place = f["properties"].get("place") or {}
+    first, town = place.get("region") or place.get("province") or {}, place.get("municipality") or {}
+    return first.get("code") or first.get("name") or "", town.get("code") or town.get("name") or ""
+
+
+def areas(inside: list[dict], features: list[dict]) -> dict:
+    """Siti mappati in tutto il paese per ogni territorio che ne ha almeno uno nel riquadro: quando sono di più di quelli
+    nel riquadro la pagina dice che il territorio è tagliato. Solo conteggi, mai quali siti restano fuori."""
+    here = {_keys(f) for f in inside}
+    out = {a: {"sites": 0, "municipalities": {t: 0 for b, t in here if b == a and t}} for a, _ in here if a}
+    for area, town in map(_keys, features):
+        if area in out:
+            out[area]["sites"] += 1
+            if town in out[area]["municipalities"]:
+                out[area]["municipalities"][town] += 1
+    return out
+
+
+def unplaced(outside: list[dict]) -> int:
+    """Siti fuori dal riquadro di cui manca il territorio o il Comune: potrebbero stare in un territorio mostrato."""
+    return sum(not all(_keys(f)) for f in outside)
+
+
 def _by_region(inside, outside, a, ci, calibrated, regions):
     if not regions:
         return None
@@ -176,6 +201,7 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
         "zone": {
             "name": zone.name, "bbox": list(zone.bbox), "country": zone.country,
             "by_region": _by_region(inside, outside, a, ci, cal, regions),
+            "areas": areas(inside, features), "unplaced_outside": unplaced(outside),
             # quello che serve alla pagina per la forbice di un elenco filtrato
             "outside_it_mw": analysis.power_sum(outside),
             "national": {"sites": len(features), "total_mtco2_y": s["total_mtco2_y"],

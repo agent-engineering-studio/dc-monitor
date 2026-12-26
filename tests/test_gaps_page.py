@@ -192,6 +192,48 @@ def test_a_cited_operator_can_be_written_to():
     assert x["letters"][0]["name"] == "Eni" and x["skipped"] == 0
 
 
+# Un riquadro che di Voghera vede un sito su tre e di Siziano tutti e due: la regione è tagliata, un Comune sì e uno no.
+BOX = {"zone": {"areas": {"IT-Lombardia": {"sites": 5, "municipalities": {"Voghera": 3, "Siziano": 2}},
+                          "IT-Liguria": {"sites": 1, "municipalities": {}}}}}
+
+
+def test_a_territory_cut_by_the_box_says_how_many_sites_it_shows():
+    cover = "a[1].map((x) => m.coverage(a[0], ...x))"
+    assert node(cover, BOX, [[3, "IT-Lombardia"], [1, "IT-Lombardia", "Voghera"], [2, "IT-Lombardia", "Siziano"],
+                             [1, "IT-Liguria"], [1, "IT-Altrove"], [3, ""]]) == [
+        {"n": 3, "of": 5}, {"n": 1, "of": 3}, None, None, None, None]
+    # senza riquadro, o con un riepilogo di prima, la pagina resta com'era
+    assert node("a.map((s) => m.coverage(s, 1, 'IT-Lombardia'))", {}, {"zone": None}, {"zone": {}}) == [None] * 3
+
+
+@pytest.mark.parametrize("pack", sorted(PACKS))
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_letter_about_a_cut_territory_says_the_list_is_partial(pack, lang):
+    part = PACKS[pack]["request"]["part"]
+    part, data = part if isinstance(part, str) else part[lang], list(PACKS[pack]["data"])
+
+    def said(region, town="", feats=SITES, zone=BOX, place="Lombardia"):
+        got = node("m.letters(a[0])", {"pack": PACKS[pack], "summary": {**SUMMARY, **zone}, "feats": feats, "chosen": data, "place": place,
+                                       "country": "Italia", "lang": lang, "area": {"region": region, "municipality": town}})
+        # solo le lettere che elencano siti: chi riceve la domanda sull'elenco ufficiale non ha una lista da completare
+        return {(x["recipient"], y["name"]): part in y["text"] for x in got for y in x["letters"]
+                if "openstreetmap.org/way" in y["text"]}
+    cut = said("IT-Lombardia")
+    assert len(cut) > 1 and all(cut.values())                                # ogni destinatario, Comuni compresi
+    assert not any(said("IT-Lombardia", zone={}).values())
+    whole = said("IT-Lombardia", "Siziano", SITES[1:])
+    assert whole and not any(whole.values())
+    assert said("", place=None) == {}                                        # senza territorio la lettera è generale
+
+
+def test_the_page_never_says_not_mapped_of_what_is_outside_the_box():
+    js, html = ((WEB / f).read_text(encoding="utf-8") for f in ("lacune.js", "lacune.html"))
+    assert 't(s.zone ? "gaps.othersZone" : "gaps.others")' in js and all(f'id="{i}"' in html for i in ("gaps-box", "gaps-part"))
+    assert "area: place" in js and "gaps.partMore" in js
+    for lang, hint in {"it": "possono averne fuori", "en": "some outside it"}.items():
+        assert hint in json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["gaps.othersZone"]
+
+
 @pytest.mark.parametrize("pack", sorted(PACKS))
 @pytest.mark.parametrize("place", [None, "Lombardia"])
 def test_no_letter_has_anything_left_to_fill_in(pack, place):

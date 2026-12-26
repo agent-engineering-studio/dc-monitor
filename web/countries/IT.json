@@ -7,6 +7,7 @@
     "where": "in questo territorio, {place},",
     "only": "(solo per questi numeri dell'elenco qui sotto: {n})",
     "sites": "I centri interessati, come risultano su OpenStreetMap:",
+    "part": "L'elenco copre solo una parte di questo territorio: possono esserci altri centri.",
     "unnamed": "senza nome",
     "close": "Chiedo i dati in un formato aperto e riutilizzabile. Se sono già pubblicati, basta l'indirizzo internet. Se li ha un altro ente, chiedo di indicarmelo. Grazie."
   },
