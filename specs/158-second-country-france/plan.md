@@ -14,6 +14,6 @@
 - [x] T1 (R5): boundary codes and `regions_FR.geojson`; `pipeline/boundaries/`, `tests/test_boundaries.py`. Lead.
 - [x] T2 (R1, R2, R4): consumption file, reading, summary field, zone; `data_reference/`, `pipeline/national.py`, `pipeline/run.py`, `pipeline/zone.py`, `tests/test_national.py`. Lead.
 - [x] T3 (R2, R3, R4, R6): map page and interface texts; `web/index.html`, `web/app.js`, `web/i18n/`. After T2. Lead.
-- [ ] T4 (R7, R8): official pages read, then the French pack; `web/countries/FR.json`, `web/gaps.js`, `tests/test_gaps_page.py`. Research by an agent, texts by the lead, letters checked by a person who reads French. After the registers work of #113 is merged, because it edits the same test file.
-- [ ] T5 (R1, R2, R6, R9): guide `docs/riferimenti/nuovo-paese.md`, `calcolo.md`, `docs/dati/file.md`, `docs/dati/potenza-nazionale.md`, English twins, `zensical.toml`. After T1–T4.
+- [x] T4 (R7, R8): official pages read, then the French pack; `web/countries/FR.json`, `web/gaps.js`, `tests/test_gaps_page.py`. Research by an agent, texts by the lead, letters checked by a person who reads French. After the registers work of #113 is merged, because it edits the same test file.
+- [x] T5 (R1, R2, R6, R9): guide `docs/riferimenti/nuovo-paese.md`, `calcolo.md`, `docs/dati/file.md`, `docs/dati/potenza-nazionale.md`, English twins, `zensical.toml`. After T1–T4.
 - [ ] T6 (all): full tests, trial run for France, unchanged Italian summary, browser check in both languages, `check-spec`, `reviewer`. Lead.

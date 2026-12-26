@@ -26,6 +26,8 @@ Il fattore regionale tiene conto della produzione della regione, degli scambi co
 
 Il totale nazionale di potenza IT serve per la calibrazione e va fornito a mano. Per l'Italia l'Osservatorio Data Center del Politecnico di Milano indica 609 MW IT installati nel 2025, valore letto il 12 dicembre 2026.
 
+Per la Francia non abbiamo trovato un totale nazionale di potenza, quindi la stima non è calibrata. Accanto alla stima si mostra il consumo pubblicato dal servizio statistico del ministero dell'ambiente (SDES): da 4 a 6 TWh nel 2023, in Francia metropolitana, licenza aperta (decreto 2017-638), letto il 26 dicembre 2026. Non entra nel calcolo. [Potenza IT nazionale](../dati/potenza-nazionale.md) spiega dove si è cercato.
+
 Le osservazioni satellitari vengono dalla Statistical API di Sentinel Hub sul Copernicus Data Space Ecosystem: NDVI da Sentinel-2 (`sentinel-2-l2a`, pixel di 10 m) e NO2 troposferico da Sentinel-5P (`sentinel-5p-l2`, pixel di circa 3,5 × 5,5 km). Servono credenziali OAuth gratuite.
 
 I confini delle regioni, usati per l'intensità regionale e per gli aggregati dell'analisi, vengono da Natural Earth, Admin 1 – States, Provinces alla scala 1:10 milioni, versione 5.1.2, di pubblico dominio, letti il 16 dicembre 2026. Per l'Italia le unità sono le 110 province di Natural Earth, ciascuna con il codice ISO della sua regione; il nome della regione viene da `pycountry`. Il file estratto è `pipeline/boundaries/regions_IT.geojson` e si rigenera con `python -m pipeline.boundaries.genera <file Natural Earth> IT`. Alla scala 1:10 milioni la costa e i confini sono approssimati di alcune centinaia di metri: un sito sulla costa o a ridosso di un confine può cadere fuori da ogni regione o in quella vicina.

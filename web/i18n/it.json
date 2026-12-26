@@ -294,7 +294,7 @@
   "world.countries": "{n} paesi",
   "world.shareNote": "forbice {range} di {twh} TWh, stima IEA del consumo dei data center nel {year}",
   "world.method": "Ogni paese è stimato per conto suo, con la propria intensità di rete. La forbice del totale è la somma delle forbici dei paesi.",
-  "world.calibration": "{cal} paesi sono calibrati su un totale nazionale con fonte; {unc} usano la stima dalla sola geometria OSM, che di solito sottostima.",
+  "world.calibration": "{cal} paesi sono calibrati su un totale nazionale con fonte; {unc} usano la stima dalla sola geometria OSM, che può sbagliare per difetto o per eccesso.",
   "world.sourcesNote": "Le fonti di ogni paese sono nel riepilogo del paese.",
   "world.ranking": "Paesi elaborati",
   "world.calibrated": "{n} siti, calibrato",

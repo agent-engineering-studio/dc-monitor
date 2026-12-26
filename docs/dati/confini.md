@@ -34,6 +34,7 @@ La posizione dei siti viene da [OpenStreetMap](openstreetmap.md). Il calcolo è 
 
 I moduli sono [boundaries/genera.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/boundaries/genera.py), [analysis.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/analysis.py) e [zonal.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/zonal.py).
 
+- Per la Francia il file `regions_FR.geojson` contiene 101 dipartimenti, raccolti in 18 regioni. Il comando corregge i codici che in Natural Earth non sono quelli ISO, come quelli della Corsica e dei territori d'oltremare.
 - Per l'Italia il file contiene 110 province di Natural Earth, raccolte in 20 regioni con il codice internazionale (per esempio `IT-25`). Il nome della regione viene dalla libreria `pycountry`.
 - Le coordinate sono arrotondate a 4 decimali, circa 10 metri.
 - Un sito è nella regione se il punto centrale cade dentro il suo contorno.

@@ -159,7 +159,7 @@ function letter(x, r, rule) {
   if (x.letters.length) { show(x.letters[first]); box.append(asks); }
   if (pack.lang) text.lang = pack.lang;
   if (x.by && x.letters.length && x.letters[0].name) {
-    const l = el("label", t("gaps.to." + x.by) + " "), pickOne = el("select");
+    const l = el("label", (r.party ? own(r.party) : t("gaps.to." + x.by)) + " "), pickOne = el("select");
     pickOne.replaceChildren(...x.letters.map((y, i) => new Option(y.name, i)));
     pickOne.value = first;
     pickOne.addEventListener("change", () => {
@@ -173,7 +173,8 @@ function letter(x, r, rule) {
     f.append(l);
     box.append(f);
   }
-  if (x.skipped) box.append(el("p", t(SKIPPED[x.by], { n: x.skipped }), "gaps-status"));
+  // il livello intermedio ha un nome diverso in ogni paese: dove il pacchetto lo dice, vale il suo
+  if (x.skipped) box.append(el("p", r.skipped ? own(r.skipped).replace("{n}", x.skipped) : t(SKIPPED[x.by], { n: x.skipped }), "gaps-status"));
   const copy = el("button", t("gaps.copy"), "button"), done = el("span", "", "gaps-done");
   copy.type = "button";
   done.setAttribute("role", "status");

@@ -50,7 +50,7 @@ The modules are [pipeline/national.py](https://github.com/agent-engineering-stud
 - Without a value the estimate is not calibrated: geometry alone is used, and the range also covers the uncertainty on power.
 - This also happens with `python -m pipeline.run` or `make pipeline` without the value, even if the file contains it.
 - In the file only Italy has a number. The rows of the other countries listed say that no reliable figure was found.
-- Without calibration the estimate usually falls short, because many sites are not mapped.
+- Without calibration the estimate can be wrong in both directions. In Italy geometry alone gives less than the known total; in France the central value is above the official consumption.
 
 ## An official consumption figure next to the estimate
 

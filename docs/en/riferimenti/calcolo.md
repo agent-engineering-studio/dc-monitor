@@ -26,6 +26,8 @@ The regional factor accounts for the region's production, its exchanges with oth
 
 The national IT power total is used for calibration and must be supplied by hand. For Italy the Data Center Observatory of the Politecnico di Milano reports 609 MW of IT capacity installed in 2025, a value read on 12 December 2026.
 
+For France we found no national power total, so the estimate is not calibrated. Next to the estimate the page shows the consumption published by the statistical service of the ministry of the environment (SDES): 4 to 6 TWh in 2023, in metropolitan France, open licence (decree 2017-638), read on 26 December 2026. It is not part of the calculation. [National IT power](../dati/potenza-nazionale.md) explains where we looked.
+
 Satellite observations come from the Sentinel Hub Statistical API on the Copernicus Data Space Ecosystem: NDVI from Sentinel-2 (`sentinel-2-l2a`, 10 m pixels) and tropospheric NO2 from Sentinel-5P (`sentinel-5p-l2`, pixels of about 3.5 × 5.5 km). Free OAuth credentials are required.
 
 Region boundaries, used for the regional intensity and for the aggregates of the analysis, come from Natural Earth, Admin 1 – States, Provinces at 1:10 million scale, version 5.1.2, public domain, read on 16 December 2026. For Italy the units are Natural Earth's 110 provinces, each with the ISO code of its region; the region name comes from `pycountry`. The extracted file is `pipeline/boundaries/regions_IT.geojson` and is regenerated with `python -m pipeline.boundaries.genera <Natural Earth file> IT`. At 1:10 million scale coast and borders are approximated by a few hundred metres: a site on the coast or right at a border can fall outside every region or in the neighbouring one.

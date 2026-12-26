@@ -294,7 +294,7 @@
   "world.countries": "{n} countries",
   "world.shareNote": "range {range} of {twh} TWh, IEA estimate of data centre consumption in {year}",
   "world.method": "Each country is estimated on its own, with its own grid intensity. The range of the total is the sum of the countries' ranges.",
-  "world.calibration": "{cal} countries are calibrated on a sourced national total; {unc} use the estimate from OSM geometry alone, which usually underestimates.",
+  "world.calibration": "{cal} countries are calibrated on a sourced national total; {unc} use the estimate from OSM geometry alone, which can be too low or too high.",
   "world.sourcesNote": "Each country's sources are in that country's summary.",
   "world.ranking": "Processed countries",
   "world.calibrated": "{n} sites, calibrated",

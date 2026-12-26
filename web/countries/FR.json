@@ -1,0 +1,286 @@
+{
+  "country": "FR",
+  "lang": "fr",
+  "checked_at": "2026-12-26",
+  "request": {
+    "open": "Bonjour,\nafin d'estimer, à partir de données ouvertes, la consommation et les émissions des centres de données {where} je demande :",
+    "where": "situés sur ce territoire, {place},",
+    "only": "(uniquement pour ces numéros de la liste ci-dessous : {n})",
+    "sites": "Les centres concernés, tels qu'ils figurent sur OpenStreetMap :",
+    "part": "La liste ne couvre qu'une partie de ce territoire : il peut y avoir d'autres centres.",
+    "unnamed": "sans nom",
+    "close": "Je souhaite recevoir les données dans un format ouvert et réutilisable. Si elles sont déjà publiées, l'adresse internet suffit. Si un autre organisme les détient, merci de me l'indiquer. Cordialement."
+  },
+  "recipients": {
+    "operator": {
+      "title": {
+        "it": "Al gestore",
+        "en": "The operator"
+      },
+      "by": "operator",
+      "everywhere": "que vous exploitez en France,",
+      "basis": "L'article L. 236-1 du code de l'énergie prévoit que les centres de données d'une puissance installée d'au moins 500 kW mettent ces informations à la disposition du public. Si l'un de vos centres est en dessous de ce seuil, merci de l'indiquer.",
+      "how": {
+        "it": "L'obbligo del gestore è pubblicare i dati su una pagina internet, non rispondere alla lettera. Può escludere i dati coperti da segreto commerciale, se lo giustifica.",
+        "en": "The operator's duty is to publish the data on a web page, not to answer the letter. It may leave out data covered by trade secrets, if it justifies this."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Code de l'énergie, art. L. 236-1 (legge 2025-391, art. 25)",
+            "en": "Code de l'énergie, art. L. 236-1 (Law 2025-391, art. 25)"
+          },
+          "url": "https://aida.ineris.fr/sites/default/files/2025-05/Loi%202025-391%20du%2030%20avril%202025_0.pdf"
+        },
+        {
+          "text": {
+            "it": "Code de l'énergie, art. D. 236-1 e seguenti (decreto 2025-1382)",
+            "en": "Code de l'énergie, arts. D. 236-1 ff. (Decree 2025-1382)"
+          },
+          "url": "https://aida.ineris.fr/reglementation/decret-ndeg-2025-1382-291225-relatif-a-transposition-directive-ue-ndeg-20231791"
+        }
+      ]
+    },
+    "authority": {
+      "title": {
+        "it": "Al prefetto del dipartimento",
+        "en": "The prefect of the département"
+      },
+      "by": "province",
+      "party": {
+        "it": "Dipartimento",
+        "en": "Département"
+      },
+      "skipped": {
+        "it": "Siti lasciati fuori perché non se ne conosce il dipartimento: {n}.",
+        "en": "Sites left out because their département is unknown: {n}."
+      },
+      "everywhere": "situés dans votre département,",
+      "basis": "Cette demande est faite au titre du droit d'accès à l'information relative à l'environnement, articles L. 124-1 et suivants du code de l'environnement.",
+      "how": {
+        "it": "Il prefetto riceve le dichiarazioni e firma le autorizzazioni degli impianti classificati per l'ambiente. Chiunque può chiedere. La risposta è dovuta entro un mese, due se la richiesta è ampia o complessa. Se rifiuta o non risponde, ci si può rivolgere alla CADA, la commissione per l'accesso ai documenti amministrativi, prima di andare dal giudice.",
+        "en": "The prefect receives the declarations and signs the permits of plants classified for the environment. Anyone can ask. The answer is due within one month, two if the request is large or complex. After a refusal or no answer you can turn to CADA, the commission for access to administrative documents, before going to court."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Code de l'environnement, art. L. 124-1 e seguenti",
+            "en": "Code de l'environnement, arts. L. 124-1 ff."
+          },
+          "url": "https://aida.ineris.fr/reglementation/livre-i-dispositions-communes-partie-legislative"
+        },
+        {
+          "text": {
+            "it": "Ministero dell'ambiente, circolare dell'11 maggio 2020, scheda 4",
+            "en": "Ministry of the Environment, circular of 11 May 2020, sheet 4"
+          },
+          "url": "https://aida.ineris.fr/sites/default/files/gesdoc/104074/circ20200511-fiche_4.pdf"
+        },
+        {
+          "text": {
+            "it": "Direzione regionale dell'ambiente dell'Île-de-France, impianti classificati",
+            "en": "Île-de-France regional environment directorate, classified plants"
+          },
+          "url": "https://www.drieat.ile-de-france.developpement-durable.gouv.fr/installations-classees-pour-la-protection-de-l-a4722.html"
+        }
+      ]
+    },
+    "agency": {
+      "title": {
+        "it": "All'associazione che sorveglia la qualità dell'aria",
+        "en": "The air quality monitoring association"
+      },
+      "everywhere": "situés dans votre région,",
+      "basis": "Cette demande est faite au titre du droit d'accès à l'information relative à l'environnement, articles L. 124-1 et suivants du code de l'environnement.",
+      "how": {
+        "it": "In Francia le centraline sono gestite da 18 associazioni riconosciute, le AASQA. Prima di scrivere guarda la base nazionale Geod'air: i valori orari sono già aperti e riutilizzabili.",
+        "en": "In France the stations are run by 18 approved associations, the AASQA. Before writing, look in the national database Geod'air: hourly values are already open and reusable."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Code de l'environnement, art. L. 124-1 e seguenti",
+            "en": "Code de l'environnement, arts. L. 124-1 ff."
+          },
+          "url": "https://aida.ineris.fr/reglementation/livre-i-dispositions-communes-partie-legislative"
+        }
+      ]
+    },
+    "municipality": {
+      "title": {
+        "it": "Al Comune",
+        "en": "The Municipality"
+      },
+      "by": "municipality",
+      "everywhere": "situés dans votre commune,",
+      "basis": "Cette demande porte sur des documents administratifs détenus par la commune.",
+      "how": {
+        "it": "Il permesso di costruire è un atto firmato di solito dal sindaco. Se il Comune rifiuta, o non risponde per più di un mese, ci si può rivolgere alla CADA entro due mesi.",
+        "en": "The building permit is usually signed by the mayor. If the municipality refuses, or does not answer for more than a month, you can turn to CADA within two months."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Service-Public, accesso ai documenti amministrativi",
+            "en": "Service-Public, access to administrative documents"
+          },
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2467"
+        }
+      ]
+    },
+    "ministry": {
+      "title": {
+        "it": "Al Ministero dell'ambiente",
+        "en": "The Ministry of the Environment"
+      },
+      "everywhere": "situés en France,",
+      "basis": "Cette demande est faite au titre du droit d'accès à l'information relative à l'environnement, articles L. 124-1 et suivants du code de l'environnement. L'article D. 236-3 du code de l'énergie prévoit un registre numérique national des adresses des pages où les exploitants publient leurs données. Si ce registre n'est pas encore en ligne, merci de l'indiquer dans la réponse.",
+      "how": {
+        "it": "Anche la risposta «il registro non è ancora in rete» è utile. I dati dei singoli centri inviati alla piattaforma europea, invece, secondo il ministero non sono destinati a essere comunicati.",
+        "en": "Even the answer “the register is not online yet” is useful. By contrast, the ministry says that the data of single centres sent to the European platform are not meant to be disclosed."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Code de l'énergie, art. D. 236-1 e seguenti (decreto 2025-1382)",
+            "en": "Code de l'énergie, arts. D. 236-1 ff. (Decree 2025-1382)"
+          },
+          "url": "https://aida.ineris.fr/reglementation/decret-ndeg-2025-1382-291225-relatif-a-transposition-directive-ue-ndeg-20231791"
+        },
+        {
+          "text": {
+            "it": "Code de l'environnement, art. L. 124-1 e seguenti",
+            "en": "Code de l'environnement, arts. L. 124-1 ff."
+          },
+          "url": "https://aida.ineris.fr/reglementation/livre-i-dispositions-communes-partie-legislative"
+        }
+      ]
+    }
+  },
+  "data": {
+    "power": {
+      "recipient": "operator",
+      "why": {
+        "it": "È il dato che pesa di più: per la Francia non abbiamo trovato un totale nazionale. Entro il 15 maggio di ogni anno i centri da 500 kW in su devono pubblicare i loro dati amministrativi, energetici e ambientali, in un formato aperto. Sono esclusi difesa e protezione civile, e i dati coperti da segreto commerciale.",
+        "en": "This is the figure that weighs most: for France we found no national total. By 15 May every year centres of 500 kW or more must publish their administrative, energy and environmental data in an open format. Defence and civil protection are excluded, and so are data covered by trade secrets."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Code de l'énergie, art. L. 236-1 (legge 2025-391, art. 25)",
+            "en": "Code de l'énergie, art. L. 236-1 (Law 2025-391, art. 25)"
+          },
+          "url": "https://aida.ineris.fr/sites/default/files/2025-05/Loi%202025-391%20du%2030%20avril%202025_0.pdf"
+        },
+        {
+          "text": {
+            "it": "Code de l'énergie, art. D. 236-1 e seguenti (decreto 2025-1382)",
+            "en": "Code de l'énergie, arts. D. 236-1 ff. (Decree 2025-1382)"
+          },
+          "url": "https://aida.ineris.fr/reglementation/decret-ndeg-2025-1382-291225-relatif-a-transposition-directive-ue-ndeg-20231791"
+        }
+      ],
+      "ask": "la puissance informatique installée de chaque centre, en kW, avec la date à laquelle elle se rapporte"
+    },
+    "energy": {
+      "recipient": "operator",
+      "why": {
+        "it": "È fra i dati annuali che i centri da 500 kW in su devono pubblicare entro il 15 maggio, salvo segreto commerciale, difesa e protezione civile.",
+        "en": "It is among the yearly data that centres of 500 kW or more must publish by 15 May, except for trade secrets, defence and civil protection."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Code de l'énergie, art. D. 236-1 e seguenti (decreto 2025-1382)",
+            "en": "Code de l'énergie, arts. D. 236-1 ff. (Decree 2025-1382)"
+          },
+          "url": "https://aida.ineris.fr/reglementation/decret-ndeg-2025-1382-291225-relatif-a-transposition-directive-ue-ndeg-20231791"
+        }
+      ],
+      "ask": "la consommation électrique annuelle de chaque centre, en kWh, et le PUE (énergie totale divisée par l'énergie des équipements informatiques) de la dernière année"
+    },
+    "generators": {
+      "recipient": "authority",
+      "why": {
+        "it": "La stima conta solo l'elettricità di rete. Un file nazionale raccoglie già gli impianti di combustione da 1 a 50 MW termici, con azienda, indirizzo, potenza, combustibile e ore previste. Non è completo: gli impianti esistenti fino a 5 MW hanno tempo fino alla fine del 2028 per comunicare i dati. Alla prefettura si chiede quello che lì non c'è.",
+        "en": "The estimate counts grid electricity only. A national file already lists combustion plants between 1 and 50 MW thermal, with company, address, power, fuel and expected hours. It is not complete: existing plants up to 5 MW have until the end of 2028 to report. Ask the prefect for what is not there."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Ineris, file degli impianti di combustione sotto i 50 MW",
+            "en": "Ineris, file of combustion plants below 50 MW"
+          },
+          "url": "https://aida.ineris.fr/inspection-icpe/air/combustion/installations-combustion-inferieures-a-50-mw"
+        },
+        {
+          "text": {
+            "it": "Impianti classificati, voce 2910 (combustione)",
+            "en": "Classified plants, heading 2910 (combustion)"
+          },
+          "url": "https://aida.ineris.fr/reglementation/2910-combustion-a-lexclusion-installations-visees-rubriques-2770-2771-2971-2931"
+        }
+      ],
+      "ask": "les données des installations de combustion qui desservent les centres de données, groupes électrogènes de secours compris : exploitant, emplacement, puissance thermique nominale, combustible, heures de fonctionnement et date de déclaration, d'enregistrement ou d'autorisation"
+    },
+    "ground_air": {
+      "recipient": "agency",
+      "why": {
+        "it": "Il satellite vede la colonna d'aria intera; una centralina dice che cosa si respira a terra. È l'aria della zona, non l'emissione del sito.",
+        "en": "The satellite sees the whole column of air; a station says what people breathe on the ground. It is the air of the area, not the site's emissions."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "LCSQA, dati orari delle centraline",
+            "en": "LCSQA, hourly station data"
+          },
+          "url": "https://www.data.gouv.fr/datasets/donnees-temps-reel-de-mesure-des-concentrations-de-polluants-atmospheriques-reglementes-1"
+        }
+      ],
+      "ask": "les moyennes annuelles et les valeurs horaires de dioxyde d'azote (NO₂) des stations les plus proches des centres de données, avec l'emplacement de chaque station"
+    },
+    "size": {
+      "recipient": "municipality",
+      "why": {
+        "it": "Superficie e piani di solito stanno nei permessi di costruire.",
+        "en": "Floor area and storeys are usually in the building permits."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Service-Public, permesso di costruire",
+            "en": "Service-Public, building permit"
+          },
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1986"
+        }
+      ],
+      "ask": "la surface autorisée et le nombre d'étages des bâtiments"
+    },
+    "opening": {
+      "recipient": "municipality",
+      "why": {
+        "it": "Di solito si ricava dai permessi e dalla fine dei lavori.",
+        "en": "It usually follows from the permits and the completion of the works."
+      },
+      "ask": "la date d'achèvement des travaux ou de mise en service"
+    },
+    "list": {
+      "recipient": "ministry",
+      "why": {
+        "it": "Oggi si parte da OpenStreetMap: un sito che nessuno ha mappato non si vede. Il decreto prevede un registro nazionale con gli indirizzi delle pagine dei gestori. Il 26 dicembre 2026 lo abbiamo cercato nella pagina del ministero e su data.gouv.fr, senza trovarlo: non vuol dire che non ci sia.",
+        "en": "Today the starting point is OpenStreetMap: a site nobody has mapped is not visible. The decree provides for a national register with the addresses of the operators' pages. On 26 December 2026 we looked for it on the ministry's page and on data.gouv.fr and did not find it: this does not mean there is none."
+      },
+      "laws": [
+        {
+          "text": {
+            "it": "Code de l'énergie, art. D. 236-1 e seguenti (decreto 2025-1382)",
+            "en": "Code de l'énergie, arts. D. 236-1 ff. (Decree 2025-1382)"
+          },
+          "url": "https://aida.ineris.fr/reglementation/decret-ndeg-2025-1382-291225-relatif-a-transposition-directive-ue-ndeg-20231791"
+        }
+      ],
+      "ask": "l'adresse du registre numérique national des centres de données ou, à défaut, la liste des centres soumis à l'obligation de publication, avec l'exploitant, la commune et l'adresse internet de la page publiée"
+    }
+  }
+}

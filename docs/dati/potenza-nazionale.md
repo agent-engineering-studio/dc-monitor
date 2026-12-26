@@ -50,7 +50,7 @@ I moduli sono [pipeline/national.py](https://github.com/agent-engineering-studio
 - Senza valore la stima non è calibrata: si usa la sola geometria, e la forbice comprende anche l'incertezza sulla potenza.
 - Questo succede anche con `python -m pipeline.run` o `make pipeline` senza il valore, pure se il file lo contiene.
 - Nel file solo l'Italia ha un numero. Le righe degli altri paesi elencati dicono che non è stato trovato un dato affidabile.
-- Senza calibrazione la stima di solito sottostima, perché molti siti non sono mappati.
+- Senza calibrazione la stima può sbagliare nei due sensi. In Italia la sola geometria dà meno del totale noto; in Francia il valore centrale supera il consumo ufficiale.
 
 ## Un consumo ufficiale accanto alla stima
 
