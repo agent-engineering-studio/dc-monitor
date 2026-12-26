@@ -1,7 +1,7 @@
 {
   "country": "IT",
   "generated_at": "2026-12-26T09:56:07+00:00",
-  "code_version": "35b5c166f8a4aac8830a3ddbc200c5d750d9c624",
+  "code_version": "262c6535b0d964cfd20860def51e1bd9c2d787de",
   "files": {
     "analysis_IT.json": {
       "sha256": "4fd544b9d14486be1ea6e554b13b13775400292e31429d16b59b161693de3f20",
@@ -76,8 +76,8 @@
       "bytes": 4500
     },
     "opendata/IT/IT-21/catalog.ttl": {
-      "sha256": "4616de5afb2230dea6324234ec0d9377218903cf9e26eefdd2a0fced2f79f80c",
-      "bytes": 6364
+      "sha256": "88ea34d9760aefa893a2b308e622608d225022c9f9317c54e71231602895a1f7",
+      "bytes": 7173
     },
     "opendata/IT/IT-21/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -108,8 +108,8 @@
       "bytes": 4503
     },
     "opendata/IT/IT-25/catalog.ttl": {
-      "sha256": "539395f1990fe46cbb335ddd8e28e3edc3b99dd1e92c0c0de44ccab689e4b34a",
-      "bytes": 6368
+      "sha256": "d6922ca6ae34d0a0e91efc0b8b37b8af5600d8c183e7fd4823188e7068567b5c",
+      "bytes": 7177
     },
     "opendata/IT/IT-25/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -140,8 +140,8 @@
       "bytes": 4521
     },
     "opendata/IT/IT-32/catalog.ttl": {
-      "sha256": "4be8516c46538a47992ace3ff26bb0c362a454b0f97e0521bf0f995c022a1faa",
-      "bytes": 6448
+      "sha256": "9e179b63232d7503dc2607824760473be44b7a01e439d781a69aa2fad59a405e",
+      "bytes": 7257
     },
     "opendata/IT/IT-32/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -172,8 +172,8 @@
       "bytes": 4498
     },
     "opendata/IT/IT-34/catalog.ttl": {
-      "sha256": "b4a13a4b7c34e4d224674ab431f07921113f3bf0486d8d6e01116bd81d75d480",
-      "bytes": 6356
+      "sha256": "df9a7b415eb6e9cdfb75671797163d1f6f3b63ea83922dcea0f16c82750d1d4c",
+      "bytes": 7165
     },
     "opendata/IT/IT-34/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -204,8 +204,8 @@
       "bytes": 4499
     },
     "opendata/IT/IT-42/catalog.ttl": {
-      "sha256": "b2c02b8af31ca55d33bf95088a78a914851725592c95ad4e7c635880049a8fc3",
-      "bytes": 6360
+      "sha256": "fdfd3b5f6c6ab157ca0c641962208dfec41b6e9a6941b1d9c7faea8376713e4b",
+      "bytes": 7169
     },
     "opendata/IT/IT-42/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -236,8 +236,8 @@
       "bytes": 4508
     },
     "opendata/IT/IT-45/catalog.ttl": {
-      "sha256": "d3619a46892d4b4c7f68b8ecff529be557a4ed922a925d4d04dc9a64ad48c58b",
-      "bytes": 6388
+      "sha256": "784f357ef0d07ffc65ffcd35ab2c56113d15f91d399ad3176b10c5607d076e60",
+      "bytes": 7197
     },
     "opendata/IT/IT-45/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -268,8 +268,8 @@
       "bytes": 4499
     },
     "opendata/IT/IT-52/catalog.ttl": {
-      "sha256": "164621d81039a096483a9dc0d1f6bd1bc521107769cc002c65e349420680630b",
-      "bytes": 6360
+      "sha256": "1dd87e03beab64b2d0bfc47a7a87129f541c430db71b152c2e872196b135d6a2",
+      "bytes": 7169
     },
     "opendata/IT/IT-52/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -300,8 +300,8 @@
       "bytes": 4498
     },
     "opendata/IT/IT-57/catalog.ttl": {
-      "sha256": "ae1f98abecc456b092d20a680c4a1ba2c39d2cb7397a64739274579847e407d4",
-      "bytes": 6356
+      "sha256": "88b2105f1f2f82e4c6bdc3d71bd06032527bd7166cad474db8df990a3ea206aa",
+      "bytes": 7165
     },
     "opendata/IT/IT-57/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -332,8 +332,8 @@
       "bytes": 4497
     },
     "opendata/IT/IT-62/catalog.ttl": {
-      "sha256": "9e859a020bb5e57d0cad21bd509c8514c45b14913c7ce74e570b3522a76a507b",
-      "bytes": 6352
+      "sha256": "5d5048c208809d8034813e7df91ddcb1d355254eef80d85fec04ac40296e920b",
+      "bytes": 7161
     },
     "opendata/IT/IT-62/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
@@ -364,8 +364,8 @@
       "bytes": 4500
     },
     "opendata/IT/IT-72/catalog.ttl": {
-      "sha256": "fff833c000270063b44f047c4a096dfa8c028fa51fd874af4e84bc9f9be71e75",
-      "bytes": 6364
+      "sha256": "379a51593728bdb91a4910b709c62da387a6304c65509fa723cd7319d02d657b",
+      "bytes": 7173
     },
     "opendata/IT/IT-72/fields.csv": {
       "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",

@@ -2,6 +2,7 @@
 @prefix dcatapit: <http://dati.gov.it/onto/dcatapit#> .
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/#catalog> a dcatapit:Catalog, dcat:Catalog ;
@@ -17,6 +18,7 @@
     dct:title "Data center: Lazio"@it, "Data centers: Lazio"@en ;
     dct:description "Data center mappati su OpenStreetMap, con potenza, consumi ed emissioni di CO₂ stimati e la loro forbice, i dati dichiarati con la fonte e i dati che mancano. Le emissioni sono stimate, non misurate."@it, "Data centers mapped on OpenStreetMap, with estimated power, energy use and CO₂ emissions and their range, the declared data with their source and the missing data. Emissions are estimated, not measured."@en ;
     dct:modified "2026-12-26"^^xsd:date ;
+    dcat:keyword "data center"@it, "energia"@it, "emissioni"@it, "ambiente"@it ;
     dcat:theme <http://publications.europa.eu/resource/authority/data-theme/ENVI>, <http://publications.europa.eu/resource/authority/data-theme/ENER> ;
     dct:rightsHolder <https://agentengineering.it/dc-monitor/#agent> ;
     dct:publisher <https://agentengineering.it/dc-monitor/#agent> ;
@@ -30,12 +32,20 @@
 
 <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> a dcatapit:LicenseDocument, dct:LicenseDocument ;
     dct:type <https://w3id.org/italia/controlled-vocabulary/licences/A3_ShareAlike> ;
+    dct:title "Open Data Commons Open Database License (ODbL)" ;
     foaf:name "Open Data Commons Open Database License 1.0 (ODbL)" .
+
+<http://publications.europa.eu/resource/authority/file-type/CSV> a dct:IMT ;
+    rdfs:label "CSV" .
+
+<http://publications.europa.eu/resource/authority/file-type/GEOJSON> a dct:IMT ;
+    rdfs:label "GeoJSON" .
 
 <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/sites.csv#distribution> a dcatapit:Distribution, dcat:Distribution ;
     dct:title "Siti con le stime e i dati noti"@it, "Sites with the estimates and the known data"@en ;
     dct:description "Siti con le stime e i dati noti."@it, "Sites with the estimates and the known data."@en ;
     dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ;
     dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
     dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/sites.csv> ;
     dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/sites.csv> .
@@ -44,6 +54,7 @@
     dct:title "Gli stessi siti, per la cartografia"@it, "The same sites, for mapping"@en ;
     dct:description "Gli stessi siti, per la cartografia."@it, "The same sites, for mapping."@en ;
     dct:format <http://publications.europa.eu/resource/authority/file-type/GEOJSON> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/application/geo+json> ;
     dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
     dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/sites.geojson> ;
     dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/sites.geojson> .
@@ -52,6 +63,7 @@
     dct:title "Fonte di ogni valore citato"@it, "Source of each cited value"@en ;
     dct:description "Fonte di ogni valore citato."@it, "Source of each cited value."@en ;
     dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ;
     dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
     dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/sources.csv> ;
     dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/sources.csv> .
@@ -60,6 +72,7 @@
     dct:title "Dati che mancano a ogni sito"@it, "Data missing for each site"@en ;
     dct:description "Dati che mancano a ogni sito."@it, "Data missing for each site."@en ;
     dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ;
     dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
     dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/missing.csv> ;
     dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/missing.csv> .
@@ -68,6 +81,7 @@
     dct:title "Significato delle colonne"@it, "Meaning of the columns"@en ;
     dct:description "Significato delle colonne."@it, "Meaning of the columns."@en ;
     dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ;
     dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
     dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/fields.csv> ;
     dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-62/fields.csv> .

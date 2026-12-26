@@ -41,7 +41,11 @@ I CSV sono in UTF-8, con la virgola fra le colonne e il punto per i decimali. Co
 3. Ogni anno aggiungi le righe nuove allo stesso indirizzo, senza togliere quelle vecchie.
 4. [Segnalaci l'indirizzo](https://github.com/agent-engineering-studio/dc-monitor/issues). Un dato entra nella stima solo con la sua fonte e dopo il controllo di una persona.
 
-Per i file già pronti c'è `catalog.ttl`, la descrizione nel profilo italiano dei cataloghi pubblici, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). Ha tutte le proprietà obbligatorie del profilo; non è ancora stata provata su un portale vero.
+Per i file già pronti c'è `catalog.ttl`, la descrizione nel profilo italiano dei cataloghi pubblici, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). Ha tutte le proprietà obbligatorie del profilo.
+
+Un portale CKAN con le estensioni `ckanext-harvest` e `ckanext-dcat` può importarla da solo: si crea una sorgente di tipo «Generic DCAT RDF Harvester» con l'indirizzo della scheda, per esempio `https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/catalog.ttl`, e la configurazione `{"rdf_format": "text/turtle"}`. A ogni nuova lettura il dataset si aggiorna, senza doppioni.
+
+Lo abbiamo provato il 26 dicembre 2026 su un CKAN 2.11 locale: le schede delle 10 regioni sono state importate con licenza, formati e parole chiave. Non l'abbiamo provato con l'estensione italiana `ckanext-dcatapit` né sul portale di un ente.
 
 ## Le licenze
 

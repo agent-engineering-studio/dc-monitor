@@ -43,7 +43,11 @@ The CSV files are in UTF-8, with commas between columns and a point for decimals
 3. Every year add the new rows at the same address, without removing the old ones.
 4. [Tell us the address](https://github.com/agent-engineering-studio/dc-monitor/issues). A figure enters the estimate only with its source and after a person has checked it.
 
-For the files that are already there, `catalog.ttl` is the description in the Italian profile for public catalogues, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). It has every mandatory property of the profile; it has not been tried on a real portal yet.
+For the files that are already there, `catalog.ttl` is the description in the Italian profile for public catalogues, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). It has every mandatory property of the profile.
+
+A CKAN portal with the `ckanext-harvest` and `ckanext-dcat` extensions can import it by itself: create a source of type "Generic DCAT RDF Harvester" with the address of the description, for example `https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/catalog.ttl`, and the configuration `{"rdf_format": "text/turtle"}`. At every new reading the dataset is updated, without duplicates.
+
+We tried it on 26 December 2026 on a local CKAN 2.11: the descriptions of the 10 regions were imported with licence, formats and keywords. We have not tried it with the Italian extension `ckanext-dcatapit` nor on the portal of a public body.
 
 ## Licences
 
