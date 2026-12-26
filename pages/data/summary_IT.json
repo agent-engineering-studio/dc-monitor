@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-26T15:10:30+00:00",
+  "generated_at": "2026-12-26T19:10:37+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -172,7 +172,7 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-26T15:04:28Z",
+  "osm_timestamp": "2026-12-26T19:05:06Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 9,
@@ -332,7 +332,7 @@
       "requests": 0,
       "processing_units": 0.0
     },
-    "published_sha256": "5f55d07a16c17aca353c8ea42ee4bd848bb1a6588d93ba9c3788d5ca2e22b6f6"
+    "published_sha256": "fe80287e0cb6077b5942ed5dfd9cf5044b32be478df8b5344c5a01028b24a681"
   },
   "no2_layer": {
     "performed": true,
@@ -367,6 +367,9 @@
     "operator": 12,
     "in_service": 14,
     "read_at": "2026-12-26"
+  },
+  "declared_comparison": {
+    "performed": true
   },
   "service": {
     "reference_date": "2025-12-31",
@@ -830,10 +833,10 @@
     "missing": 0
   },
   "changes": {
-    "previous_generated_at": "2026-12-26T09:56:07+00:00",
+    "previous_generated_at": "2026-12-26T15:10:30+00:00",
     "new": 0,
     "gone": [],
     "status_changed": 0
   },
-  "run_id": 7
+  "run_id": 8
 }
