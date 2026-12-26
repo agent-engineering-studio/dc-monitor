@@ -2,18 +2,22 @@
 
 Il registro raccoglie, regione per regione, i dati aperti sui data center che abbiamo costruito. Una pubblica amministrazione può scaricarli, metterli nel proprio portale e aggiungere quelli che mancano.
 
-Per ora c'è la **Lombardia**. Le altre regioni arriveranno dopo.
+## Le regioni
+
+{{registro:regioni}}
+
+Una regione che non è nell'elenco non ha data center nei nostri dati, che vengono da OpenStreetMap. Non vuol dire che non ne abbia: può prendere il file da completare di un'altra regione, tenere la prima riga e scrivere le proprie.
 
 ## Che cosa c'è già
 
-- [sites.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/sites.csv) e [sites.geojson](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/sites.geojson): i siti con tutto ciò che sappiamo. Potenza, consumi ed emissioni sono stime con la loro forbice, salvo dove una colonna dice che il dato è dichiarato.
-- [sources.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/sources.csv): la fonte di ogni valore citato.
-- [missing.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/missing.csv): che cosa manca a ogni sito, dove si è cercato e a chi chiederlo.
-- [fields.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/fields.csv): che cosa vuol dire ogni colonna, in italiano e in inglese.
+- `sites.csv` e `sites.geojson`: i siti con tutto ciò che sappiamo. Potenza, consumi ed emissioni sono stime con la loro forbice, salvo dove una colonna dice che il dato è dichiarato.
+- `sources.csv`: la fonte di ogni valore citato.
+- `missing.csv`: che cosa manca a ogni sito, dove si è cercato e a chi chiederlo.
+- `fields.csv`: che cosa vuol dire ogni colonna, in italiano e in inglese.
 
 ## Che cosa si può completare
 
-[template.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/template.csv) ha una riga per sito. Le prime cinque colonne sono già scritte e servono a riconoscerlo. Le altre sono vuote: gestore, indirizzo, anno, potenza installata, consumo, PUE, acqua, generatori, superficie, data di apertura e fonte. Sono le voci della scheda nel [modello Word](https://agentengineering.it/dc-monitor/mappa/templates/richiesta-dati.docx).
+`template.csv` ha una riga per sito. Le prime cinque colonne sono già scritte e servono a riconoscerlo. Le altre sono vuote: gestore, indirizzo, anno, potenza installata, consumo, PUE, acqua, generatori, superficie, data di apertura e fonte. Sono le voci della scheda nel [modello Word](https://agentengineering.it/dc-monitor/mappa/templates/richiesta-dati.docx).
 
 Tre regole:
 
@@ -37,7 +41,7 @@ I CSV sono in UTF-8, con la virgola fra le colonne e il punto per i decimali. Co
 3. Ogni anno aggiungi le righe nuove allo stesso indirizzo, senza togliere quelle vecchie.
 4. [Segnalaci l'indirizzo](https://github.com/agent-engineering-studio/dc-monitor/issues). Un dato entra nella stima solo con la sua fonte e dopo il controllo di una persona.
 
-Per i file già pronti c'è [catalog.ttl](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/catalog.ttl), la descrizione nel profilo italiano dei cataloghi pubblici, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). Ha tutte le proprietà obbligatorie del profilo; non è ancora stata provata su un portale vero.
+Per i file già pronti c'è `catalog.ttl`, la descrizione nel profilo italiano dei cataloghi pubblici, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). Ha tutte le proprietà obbligatorie del profilo; non è ancora stata provata su un portale vero.
 
 ## Le licenze
 

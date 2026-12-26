@@ -1,0 +1,73 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcatapit: <http://dati.gov.it/onto/dcatapit#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/#catalog> a dcatapit:Catalog, dcat:Catalog ;
+    dct:title "dc-monitor, registro open data: Marche"@it, "dc-monitor, open data register: Marche"@en ;
+    dct:description "Dati aperti sui data center: ciò che è noto e ciò che manca."@it, "Open data on data centers: what is known and what is missing."@en ;
+    dct:publisher <https://agentengineering.it/dc-monitor/#agent> ;
+    dct:modified "2026-12-26"^^xsd:date ;
+    foaf:homepage <https://agentengineering.it/dc-monitor/> ;
+    dcat:dataset <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/#dataset> .
+
+<https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/#dataset> a dcatapit:Dataset, dcat:Dataset ;
+    dct:identifier "dc-monitor:IT-57" ;
+    dct:title "Data center: Marche"@it, "Data centers: Marche"@en ;
+    dct:description "Data center mappati su OpenStreetMap, con potenza, consumi ed emissioni di CO₂ stimati e la loro forbice, i dati dichiarati con la fonte e i dati che mancano. Le emissioni sono stimate, non misurate."@it, "Data centers mapped on OpenStreetMap, with estimated power, energy use and CO₂ emissions and their range, the declared data with their source and the missing data. Emissions are estimated, not measured."@en ;
+    dct:modified "2026-12-26"^^xsd:date ;
+    dcat:theme <http://publications.europa.eu/resource/authority/data-theme/ENVI>, <http://publications.europa.eu/resource/authority/data-theme/ENER> ;
+    dct:rightsHolder <https://agentengineering.it/dc-monitor/#agent> ;
+    dct:publisher <https://agentengineering.it/dc-monitor/#agent> ;
+    dct:accrualPeriodicity <http://publications.europa.eu/resource/authority/frequency/MONTHLY> ;
+    dcat:landingPage <https://agentengineering.it/dc-monitor/dati/registro/> ;
+    dcat:distribution <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.csv#distribution>, <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.geojson#distribution>, <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sources.csv#distribution>, <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/missing.csv#distribution>, <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/fields.csv#distribution> .
+
+<https://agentengineering.it/dc-monitor/#agent> a dcatapit:Agent, foaf:Agent ;
+    dct:identifier "dc-monitor" ;
+    foaf:name "dc-monitor" .
+
+<https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> a dcatapit:LicenseDocument, dct:LicenseDocument ;
+    dct:type <https://w3id.org/italia/controlled-vocabulary/licences/A3_ShareAlike> ;
+    foaf:name "Open Data Commons Open Database License 1.0 (ODbL)" .
+
+<https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.csv#distribution> a dcatapit:Distribution, dcat:Distribution ;
+    dct:title "Siti con le stime e i dati noti"@it, "Sites with the estimates and the known data"@en ;
+    dct:description "Siti con le stime e i dati noti."@it, "Sites with the estimates and the known data."@en ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
+    dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.csv> ;
+    dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.csv> .
+
+<https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.geojson#distribution> a dcatapit:Distribution, dcat:Distribution ;
+    dct:title "Gli stessi siti, per la cartografia"@it, "The same sites, for mapping"@en ;
+    dct:description "Gli stessi siti, per la cartografia."@it, "The same sites, for mapping."@en ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/GEOJSON> ;
+    dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
+    dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.geojson> ;
+    dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sites.geojson> .
+
+<https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sources.csv#distribution> a dcatapit:Distribution, dcat:Distribution ;
+    dct:title "Fonte di ogni valore citato"@it, "Source of each cited value"@en ;
+    dct:description "Fonte di ogni valore citato."@it, "Source of each cited value."@en ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
+    dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sources.csv> ;
+    dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/sources.csv> .
+
+<https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/missing.csv#distribution> a dcatapit:Distribution, dcat:Distribution ;
+    dct:title "Dati che mancano a ogni sito"@it, "Data missing for each site"@en ;
+    dct:description "Dati che mancano a ogni sito."@it, "Data missing for each site."@en ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
+    dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/missing.csv> ;
+    dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/missing.csv> .
+
+<https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/fields.csv#distribution> a dcatapit:Distribution, dcat:Distribution ;
+    dct:title "Significato delle colonne"@it, "Meaning of the columns"@en ;
+    dct:description "Significato delle colonne."@it, "Meaning of the columns."@en ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
+    dcat:accessURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/fields.csv> ;
+    dcat:downloadURL <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-57/fields.csv> .

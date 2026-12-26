@@ -1,0 +1,11 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+n12886503841,https://www.openstreetmap.org/node/12886503841,037006,Bologna,Noovle,,,,,,,,,,,,,
+w1115952168,https://www.openstreetmap.org/way/1115952168,037006,Bologna,,,,,,,,,,,,,,
+w1349180249,https://www.openstreetmap.org/way/1349180249,037006,Bologna,Data center Unipol Pilastro,,,,,,,,,,,,,
+w149066780,https://www.openstreetmap.org/way/149066780,037006,Bologna,,,,,,,,,,,,,,
+n10648561696,https://www.openstreetmap.org/node/10648561696,037011,Casalecchio di Reno,Leonardo (supercomputer),,,,,,,,,,,,,
+w919169883,https://www.openstreetmap.org/way/919169883,036023,Modena,Data Center,,,,,,,,,,,,,
+n12164505455,https://www.openstreetmap.org/node/12164505455,035033,Reggio Emilia,iZOOM.it,,,,,,,,,,,,,
+n12314969438,https://www.openstreetmap.org/node/12314969438,035033,Reggio Emilia,Studio Delta Srl,,,,,,,,,,,,,
+n12334997012,https://www.openstreetmap.org/node/12334997012,035033,Reggio Emilia,Tecnodati (S.R.L.),,,,,,,,,,,,,
+n14495602490,https://www.openstreetmap.org/node/14495602490,035033,Reggio Emilia,CyberLand,,,,,,,,,,,,,

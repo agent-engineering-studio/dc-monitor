@@ -7,7 +7,8 @@ from pathlib import Path
 
 from pipeline import opendata as od
 from pipeline import publish as pub
-from scripts import request_template
+from pipeline import workbook
+from scripts import request_template, wiki
 
 DATA = Path(__file__).resolve().parent.parent / "pages" / "data"
 
@@ -28,6 +29,9 @@ def test_published_register_comes_from_the_published_data():
         assert (DATA / name).read_bytes() == body, f"{name}: ripetere pipeline.publish"
         assert pub.owned(name, "IT") and not pub.owned(name, "FR")
     assert od.register("FR", sites, summary) == {}
+    codes = {n.split("/")[2] for n in files}
+    total = sum(len(rows(b)) for n, b in files.items() if n.endswith("template.csv"))
+    assert codes == set(workbook.areas(sites)) and total == len(sites["features"])          # nessun sito perso fra le regioni
 
 
 def test_only_known_names_enter_the_register():
@@ -95,3 +99,12 @@ def test_catalog_has_the_mandatory_properties_and_says_estimated():
     for name in re.findall(r"dcat:accessURL <[^>]*/([^/>]+)>", ttl):
         assert name in od.FILES
     assert od._lit('a "b"\n') == '"a \\"b\\"\\n"'
+
+
+def test_wiki_lists_every_region_with_its_files(tmp_path):
+    codes = {p.name for p in (DATA / "opendata" / "IT").iterdir()}
+    for lang in ("it", "en"):
+        text = wiki.register_list(DATA, lang)
+        assert set(re.findall(r"opendata/IT/([A-Z0-9-]+)/template.csv", text)) == codes
+        assert len(text.splitlines()) == len(codes)
+    assert wiki.register_list(tmp_path, "it") == wiki.ABSENT["it"]

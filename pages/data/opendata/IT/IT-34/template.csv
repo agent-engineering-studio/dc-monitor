@@ -1,0 +1,5 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+n7500843901,https://www.openstreetmap.org/node/7500843901,023001,Affi,4ServiceSolutions,,,,,,,,,,,,,
+n14197434950,https://www.openstreetmap.org/node/14197434950,026005,Breda di Piave,Enex Technologies S.r.l.,,,,,,,,,,,,,
+w466483564,https://www.openstreetmap.org/way/466483564,024038,Dueville,Set,,,,,,,,,,,,,
+n14316041443,https://www.openstreetmap.org/node/14316041443,024122,Zugliano,Sava di Valerio Francesca & C. SAS,,,,,,,,,,,,,

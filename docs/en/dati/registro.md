@@ -2,20 +2,24 @@
 
 The register gathers, region by region, the open data on data centers that we have built. A public administration can download them, put them in its own portal and add the missing ones.
 
-For now it holds **Lombardy**. The other regions will follow.
+## The regions
+
+{{registro:regioni}}
+
+A region that is not in the list has no data centers in our data, which come from OpenStreetMap. It does not mean it has none: it can take the file to complete of another region, keep the first row and write its own.
 
 ## What is already there
 
-- [sites.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/sites.csv) and [sites.geojson](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/sites.geojson): the sites with everything we know. Power, energy and emissions are estimates with their range, unless a column says the figure is declared.
-- [sources.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/sources.csv): the source of each cited value.
-- [missing.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/missing.csv): what is missing for each site, where we looked and whom to ask.
-- [fields.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/fields.csv): the meaning of each column, in Italian and in English.
+- `sites.csv` and `sites.geojson`: the sites with everything we know. Power, energy and emissions are estimates with their range, unless a column says the figure is declared.
+- `sources.csv`: the source of each cited value.
+- `missing.csv`: what is missing for each site, where we looked and whom to ask.
+- `fields.csv`: the meaning of each column, in Italian and in English.
 
 The values in words, such as the reliability, are in Italian.
 
 ## What can be completed
 
-[template.csv](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/template.csv) has one row per site. The first five columns are already written and serve to recognise it. The others are empty: operator, address, year, installed power, energy use, PUE, water, generators, floor area, opening date and source. They are the items of the sheet in the [Word template](https://agentengineering.it/dc-monitor/mappa/templates/data-request.docx).
+`template.csv` has one row per site. The first five columns are already written and serve to recognise it. The others are empty: operator, address, year, installed power, energy use, PUE, water, generators, floor area, opening date and source. They are the items of the sheet in the [Word template](https://agentengineering.it/dc-monitor/mappa/templates/data-request.docx).
 
 Three rules:
 
@@ -39,7 +43,7 @@ The CSV files are in UTF-8, with commas between columns and a point for decimals
 3. Every year add the new rows at the same address, without removing the old ones.
 4. [Tell us the address](https://github.com/agent-engineering-studio/dc-monitor/issues). A figure enters the estimate only with its source and after a person has checked it.
 
-For the files that are already there, [catalog.ttl](https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-25/catalog.ttl) is the description in the Italian profile for public catalogues, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). It has every mandatory property of the profile; it has not been tried on a real portal yet.
+For the files that are already there, `catalog.ttl` is the description in the Italian profile for public catalogues, [DCAT-AP_IT](https://docs.italia.it/italia/daf/linee-guida-cataloghi-dati-dcat-ap-it/it/stabile/index.html). It has every mandatory property of the profile; it has not been tried on a real portal yet.
 
 ## Licences
 

@@ -1,0 +1,12 @@
+site_id,name,datum,search_state,ask,search_note,search_url,checked_at
+n13977247791,Intacture,Potenza IT installata,non ancora cercato,Al gestore,,,
+n13977247791,Intacture,Consumo annuo di elettricità,"pubblico, ma non riusabile per il singolo sito",Al gestore,La banca dati europea pubblica solo valori aggregati: per il regolamento (UE) 2024/1364 quelli dei singoli centri sono riservati.,https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj,2026-12-25
+n13977247791,Intacture,"Generatori (potenza termica, combustibile, ore)",cercato e non trovato,All'autorità che autorizza le emissioni in aria,"Nel catalogo nazionale dei dati aperti la ricerca «medi impianti di combustione» non dà risultati. Alcune pagine locali ci sono, come quella della Provincia di Ancona.",https://www.dati.gov.it/,2026-12-25
+n13977247791,Intacture,Aria al suolo (NO₂),non ancora cercato,All'agenzia ambientale regionale o provinciale,,,
+n13977247791,Intacture,Superficie dell'edificio,non ancora cercato,Al Comune,,,
+n13977247791,Intacture,Data di apertura,non ancora cercato,Al Comune,,,
+w53189075,Centrale TIM Trento Nord,Potenza IT installata,non ancora cercato,Al gestore,,,
+w53189075,Centrale TIM Trento Nord,Consumo annuo di elettricità,"pubblico, ma non riusabile per il singolo sito",Al gestore,La banca dati europea pubblica solo valori aggregati: per il regolamento (UE) 2024/1364 quelli dei singoli centri sono riservati.,https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj,2026-12-25
+w53189075,Centrale TIM Trento Nord,"Generatori (potenza termica, combustibile, ore)",cercato e non trovato,All'autorità che autorizza le emissioni in aria,"Nel catalogo nazionale dei dati aperti la ricerca «medi impianti di combustione» non dà risultati. Alcune pagine locali ci sono, come quella della Provincia di Ancona.",https://www.dati.gov.it/,2026-12-25
+w53189075,Centrale TIM Trento Nord,Aria al suolo (NO₂),non ancora cercato,All'agenzia ambientale regionale o provinciale,,,
+w53189075,Centrale TIM Trento Nord,Data di apertura,non ancora cercato,Al Comune,,,
