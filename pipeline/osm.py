@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 
 import requests
 
-from .config import GRID_PLANT_MIN_MW, ONSITE_MAX_DISTANCE_M, OVERPASS_MAX_AGE_DAYS
+from .config import GRID_PLANT_MIN_MW, MAINLAND, ONSITE_MAX_DISTANCE_M, OVERPASS_MAX_AGE_DAYS
 
 OVERPASS_SERVERS = [
     "https://overpass-api.de/api/interpreter",
@@ -523,6 +523,15 @@ def classify_source(source: str, combustion: frozenset[str], renewable: frozense
     if source in renewable:
         return "rinnovabile"
     return "non indicata" if not source else "altro"
+
+
+def mainland(sites: list[Site], country: str) -> tuple[list[Site], int]:
+    """Siti dentro il territorio stimato del paese (MAINLAND) e quanti ne restano fuori."""
+    box = MAINLAND.get(country)
+    if not box:
+        return sites, 0
+    inside = [s for s in sites if box[0] <= s.lon <= box[2] and box[1] <= s.lat <= box[3]]
+    return inside, len(sites) - len(inside)
 
 
 def attach_generation(sites: list[Site], generators: list[dict], max_m: float,

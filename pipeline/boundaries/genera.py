@@ -18,6 +18,8 @@ from pathlib import Path
 import pycountry
 
 HERE = Path(__file__).resolve().parent
+# Natural Earth usa per alcune regioni francesi codici che non sono in ISO 3166-2, quelli dei siti (vedi pipeline/places.py).
+ISO_CODES = {"FR-COR": "FR-20R", "FR-GUA": "FR-971", "FR-MTQ": "FR-972", "FR-GUF": "FR-973", "FR-LRE": "FR-974", "FR-MAY": "FR-976"}
 
 
 def _round(coords):
@@ -32,7 +34,8 @@ def extract(fc: dict, country: str) -> dict:
         p = f["properties"]
         if p.get("iso_a2") != country:
             continue
-        code = p.get("region_cod") or p.get("iso_3166_2")
+        code = (p.get("region_cod") or p.get("iso_3166_2")).strip()      # «FR-IDF» nel file finisce con una tabulazione
+        code = ISO_CODES.get(code, code)
         sub = pycountry.subdivisions.get(code=code)
         out.append({"type": "Feature", "geometry": {"type": f["geometry"]["type"], "coordinates": _round(f["geometry"]["coordinates"])},
                     "properties": {"region_code": code, "region": sub.name if sub else p.get("region") or code,

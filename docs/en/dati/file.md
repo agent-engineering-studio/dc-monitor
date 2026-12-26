@@ -125,6 +125,8 @@ The country totals and everything needed to redo the calculation.
 
 - `raw_it_mw_from_geometry`: the sum of the sites' powers before calibration;
 - `national_it_mw_reference`: the known national total, from a cited source;
+- `national_consumption`: only for countries that have them, the list of data centre consumption figures estimated by official sources, each with range, year, perimeter, source, licence and quote. They are shown next to the estimate and are not part of the calculation;
+- `outside_mainland`: only for countries with territories on another power grid, how many overseas sites are left out of the estimate;
 - `calibration_factor_k`: the factor k that leads from one to the other;
 - `sites_capped`, `max_site_factor`: the sites stopped by a documented maximum and the limit on the multiplier, if set;
 - `unattributed_it_mw`, `unattributed_by_reason`: the power not attributed to any site, and why;

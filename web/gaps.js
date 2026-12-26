@@ -5,7 +5,7 @@ import { datumState, EU, operatorOf, outOfEstimate, searchBehind, SEARCHED, sure
 import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
-export const PACKS = ["IT"];
+export const PACKS = ["IT", "FR"];
 export const packFor = (country) => (PACKS.includes(country) ? country : EU.has(country) ? "EU" : "other");
 
 // Dove manca il livello regionale (Irlanda) il primo territorio è la provincia.

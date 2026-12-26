@@ -24,7 +24,7 @@ MARGIN_DEG = 0.25    # circa 25 km attorno al riquadro, solo per il controllo di
 
 # Conteggi del riepilogo che valgono per tutto il paese
 NATIONAL_COUNTS = ("osm_elements", "dropped_duplicates", "onsite_generators", "places", "air_stations",
-                   "declared_energy")
+                   "declared_energy", "national_consumption", "outside_mainland")
 
 
 class ZoneError(ValueError):

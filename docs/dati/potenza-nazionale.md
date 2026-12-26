@@ -50,7 +50,18 @@ I moduli sono [pipeline/national.py](https://github.com/agent-engineering-studio
 - Senza valore la stima non è calibrata: si usa la sola geometria, e la forbice comprende anche l'incertezza sulla potenza.
 - Questo succede anche con `python -m pipeline.run` o `make pipeline` senza il valore, pure se il file lo contiene.
 - Nel file solo l'Italia ha un numero. Le righe degli altri paesi elencati dicono che non è stato trovato un dato affidabile.
-- Senza calibrazione la stima di solito sottostima, perché molti siti non sono mappati.
+- Senza calibrazione la stima può sbagliare nei due sensi. In Italia la sola geometria dà meno del totale noto; in Francia la forbice è così larga (da 1,49 a 23,84 TWh nella prova del 26 dicembre 2026) che contiene entrambi i consumi ufficiali, pur diversi fra loro.
+
+## Consumi ufficiali accanto alla stima
+
+Per alcuni paesi non c'è un totale di potenza, ma fonti ufficiali stimano quanta elettricità consumano i data center. Il file [data_reference/national_consumption.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/national_consumption.csv) raccoglie questi valori. Oggi c'è solo la Francia, con due fonti lette il 26 dicembre 2026 che non concordano:
+
+- [SDES](https://www.statistiques.developpement-durable.gouv.fr/la-consommation-delectricite-des-centres-de-donnees-entre-2018-et-2023), servizio statistico del ministero dell'ambiente: da 4 a 6 TWh nel 2023, in Francia metropolitana. Licenza aperta, con fonte e data (pubblicazione del 16 ottobre 2025).
+- [ADEME](https://librairie.ademe.fr/index.php?controller=attachment&id_attachment=8478), agenzia per la transizione ecologica: 8,16 TWh nel 2024 per 352 centri censiti. Con le sale server negli uffici la stessa fonte arriva a 10 TWh. Tutti i diritti riservati: si citano solo le cifre.
+
+La mappa li mostra entrambi accanto alla stima di tutto il paese. Non entrano nel calcolo e non confermano la stima, perché anno e perimetro sono diversi. Non li si usa nemmeno per ricavare la potenza: si dovrebbe scegliere una fonte contro l'altra, e il risultato dipenderebbe dalle nostre ipotesi su carico e PUE.
+
+Per la Francia non abbiamo trovato un totale nazionale di potenza. L'autorità delle comunicazioni, [Arcep](https://www.arcep.fr/cartes-et-donnees/nos-publications-chiffrees/impact-environnemental/enquete-annuelle-pour-un-numerique-soutenable-edition-2026.html), indica circa 600 MW nel 2024, ma solo per 23 operatori: non è il totale del paese. Riproduzione ammessa con fonte e data, senza uso commerciale; letto il 26 dicembre 2026.
 
 ## Limiti
 

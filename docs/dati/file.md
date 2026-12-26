@@ -125,6 +125,8 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 
 - `raw_it_mw_from_geometry`: la somma delle potenze dei siti prima della calibrazione;
 - `national_it_mw_reference`: il totale nazionale noto, da una fonte citata;
+- `national_consumption`: solo nei paesi che lo hanno, l'elenco dei consumi dei data center stimati da fonti ufficiali, ciascuno con forbice, anno, perimetro, fonte, licenza e citazione. Si mostra accanto alla stima e non entra nel calcolo;
+- `outside_mainland`: solo per i paesi con territori su un'altra rete elettrica, quanti siti d'oltremare restano fuori dalla stima;
 - `calibration_factor_k`: il fattore k che porta dall'una all'altro;
 - `sites_capped`, `max_site_factor`: i siti fermati da un massimo documentato e il limite al moltiplicatore, se è impostato;
 - `unattributed_it_mw`, `unattributed_by_reason`: la potenza non attribuita ad alcun sito, e perché;

@@ -44,6 +44,7 @@ from .config import (
     COVERAGE,
     DATA_LICENSE,
     DECLARED,
+    MAINLAND,
     NO2_LAYER,
     ONSITE_MAX_DISTANCE_M,
     REGIONAL_CI,
@@ -143,6 +144,9 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         raw = json.loads(overpass_json.read_text(encoding="utf-8")) if overpass_json else osm.fetch(country)
         sites, meta = osm.parse(raw)
         generators = osm.parse_generators(raw)
+    if country in MAINLAND:
+        sites, left_out = osm.mainland(sites, country)
+        meta["sites"], meta["outside_mainland"] = len(sites), left_out      # altra rete: l'intensità nazionale non vale
     meta["onsite_generators"] = {
         "osm_objects": len(generators),
         "attached": osm.attach_generation(sites, generators, ONSITE_MAX_DISTANCE_M, COMBUSTION_SOURCES, RENEWABLE_SOURCES),
@@ -341,6 +345,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         + service.sources(idle_site),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
+        # consumo nazionale di fonte ufficiale (issue #158): si mostra accanto alla stima, che non lo legge
+        **({"national_consumption": official} if (official := national.consumption(country)) else {}),
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
         "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). "

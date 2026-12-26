@@ -53,6 +53,7 @@ nav = [
       { "Installazione ed esercizio" = "riferimenti/installazione.md" },
       { "Archivio, lavori e pubblicazione" = "riferimenti/servizi.md" },
       { "Interfaccia" = "riferimenti/interfaccia.md" },
+      { "Aggiungere un paese" = "riferimenti/nuovo-paese.md" },
       { "Licenze e controlli" = "riferimenti/progetto.md" },
     ] },
     { "Progetto" = [
@@ -103,6 +104,7 @@ nav = [
       { "Installation and operation" = "en/riferimenti/installazione.md" },
       { "Archive, jobs and publishing" = "en/riferimenti/servizi.md" },
       { "Interface" = "en/riferimenti/interfaccia.md" },
+      { "Adding a country" = "en/riferimenti/nuovo-paese.md" },
       { "Licences and code checks" = "en/riferimenti/progetto.md" },
     ] },
     { "Project" = [

@@ -199,6 +199,10 @@ select:disabled { opacity: 0.6; }
 .facts dt { color: var(--muted); flex: none; }
 .facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .facts .value { font-weight: 600; }
+/* Voce con testo lungo (fonti e perimetri): etichetta sopra, testo a tutta larghezza. [hidden] deve restare nascosto. */
+.facts div.stacked:not([hidden]) { display: block; }
+.facts .stacked dd { margin-top: var(--s-1, 4px); text-align: left; }
+.facts .stacked .sub { margin-bottom: var(--s-2); overflow-wrap: anywhere; }
 .sub { display: block; font-size: var(--t-xs); color: var(--muted); }
 .sub:empty { display: none; }
 

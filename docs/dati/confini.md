@@ -34,6 +34,7 @@ La posizione dei siti viene da [OpenStreetMap](openstreetmap.md). Il calcolo è 
 
 I moduli sono [boundaries/genera.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/boundaries/genera.py), [analysis.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/analysis.py) e [zonal.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/zonal.py).
 
+- Per la Francia il file `regions_FR.geojson` contiene 101 dipartimenti, raccolti in 18 regioni. Il comando corregge i codici che in Natural Earth non sono quelli ISO, come quelli della Corsica e dei territori d'oltremare.
 - Per l'Italia il file contiene 110 province di Natural Earth, raccolte in 20 regioni con il codice internazionale (per esempio `IT-25`). Il nome della regione viene dalla libreria `pycountry`.
 - Le coordinate sono arrotondate a 4 decimali, circa 10 metri.
 - Un sito è nella regione se il punto centrale cade dentro il suo contorno.
@@ -46,7 +47,7 @@ I moduli sono [boundaries/genera.py](https://github.com/agent-engineering-studio
 - Senza il file dei confini di un paese non c'è intensità regionale: tutti i siti usano la media nazionale, e non ci sono medie di zona. Negli aggregati i siti risultano non attribuiti a una regione. Il riquadro NO₂ si ricava dai siti.
 - Un sito sulla costa o su un confine può cadere fuori da ogni regione: resta alla media nazionale.
 - Se manca `zones_IT.csv` mentre c'è il file delle medie di zona, l'esecuzione per l'Italia si ferma con un errore.
-- Oggi nel repository ci sono i confini della sola Italia.
+- Oggi nel repository ci sono i confini di Italia e Francia.
 
 ## Limiti
 
