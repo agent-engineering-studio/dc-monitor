@@ -15,6 +15,8 @@ Per una sola regione c'è un file Excel. Scegli la regione sulla [mappa](https:/
 
 Una cella vuota vuol dire «non noto», mai zero. Il file c'è solo per le regioni con almeno un sito sulla mappa.
 
+Per mettere i dati nel portale di un ente c'è il [registro open data](registro.md), con file CSV e un modello da completare.
+
 Per tutto il paese c'è il [pacchetto ZIP dell'Italia](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/download.zip). Contiene:
 
 - `siti_IT.csv`: una riga per sito, da aprire in un foglio di calcolo. Le colonne sono in italiano;

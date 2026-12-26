@@ -15,6 +15,8 @@ For a single region there is an Excel file. Choose the region on the [map](https
 
 An empty cell means "not known", never zero. The file exists only for regions with at least one site on the map.
 
+To put the data in a public body's portal there is the [open data register](registro.md), with CSV files and a template to complete.
+
 For the whole country, the [ZIP package for Italy](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/download.zip) is enough. It contains:
 
 - `siti_IT.csv`: one row per site, to open in a spreadsheet. The columns are in Italian;

@@ -1,7 +1,7 @@
 {
   "country": "IT",
   "generated_at": "2026-12-26T09:56:07+00:00",
-  "code_version": "7dfc88e0e22a884f7f774c044eff302d4702d833",
+  "code_version": "20271c1afafc19a7ff8b351ae4188add9a235090",
   "files": {
     "analysis_IT.json": {
       "sha256": "4fd544b9d14486be1ea6e554b13b13775400292e31429d16b59b161693de3f20",
@@ -70,6 +70,38 @@
     "observations_IT.json": {
       "sha256": "3b1ef51531cb6a51b7f2f802805ca67afc5fdd9bbab69fce26123dae7f8dacb6",
       "bytes": 174366
+    },
+    "opendata/IT/IT-25/README.md": {
+      "sha256": "ebc68cb9a56cbb335a2d0832c68c3c87be86ce3bb93484a6b5320a0e8d779056",
+      "bytes": 4505
+    },
+    "opendata/IT/IT-25/catalog.ttl": {
+      "sha256": "539395f1990fe46cbb335ddd8e28e3edc3b99dd1e92c0c0de44ccab689e4b34a",
+      "bytes": 6368
+    },
+    "opendata/IT/IT-25/fields.csv": {
+      "sha256": "61c5b248c60a03c21e82141adf98c12240541b244f321c35110745f9a0a55a59",
+      "bytes": 9887
+    },
+    "opendata/IT/IT-25/missing.csv": {
+      "sha256": "19a1f35889c47716262d7eb67cae9d8ab60982a8e2000a7953b2004f16e2ea24",
+      "bytes": 29518
+    },
+    "opendata/IT/IT-25/sites.csv": {
+      "sha256": "249fb6ae30a506d4cab078d06e543adfebadb6ecb417099f208f6c2ba0ce7c62",
+      "bytes": 17541
+    },
+    "opendata/IT/IT-25/sites.geojson": {
+      "sha256": "0bc0dbe2a6ae8b9a6c6fb1f2c015bddde06daaf210c18e7b763b4d1cec41c571",
+      "bytes": 68580
+    },
+    "opendata/IT/IT-25/sources.csv": {
+      "sha256": "83e8f2966b240f2dcf8d552b09a5395c5de10f0eaabb95c2e1d063ff4197ec57",
+      "bytes": 13165
+    },
+    "opendata/IT/IT-25/template.csv": {
+      "sha256": "dba669b9ccd44ac4078212dc8ccc5efae54fb3ae51490cc31cedb3a3179911b0",
+      "bytes": 3597
     },
     "report_IT.en.json": {
       "sha256": "9f3d8e00a1a86a2982981ce3596c0dc8fb7cd568dc1618355c468505d39a84be",

@@ -1,0 +1,79 @@
+file,column,unit,meaning_it,meaning_en
+sites.csv,site_id,,"Codice del sito: n, w o r (nodo, linea o relazione) e il numero su OpenStreetMap.","Site code: n, w or r (node, way or relation) and the number on OpenStreetMap."
+sites.csv,name,,Nome scritto su OpenStreetMap.,Name written on OpenStreetMap.
+sites.csv,operator,,"Chi gestisce il sito, da OpenStreetMap o da una fonte citata.","Who runs the site, from OpenStreetMap or from a cited source."
+sites.csv,operator_source,,«Legame probabile»: che la fonte parli di questo edificio è una nostra deduzione.,"""Probable link"": that the source is about this building is our inference."
+sites.csv,province,,Dai confini amministrativi di OpenStreetMap.,From the administrative boundaries of OpenStreetMap.
+sites.csv,municipality,,Dai confini amministrativi di OpenStreetMap.,From the administrative boundaries of OpenStreetMap.
+sites.csv,lat,gradi,"Punto centrale del sito, WGS 84.","Central point of the site, WGS 84."
+sites.csv,lon,gradi,"Punto centrale del sito, WGS 84.","Central point of the site, WGS 84."
+sites.csv,kind,,"Edificio, campus (solo il perimetro) o punto senza dimensioni.","Building, campus (perimeter only) or point without dimensions."
+sites.csv,footprint_m2,m²,Superficie disegnata sulla mappa. Vuota per un punto.,Area drawn on the map. Empty for a point.
+sites.csv,levels,,Numero di piani su OpenStreetMap.,Number of floors on OpenStreetMap.
+sites.csv,it_mw_low,MW,Potenza dei computer: valore basso della forbice.,Power of the computers: low value of the range.
+sites.csv,it_mw_central,MW,Potenza dei computer: valore centrale della forbice.,Power of the computers: central value of the range.
+sites.csv,it_mw_high,MW,Potenza dei computer: valore alto della forbice.,Power of the computers: high value of the range.
+sites.csv,power_basis,,"Da una fonte, dalla superficie oppure, per un punto, un valore standard uguale per tutti. Se il totale nazionale è noto, i valori calcolati si moltiplicano per uno stesso fattore.","From a source, from the floor area or, for a point, a standard value equal for all. If the national total is known, the calculated values are multiplied by the same factor."
+sites.csv,mwh_y_low,MWh/anno,Elettricità in un anno: valore basso della forbice.,Electricity in a year: low value of the range.
+sites.csv,mwh_y_central,MWh/anno,Elettricità in un anno: valore centrale della forbice.,Electricity in a year: central value of the range.
+sites.csv,mwh_y_high,MWh/anno,Elettricità in un anno: valore alto della forbice.,Electricity in a year: high value of the range.
+sites.csv,tco2_y_low,t/anno,"CO₂ dell'elettricità consumata, stimata e mai misurata: valore basso della forbice.","CO₂ from the electricity used, estimated and never measured: low value of the range."
+sites.csv,tco2_y_central,t/anno,"CO₂ dell'elettricità consumata, stimata e mai misurata: valore centrale della forbice.","CO₂ from the electricity used, estimated and never measured: central value of the range."
+sites.csv,tco2_y_high,t/anno,"CO₂ dell'elettricità consumata, stimata e mai misurata: valore alto della forbice.","CO₂ from the electricity used, estimated and never measured: high value of the range."
+sites.csv,confidence,,"Vale per potenza, consumo e CO₂. Dipende da quanto si sa del sito.","Holds for power, consumption and CO₂. It depends on how much is known about the site."
+sites.csv,ci_g_kwh,g CO₂/kWh,CO₂ per ogni kWh usata nella stima.,CO₂ per kWh used in the estimate.
+sites.csv,declared_mw,MW,Valore scritto in una fonte pubblica. Il testo esatto è in sources.csv.,Figure written in a public source. The exact text is in sources.csv.
+sites.csv,declared_type,,"Installata, a regime, autorizzata o solo un obiettivo.","Installed, at full build-out, permitted or only a target."
+sites.csv,declared_bound,,"Se la fonte dà un valore preciso, un minimo o un massimo.","Whether the source gives an exact value, a minimum or a maximum."
+sites.csv,declared_use,,Se cambia la stima. Un obiettivo non la cambia.,Whether it changes the estimate. A target does not.
+sites.csv,declared_mwh,MWh/anno,Consumo annuo pubblicato dal gestore.,Annual consumption published by the operator.
+sites.csv,declared_mwh_year,,Anno a cui si riferisce.,Year it refers to.
+sites.csv,declared_mwh_use,,Se prende il posto del consumo calcolato.,Whether it replaces the calculated consumption.
+sites.csv,opening,,"Anno e mese, da una fonte citata.","Year and month, from a cited source."
+sites.csv,opening_note,,"Se la data è un limite, una previsione o un legame probabile.","Whether the date is a limit, a forecast or a probable link."
+sites.csv,generators,,Quelli disegnati su OpenStreetMap. Vuoto non vuol dire che non ce ne siano.,Those drawn on OpenStreetMap. Empty does not mean there are none.
+sites.csv,satellite_ground,,Che cosa vede Sentinel-2. Non misura la CO₂ e non conferma la stima.,What Sentinel-2 sees. It does not measure CO₂ and does not confirm the estimate.
+sites.csv,satellite_air,,"NO₂ prima e dopo l'apertura, da Sentinel-5P. Non misura la CO₂ e non conferma la stima.","NO₂ before and after opening, from Sentinel-5P. It does not measure CO₂ and does not confirm the estimate."
+sites.csv,zone_no2,µmol/m²,"Media degli ultimi 12 mesi misurata dal satellite Sentinel-5P in una cella di circa 11 × 8 km. È l'aria di tutti, non l'emissione del sito.","Mean of the last 12 months measured by the Sentinel-5P satellite in a cell of about 11 × 8 km. It is everyone's air, not the site's emission."
+sites.csv,signals,,"Segnali che indicano dove manca un dato, non quanto emette il sito.","Signals that show where a figure is missing, not how much the site emits."
+sites.csv,air_station,,Stazione pubblica che misura l'aria al suolo.,Public station that measures the air at ground level.
+sites.csv,air_station_km,km,Distanza dal sito.,Distance from the site.
+sites.csv,air_station_no2,µg/m³,"Media annua misurata al suolo. È l'aria della zona, non l'emissione del sito.","Annual mean measured at ground level. It is the air of the area, not the site's emissions."
+sites.csv,air_station_year,,Anno della media.,Year of the mean.
+sites.csv,osm_url,,Dove controllare o correggere il disegno.,Where to check or correct the drawing.
+sources.csv,site_id,,"Codice del sito, lo stesso di sites.csv.","Site code, the same as in sites.csv."
+sources.csv,name,,Nome del data center.,Name of the data center.
+sources.csv,datum,,Il dato a cui si riferisce la fonte.,The figure the source refers to.
+sources.csv,value,,Il valore scritto nella fonte.,The value written in the source.
+sources.csv,quote,,"La frase della fonte, alla lettera.","The sentence in the source, word for word."
+sources.csv,source_title,,Titolo della fonte.,Title of the source.
+sources.csv,source_url,,Indirizzo della fonte.,Address of the source.
+sources.csv,published_date,,Data di pubblicazione della fonte.,Date the source was published.
+sources.csv,read_at,,Data in cui l'abbiamo letta.,Date we read it.
+sources.csv,note,,Limiti e precisazioni.,Limits and remarks.
+missing.csv,site_id,,"Codice del sito, lo stesso di sites.csv.","Site code, the same as in sites.csv."
+missing.csv,name,,Nome del data center.,Name of the data center.
+missing.csv,datum,,Il dato che manca.,The missing figure.
+missing.csv,search_state,,A che punto è la ricerca del dato.,Where the search for the figure stands.
+missing.csv,ask,,A chi chiederlo.,Whom to ask.
+missing.csv,search_note,,Dove si è cercato e che cosa si è trovato.,Where we looked and what we found.
+missing.csv,search_url,,Indirizzo della pagina letta.,Address of the page we read.
+missing.csv,checked_at,,Data della ricerca.,Date of the search.
+template.csv,site_id,,"Codice del sito su OpenStreetMap: n, w o r e il numero. Non cambiarlo: collega le righe negli anni.","Site code on OpenStreetMap: n, w or r and the number. Do not change it: it links the rows across years."
+template.csv,osm_url,,"Pagina del sito su OpenStreetMap, per riconoscerlo.","Page of the site on OpenStreetMap, to recognise it."
+template.csv,municipality_code,,"Codice del Comune: in Italia quello ISTAT, sei cifre.","Municipality code: in Italy the ISTAT one, six digits."
+template.csv,municipality,,Comune.,Municipality.
+template.csv,name,,Nome del data center. Da controllare.,Name of the data center. To be checked.
+template.csv,operator,,Chi gestisce il data center.,Who runs the data center.
+template.csv,address,,Via e numero civico.,Street and number.
+template.csv,reference_year,AAAA,Anno a cui si riferiscono i dati della riga.,Year the data in the row refer to.
+template.csv,installed_it_power_kw,kW,"Potenza installata dei computer, non quella dell'intero edificio.","Installed power of the computers, not of the whole building."
+template.csv,electricity_kwh,kWh,Elettricità consumata nell'anno da tutto il data center.,Electricity used in the year by the whole data center.
+template.csv,pue,,Energia totale divisa per energia dei computer: da 1 in su.,Total energy divided by computer energy: 1 or more.
+template.csv,water_m3,m³,Acqua consumata nell'anno.,Water used in the year.
+template.csv,generators_thermal_mw,MW,"Potenza termica totale dei generatori a combustione, compresi quelli di emergenza.","Total thermal power of the combustion generators, emergency ones included."
+template.csv,generators_fuel,,"Combustibile dei generatori, per esempio gasolio.","Fuel of the generators, for example diesel."
+template.csv,generators_hours,ore,Ore di funzionamento dei generatori nell'anno.,Running hours of the generators in the year.
+template.csv,floor_area_m2,m²,Superficie dell'edificio.,Floor area of the building.
+template.csv,opening_date,AAAA-MM-GG,Data di entrata in funzione.,Date of entry into operation.
+template.csv,source,,Documento o indirizzo internet da cui vengono i dati della riga.,Document or web address the data in the row come from.

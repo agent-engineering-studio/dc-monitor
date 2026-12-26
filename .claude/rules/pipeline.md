@@ -57,3 +57,4 @@ paths:
 - `pipeline/export.py`: public data download.
 - `pipeline/workbook.py` and `workbook_texts.json` (issue #129): Excel file of a region, composed from published data with no further calculation. Empty means "not known", never zero; no ENTSO-E averages. Its rules on missing data repeat `web/facts.js` and a test compares them: change them together.
 - `pipeline/publish.py`: public snapshot in `pages/data/` (issue #85), the only passage to GitHub Pages: closed list of allowed files, checks, publication history and manifest. Never copy files into that folder by hand.
+- `pipeline/opendata.py` (issue #113): open data register by region in `pages/data/opendata/`, composed by `publish.py` from the same data. The file to be completed contains only what identifies the site, never our cited data. `REGIONS` says which regions are included.
