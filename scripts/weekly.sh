@@ -109,7 +109,7 @@ weekly() {
 
   # Solo le impostazioni del progetto e nessun server MCP: i permessi personali di chi pianifica non si sommano
   local watchdog
-  claude -p "/dc-monitor Esecuzione pianificata: i dati per $COUNTRY sono calcolati, preparali e apri la pull request." \
+  claude -p "/dc-monitor Scheduled run: the data for $COUNTRY are calculated, prepare them and open the pull request." \
     --permission-mode dontAsk --setting-sources project --strict-mcp-config \
     --disallowedTools "Read(./.env)" "Read(./data/personal/**)" "Edit" "Write" "WebFetch" "WebSearch" \
     --allowedTools "Skill(dc-monitor)" "Bash(make site-status COUNTRY=$COUNTRY)" \
