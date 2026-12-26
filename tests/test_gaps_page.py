@@ -121,6 +121,12 @@ def test_a_municipality_is_asked_only_about_its_own_sites():
     assert "way/1" not in x["letters"][0]["text"]
 
 
+def test_every_region_with_a_site_says_who_to_write_to_and_where_we_looked():
+    sites = json.loads((WEB.parent / "pages" / "data" / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
+    codes = {f["properties"]["place"]["region"]["code"] for f in sites}
+    assert codes <= set(PACKS["IT"]["registers"]) and codes <= set(PACKS["IT"]["recipients"]["authority"]["regions"])
+
+
 def in_region(code, province, **p):
     f = site("R", "Comune", **p)
     f["properties"]["place"] |= {"region": {"name": "R", "code": code}, "province": province and {"name": province, "code": province}}
