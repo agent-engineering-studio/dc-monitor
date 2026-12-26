@@ -47,5 +47,5 @@ Le parole che tornano nel sito, spiegate in breve. Ogni voce dice anche che cosa
 - **Overpass.** Il servizio con cui si interrogano i dati di OpenStreetMap.
 - **ODbL.** La licenza dei dati prodotti. Si possono riusare citando la fonte, e chi pubblica una banca dati derivata deve usare la stessa licenza.
 - **Istantanea.** I dati pubblicati sul sito, fermi alla data del calcolo. Quella di oggi è del {{s:generated_at|data}}.
-- **Lacuna.** Un dato che esiste o dovrebbe esistere, e che nessuno pubblica. La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) dice a chi chiederlo.
+- **Lacuna.** Un dato che serve alla stima e che non abbiamo trovato in una fonte pubblica utilizzabile. La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) dice a chi chiederlo.
 - **GeoJSON.** Un formato di testo per dati con una posizione. Lo aprono i programmi di cartografia come QGIS.

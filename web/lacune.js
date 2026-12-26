@@ -1,9 +1,10 @@
-/* Pagina delle lacune per territorio (issue #113). Legge i siti già pubblicati, quindi segue la zona
+/* Pagina delle lacune (issue #113 e #127): dati già disponibili, dati che mancano, una richiesta per destinatario. Legge i siti già pubblicati, quindi segue la zona
    dell'installazione, e il pacchetto del paese. Tutto entra come testo. */
 import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
 import { choose, clean, NOWHERE } from "./territory.js";
-import { estimate, fill, gaps, makeHash, municipalities, packFor, parseHash, regions, unplaced } from "./gaps.js";
+import { STATES } from "./facts.js";
+import { available, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, pickLetter, ready, regions, searchesFor, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -20,7 +21,9 @@ const link = (text, url) => {
 const REPORT = "https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml";
 const own = (v) => (typeof v === "string" ? v : v[currentLang()]);   // testo del pacchetto nella lingua della pagina
 
-let countries = [], data = null, holder = 0, place = { region: "", municipality: "" };
+const chosen = new Set(["power", "energy"]);      // dati spuntati: restano cambiando territorio e lingua
+const picked = new Map();                          // destinatario scelto per ciascun tipo: resta anche se il testo si ricompone
+let countries = [], data = null, place = { region: "", municipality: "" };
 
 async function getJson(url) {
   const r = await fetch(url);
@@ -46,56 +49,125 @@ function amount(v) {
   return { v: f.format(v.central * k), low: f.format(v.low * k), high: f.format(v.high * k), unit: t(small ? "gaps.unitT" : "gaps.unitMt") };
 }
 
-function drawRegions(list, all) {
-  const box = $("regions");
-  box.replaceChildren();
-  const item = (key, name, n) => {
-    const b = el("button");
-    b.type = "button";
-    b.setAttribute("aria-pressed", String(place.region === key));
-    b.append(el("span", name), el("span", String(n)));
-    b.addEventListener("click", () => go(key, ""));
-    box.append(b);
-  };
-  item("", wholeName(), all.length);
-  list.forEach((r) => item(r.key, r.name, r.feats.length));
-  const lost = unplaced(all).length;
-  box.append(el("p", !list.length ? t("gaps.noPlaces") : t("gaps.others") + (lost ? " " + t("gaps.unplaced", { n: lost }) : "")));
-}
 const wholeName = () => {
   const z = data.summary.zone;
   return z ? z.name || t("gaps.zone") : countryName(data.country);
 };
 
-function drawHolder(vars, region) {
-  const { pack } = data, h = pack.holders[holder], box = $("holder");
-  $("holders").replaceChildren(...pack.holders.map((x, i) => {
-    const b = el("button", own(x.title));
-    b.type = "button";
-    b.setAttribute("aria-pressed", String(i === holder));
-    b.addEventListener("click", () => { holder = i; draw(); $("holders").children[i].focus(); });
-    return b;
+const date = (d) => new Date(d + "T12:00:00").toLocaleDateString(locale());
+const inLang = (o, k) => (currentLang() === "en" && o[k + "_en"]) || o[k];
+const laws = (list) => {
+  const p = el("p", undefined, "gaps-law");
+  list.forEach((l, i) => { if (i) p.append(" · "); p.append(link(own(l.text), own(l.url))); });
+  return p;
+};
+const count = (n, of) => { const p = el("p", String(n), "gaps-n"); p.append(el("span", " " + t("gaps.of", { n: of }))); return p; };
+
+function drawHave(feats, s) {
+  $("have").replaceChildren(...available(feats, s).map((x) => {
+    const li = el("li"), src = el("p", undefined, "gaps-status");
+    x.sources.forEach((o, i) => {
+      if (i) src.append(" · ");
+      src.append(link(inLang(o, "name").replace(/ \(data_reference\/[^)]*\)/, ""), o.url), " (" + inLang(o, "license") + (o.read_at ? ", " + t("gaps.read", { date: date(o.read_at) }) : "") + ")");
+    });
+    li.append(count(x.n, feats.length), el("p", t("datum." + x.datum)), src);
+    return li;
   }));
-  box.replaceChildren(...h.items.map((it) => {
-    const d = el("div", undefined, "gaps-item");
-    d.append(el("h4", own(it.title)), el("p", own(it.why)));
-    if (it.register && region) {
-      const r = (pack.registers || {})[region.code], p = el("p", undefined, "gaps-status");
-      p.append(el("b", t(r && r.status === "public" ? "gaps.regPublic" : "gaps.regUnknown")), " ");
-      if (r && r.note) p.append(own(r.note) + " ");
-      if (r && r.url) p.append(link(t("gaps.regLink"), r.url));
-      else p.append(t("gaps.regUnknownText") + " ", link(t("gaps.report"), REPORT));
-      d.append(p);
+}
+
+// Registro degli impianti di combustione della Regione scelta: pubblico solo con la prova, altrimenti «non verificato».
+function register(region) {
+  const r = (data.pack.registers || {})[region.code], p = el("p", undefined, "gaps-status");
+  p.append(el("b", t(r ? "gaps.regPublic" : "gaps.regUnknown")), " ");
+  if (r) p.append(own(r.note) + " ", link(t("gaps.regLink"), r.url));
+  else p.append(t("gaps.regUnknownText") + " ", link(t("gaps.report"), REPORT));
+  return p;
+}
+
+function drawMissing(g, feats, region) {
+  const { pack, summary: s } = data;
+  $("missing").replaceChildren(...Object.entries(g.data).filter(([, d]) => d.missing).map(([k, d]) => {
+    const box = el("article", undefined, "gaps-box"), info = pack.data[k], states = STATES.filter((x) => d.states[x]).map((x) => [x, d.states[x]]);
+    box.append(el("h4", t("datum." + k)));
+    if (k !== "list") box.append(count(d.missing, g.sites));
+    box.append(el("p", t("gaps.weight." + k)));
+    if (states.length) {
+      const ul = el("ul", undefined, "gaps-states");
+      ul.append(...states.map(([x, n]) => el("li", (k === "list" ? "" : n + " ") + t("state.datum." + x))));
+      box.append(ul);
     }
-    if (it.laws && it.laws.length) {
-      const p = el("p", undefined, "gaps-law");
-      it.laws.forEach((l, i) => { if (i) p.append(" · "); p.append(link(own(l.text), own(l.url))); });
-      d.append(p);
+    const looked = searchesFor(s, k, feats);
+    if (looked.length) {
+      const more = el("details"), ul = el("ul");
+      ul.append(...looked.map((r) => {
+        const li = el("li", inLang(r, "note") + " " + (r.names.length ? t("gaps.lookedSites", { list: r.names.join(", ") }) + " " : r.n && r.n < feats.length ? t("gaps.lookedN", { n: r.n, of: feats.length }) + " " : ""));
+        li.append(link(t("gaps.lookedAt", { date: date(r.checked_at) }), r.url));
+        return li;
+      }));
+      more.append(el("summary", t("gaps.looked")), ul);
+      box.append(more);
     }
-    return d;
+    const who = el("p");
+    who.append(el("b", t("gaps.ask") + " "));
+    box.append(who);
+    if (info) {
+      who.append(own(pack.recipients[info.recipient].title));
+      box.append(el("p", own(info.why), "gaps-status"));
+      if (info.laws) box.append(laws(info.laws));
+      if (k === "generators" && region && pack.registers) box.append(register(region));
+    } else if (k === "operator") {
+      who.append(t("gaps.askOperator") + " ", link(t("gaps.report"), REPORT));
+    } else who.append(t("gaps.askUnknown"));
+    return box;
   }));
-  const req = el("div", undefined, "gaps-item"), text = el("blockquote", fill(own(h.request), vars), "gaps-request");
-  if (typeof h.request === "string") text.lang = pack.lang;
+}
+
+function drawChoice(g, feats, name) {
+  const { pack } = data, legend = $("choose").querySelector("legend");
+  const open = Object.keys(g.data).filter((k) => pack.data[k] && g.data[k].missing);
+  $("choose").replaceChildren(legend, ...open.map((k) => {
+    const l = el("label"), c = el("input");
+    c.type = "checkbox"; c.checked = chosen.has(k); c.value = k;
+    c.addEventListener("change", () => { if (c.checked) chosen.add(k); else chosen.delete(k); drawLetters(feats, name); });
+    l.append(c, " " + t("datum." + k));
+    return l;
+  }));
+  drawLetters(feats, name);
+}
+
+function drawLetters(feats, name) {
+  const { pack, summary, country } = data;
+  const list = letters({ pack, summary, feats, chosen: [...chosen], place: name, country: countryName(country), lang: currentLang() });
+  const done = ready(list);
+  $("letters-state").textContent = done.length ? t("gaps.ready", { list: done.map((id) => own(pack.recipients[id].title)).join(", ") })
+    : list.length ? t("gaps.nobody") : "";
+  $("letters").replaceChildren(...(list.length ? list.map((x) => letter(x, pack.recipients[x.recipient])) : [el("p", t("gaps.nothing"), "gaps-note")]));
+}
+
+function letter(x, r) {
+  const { pack } = data, box = el("article", undefined, "gaps-box gaps-letter");
+  const asks = el("p", undefined, "gaps-status"), text = el("blockquote", undefined, "gaps-request");
+  const show = (y) => { asks.textContent = t("gaps.asks", { list: y.data.map((k) => t("datum." + k)).join(", ") }); text.textContent = y.text; };
+  const first = pickLetter(x.letters, picked.get(x.recipient));
+  box.append(el("h4", own(r.title)));
+  if (x.letters.length) { show(x.letters[first]); box.append(asks); }
+  if (pack.lang) text.lang = pack.lang;
+  if (r.by && x.letters.length && x.letters[0].name) {
+    const l = el("label", t("gaps.to." + r.by) + " "), pickOne = el("select");
+    pickOne.replaceChildren(...x.letters.map((y, i) => new Option(y.name, i)));
+    pickOne.value = first;
+    pickOne.addEventListener("change", () => {
+      const y = x.letters[pickOne.value];
+      picked.set(x.recipient, y.key);
+      show(y);
+      done.textContent = "";
+    });
+    l.append(pickOne);
+    const f = el("div", undefined, "field");
+    f.append(l);
+    box.append(f);
+  }
+  if (x.skipped) box.append(el("p", t(r.by === "operator" ? "gaps.skippedOperator" : "gaps.skippedTown", { n: x.skipped }), "gaps-status"));
   const copy = el("button", t("gaps.copy"), "button"), done = el("span", "", "gaps-done");
   copy.type = "button";
   done.setAttribute("role", "status");
@@ -103,20 +175,13 @@ function drawHolder(vars, region) {
     try { await navigator.clipboard.writeText(text.textContent); done.textContent = t("gaps.copied"); }
     catch (e) { window.getSelection().selectAllChildren(text); done.textContent = t("gaps.selected"); }   // senza HTTPS gli appunti non ci sono
   });
-  req.append(el("h4", t("gaps.request")));
-  if (typeof h.request === "string" && pack.lang !== currentLang()) req.append(el("p", t("gaps.requestLang"), "gaps-status"));
-  req.append(text, copy, done);
-  if (h.how) {
-    const p = el("p", own(h.how) + " ", "gaps-status");
-    p.append(link(t("gaps.report"), REPORT));
-    req.append(p);
+  if (x.letters.length) {
+    if (pack.lang && pack.lang !== currentLang()) box.append(el("p", t("gaps.requestLang"), "gaps-status"));
+    box.append(text, copy, done);
   }
-  if (h.request_laws && h.request_laws.length) {
-    const p = el("p", t("gaps.requestLaw") + " ", "gaps-law");
-    h.request_laws.forEach((l) => p.append(link(own(l.text), own(l.url))));
-    req.append(p);
-  }
-  box.append(req);
+  box.append(el("p", own(r.how), "gaps-status"));
+  if (r.laws) box.append(laws(r.laws));
+  return box;
 }
 
 function draw() {
@@ -125,7 +190,13 @@ function draw() {
   const towns = region ? municipalities(region.feats) : [], town = towns.find((m) => m.key === place.municipality);
   place = { region: region ? region.key : "", municipality: town ? town.key : "" };
   const feats = (town || region || { feats: all }).feats, name = (town || region || { name: wholeName() }).name;
-  drawRegions(list, all);
+  const options = (sel, first, items) => { sel.replaceChildren(new Option(first, ""), ...items.map((m) => new Option(m.name + " (" + m.feats.length + ")", m.key))); };
+  $("region-box").hidden = !list.length;
+  options($("region"), wholeName() + " (" + all.length + ")", list);
+  $("region").value = place.region;
+  $("town-box").hidden = !towns.length;
+  options($("town"), t("gaps.allTowns"), towns);
+  $("town").value = place.municipality;
   // «Mappa» apre lo stesso territorio; dove mancano le regioni il primo livello è la provincia
   const first = region && !region.feats[0].properties.place.region ? "provincia" : "regione";
   const spot = place.municipality ? choose(all, { ...NOWHERE, [first]: place.region }, "comune", place.municipality)
@@ -134,32 +205,33 @@ function draw() {
   $("to-map").href = "./#" + q;
   $("place").textContent = name;
   document.title = t("gaps.title") + " · " + name;
-  $("town-box").hidden = !towns.length;
-  $("town").replaceChildren(new Option(t("gaps.allTowns"), ""), ...towns.map((m) => new Option(m.name + " (" + m.feats.length + ")", m.key)));
-  $("town").value = place.municipality;
+  const lost = region ? 0 : unplaced(all).length;
+  $("gaps-lost").hidden = !!region;
+  $("gaps-lost").textContent = !list.length ? t("gaps.noPlaces") : t("gaps.others") + (lost ? " " + t("gaps.unplaced", { n: lost }) : "");
 
   const sum = estimate(feats, all, s, !!region);
-  const g = gaps(feats, country), vars = { ...amount(sum), n: g.sites };
+  const g = gaps(feats, s), vars = { ...amount(sum), n: g.sites };
   $("gaps-estimate").textContent = [t(sum.none ? "gaps.estimateNone" : "gaps.estimate", vars),
     sum.extra ? t("gaps.extra") : "", sum.excluded ? t("gaps.excluded", { n: sum.excluded }) : ""].filter(Boolean).join(" ");
   $("gaps-reliability").hidden = sum.none;
   $("gaps-reliability").textContent = t(!s.national_it_mw_reference ? "reliability.uncalibrated"
     : !region && !s.zone ? "reliability.calibrated" : "reliability.zone");
   $("can").textContent = t(sum.none ? "gaps.canNone" : "gaps.canText", vars);
-  const kinds = ["power", "energy", "operator", "generators", "size"].concat(g.checked ? ["building", "air"] : []);
-  $("counts").replaceChildren(...kinds.map((k) => {
-    const d = el("div", undefined, "gaps-box"), n = el("p", String(g.n[k]), "gaps-n");
-    n.append(el("span", " " + t("gaps.of", { n: k === "building" || k === "air" ? g.checked : g.sites })));
-    d.append(n, el("p", t("gaps.count." + k)), el("p", t("gaps.weight." + k), "gaps-status"));
+
+  drawHave(feats, s);
+  drawMissing(g, feats, region);
+  drawChoice(g, feats, region ? (town ? town.name + " (" + region.name + ")" : region.name) : null);
+  $("satellite").hidden = !g.checked;
+  $("blind").replaceChildren(...["building", "air"].map((k) => {
+    const d = el("div", undefined, "gaps-box");
+    d.append(count(g[k], g.checked), el("p", t("gaps.count." + k)), el("p", t("gaps.weight." + k), "gaps-status"));
     return d;
   }));
 
   $("pack-note").hidden = data.packId === country;
   $("pack-note").textContent = t(data.packId === "EU" ? "gaps.packEu" : "gaps.packOther", { country: countryName(country) });
   $("pack-date").hidden = data.packId === "other";
-  $("pack-date").textContent = t(pack.registers ? "gaps.packDate" : "gaps.packDateLaws", { date: new Date(pack.checked_at + "T12:00:00").toLocaleDateString(locale()) });
-  const blank = pack.placeholders;
-  drawHolder({ region: region ? region.name : own(blank.region), municipality: town ? town.name : own(blank.municipality), country: countryName(country) }, region);
+  $("pack-date").textContent = t(pack.registers ? "gaps.packDate" : "gaps.packDateLaws", { date: date(pack.checked_at) });
 }
 
 function go(region, municipality) {
@@ -178,7 +250,6 @@ async function load(country) {
     const [summary, sites, pack] = await Promise.all([getJson(api(base + "/summary")), getJson(api(base + "/sites")), getJson("countries/" + packId + ".json")]);
     if (turn !== loads) return false;
     data = { country, packId, pack, summary, sites };
-    holder = 0;
   } catch (e) {
     if (turn === loads) state("state.errorText", follow);
     return turn === loads;
@@ -196,9 +267,7 @@ async function follow() {
   if (moved && !(await load(country))) return;
   place = { region: h.region, municipality: h.municipality };
   if (!sites0()) return;
-  const focus = document.activeElement, back = !moved && $("regions").contains(focus);
   draw();
-  if (back) $("place").focus();                   // l'elenco è stato ridisegnato: il fuoco va al territorio scelto
 }
 
 (async function () {
@@ -208,6 +277,7 @@ async function follow() {
     fillCountries();
     if (sites0()) draw(); else $("gaps-state").textContent = t(shownState);
   }));
+  $("region").addEventListener("change", (e) => go(e.target.value, ""));
   $("town").addEventListener("change", (e) => go(place.region, e.target.value));
   $("country").addEventListener("change", (e) => { window.location.hash = makeHash(e.target.value); });
   window.addEventListener("hashchange", () => { if (countries.length) follow(); });

@@ -23,6 +23,8 @@ export function declaredRole(p) {
   return { "declared.used": "say.declared.used", "declared.cap": "say.declared.max", "declared.capLoose": "say.declared.max",
     "declared.target": "say.declared.target", "declared.oldCap": "say.declared.old" }[title] || "say.declared.other";
 }
+// Una fonte si cita solo se il collegamento si può mostrare: stesso controllo di safeLink in app.js.
+export const cited = (d) => !!d && /^https:\/\/[^\s"<>]+$/.test(d.source_url || "");
 // Chi gestisce il sito: prima OpenStreetMap, poi una fonte citata (issue #126). `from` dice da dove viene il nome;
 // «probable» è un legame dedotto da noi fra fonte e sito, e non basta a dire che il gestore è noto.
 export function operatorOf(p) {
@@ -30,6 +32,12 @@ export function operatorOf(p) {
   const c = (p.cited || {}).operator, all = c ? [c, ...(c.others || [])] : [];
   const sure = all.filter((x) => x.site_link === "certo"), names = (sure.length ? sure : all).map((x) => x.value).join(", ");
   return { name: names, from: sure.length ? "cited" : all.length ? "probable" : null };
+}
+// I gestori certi, uno per uno: a ciascuno si può scrivere.
+export function sureOperators(p) {
+  if (p.operator) return [p.operator];
+  const c = (p.cited || {}).operator;
+  return (c ? [c, ...(c.others || [])] : []).filter((x) => x.site_link === "certo").map((x) => x.value);
 }
 // Che cosa ha misurato il satellite su questo sito: tutti e due, solo il terreno, solo l'aria o nulla di utile.
 export function satellite(p) {
@@ -43,15 +51,46 @@ export function historyKey(rows) {
   return same("low") && same("high") ? "history.same" : "history.range";
 }
 
-export function siteFacts(p, country) {
-  const v = p.verification, d = p.declared;
+/* Stato di un dato su un sito (issue #127), uguale nella scheda e nella pagina «Lacune»: `known`; `partial`, una fonte
+   c'è ma non basta per la stima; `closed`, pubblico ma non riusabile; `notfound`; `unsearched`. Per gli ultimi tre serve
+   il registro delle ricerche: un'istantanea che non lo ha dà `null`, mai «non ancora cercato». */
+const openedAt = (p) => (p.cited || {}).in_service || {};
+const HAVE = {
+  power: (p) => !!p.declared && p.declared.status === "used",
+  energy: (p) => !!p.declared_energy && p.declared_energy.status === "used",
+  generators: () => false,                 // potenza termica, combustibile e ore: OpenStreetMap non le dà
+  ground_air: (p) => !!p.air_station && p.air_station.no2_ug_m3 != null,
+  size: (p) => p.kind !== "point",
+  opening: (p) => openedAt(p).site_link === "certo" && openedAt(p).precision !== "prevista",
+  operator: (p) => ["osm", "cited"].includes(operatorOf(p).from),
+};
+const combustion = (p) => !!((p.onsite_generation || {}).by_class || {}).combustione;
+const PART = { power: (p) => cited(p.declared), energy: (p) => cited(p.declared_energy), generators: combustion, ground_air: (p) => !!p.air_station,
+  opening: (p) => !!openedAt(p).value, operator: (p) => operatorOf(p).from === "probable" };
+export const STATES = ["partial", "closed", "notfound", "unsearched"];
+export const SEARCHED = { pubblico_non_riusabile: "closed", non_trovato: "notfound" };
+// Ricerca che vale per il sito: la riga più precisa fra sito, regione e paese.
+const searchFor = (p, datum, rows) => [p.id, ((p.place || {}).region || {}).code, "*"]
+  .map((k) => k && rows.find((r) => r.scope === k && r.datum === datum)).find(Boolean);
+export function datumState(p, datum, summary) {
+  if (HAVE[datum](p)) return "known";
+  if (PART[datum] && PART[datum](p)) return "partial";
+  const rows = (summary || {}).source_searches;
+  if (!Array.isArray(rows)) return null;
+  const hit = searchFor(p, datum, rows);
+  return hit ? SEARCHED[hit.status] : "unsearched";
+}
+// La riga da cui viene lo stato del sito; `null` se lo stato non viene da una ricerca.
+export const searchBehind = (p, datum, summary) =>
+  (Object.values(SEARCHED).includes(datumState(p, datum, summary)) ? searchFor(p, datum, summary.source_searches) : null);
+
+export function siteFacts(p, country, summary) {
+  const v = p.verification;
   const seen = !v ? ["say.notRun"] : ["say.building." + v.building.result, "say.air." + v.no2.result, "say.notProof"];
-  const unknown = [];
-  if (!(d && d.status === "used")) unknown.push("say.unknown.power");
-  if (!(p.declared_energy && p.declared_energy.status === "used")) unknown.push("say.unknown.energy");
-  if (p.kind === "point") unknown.push("say.unknown.size");
-  if (!["osm", "cited"].includes(operatorOf(p).from)) unknown.push("say.unknown.operator");
-  // una centrale di rete accanto non dice nulla sui generatori del sito
-  if (!Object.keys((p.onsite_generation || {}).by_class || {}).length) unknown.push("say.unknown.generators");
-  return { seen, unknown, who: EU.has(country) ? "say.who" : "say.whoElsewhere" };
+  // l'apertura si dice ignota solo se l'istantanea ha letto le date citate
+  const data = ["power", "energy", "size", "operator", "generators"].concat((summary || {}).cited ? ["opening"] : []);
+  const states = data.map((k) => [k, datumState(p, k, summary)]).filter(([, state]) => state !== "known")
+    .map(([k, state]) => ["say.unknown." + (k === "generators" && combustion(p) ? "generatorsUse" : k), state]);
+  return { seen, unknown: states.map(([k]) => k), states: Array.isArray((summary || {}).source_searches) ? states : [],
+    who: EU.has(country) ? "say.who" : "say.whoElsewhere" };
 }

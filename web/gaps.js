@@ -1,7 +1,7 @@
-/* Che cosa manca in un territorio (issue #113). Funzioni pure, provate con Node in tests/test_gaps_page.py.
+/* Che cosa manca in un territorio e a chi chiederlo (issue #113 e #127). Funzioni pure, provate con Node in tests/test_gaps_page.py.
    Vale per ogni paese: le lacune si ricavano dai siti. Norme, enti e testi della richiesta stanno invece nel
    pacchetto del paese, web/countries/XX.json. */
-import { EU, siteFacts } from "./facts.js";
+import { datumState, EU, operatorOf, searchBehind, SEARCHED, sureOperators } from "./facts.js";
 import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
@@ -27,23 +27,110 @@ export const regions = (feats) => group(feats, areaOf);
 export const municipalities = (feats) => group(feats, (p) => (p.place || {}).municipality);
 export const unplaced = (feats) => feats.filter((f) => !keyOf(areaOf(f.properties)));
 
-/* Siti a cui manca ciascun dato. `checked` dice quanti siti il satellite ha controllato: senza verifica
-   le due voci del satellite non si contano, perché «non controllato» non è «non controllabile». */
-export function gaps(feats, country) {
-  const n = { power: 0, energy: 0, operator: 0, size: 0, generators: 0, building: 0, air: 0 };
-  let checked = 0;
-  for (const { properties: p } of feats) {
-    for (const k of siteFacts(p, country).unknown) {
-      const id = k.slice("say.unknown.".length);
-      if (id in n) n[id] += 1;
-    }
-    if (!p.verification) continue;
-    checked += 1;
-    if (p.verification.building.result === "non_verificabile") n.building += 1;
-    if (p.verification.no2.result === "non_verificabile") n.air += 1;
+// Dati di ogni sito, dal più pesante per la stima. L'elenco ufficiale dei siti («list») riguarda invece tutto il paese.
+export const DATA = ["power", "energy", "generators", "ground_air", "size", "opening", "operator"];
+// Ciò che l'istantanea non ha mai letto non si chiama mancante: la pagina non ne parla.
+export const shown = (s) => DATA.filter((k) => (k !== "opening" || !!s.cited) && (k !== "ground_air" || !!(s.air_stations || {}).performed));
+
+/* Quanti siti non hanno ciascun dato e a che punto è la ricerca. `checked` dice quanti siti il satellite ha
+   controllato: «non controllato» non è «non controllabile». */
+export function gaps(feats, s) {
+  const props = feats.map((f) => f.properties), data = {}, checks = props.map((p) => p.verification).filter(Boolean);
+  for (const k of shown(s)) {
+    const states = {}, left = props.map((p) => datumState(p, k, s)).filter((x) => x !== "known");
+    left.filter(Boolean).forEach((x) => { states[x] = (states[x] || 0) + 1; });
+    data[k] = { missing: left.length, states };
   }
-  return { sites: feats.length, checked, n };
+  const rows = s.source_searches, hit = (rows || []).find((r) => r.datum === "list" && r.scope === "*");
+  data.list = { missing: 1, states: rows ? { [hit ? SEARCHED[hit.status] : "unsearched"]: 1 } : {} };
+  const blind = (x) => checks.filter((v) => v[x].result === "non_verificabile").length;
+  return { sites: feats.length, checked: checks.length, building: blind("building"), air: blind("no2"), data };
 }
+
+/* Dove si è cercato un dato che a questi siti manca. Conta solo la ricerca da cui viene lo stato di almeno un sito:
+   `n` dice quanti sono, `names` quali, se la ricerca riguardava siti precisi. La stessa pagina compare una volta. */
+export function searchesFor(s, datum, feats) {
+  if (datum === "list") return (s.source_searches || []).filter((r) => r.datum === datum && r.scope === "*").map((r) => ({ ...r, n: 0, names: [] }));
+  const out = new Map();
+  for (const { properties: p } of feats) {
+    const r = searchBehind(p, datum, s);
+    if (!r) continue;
+    const k = r.url + r.note, hit = out.get(k) || { ...r, n: 0, names: [] };
+    hit.n += 1;
+    if (r.scope === p.id) hit.names.push([p.name, townOf(p) && (p.name ? "(" + townOf(p) + ")" : townOf(p))].filter(Boolean).join(" ") || p.id);
+    out.set(k, hit);
+  }
+  return [...out.values()];
+}
+
+// Dati che ci sono già, con quanti siti li hanno e da quali fonti del riepilogo vengono.
+const FROM = { position: ["openstreetmap.org"], size: ["openstreetmap.org"],
+  power: ["declared_power.csv"], energy: ["declared_energy.csv"], opening: ["calibration_sites.csv"], ground_air: ["dati.lombardia.it"] };
+export function available(feats, s) {
+  const from = (k) => (k !== "operator" ? FROM[k] : Object.entries({ osm: "openstreetmap.org", cited: "calibration_sites.csv" })
+    .filter(([w]) => feats.some((f) => operatorOf(f.properties).from === w)).map(([, u]) => u));
+  const count = (k) => feats.filter((f) => datumState(f.properties, k, s) === "known").length;
+  return ["position", "size", "operator", ...shown(s).filter((k) => k !== "size" && k !== "operator")]
+    .map((k) => ({ datum: k, n: k === "position" ? feats.length : count(k),
+      sources: (s.sources || []).filter((x) => (from(k) || []).some((u) => (x.url || "").includes(u))) }))
+    .filter((x) => x.n > 0);
+}
+
+const townOf = (p) => ((p.place || {}).municipality || {}).name || "";
+/* Chi riceve una lettera propria, come coppie chiave e nome: «S.p.A» e «S.p.A.» sono lo stesso gestore, due gestori
+   certi dello stesso sito ne ricevono una ciascuno, due Comuni omonimi restano distinti. */
+const PARTIES = {
+  operator: (p) => sureOperators(p).map((n) => [n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), n]),
+  municipality: (p) => [[keyOf((p.place || {}).municipality), townOf(p)]],
+};
+const partiesOf = (by, p) => new Map(PARTIES[by](p).filter(([k]) => k));
+
+/* La richiesta (issue #127): apertura e chiusura uguali per tutti; cambiano dati, norma e destinatario. Una voce per
+   tipo di destinatario, e chiede solo ciò che manca. Con un territorio scelto (`place`) il testo elenca i siti, e
+   gestori e Comuni hanno una lettera ciascuno con i soli siti propri: `skipped` conta quelli di cui non si sa il
+   gestore. I siti sono numerati: accanto a un dato che manca solo ad alcuni ci sono i loro numeri. Ogni lettera porta
+   i propri dati (`data`). Senza territorio il testo è generale. Nessun segnaposto da riempire. */
+export function letters({ pack, summary, feats, chosen, place, country, lang }) {
+  const own = (v) => (typeof v === "string" ? v : v[lang]), txt = pack.request;
+  const lacks = (f, k) => k === "list" || datumState(f.properties, k, summary) !== "known";
+  const put = (v, vars) => own(v).replace(/\{(place|country|where)\}/g, (m, k) => vars[k]);
+  const write = (r, asked, sites) => {
+    const where = put(place ? txt.where : r.everywhere, { place, country });
+    const basis = [r.basis, ...asked.map((k) => pack.data[k].basis)].filter(Boolean).map(own);
+    const list = !place || asked.every((k) => k === "list") ? [] : ["", own(txt.sites), ...sites.map(({ properties: p }, i) =>
+      (i + 1) + ". " + (p.name || own(txt.unnamed)) + (townOf(p) ? " (" + townOf(p) + ")" : "") + (p.osm_url ? ": " + p.osm_url : ""))];
+    const only = (k) => {
+      const n = sites.flatMap((f, i) => (lacks(f, k) ? [i + 1] : []));
+      return !list.length || n.length === sites.length ? "" : " " + own(txt.only).replace("{n}", n.join(", "));
+    };
+    return [put(txt.open, { where }), ...asked.map((k) => "- " + own(pack.data[k].ask) + only(k)), ...(basis.length ? ["", basis.join(" ")] : []),
+      ...list, "", own(txt.close)].join("\n");
+  };
+  const out = [], known = [...shown(summary), "list"];
+  for (const [id, r] of Object.entries(pack.recipients)) {
+    const mine = chosen.filter((k) => known.includes(k) && pack.data[k] && pack.data[k].recipient === id);
+    const sites = feats.filter((f) => mine.some((k) => k !== "list" && lacks(f, k)));
+    const asked = (some) => mine.filter((k) => k === "list" || some.some((f) => lacks(f, k)));
+    const all = asked(sites);
+    if (!all.length) continue;
+    if (!place || !r.by) { out.push({ recipient: id, data: all, skipped: 0, letters: [{ key: "", name: "", data: all, text: write(r, all, sites) }] }); continue; }
+    const groups = new Map();
+    for (const f of sites) {
+      for (const [k, name] of partiesOf(r.by, f.properties)) {
+        if (!groups.has(k)) groups.set(k, { key: k, name, some: [] });
+        groups.get(k).some.push(f);
+      }
+    }
+    const named = [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
+    out.push({ recipient: id, data: all, skipped: sites.filter((f) => !partiesOf(r.by, f.properties).size).length,
+      letters: named.map(({ key, name, some }) => ({ key, name, data: asked(some), text: write(r, asked(some), some) })) });
+  }
+  return out;
+}
+// Destinatari per cui c'è davvero un testo: dove non si conosce alcun gestore non c'è a chi scrivere.
+export const ready = (list) => list.filter((x) => x.letters.length).map((x) => x.recipient);
+// Lettera da mostrare: quella già scelta, se c'è ancora, altrimenti la prima.
+export const pickLetter = (list, key) => Math.max(0, list.findIndex((y) => y.key === key));
 
 // Territorio dall'indirizzo: #IT, #IT/IT-25, #IT/IT-25/015146. Un valore sconosciuto si ignora.
 export function parseHash(hash) {
@@ -63,6 +150,3 @@ export function estimate(feats, all, s, picked) {
   const sum = picked ? subtotal(feats, s, outsideOf(feats, all, s)) : { low: mt.low * 1e6, central: mt.central * 1e6, high: mt.high * 1e6 };
   return { ...sum, excluded, none: !(sum.high > 0), extra: !picked && s.unattributed_it_mw > 0 };
 }
-
-// Riempie i segnaposto {region}, {municipality} e {country}; dove il territorio non è scelto resta il testo di ripiego.
-export const fill = (text, vars) => text.replace(/\{(region|municipality|country)\}/g, (m, k) => vars[k]);

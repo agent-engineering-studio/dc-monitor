@@ -131,7 +131,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `places`: per quanti siti si sono letti Regione, provincia e Comune (`read`), per quanti restano quelli di prima (`kept`), quante letture sono fallite (`failed`) e quanti siti ne sono senza (`missing`);
 - `air_stations`: se le centraline sono state lette (`performed`), per quale anno (`year`) e per quanti siti (`sites`);
 - `declared_energy`: quanti siti hanno un consumo dichiarato (`sites`), quanti lo usano nella stima (`used`) e i consumi rimasti senza sito (`unmatched`);
-- `source_searches`: le ricerche di dati già fatte: `scope` è il sito, o `*` per tutto il paese, `datum` il dato cercato, `status` l'esito, `url` dove, `checked_at` quando, `note` che cosa si è trovato;
+- `source_searches`: le ricerche di dati già fatte: `scope` è il sito, il codice di una Regione, o `*` per tutto il paese, `datum` il dato cercato, `status` l'esito, `url` dove, `checked_at` quando, `note` che cosa si è trovato;
 - `coverage`: quanti data center noti da altre fonti ci sono anche su OpenStreetMap. Dei siti noti (`known`) dice quanti sono `presente`, quanti solo un edificio `generico` e quanti `assente`; `share_mapped` è la quota dei presenti, `generic_checked` se si sono cercati gli edifici generici, `limits` le distanze usate, `sources` le fonti;
 - `changes`: siti nuovi (`new`), spariti (`gone`) e con stato cambiato (`status_changed`) rispetto al calcolo precedente, del `previous_generated_at`;
 - `run_id`: il numero dell'esecuzione nell'archivio.

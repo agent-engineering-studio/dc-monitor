@@ -22,7 +22,7 @@ Ogni dato dice da dove viene:
 
 - **La mappa.** Ogni data center italiano presente su OpenStreetMap, con le emissioni stimate, la forbice e l'affidabilità. Si può scegliere una Regione, una Provincia o un Comune e condividerne l'indirizzo.
 - **La scheda di un sito.** Che cosa è stimato, che cosa ha misurato il satellite, che cosa dichiara una fonte, quali dati mancano e chi può darli.
-- **[Le lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html).** Regione per Regione e Comune per Comune: quali dati mancano, chi li ha, quale legge vale e una richiesta pronta da copiare.
+- **[Le lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html).** Quali dati ci sono già, quali non abbiamo, chi li ha e una richiesta pronta da copiare, per tutto il paese o per un territorio.
 - **[Come funziona](https://agentengineering.it/dc-monitor/come-funziona/).** Le fonti, gli algoritmi e un sito calcolato passo per passo.
 
 ![Scheda di un sito: ogni dato dice se è una stima, una misura del satellite o una dichiarazione](docs/immagini/scheda-it.jpg)

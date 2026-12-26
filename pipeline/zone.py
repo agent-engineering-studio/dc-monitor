@@ -107,6 +107,23 @@ def check(zone: Zone | None, regions: dict | None) -> None:
                         f"ovest,sud,est,nord (prima la longitudine) e {COUNTRY_ENV}")
 
 
+def searches_for(rows: list[dict], props: list[dict]) -> list[dict]:
+    """Ricerche che riguardano questi siti: quelle sul paese, sulle loro regioni e su ciascun sito (issue #127)."""
+    here = {"*"} | {p["id"] for p in props} | {((p.get("place") or {}).get("region") or {}).get("code") for p in props}
+    return [r for r in rows if r["scope"] in here]
+
+
+def open_facts(s: dict, props: list[dict]) -> dict:
+    """Ricerche e centraline per i siti della zona. Ciò che l'istantanea non ha resta assente: un elenco vuoto
+    direbbe «non ancora cercato» di ricerche che nessuno ha registrato."""
+    out = {}
+    if s.get("source_searches") is not None:
+        out["source_searches"] = searches_for(s["source_searches"], props)
+    if air := s.get("air_stations"):
+        out["air_stations"] = {**air, "sites": sum("air_station" in p for p in props)} if air["performed"] else air
+    return out
+
+
 def split(features: list[dict], zone: Zone) -> tuple[list[dict], list[dict]]:
     """Siti dentro e fuori dal riquadro."""
     inside, outside = [], []
@@ -148,7 +165,7 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
     out = {
         # conteggi della lettura di tutto il paese: in una zona direbbero il falso
         **{k: v for k, v in s.items() if k not in NATIONAL_COUNTS},
-        "source_searches": [r for r in s.get("source_searches") or [] if r["scope"] == "*" or r["scope"] in ids],
+        **open_facts(s, props),
         "sites": len(inside),
         "sites_by_kind": {k: sum(p["kind"] == k for p in props) for k in ("building", "campus", "point")},
         "total_it_mw": tot["it_mw"], "total_twh_y": twh.round(4),
