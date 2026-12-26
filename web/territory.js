@@ -92,3 +92,18 @@ export function summaryOf(s, all, v) {
     territory: { name: nameOf(all, v), level: NAMES.filter((k) => v[k]).pop(), boxed: !!s.zone, share: whole > 0 ? mt.central / whole : null },
   };
 }
+
+/* File Excel di una regione (issue #129): risposta dell'API e nome da dare al file, lo stesso di file_name in
+   pipeline/workbook.py. Senza un codice non c'è un file. */
+export function excelFile(country, region, lang) {
+  if (!region || !/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(region.code || "")) return null;
+  const slug = region.name.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return { path: "/api/countries/" + encodeURIComponent(country) + "/regions/" + region.code + "/excel?lang=" + lang,
+    name: "dc-monitor_" + region.code + (slug ? "_" + slug : "") + ".xlsx" };
+}
+// Regione del territorio scelto; dove le regioni non ci sono, la provincia.
+export function regionOf(feats, v) {
+  if (!picked(v)) return null;
+  const f = inside(feats, v)[0], a = f ? f.properties.place : {};
+  return a.region || a.province || null;
+}

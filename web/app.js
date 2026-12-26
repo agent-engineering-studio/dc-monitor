@@ -404,6 +404,7 @@ import * as territory from "./territory.js";
     $("f-world-row").hidden = !w;
     $("f-ci-row").hidden = w;
     $("download-wrap").hidden = w;
+    if (w) $("excel-wrap").hidden = true;
     if (w) methodologyLink(null);
     if (w) { fillPlaces(); $("mt-gaps").hidden = true; }
     if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
@@ -1387,6 +1388,7 @@ import * as territory from "./territory.js";
     gapsLink.textContent = t(gapsLink.dataset.i18n);
     $("download").dataset.i18n = s.territory ? "links.downloadAll" : "links.download";
     $("download").textContent = t($("download").dataset.i18n);
+    showExcel(s.country);
     $("mt-basis").textContent = t(!s.national_it_mw_reference ? "headline.uncalibrated" : part ? "headline.part" : "headline.calibrated");
     $("mt-reliability").textContent = none ? "" : t(!s.national_it_mw_reference ? "reliability.uncalibrated"
       : part ? "reliability.zone" : "reliability.calibrated");
@@ -1453,6 +1455,16 @@ import * as territory from "./territory.js";
   }
 
   // Versione statica (issue #87): i dati sono un'istantanea, la data si dice in evidenza.
+  // Il file Excel è della regione, anche con una provincia o un comune scelti: il collegamento ne dice il nome.
+  function showExcel(country) {
+    const region = territory.regionOf(current.sites.features, view), file = territory.excelFile(country, region, currentLang());
+    $("excel-wrap").hidden = !file;
+    if (!file) return;
+    $("excel").href = api(file.path, ".xlsx");
+    $("excel").download = file.name;
+    $("excel").textContent = t("links.excel", { region: region.name });
+  }
+
   function showFullVersion(date) {
     $("full-version").hidden = !isStatic;
     $("full-updated").textContent = t("full.updated", { date: day(date) });

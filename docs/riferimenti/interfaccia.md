@@ -29,7 +29,7 @@ In cima al riquadro si sceglie una Regione, una Provincia o un Comune (issue #11
 - **Livelli.** Si vedono solo i territori con almeno un sito mappato. Provincia e Comune compaiono dopo la prima scelta; la Provincia serve a restringere i Comuni e si può saltare. Dove OpenStreetMap non ha un livello, come le regioni in Irlanda, si parte dal successivo. Se i siti non hanno ancora i luoghi, la scelta non compare. Su schermo stretto, a riquadro chiuso, la Provincia si vede solo se è scelta.
 - **Totale.** `web/territory.js` somma i siti con la regola di `web/sums.js`, la stessa della pipeline; un test confronta i due calcoli. La potenza installata in un territorio non è nota: è una quota stimata di quella nazionale, e la pagina lo dice. Copertura, cambi e potenza non attribuita valgono solo per il paese intero e in un territorio non ci sono.
 - **Indirizzo.** La scelta si può condividere, per esempio `#paese=IT&regione=IT-25` o soltanto `#paese=IT&comune=015146`: la regione si ricava. I codici sono quelli di OpenStreetMap (ISO 3166-2 e ISTAT), oppure il nome dove il codice manca. Un valore sconosciuto si ignora. «Indietro» torna al territorio precedente.
-- **Filtri.** Ricerca e filtri dell'elenco lavorano dentro il territorio, e «Azzera ricerca e filtri» non lo cambia. Lo scaricamento dei dati resta completo.
+- **Filtri.** Ricerca e filtri dell'elenco lavorano dentro il territorio, e «Azzera ricerca e filtri» non lo cambia. Lo scaricamento dei dati resta completo; accanto compare il file Excel della regione (issue #129), anche con una Provincia o un Comune scelti.
 
 ### Scheda del sito
 

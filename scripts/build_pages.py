@@ -23,6 +23,7 @@ import re
 import shutil
 from pathlib import Path
 
+from pipeline import workbook
 from scripts import wiki
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -162,6 +163,9 @@ def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROO
             save(c, base + "/analysis", required=False)
             # il pacchetto dei risultati non si pubblica (decisione del 23/12/2026, #72): resta d'uso locale
             save(c, base + "/download", ext=".zip")
+            for code in workbook.areas(sites):          # un file Excel per regione e per lingua (issue #129)
+                for lang in ("it", "en"):
+                    save(c, f"{base}/regions/{code}/excel?lang={lang}", ext=".xlsx")
             for lang in ("it", "en"):       # una bozza non letta da una persona non si pubblica (#23)
                 url = f"{base}/report?lang={lang}"
                 r = c.get(url)

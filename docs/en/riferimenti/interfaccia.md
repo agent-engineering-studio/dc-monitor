@@ -29,7 +29,7 @@ At the top of the box you choose a Region, a Province or a Municipality (issue #
 - **Levels.** Only territories with at least one mapped site are shown. Province and Municipality appear after the first choice; the Province narrows down the Municipalities and can be skipped. Where OpenStreetMap lacks a level, like regions in Ireland, the choice starts from the next one. If the sites have no places yet, the choice does not appear. On narrow screens, with the box closed, the Province is shown only if chosen.
 - **Total.** `web/territory.js` adds up the sites with the rule of `web/sums.js`, the same as the pipeline; a test compares the two calculations. The power installed in a territory is not known: it is an estimated share of the national one, and the page says so. Coverage, changes and unattributed power hold only for the whole country and are not shown for a territory.
 - **Address.** The choice can be shared, for example `#paese=IT&regione=IT-25` or just `#paese=IT&comune=015146`: the region is derived. The codes are those of OpenStreetMap (ISO 3166-2 and ISTAT), or the name where the code is missing. An unknown value is ignored. "Back" returns to the previous territory.
-- **Filters.** Search and filters of the list work inside the territory, and clearing them does not change it. The data download stays complete.
+- **Filters.** Search and filters of the list work inside the territory, and clearing them does not change it. The data download stays complete; next to it appears the Excel file of the region (issue #129), even with a province or municipality chosen.
 
 ### Site card
 
