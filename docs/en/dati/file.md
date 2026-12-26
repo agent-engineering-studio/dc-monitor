@@ -4,7 +4,7 @@ The numbers on the map can be downloaded and reused under the ODbL 1.0 licence, 
 
 ## Where to start
 
-For a single region there is an Excel file. Choose the region on the [map](https://agentengineering.it/dc-monitor/?lang=en) or on the [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page and press "Download as Excel". Inside you find:
+For a single region there is an Excel file. Choose the region on the [map](https://agentengineering.it/dc-monitor/?lang=en) or on the [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page and press "Download … as Excel", with the name of the region. Inside you find:
 
 - **Read me**: date, licence and how to read the numbers;
 - **Sites**: one row per site with all known data. Every estimate has its low, central and high values, and its reliability;

@@ -57,6 +57,25 @@ def test_every_site_of_the_region_with_the_same_values_as_the_map(code):
         assert rows[k][col["confidence"]] and [rows[k][col["lon"]], rows[k][col["lat"]]] == f["geometry"]["coordinates"]
 
 
+def test_a_refuted_site_has_no_estimate_not_a_zero():
+    c = copy.deepcopy(COLLECTION)
+    p = next(f["properties"] for f in c["features"] if f["properties"]["id"] == "w945724439")
+    p["verification"]["status"], zero = "smentito", {"low": 0.0, "central": 0.0, "high": 0.0}
+    p.update(it_mw=zero, mwh_y=zero, tco2_y=zero)
+    col = {x[0]: i for i, x in enumerate(wb.COLUMNS)}
+    row = table(book(collection=c)["Siti"])[1]["w945724439"]
+    assert {row[i] for k, i in col.items() if k.startswith(("it_mw", "mwh_y", "tco2_y", "confidence"))} == {None}
+    assert "fuori dal calcolo" in row[col["power_basis"]]
+
+
+def test_the_file_says_when_the_power_is_scaled_to_the_national_total():
+    col = {x[0]: i for i, x in enumerate(wb.COLUMNS)}
+    for k, row in table(book()["Siti"])[1].items():
+        p = in_area("IT-25")[k]["properties"]
+        scaled = node("facts.js", "m.basis(a[0]).scaled", p)
+        assert ("totale nazionale" in row[col["power_basis"]]) == scaled, k
+
+
 def test_estimates_stand_next_to_their_range():
     keys = [c[0] for c in wb.COLUMNS]
     for field in ("it_mw", "mwh_y", "tco2_y"):

@@ -4,7 +4,7 @@ I numeri della mappa si possono scaricare e riusare con licenza ODbL 1.0 e le at
 
 ## Da dove cominciare
 
-Per una sola regione c'è un file Excel. Scegli la regione sulla [mappa](https://agentengineering.it/dc-monitor/) o nella pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) e premi «Scarica in Excel». Dentro trovi:
+Per una sola regione c'è un file Excel. Scegli la regione sulla [mappa](https://agentengineering.it/dc-monitor/) o nella pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) e premi «Scarica … in Excel», con il nome della regione. Dentro trovi:
 
 - **Leggimi**: data, licenza e come leggere i numeri;
 - **Siti**: una riga per sito con tutti i dati noti. Ogni stima ha i valori basso, centrale e alto, e l'affidabilità;

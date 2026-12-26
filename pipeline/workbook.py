@@ -129,15 +129,23 @@ def _t(lang: str, key: str, code: object) -> str | None:
     return None if code in (None, "") else _texts(lang).get(f"{key}.{code}", str(code))
 
 
+def refuted(p: dict) -> bool:
+    """Sito smentito dal satellite: vale zero perché escluso dal calcolo, e zero non è la sua stima (come nella scheda)."""
+    return (p.get("verification") or {}).get("status") == "smentito"
+
+
 def _basis(p: dict, lang: str) -> str:
+    if refuted(p):
+        return _texts(lang)["say.zeroed"]
     use = export._declared(p)[3]
     if use == "sostituisce":
         return _words(lang, "dichiarata da una fonte", "declared by a source")
     if use == "limita":
         return _words(lang, "calcolata, con un massimo dichiarato", "calculated, with a declared maximum")
-    if p["kind"] == "point":
-        return _words(lang, "valore standard: la superficie non è nota", "standard value: the floor area is not known")
-    return _words(lang, "calcolata dalla superficie", "calculated from the floor area")
+    how = (_words(lang, "valore standard, la superficie non è nota", "standard value, the floor area is not known") if p["kind"] == "point"
+           else _words(lang, "calcolata dalla superficie", "calculated from the floor area"))
+    scaled = (p.get("calibration") or {}).get("factor") not in (None, 1)
+    return how + (_words(lang, "; riportata al totale nazionale", "; scaled to the national total") if scaled else "")
 
 
 def _use(value: str, lang: str) -> str | None:
@@ -192,7 +200,7 @@ def _block(block: str, key: str):
 # workbook_texts.json. Latitudine e longitudine vengono dalla geometria.
 def _range(field: str, fmt: str) -> list[tuple]:
     """Le tre colonne di una stima, sempre insieme: basso, centrale, alto."""
-    return [(f"{field}_{k}", lambda p, _l, k=k: p[field][k], 14, fmt) for k in ("low", "central", "high")]
+    return [(f"{field}_{k}", lambda p, _l, k=k: None if refuted(p) else p[field][k], 14, fmt) for k in ("low", "central", "high")]
 
 
 COLUMNS = [
@@ -208,10 +216,10 @@ COLUMNS = [
     ("footprint_m2", lambda p, _l: p["footprint_m2"] if p["kind"] != "point" else None, 12, "#,##0"),
     ("levels", lambda p, _l: p.get("levels"), 8, None),
     *_range("it_mw", "#,##0.0##"),
-    ("power_basis", _basis, 30, None),
+    ("power_basis", _basis, 48, None),
     *_range("mwh_y", "#,##0"),
     *_range("tco2_y", "#,##0"),
-    ("confidence", lambda p, lang: _t(lang, "confidence", p["confidence"]), 14, None),
+    ("confidence", lambda p, lang: None if refuted(p) else _t(lang, "confidence", p["confidence"]), 14, None),
     ("ci_g_kwh", lambda p, _l: p.get("ci_g_kwh"), 12, "#,##0.0"),
     ("declared_mw", _block("declared", "it_mw"), 12, "#,##0.0##"),
     ("declared_type", lambda p, lang: _t(lang, "declaredType", (p.get("declared") or {}).get("value_type")), 24, None),
@@ -367,6 +375,7 @@ def workbook(code: str, collection: dict, summary: dict, lang: str = "it") -> by
     wb[sheets[0]]["A1"].font = Font(bold=True, size=16)
     wb[sheets[0]]["A1"].alignment = wb[sheets[0]]["A2"].alignment = Alignment(wrap_text=False)
     wb[sheets[0]]["A2"].font = Font(bold=True)
+    wb[sheets[0]]["B4"].alignment = Alignment(horizontal="left")       # il numero dei siti, accanto alla sua etichetta
     _sheet(wb, sheets[1], [_title(c[0], lang) for c in COLUMNS], site_rows(feats, lang), [c[2] for c in COLUMNS], wrap=False)
     for col, c in enumerate(COLUMNS, 1):
         if c[3]:
