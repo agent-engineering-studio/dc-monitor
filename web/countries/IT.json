@@ -73,12 +73,73 @@
           "url": "https://www.provincia.mb.it/export/sites/monza-brianza/Temi/ambiente/doc/aria/attivita_impianti_deroga/DDS_23_11_2019_n_17322.pdf",
           "checked_at": "2026-12-26"
         },
+        "IT-32": {
+          "by": "province",
+          "who": {
+            "it": "In Trentino autorizza la Provincia autonoma di Trento, con la sua agenzia per l'ambiente, APPA.",
+            "en": "In Trentino the autonomous Province of Trento issues the permits through its environment agency, APPA."
+          },
+          "url": "https://www.provincia.tn.it/Servizi/Richiedi-l-Autorizzazione-per-le-emissioni-in-atmosfera",
+          "checked_at": "2026-12-26"
+        },
+        "IT-34": {
+          "by": "province",
+          "who": {
+            "it": "In Veneto autorizza la Provincia, dal 1° agosto 2023, in base alla legge regionale 16/2023.",
+            "en": "In Veneto the Province issues the permits, since 1 August 2023, under Regional Law 16/2023."
+          },
+          "url": "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDecreto.aspx?id=516125",
+          "checked_at": "2026-12-26"
+        },
+        "IT-42": {
+          "by": "province",
+          "who": {
+            "it": "In Liguria autorizza la Provincia, per Genova la Città metropolitana, in base alla legge regionale 12/2017. Alcune attività minori spettano al Comune.",
+            "en": "In Liguria the Province issues the permits; for Genoa, the Metropolitan City, under Regional Law 12/2017. Some minor activities are up to the municipality."
+          },
+          "url": "https://www.regione.liguria.it/homepage-ambiente/cosa-cerchi/aria/autorizzazioni-alle-emissioni.html",
+          "checked_at": "2026-12-26"
+        },
         "IT-45": {
           "who": {
             "it": "In Emilia-Romagna autorizza Arpae, con i suoi uffici provinciali: una sola lettera basta per tutta la Regione.",
             "en": "In Emilia-Romagna Arpae issues the permits through its provincial offices: one letter is enough for the whole Region."
           },
           "url": "https://ambiente.regione.emilia-romagna.it/it/aria/emissioni-atmosfera",
+          "checked_at": "2026-12-26"
+        },
+        "IT-52": {
+          "who": {
+            "it": "In Toscana autorizza la Regione, dal 1° gennaio 2016: una sola lettera basta per tutto il territorio.",
+            "en": "In Tuscany the Region issues the permits, since 1 January 2016: one letter is enough for the whole territory."
+          },
+          "url": "https://www.regione.toscana.it/-/carta-dei-servizi-ambientali",
+          "checked_at": "2026-12-26"
+        },
+        "IT-57": {
+          "by": "province",
+          "who": {
+            "it": "Per Fermo le autorizzazioni generali alle emissioni sono della Provincia.",
+            "en": "For Fermo, the general emission permits are issued by the Province."
+          },
+          "url": "https://www.provincia.fermo.it/servizi-on-line/ambiente-ed-energia/tutela-dellaria",
+          "checked_at": "2026-12-26"
+        },
+        "IT-62": {
+          "by": "province",
+          "who": {
+            "it": "Per Roma l'autorità competente è la Città metropolitana.",
+            "en": "For Rome the competent authority is the Metropolitan City."
+          },
+          "url": "https://www.cittametropolitanaroma.it/servizi/autorizzazione-unica-ambientale-aua-0",
+          "checked_at": "2026-12-26"
+        },
+        "IT-72": {
+          "who": {
+            "it": "In Campania l'autorizzazione ordinaria spetta alla Regione, con i suoi uffici territoriali: una sola lettera basta per tutto il territorio.",
+            "en": "In Campania the ordinary permit is up to the Region, through its local offices: one letter is enough for the whole territory."
+          },
+          "url": "https://www.regione.campania.it/sites/default/files/2026-08/Deliberazione%20Giunta%20Regionale%20n.%2025%20del%2018.01.2022.pdf",
           "checked_at": "2026-12-26"
         }
       }
@@ -270,12 +331,12 @@
   },
   "registers": {
     "IT-21": {
-      "status": "unverified",
-      "url": "https://www.cittametropolitana.torino.it/ambiente/autorizzazioni-ambientali/emissioni-atmosfera/discipline-specifiche/medi-impianti-di",
+      "status": "public",
+      "url": "https://www.dati.gov.it/view-dataset/dataset?id=d6d703fc-b04a-4548-8db1-48668b9a482a",
       "checked_at": "2026-12-26",
       "note": {
-        "it": "La Città metropolitana di Torino spiega regole e scadenze per questi impianti e dà il modulo con i dati da comunicare. In quella pagina non c'è un registro da consultare. Le altre Province non sono verificate.",
-        "en": "The Metropolitan City of Turin explains rules and deadlines for these plants and gives the form with the data to report. That page has no register to consult. The other Provinces are not verified."
+        "it": "Solo per la Città metropolitana di Torino, che pubblica in open data l'elenco delle autorizzazioni generali. Le righe «medi impianti di combustione» sono 51, dal dicembre 2022 al settembre 2026, e comprendono i centri dati Noovle di Rivoli e Settimo Torinese. Ci sono nome, indirizzo e data, ma non potenza termica, combustibile e ore: vanno ancora chiesti. Le altre Province non sono verificate.",
+        "en": "Only for the Metropolitan City of Turin, which publishes the list of general permits as open data. There are 51 rows for \"medi impianti di combustione\" (medium combustion plants), from December 2022 to September 2026, and they include the Noovle data centres in Rivoli and Settimo Torinese. The list gives name, address and date, but not thermal power, fuel and hours: these still have to be requested. The other Provinces are not verified."
       }
     },
     "IT-25": {
@@ -283,8 +344,35 @@
       "url": "https://www.regione.lombardia.it/ambiente-e-territorio/autorizzazione-ambientali/autorizzazione-alle-emissioni-in-atmosfera-da-attivita-produttive",
       "checked_at": "2026-12-26",
       "note": {
-        "it": "Abbiamo cercato nelle pagine della Regione sulle emissioni in aria e nel catalogo dati.lombardia.it, senza trovare un registro da consultare. I siti delle singole Province non sono verificati.",
-        "en": "We looked in the Region's pages on emissions into the air and in the dati.lombardia.it catalogue, and found no register to consult. The websites of the single Provinces are not verified."
+        "it": "Abbiamo cercato nelle pagine della Regione e della Provincia di Pavia sulle emissioni in aria e nel catalogo dati.lombardia.it, senza trovare un registro da consultare. Per la Città metropolitana di Milano abbiamo fatto solo una ricerca nel suo sito. I siti delle altre Province non sono verificati.",
+        "en": "We looked in the pages of the Region and the Province of Pavia on emissions into the air and in the dati.lombardia.it catalogue, and found no register to consult. For the Metropolitan City of Milan we only searched its website. The websites of the other Provinces are not verified."
+      }
+    },
+    "IT-32": {
+      "status": "unverified",
+      "url": "https://www.provincia.tn.it/Servizi/Richiedi-l-Autorizzazione-per-le-emissioni-in-atmosfera",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nella pagina della Provincia autonoma di Trento sulle emissioni in aria e nel catalogo dati.trentino.it, senza trovare un registro da consultare. L'Alto Adige non è verificato.",
+        "en": "We looked in the page of the autonomous Province of Trento on emissions into the air and in the dati.trentino.it catalogue, and found no register to consult. South Tyrol is not verified."
+      }
+    },
+    "IT-34": {
+      "status": "unverified",
+      "url": "https://www.provincia.vicenza.it/Funzioni-e-Servizi/Ambiente/Aria/Emissioni-in-Atmosfera-per-impianti-ad-uso-industriale",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nelle pagine delle Province di Vicenza e Treviso sulle emissioni in aria e nel catalogo nazionale dati.gov.it, senza trovare un registro da consultare. Verona e le altre Province non sono verificate.",
+        "en": "We looked in the pages of the Provinces of Vicenza and Treviso on emissions into the air and in the national catalogue dati.gov.it, and found no register to consult. Verona and the other Provinces are not verified."
+      }
+    },
+    "IT-42": {
+      "status": "unverified",
+      "url": "https://www.regione.liguria.it/homepage-ambiente/cosa-cerchi/aria/autorizzazioni-alle-emissioni.html",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nella pagina della Regione sulle autorizzazioni e nel catalogo nazionale dati.gov.it, senza trovare un registro da consultare. I siti della Città metropolitana di Genova e delle Province non sono verificati.",
+        "en": "We looked in the Region's page on permits and in the national catalogue dati.gov.it, and found no register to consult. The websites of the Metropolitan City of Genoa and of the Provinces are not verified."
       }
     },
     "IT-45": {
@@ -296,13 +384,40 @@
         "en": "We looked in the Region's page on emissions into the air and in the dati.emilia-romagna.it catalogue, and found no register to consult. However, an Arpae act of 27 June 2025 asks an operator for the data to register a plant: the register can be requested by citing that act, DET-AMB-2025-3726."
       }
     },
+    "IT-52": {
+      "status": "unverified",
+      "url": "https://www.regione.toscana.it/-/carta-dei-servizi-ambientali",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nella carta dei servizi ambientali della Regione e nel catalogo dati.toscana.it, senza trovare un registro da consultare.",
+        "en": "We looked in the Region's environmental services charter and in the dati.toscana.it catalogue, and found no register to consult."
+      }
+    },
     "IT-57": {
       "status": "public",
       "url": "https://www.provincia.ancona.it/ecologia/Home-Page/Emissioni-in-atmosfera/Registro-Documentale-MEDI-Impianti",
       "checked_at": "2026-12-25",
       "note": {
-        "it": "Solo per la Provincia di Ancona, con gli impianti attivi al 31 dicembre 2023. Le altre Province non sono verificate.",
-        "en": "Only for the Province of Ancona, with plants active on 31 December 2023. The other Provinces are not verified."
+        "it": "Solo per la Provincia di Ancona, con gli impianti attivi al 31 dicembre 2023. Nella pagina della Provincia di Fermo sull'aria, letta il 26 dicembre 2026, non abbiamo trovato un registro. Le altre Province non sono verificate.",
+        "en": "Only for the Province of Ancona, with plants active on 31 December 2023. In the Province of Fermo's page on air, read on 26 December 2026, we found no register. The other Provinces are not verified."
+      }
+    },
+    "IT-62": {
+      "status": "unverified",
+      "url": "https://www.cittametropolitanaroma.it/servizi/autorizzazione-unica-ambientale-aua-0",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nelle pagine della Città metropolitana di Roma e nel catalogo dati.lazio.it, senza trovare un registro da consultare. Le Province non sono verificate.",
+        "en": "We looked in the pages of the Metropolitan City of Rome and in the dati.lazio.it catalogue, and found no register to consult. The Provinces are not verified."
+      }
+    },
+    "IT-72": {
+      "status": "unverified",
+      "url": "https://www.regione.campania.it/sites/default/files/2026-08/Deliberazione%20Giunta%20Regionale%20n.%2025%20del%2018.01.2022.pdf",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nella guida della Regione sulle autorizzazioni e nel catalogo nazionale dati.gov.it, senza trovare un registro da consultare. Non siamo riusciti a leggere il catalogo open data della Regione.",
+        "en": "We looked in the Region's guide on permits and in the national catalogue dati.gov.it, and found no register to consult. We could not read the Region's open data catalogue."
       }
     },
     "IT-77": {
