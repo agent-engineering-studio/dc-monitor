@@ -1459,15 +1459,17 @@ import * as territory from "./territory.js";
     const energy = gwh ? { low: e.low * 1000, central: e.central * 1000, high: e.high * 1000 } : e;
     $("f-twh").textContent = (gwh ? n1 : n2).format(energy.central) + " " + t(gwh ? "unit.gwhYear" : "unit.twhYear");
     $("f-twh-range").textContent = spread(energy, gwh ? n1 : n2, gwh ? "GWh" : "TWh");
-    // Consumo nazionale di fonte ufficiale (issue #158): vale per tutto il paese e non entra nel calcolo.
-    const oc = part ? null : s.national_consumption;
-    $("f-official-row").hidden = !oc;
-    if (oc) {
-      $("f-official").textContent = t("facts.officialValue", { low: n1.format(oc.twh.low), high: n1.format(oc.twh.high), year: oc.year });
-      const src = safeLink(oc.source_url, pick(oc, "source_title"));
-      $("f-official-note").replaceChildren(t("facts.officialNote", { perimeter: pick(oc, "perimeter") }) + " ",
-        ...(src ? [src] : []), ", " + pick(oc, "license") + ", " + t("sources.readAt", { date: day(oc.read_at) }) + ".");
-    }
+    // Consumi nazionali stimati da fonti ufficiali (issue #158): valgono per tutto il paese e non entrano nel calcolo.
+    const official = part ? [] : s.national_consumption || [];
+    $("f-official-row").hidden = !official.length;
+    $("f-official").replaceChildren(...official.flatMap((c) => {
+      const asWritten = (x) => x.toLocaleString(locale());                 // le cifre della fonte, senza decimali aggiunti
+      const twh = c.twh.low === c.twh.high ? asWritten(c.twh.low) : asWritten(c.twh.low) + "–" + asWritten(c.twh.high);
+      const src = el("span", t("facts.officialPerimeter", { perimeter: pick(c, "perimeter") }) + " ", "sub");
+      src.append(safeLink(c.source_url, pick(c, "source_title")) || el("span", pick(c, "source_title")),
+        ", " + pick(c, "license") + ", " + t("sources.readAt", { date: day(c.read_at) }) + ".");
+      return [el("span", t("facts.officialValue", { twh, year: c.year }), "value"), src];
+    }));
     // Cambi rispetto all'esecuzione precedente (issue #10).
     const ch = s.changes;
     $("f-changes-row").hidden = !ch;
@@ -1492,6 +1494,7 @@ import * as territory from "./territory.js";
       ? t(part ? "calibration.zone" : "calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })
         + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length, m: idle }) : "")
       : t("calibration.none");
+    if (s.outside_mainland) $("calibration").textContent += " " + t("calibration.outside", { n: n0.format(s.outside_mainland) });
     const v = s.verification || { performed: false };
     $("verification").textContent = v.performed ? verificationText(v) : t("verification.none");
     $("updated").textContent = s.osm_timestamp

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +20,9 @@ KIND_EN = {"installata": "installed", "contrattualizzata": "contracted", "stimat
 
 def _rows(text: str) -> list[dict]:
     lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
-    return [{k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(io.StringIO("\n".join(lines)))]
+    rows = csv.DictReader(io.StringIO("\n".join(lines)))
+    # una virgola di troppo sposta i campi: la riga non si usa, ma non ferma il calcolo degli altri paesi
+    return [{k: (v or "").strip() for k, v in r.items()} for r in rows if None not in r]
 
 
 def parse(text: str) -> dict[str, dict]:
@@ -53,8 +56,9 @@ def source(row: dict) -> dict:
             "attribution": row["source_title"], "url": row["source_url"], "read_at": row["read_at"] or None}
 
 
-def parse_consumption(text: str) -> dict[str, dict]:
-    """Consumi nazionali ufficiali (issue #158), da mostrare accanto alla stima. Non entrano mai nel calcolo.
+def parse_consumption(text: str) -> dict[str, list[dict]]:
+    """Consumi nazionali stimati da fonti ufficiali (issue #158), da mostrare accanto alla stima. Non entrano mai nel
+    calcolo. Un paese può averne più d'uno: se le fonti non concordano si mostrano tutte.
     Una riga incompleta, senza fonte o con la forbice rovesciata non si mostra."""
     out = {}
     for row in _rows(text):
@@ -62,12 +66,13 @@ def parse_consumption(text: str) -> dict[str, dict]:
             low, high = float(row["twh_low"]), float(row["twh_high"])
         except ValueError:
             continue
-        if all(row[k] for k in CONSUMPTION_FIELDS) and row["source_url"].startswith("https://") and 0 < low <= high:
-            out[row["country"].upper()] = {"twh": {"low": low, "high": high}, **{k: row[k] for k in CONSUMPTION_FIELDS}}
+        if all(row[k] for k in CONSUMPTION_FIELDS) and row["source_url"].startswith("https://") and 0 < low <= high < math.inf:
+            out.setdefault(row["country"].upper(), []).append(
+                {"twh": {"low": low, "high": high}, **{k: row[k] for k in CONSUMPTION_FIELDS}})
     return out
 
 
-def consumption(country: str, table: dict | None = None) -> dict | None:
+def consumption(country: str, table: dict | None = None) -> list[dict]:
     if table is None:
         table = parse_consumption(CONSUMPTION_FILE.read_text(encoding="utf-8")) if CONSUMPTION_FILE.is_file() else {}
-    return table.get(country.upper())
+    return table.get(country.upper(), [])

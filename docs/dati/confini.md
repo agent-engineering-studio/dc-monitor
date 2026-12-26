@@ -47,7 +47,7 @@ I moduli sono [boundaries/genera.py](https://github.com/agent-engineering-studio
 - Senza il file dei confini di un paese non c'è intensità regionale: tutti i siti usano la media nazionale, e non ci sono medie di zona. Negli aggregati i siti risultano non attribuiti a una regione. Il riquadro NO₂ si ricava dai siti.
 - Un sito sulla costa o su un confine può cadere fuori da ogni regione: resta alla media nazionale.
 - Se manca `zones_IT.csv` mentre c'è il file delle medie di zona, l'esecuzione per l'Italia si ferma con un errore.
-- Oggi nel repository ci sono i confini della sola Italia.
+- Oggi nel repository ci sono i confini di Italia e Francia.
 
 ## Limiti
 

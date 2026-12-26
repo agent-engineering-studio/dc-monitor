@@ -317,6 +317,7 @@ def test_french_letters_are_in_french_and_go_to_each_department():
     assert text.startswith("Bonjour,") and "centres de données situés sur ce territoire, Île-de-France, je demande :" in text
     assert "L. 124-1" in text and "Un (Nozay)" in text and "Deux" not in text and "{" not in text
     country = {x["recipient"]: x["letters"][0]["text"] for x in ask(feats, ["power", "list"], None, "FR")}
+    assert "exception prévue par cet article" in country["operator"]      # la legge esclude alcuni gestori
     assert "que vous exploitez en France, je demande :" in country["operator"] and "L. 236-1" in country["operator"]
 
 
@@ -349,7 +350,7 @@ def test_pack_is_complete_and_cites_official_texts(name):
     laws = [x for part in ("recipients", "data") for h in p[part].values() for x in h.get("laws", [])]
     # aida.ineris.fr è il sito delle norme ambientali dell'ente pubblico francese Ineris
     official = (r"https://(www\.normattiva\.it|eur-lex\.europa\.eu|va\.mite\.gov\.it|aida\.ineris\.fr|www\.data\.gouv\.fr"
-                r"|www\.service-public\.gouv\.fr|www\.drieat\.ile-de-france\.developpement-durable\.gouv\.fr)/")
+                r"|www\.service-public\.gouv\.fr|www\.ecologie\.gouv\.fr|www\.drieat\.ile-de-france\.developpement-durable\.gouv\.fr)/")
     for law in laws:
         for url in [law["url"]] if isinstance(law["url"], str) else law["url"].values():
             assert re.match(official, url), url

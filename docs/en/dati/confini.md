@@ -47,7 +47,7 @@ The modules are [boundaries/genera.py](https://github.com/agent-engineering-stud
 - Without the boundary file of a country there is no regional intensity: all sites use the national average, and there are no zone means. In the aggregates the sites are not attributed to any region. The NO₂ box is derived from the sites.
 - A site on the coast or on a border may fall outside every region: it keeps the national average.
 - If `zones_IT.csv` is missing while the zone means file exists, the run for Italy stops with an error.
-- Today the repository holds the boundaries of Italy only.
+- Today the repository holds the boundaries of Italy and France.
 
 ## Limits
 

@@ -120,6 +120,11 @@ SCENARIOS = {
     },),
 }
 
+# Riquadro (ovest, sud, est, nord) del territorio stimato, per i paesi con parti lontane su un'altra rete elettrica (issue #158).
+# Francia: metropolitana con la Corsica. I siti fuori non entrano nella stima, perché l'intensità nazionale non è la loro:
+# il riepilogo dice quanti sono. Il riquadro tocca i paesi vicini, ma i siti letti sono già solo quelli del paese.
+MAINLAND = {"FR": (-5.5, 41.2, 9.8, 51.3)}
+
 # Modalità personale (issue #73): intensità oraria per zona di mercato da ENTSO-E, solo in locale, mai pubblicata.
 ZONAL = {
     "api_url": "https://web-api.tp.entsoe.eu/api",

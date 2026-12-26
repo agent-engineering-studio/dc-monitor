@@ -3,7 +3,7 @@
   "lang": "fr",
   "checked_at": "2026-12-26",
   "request": {
-    "open": "Bonjour,\nafin d'estimer, à partir de données ouvertes, la consommation et les émissions des centres de données {where} je demande :",
+    "open": "Bonjour,\n\nAfin d'estimer, à partir de données ouvertes, la consommation et les émissions des centres de données {where} je demande :",
     "where": "situés sur ce territoire, {place},",
     "only": "(uniquement pour ces numéros de la liste ci-dessous : {n})",
     "sites": "Les centres concernés, tels qu'ils figurent sur OpenStreetMap :",
@@ -19,7 +19,7 @@
       },
       "by": "operator",
       "everywhere": "que vous exploitez en France,",
-      "basis": "L'article L. 236-1 du code de l'énergie prévoit que les centres de données d'une puissance installée d'au moins 500 kW mettent ces informations à la disposition du public. Si l'un de vos centres est en dessous de ce seuil, merci de l'indiquer.",
+      "basis": "L'article L. 236-1 du code de l'énergie prévoit que les centres de données d'une puissance installée d'au moins 500 kW mettent ces informations à la disposition du public. Si l'un de vos centres est en dessous de ce seuil ou relève d'une exception prévue par cet article, merci de l'indiquer.",
       "how": {
         "it": "L'obbligo del gestore è pubblicare i dati su una pagina internet, non rispondere alla lettera. Può escludere i dati coperti da segreto commerciale, se lo giustifica.",
         "en": "The operator's duty is to publish the data on a web page, not to answer the letter. It may leave out data covered by trade secrets, if it justifies this."
@@ -58,8 +58,8 @@
       "everywhere": "situés dans votre département,",
       "basis": "Cette demande est faite au titre du droit d'accès à l'information relative à l'environnement, articles L. 124-1 et suivants du code de l'environnement.",
       "how": {
-        "it": "Il prefetto riceve le dichiarazioni e firma le autorizzazioni degli impianti classificati per l'ambiente. Chiunque può chiedere. La risposta è dovuta entro un mese, due se la richiesta è ampia o complessa. Se rifiuta o non risponde, ci si può rivolgere alla CADA, la commissione per l'accesso ai documenti amministrativi, prima di andare dal giudice.",
-        "en": "The prefect receives the declarations and signs the permits of plants classified for the environment. Anyone can ask. The answer is due within one month, two if the request is large or complex. After a refusal or no answer you can turn to CADA, the commission for access to administrative documents, before going to court."
+        "it": "Il prefetto riceve le dichiarazioni e firma le autorizzazioni degli impianti classificati per l'ambiente. Chiunque può chiedere. La risposta è dovuta entro un mese, due se la richiesta è ampia o complessa. Se rifiuta o non risponde, ci si può rivolgere alla CADA, la commissione per l'accesso ai documenti amministrativi, prima di andare dal giudice. La Métropole de Lyon non è un dipartimento: per quella, e per Parigi, controlla prima quale prefettura è competente.",
+        "en": "The prefect receives the declarations and signs the permits of plants classified for the environment. Anyone can ask. The answer is due within one month, two if the request is large or complex. After a refusal or no answer you can turn to CADA, the commission for access to administrative documents, before going to court. The Métropole de Lyon is not a département: for it, and for Paris, first check which prefecture is competent."
       },
       "laws": [
         {
@@ -153,6 +153,13 @@
             "en": "Code de l'environnement, arts. L. 124-1 ff."
           },
           "url": "https://aida.ineris.fr/reglementation/livre-i-dispositions-communes-partie-legislative"
+        },
+        {
+          "text": {
+            "it": "Ministero dell'ambiente, obblighi dei centri dati",
+            "en": "Ministry of the Environment, duties of data centres"
+          },
+          "url": "https://www.ecologie.gouv.fr/politiques-publiques/efficacite-energetique-centres-donnees-datacenters"
         }
       ]
     }
@@ -161,8 +168,8 @@
     "power": {
       "recipient": "operator",
       "why": {
-        "it": "È il dato che pesa di più: per la Francia non abbiamo trovato un totale nazionale. Entro il 15 maggio di ogni anno i centri da 500 kW in su devono pubblicare i loro dati amministrativi, energetici e ambientali, in un formato aperto. Sono esclusi difesa e protezione civile, e i dati coperti da segreto commerciale.",
-        "en": "This is the figure that weighs most: for France we found no national total. By 15 May every year centres of 500 kW or more must publish their administrative, energy and environmental data in an open format. Defence and civil protection are excluded, and so are data covered by trade secrets."
+        "it": "È il dato che pesa di più: per la Francia non abbiamo trovato un totale nazionale. Entro il 15 maggio di ogni anno i centri da 500 kW in su devono pubblicare i loro dati amministrativi, energetici e ambientali, in un formato aperto. Sono esclusi i centri degli operatori di importanza vitale, quelli per la difesa e la protezione civile, e i dati coperti da segreto commerciale.",
+        "en": "This is the figure that weighs most: for France we found no national total. By 15 May every year centres of 500 kW or more must publish their administrative, energy and environmental data in an open format. Centres of operators of vital importance and those for defence and civil protection are excluded, and so are data covered by trade secrets."
       },
       "laws": [
         {
@@ -185,8 +192,8 @@
     "energy": {
       "recipient": "operator",
       "why": {
-        "it": "È fra i dati annuali che i centri da 500 kW in su devono pubblicare entro il 15 maggio, salvo segreto commerciale, difesa e protezione civile.",
-        "en": "It is among the yearly data that centres of 500 kW or more must publish by 15 May, except for trade secrets, defence and civil protection."
+        "it": "È fra i dati annuali che i centri da 500 kW in su devono pubblicare entro il 15 maggio, con le stesse esclusioni della potenza.",
+        "en": "It is among the yearly data that centres of 500 kW or more must publish by 15 May, with the same exclusions as for power."
       },
       "laws": [
         {

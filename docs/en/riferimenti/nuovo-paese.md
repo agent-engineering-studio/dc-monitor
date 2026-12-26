@@ -20,9 +20,9 @@ It goes in `data_reference/national_it_mw.csv`. Before writing it, check three t
 
 If there is none, leave `it_mw` empty and write in `note` where you looked, with the date in `read_at`. This is what happened in France: the figure we found covered only 23 operators.
 
-## 3. Look for an official consumption figure
+## 3. Look for official consumption figures
 
-It goes in `data_reference/national_consumption.csv`, with range, year, perimeter, source, licence and the sentence copied word for word. The map shows it next to the estimate, but the calculation does not read it. Do not use it to work out the power: the result would depend on our own assumptions. If there is no source, do not add the row.
+It goes in `data_reference/national_consumption.csv`, with range, year, perimeter, source, licence and the sentence copied word for word. The map shows it next to the estimate, but the calculation does not read it. Do not use it to work out the power: the result would depend on our own assumptions. If the sources disagree, add them all, one row each, as for France. If there is none, add no rows.
 
 ## 4. Generate the region boundaries
 
@@ -31,6 +31,8 @@ It goes in `data_reference/national_consumption.csv`, with range, year, perimete
 The input file is described in [Region boundaries](../dati/confini.md). Check that the codes are ISO 3166-2, the same ones written in the sites: Natural Earth sometimes uses others, and the corrections are in `ISO_CODES` inside `genera.py`. Add the country to the tests in `tests/test_boundaries.py`.
 
 Sites on the coast or on a border may fall outside the outline: the analysis counts them as "non attribuito" (not assigned).
+
+If the country has distant territories on another power grid, add the box of its main part to `MAINLAND` in `pipeline/config.py`: sites outside it do not enter the estimate, and the summary says how many there are.
 
 ## 5. Grid carbon intensity by region
 

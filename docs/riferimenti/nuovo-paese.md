@@ -20,9 +20,9 @@ Va in `data_reference/national_it_mw.csv`. Prima di scriverlo, controlla tre cos
 
 Se manca, lascia vuoto `it_mw` e scrivi in `note` dove hai cercato, con la data in `read_at`. In Francia è andata così: la cifra trovata riguardava solo 23 operatori.
 
-## 3. Cercare un consumo ufficiale
+## 3. Cercare i consumi ufficiali
 
-Va in `data_reference/national_consumption.csv`, con forbice, anno, perimetro, fonte, licenza e la frase copiata alla lettera. La mappa lo mostra accanto alla stima, ma il calcolo non lo legge. Non usarlo per ricavare la potenza: il risultato dipenderebbe dalle nostre ipotesi. Se la fonte manca, non aggiungere la riga.
+Va in `data_reference/national_consumption.csv`, con forbice, anno, perimetro, fonte, licenza e la frase copiata alla lettera. La mappa lo mostra accanto alla stima, ma il calcolo non lo legge. Non usarlo per ricavare la potenza: il risultato dipenderebbe dalle nostre ipotesi. Se le fonti non concordano aggiungile tutte, una riga ciascuna, come per la Francia. Se non ce n'è, non aggiungere righe.
 
 ## 4. Generare i confini delle regioni
 
@@ -31,6 +31,8 @@ Va in `data_reference/national_consumption.csv`, con forbice, anno, perimetro, f
 Il file di ingresso è descritto in [Confini delle regioni](../dati/confini.md). Controlla che i codici siano quelli ISO 3166-2, gli stessi scritti nei siti: Natural Earth a volte ne usa altri, e le correzioni stanno in `ISO_CODES` dentro `genera.py`. Aggiungi il paese ai test in `tests/test_boundaries.py`.
 
 I siti sulla costa o sul confine possono cadere fuori dal contorno: l'analisi li conta come «non attribuito».
+
+Se il paese ha territori lontani su un'altra rete elettrica, aggiungi il riquadro della parte principale a `MAINLAND` in `pipeline/config.py`: i siti fuori non entrano nella stima e il riepilogo dice quanti sono.
 
 ## 5. Intensità della rete per regione
 
