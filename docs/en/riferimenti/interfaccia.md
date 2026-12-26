@@ -33,6 +33,10 @@ At the top of the box you choose a Region, a Province or a Municipality (issue #
 - **Address.** The choice can be shared, for example `#paese=IT&regione=IT-25` or just `#paese=IT&comune=015146`: the region is derived. The codes are those of OpenStreetMap (ISO 3166-2 and ISTAT), or the name where the code is missing. An unknown value is ignored. "Back" returns to the previous territory.
 - **Filters.** Search and filters of the list work inside the territory, and clearing them does not change it. The data download stays complete; next to it appears the Excel file of the region (issue #129), even with a province or municipality chosen.
 
+### Estimates and declared data
+
+In the panel, above "More figures, sources and data", a section lists the Italian sites with a declared value used in the estimate (issue #167). For each one it shows the value, the estimate the model would give without it, the difference and whether the value falls inside the range; the farthest come first, measured on the ratio between the two values: double and half count the same. With a territory chosen it covers only that one. The site card shows the same. The rules are in `web/compare.js`: inside or outside is decided on the figures shown. The section does not appear with data published before this feature.
+
 ### Site card
 
 Clicking a circle opens the site card: on the right on wide screens, in place of the box, with the NO2 scale moving to the left; as a bottom sheet on narrow ones. If needed the map moves the site into the free part, and marks it with a double light and dark ring, visible on any background. Next to each title a label says where the data come from, always in words and not only with colour:

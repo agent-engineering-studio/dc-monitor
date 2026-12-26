@@ -73,6 +73,24 @@ Eight do not touch the estimate and are only shown: Noviglio (below), STACK MIL0
 
 No installed power of the largest Italian sites is documented yet with perimeter and date; sources can be read with the help of a model (below), and each row goes in only after a person has checked it.
 
+### How far the estimate is from declared data
+
+A declared value that is used replaces the estimate. To keep the comparison, the pipeline repeats the calculation one site at a time, without the power, PUE and consumption declared by that site and with all the others unchanged (`without_declared` in `pipeline/analysis.py`, issue #167). The result is shown next to the declared value and is not part of the estimate.
+
+Trial of 26 December 2026 on the 72 published sites, with 609 MW national total and load 0.35 / 0.5 / 0.7:
+
+- **CINECA, Casalecchio di Reno:** declared consumption 15,725 MWh, estimated 11,188 (1,253 – 75,183); declared power 1.85 MW, estimated 1.7 (0.3 – 6.8).
+- **Aruba IT2, Arezzo:** declared power 1.2 MW, estimated 2.4 (0.9 – 4.6).
+- **Aruba IT1, Arezzo:** declared 2.0 MW, estimated 5.3 (2.0 – 10.0).
+- **Aruba, Data Center A in Rome:** declared 3.0 MW, estimated 10.4 (3.9 – 19.5). The declared value is outside the range.
+
+How to read it:
+
+- the values are declared by operators, not measured by us. Aruba's are the maximum power its modules can deliver;
+- four sites do not say how accurate the estimate is for Italy, so we do not calculate an average error;
+- a value inside the range does not prove that the estimate is right: the range is wide;
+- emissions are not compared, because we found no public measurements for any site.
+
 ### Documented maxima and unattributed power
 
 Calibration has a known flaw: data centers missing from OSM push their power onto the mapped sites. A site can receive more than it could host. The corrections are in the same pure functions as the estimate (`allocate` in `pipeline/estimate.py`).

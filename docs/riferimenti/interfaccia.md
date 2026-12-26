@@ -33,6 +33,10 @@ In cima al riquadro si sceglie una Regione, una Provincia o un Comune (issue #11
 - **Indirizzo.** La scelta si può condividere, per esempio `#paese=IT&regione=IT-25` o soltanto `#paese=IT&comune=015146`: la regione si ricava. I codici sono quelli di OpenStreetMap (ISO 3166-2 e ISTAT), oppure il nome dove il codice manca. Un valore sconosciuto si ignora. «Indietro» torna al territorio precedente.
 - **Filtri.** Ricerca e filtri dell'elenco lavorano dentro il territorio, e «Azzera ricerca e filtri» non lo cambia. Lo scaricamento dei dati resta completo; accanto compare il file Excel della regione (issue #129), anche con una Provincia o un Comune scelti.
 
+### Stime e dati dichiarati
+
+Nel riquadro, sopra «Altri numeri, fonti e dati», una sezione elenca i siti italiani con un dato dichiarato usato nella stima (issue #167). Per ciascuno mostra il dato, la stima che il modello darebbe senza, la differenza e se il dato cade nella forbice; per primi vengono i più lontani, misurati sul rapporto fra i due valori: il doppio e la metà contano uguale. Con un territorio scelto riguarda solo quello. La stessa cosa si legge nella scheda del sito. Le regole stanno in `web/compare.js`: dentro o fuori si decide sulle cifre mostrate. La sezione non compare con dati pubblicati prima di questa funzione.
+
 ### Scheda del sito
 
 Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al posto del riquadro, con la scala dell'NO2 che passa a sinistra; come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte libera, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. Accanto a ogni titolo un'etichetta dice da dove viene il dato, sempre a parole e non solo con il colore:

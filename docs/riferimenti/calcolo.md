@@ -73,6 +73,24 @@ Otto non toccano la stima e si mostrano soltanto: Noviglio (sotto), STACK MIL01A
 
 Nessuna potenza installata dei siti italiani più grandi è ancora documentata con perimetro e data; le fonti si possono leggere con l'aiuto di un modello (sotto), e ogni riga entra solo dopo il controllo di una persona.
 
+### Quanto si discosta la stima dai dati dichiarati
+
+Un dato dichiarato usato prende il posto della stima. Per non perdere il confronto, la pipeline rifà il calcolo un sito alla volta, senza la potenza, il PUE e il consumo dichiarati da quel sito e con tutti gli altri invariati (`without_declared` in `pipeline/analysis.py`, issue #167). Il risultato si mostra accanto al dato e non entra nella stima.
+
+Prova del 26 dicembre 2026 sui 72 siti pubblicati, con 609 MW nazionali e carico 0,35 / 0,5 / 0,7:
+
+- **CINECA, Casalecchio di Reno:** consumo dichiarato 15.725 MWh, stimato 11.188 (1.253 – 75.183); potenza dichiarata 1,85 MW, stimata 1,7 (0,3 – 6,8).
+- **Aruba IT2, Arezzo:** potenza dichiarata 1,2 MW, stimata 2,4 (0,9 – 4,6).
+- **Aruba IT1, Arezzo:** dichiarata 2,0 MW, stimata 5,3 (2,0 – 10,0).
+- **Aruba, Data Center A di Roma:** dichiarata 3,0 MW, stimata 10,4 (3,9 – 19,5). Il dato è fuori dalla forbice.
+
+Come leggerlo:
+
+- i valori sono dichiarati dai gestori, non misurati da noi. Quelli di Aruba sono la potenza massima erogabile dai moduli;
+- quattro siti non dicono quanto è precisa la stima per l'Italia, quindi non calcoliamo un errore medio;
+- un dato dentro la forbice non dimostra che la stima sia giusta: la forbice è larga;
+- le emissioni non si confrontano, perché non abbiamo trovato misure pubbliche per nessun sito.
+
 ### Massimi documentati e potenza non attribuita
 
 La calibrazione ha un difetto noto: i data center che mancano in OSM fanno ricadere la loro potenza sui siti mappati. Un sito può ricevere più di quanto possa ospitare. Le correzioni stanno nelle stesse funzioni pure della stima (`allocate` in `pipeline/estimate.py`).

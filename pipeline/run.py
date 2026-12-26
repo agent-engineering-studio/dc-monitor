@@ -294,6 +294,11 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                                        frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw, rules.min_footprint_m2,
                                        energy=energy, idle=idle)
 
+    # Che cosa direbbe il modello dei siti con un dato dichiarato (issue #167). Solo l'Italia: per gli altri paesi quei
+    # dati non si sono cercati, e la pagina non deve dire «non trovati».
+    if country == "IT":
+        analysis.without_declared(sites, features, ci, a, national_mw, frozenset(refuted), per_site, site_ci, energy, idle)
+
     # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
     no2_summary = {"performed": False}
     if no2_layer:
@@ -331,6 +336,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "declared_power": {**summary["declared_power"],
                            **cited.declared_summary(refute(per_site, frozenset(idle_site), declared.IDLE), unmatched, len(rows))},
         "cited": cited_summary,
+        **({"declared_comparison": {"performed": True}} if country == "IT" else {}),
         "service": service.summary(idle_site, service_unused, DECLARED["reference_date"]),
         **open_facts,
         "assumptions": a.to_dict(),

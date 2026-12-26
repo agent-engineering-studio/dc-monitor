@@ -6,6 +6,7 @@
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
+import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
 import { airSpan, airZone, basis, declaredRole, historyKey, operatorOf, outOfEstimate, satellite, siteFacts } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
@@ -415,7 +416,8 @@ import * as territory from "./territory.js";
     if (w) methodologyLink(null);
     if (w) { fillPlaces(); $("mt-gaps").hidden = true; }
     if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
-    if (w) { $("f-coverage-row").hidden = true; $("f-changes-row").hidden = true; }
+    // voci di un solo paese: `describe` le riaccende quando si torna a un paese
+    if (w) ["f-coverage-row", "f-changes-row", "f-official-row", "compare-box"].forEach((id) => { $(id).hidden = true; });
   }
   async function loadWorld() {
     setState("loading", "state.loadingData", "");
@@ -640,6 +642,39 @@ import * as territory from "./territory.js";
     const o = operatorOf(p);
     return o.from ? t("site.operator." + o.from, { name: o.name }) : t("site.noOperator");
   }
+  // Dato dichiarato e stima del modello senza quel dato, uno accanto all'altra (issue #167).
+  function compareRows(p, rows) {
+    const pct = new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 0 });
+    return rows.map((r) => {
+      const f = r.what === "power" ? n1 : n0, unit = r.what === "power" ? "MW" : t("unit.mwhYear");
+      const box = el("div", undefined, "compare"), size = Math.round(Math.abs(r.change) * 100) / 100;
+      box.append(el("p", t("compare." + r.what), "compare-what"), facts([
+        [t("compare.declared"), r.declared.toLocaleString(locale(), { maximumFractionDigits: 3 }) + " " + unit],
+        [t("compare.estimate"), f.format(r.estimate.central) + " " + unit, t("range.prefix", { range: range(r.estimate, f), unit }) + " · "
+          + t("card.confidence", { value: label("confidence", p.estimate_without_declared.confidence) })],
+      ]), el("p", t(size === 0 ? "compare.same" : r.change > 0 ? "compare.above" : "compare.below", { pct: pct.format(size) })
+        + " " + t(r.inside ? "compare.inside" : "compare.outside"), r.inside ? "note" : "note strong"));
+      return box;
+    });
+  }
+  const saidOf = (p, rows) => pick(rows[0].what === "energy" ? p.declared_energy : p.declared, "scope_note");
+  // Riquadro: i siti del territorio scelto che hanno un confronto. I dati pubblicati prima della #167 non lo hanno.
+  function showComparison(s) {
+    const got = section(s, scope()), found = got ? got.sites : [];
+    $("compare-box").hidden = !got;
+    if (!got) return;
+    $("compare-count").textContent = found.length ? t("compare.count", { n: n0.format(found.length), total: n0.format(got.total) }) : t("compare.none");
+    $("compare-notes").hidden = !found.length;
+    $("compare-list").replaceChildren(...found.map(({ p, rows }) => {
+      const li = el("li"), b = el("button", siteName(p), "compare-site");
+      b.type = "button";
+      b.addEventListener("click", () => openSite(p.id, { zoom: true }));
+      li.append(b, el("p", operatorText(p), "note"), ...compareRows(p, rows));
+      const said = saidOf(p, rows);
+      if (said) li.append(el("p", said, "note"));      // l'avvertenza della fonte resta in vista
+      return li;
+    }));
+  }
   // Mese AAAA-MM in parole, es. «ottobre 2013».
   const monthText = (m) => new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "-01T00:00:00Z"));
   // Gestore e apertura da fonti citate (issue #126), ciascuno con il collegamento alla fonte.
@@ -738,6 +773,12 @@ import * as territory from "./territory.js";
         phrase("say.declared", t(declaredView(d0, p.calibration).value, { mw: n1.format(d0.it_mw) }),
           { kind: label("declaredKind", d0.power_kind), type: label("declaredType", d0.value_type), perimeter: label("declaredPerimeter", d0.perimeter) }),
         el("p", t(declaredRole(p)), "say"), line));
+    }
+    const versus = comparisons(p);
+    if (versus.length) {
+      body.append(say("compare.title", null, el("p", t("compare.how"), "say"), ...compareRows(p, versus),
+        ...(saidOf(p, versus) ? [el("p", saidOf(p, versus), "note")] : []),
+        el("p", t("compare.notMeasured"), "note")));
     }
     body.append(say("card.unknown", null, el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say"),
       ...searchedLines(facts0.states),
@@ -1444,6 +1485,7 @@ import * as territory from "./territory.js";
     $("download").dataset.i18n = s.territory ? "links.downloadAll" : "links.download";
     $("download").textContent = t($("download").dataset.i18n);
     showExcel(s.country);
+    showComparison(s);
     $("mt-basis").textContent = t(!s.national_it_mw_reference ? "headline.uncalibrated" : part ? "headline.part" : "headline.calibrated");
     $("mt-reliability").textContent = none ? "" : t(!s.national_it_mw_reference ? "reliability.uncalibrated"
       : part ? "reliability.zone" : "reliability.calibrated");

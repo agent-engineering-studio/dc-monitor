@@ -278,6 +278,31 @@ def scenarios(defs, sites: list[Site], features: list[dict], summary: dict, ci: 
     return out
 
 
+# ---------- stima senza il dato dichiarato (issue #167) ----------
+
+def without_declared(sites: list[Site], features: list[dict], ci: float, a: Assumptions, national_mw: float | None,
+                     excluded: frozenset[str] = frozenset(), declared: dict | None = None, site_ci: dict | None = None,
+                     energy: dict[str, float] | None = None, idle: frozenset[str] = frozenset()) -> None:
+    """Scrive in ogni sito con un dato dichiarato usato che cosa direbbe il modello senza quel dato.
+
+    Un sito alla volta: si tolgono la sua potenza, il suo PUE e il suo consumo, gli altri dati dichiarati restano.
+    Si confronta la potenza con la potenza e il consumo con il consumo. La stima principale non legge questo campo.
+    """
+    declared, energy = declared or {}, energy or {}
+    for f in features:
+        p = f["properties"]
+        i = p["id"]
+        if i in excluded or i in idle:
+            continue
+        fields = [k for k, used in (("it_mw", (p.get("declared") or {}).get("status") == "used"), ("mwh_y", i in energy)) if used]
+        if not fields:
+            continue
+        alt, _ = estimate(sites, ci, a, national_mw, excluded, {k: v for k, v in declared.items() if k != i},
+                          site_ci=site_ci, energy={k: v for k, v in energy.items() if k != i}, idle=idle)
+        q = next(x["properties"] for x in alt if x["properties"]["id"] == i)
+        p["estimate_without_declared"] = {**{k: q[k] for k in fields}, "confidence": q["confidence"]}
+
+
 # ---------- controlli sui valori ----------
 
 def _distance_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
