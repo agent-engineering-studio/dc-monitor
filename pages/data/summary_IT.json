@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-26T07:47:13+00:00",
+  "generated_at": "2026-12-26T09:56:07+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -172,7 +172,7 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-26T07:42:19Z",
+  "osm_timestamp": "2026-12-26T09:51:07Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 9,
@@ -332,7 +332,7 @@
       "requests": 0,
       "processing_units": 0.0
     },
-    "published_sha256": "b5a14367a9e7024f20780e7bd7cf728dc9191875679abbeab42c3fd180967b26"
+    "published_sha256": "b208758297d4b43af725b526e7fee038c15a60558ff4cdba96e245b7f9445e7e"
   },
   "no2_layer": {
     "performed": true,
@@ -677,7 +677,7 @@
     },
     {
       "name": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025)",
-      "name_en": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025)",
+      "name_en": "Data Center Observatory of the Politecnico di Milano (national IT power total) (installed, 2025)",
       "license": "dato citato, fornito a mano",
       "license_en": "cited figure, entered by hand",
       "license_url": "",
@@ -830,10 +830,10 @@
     "missing": 0
   },
   "changes": {
-    "previous_generated_at": "2026-12-25T23:22:52+00:00",
+    "previous_generated_at": "2026-12-26T07:47:13+00:00",
     "new": 0,
     "gone": [],
     "status_changed": 0
   },
-  "run_id": 5
+  "run_id": 6
 }

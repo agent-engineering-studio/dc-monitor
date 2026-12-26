@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-26T07:47:13+00:00",
+  "generated_at": "2026-12-26T09:56:07+00:00",
   "calibrated": true,
   "total": {
     "it_mw": {
@@ -1220,20 +1220,7 @@
   "compared_with_previous": {
     "new": [],
     "gone": [],
-    "changed": [
-      {
-        "id": "w1269297685",
-        "before": 21214.0,
-        "now": 0.0,
-        "change": -1.0
-      },
-      {
-        "id": "w945724439",
-        "before": 256423.0,
-        "now": 0.0,
-        "change": -1.0
-      }
-    ],
+    "changed": [],
     "min_change": 0.25
   },
   "limits": {
@@ -1268,7 +1255,7 @@
     },
     {
       "name": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025)",
-      "name_en": "Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025)",
+      "name_en": "Data Center Observatory of the Politecnico di Milano (national IT power total) (installed, 2025)",
       "license": "dato citato, fornito a mano",
       "license_en": "cited figure, entered by hand",
       "license_url": "",
