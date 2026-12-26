@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Manifesto · Data centers and emissions</title>
+  <meta name="description" content="Why we need open data on data centers, which data, how to publish them, what the project commits to and what you can do.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="it" href="manifesto.html">
+</head>
+<body class="doc gaps-page">
+  <header class="topbar">
+    <p class="gaps-brand">Data centers and emissions</p>
+    <nav class="topnav" aria-label="Pages">
+      <a class="nav-item" href="./?lang=en">Map</a>
+      <a class="nav-item" href="lacune.html?lang=en">Gaps</a>
+      <a class="nav-item" href="manifesto-en.html" aria-current="page">Manifesto</a>
+      <a class="nav-item" href="https://agentengineering.it/dc-monitor/en/come-funziona/">How it works</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <a href="manifesto.html" lang="it" hreflang="it" title="Italiano">IT</a>
+      <a href="manifesto-en.html" lang="en" hreflang="en" title="English" aria-current="true">EN</a>
+    </div>
+  </header>
+  <main class="gaps manifesto">
+    <div class="gaps-intro">
+      <h1>Data centers use everyone’s energy. The data should belong to everyone.</h1>
+      <p>A municipality asked to authorise a data center often does not know how much energy the ones it already has consume. Without data, whoever shouts loudest wins: those who alarm and those who reassure. We want people to be able to check.</p>
+    </div>
+    <section>
+      <h2>Goal</h2>
+      <p class="manifesto-goal">Replace every estimate with a real figure, site by site.</p>
+    </section>
+    <section>
+      <h2>What we ask to be opened</h2>
+      <ul>
+        <li>Installed IT power</li>
+        <li>Annual electricity consumption</li>
+        <li>Generators: power, fuel, hours of use</li>
+        <li>Water consumed</li>
+        <li>Floor area and opening date</li>
+        <li>Ground-level air quality near the sites</li>
+        <li>For new sites: the same data, before authorisation</li>
+      </ul>
+    </section>
+    <section>
+      <h2>How</h2>
+      <p>An open file, with an open licence, at a stable address, with a code for each site and updated every year.</p>
+    </section>
+    <section>
+      <h2>Our commitments</h2>
+      <ol>
+        <li>We call an estimate an estimate, and always show its range.</li>
+        <li>We do not confuse power with consumption, or a building with its campus.</li>
+        <li>We say how many sites each total covers, and what is missing.</li>
+        <li>We use the satellite to ask questions: it does not measure a data center’s CO₂.</li>
+        <li>The calculation can be redone. AI proposes, a person decides.</li>
+        <li>We publish reusable data, with source and licence.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>What you can do</h2>
+      <ul>
+        <li><a href="https://agentengineering.it/dc-monitor/en/contribuire/">Draw a data center</a> on OpenStreetMap.</li>
+        <li><a href="lacune.html?lang=en">Ask for a figure</a>: the request is ready on the Gaps page.</li>
+        <li><a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">Report a public source</a> in which an operator declares a figure.</li>
+        <li><a href="https://agentengineering.it/dc-monitor/en/dati/file/">Reuse the data</a> for your town.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Where we are</h2>
+      <div id="now" class="gaps-says" hidden></div>
+      <p id="now-note" class="gaps-note" role="status">Loading the figures…</p>
+    </section>
+  </main>
+  <script type="module" src="manifesto.js"></script>
+</body>
+</html>

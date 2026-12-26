@@ -24,9 +24,61 @@ Quella soglia non è una norma: è una scelta fatta guardando i siti italiani, p
 
 Un punto lo è sempre. Un'impronta sotto {{s:verification.rules.min_footprint_m2|0}} m² lo è solo se la potenza stimata arriva a {{s:criticality.thresholds.blind_min_mw|0}} MW. Se invece il controllo manca per le nubi o per un servizio fermo, non è un punto cieco: la scheda ne riporta il motivo.
 
-## Che cosa farne
+## Come colmare ciascun segnale
 
-Ogni segnale rimanda alla pagina [Dati aperti](https://agentengineering.it/dc-monitor/mappa/dati-aperti.html#criticita), che dice chi ha il dato mancante e come chiederlo. I segnali non cambiano la stima.
+La [pagina Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) prepara le richieste. La guida [Contribuire](../contribuire.md) spiega come correggere la mappa e segnalare una fonte.
+
+<a id="gap-sottostimato"></a>
+
+### Sottostimato
+
+Un data center alimentato dalla rete non produce NO₂ sul posto; gruppi elettrogeni e cogenerazione sì, e la stima non li conta. Per quel sito è quindi probabilmente troppo bassa, ma il segnale non dice di quanto.
+
+- **Che cosa manca:** potenza termica, combustibile e ore di funzionamento degli impianti.
+- **Chi lo ha:** l'autorità che autorizza le emissioni in aria. Per gli impianti da 1 a 50 MW termici ([direttiva (UE) 2015/2193](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32015L2193)) la legge prevede un registro pubblico ([D.Lgs 152/2006, art. 273-bis](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art273bis)).
+- **Che cosa puoi fare:** chiedere il registro, o disegnare i generatori che vedi.
+
+<a id="gap-smentito"></a>
+
+### Smentito
+
+Può essere un errore della mappa, un progetto non ancora costruito o un edificio disegnato nel posto sbagliato. Il sito non riceve potenza nella stima.
+
+- **Che cosa manca:** sapere se il sito esiste, è in costruzione o è solo un progetto.
+- **Chi lo ha:** il Comune, con i titoli edilizi. Per i progetti più grandi, lo Stato o la Regione con la valutazione ambientale.
+- **Che cosa puoi fare:** se conosci il posto, correggere OpenStreetMap.
+
+<a id="gap-combustione"></a>
+
+### Combustione senza verifica
+
+Di solito manca la data di apertura: senza, non c'è un prima e un dopo da confrontare. Oppure il sito è aperto da troppo poco.
+
+- **Che cosa manca:** la data di entrata in funzione e i dati dei generatori.
+- **Chi lo ha:** il gestore, che deve già pubblicare la data se il sito ha almeno 500 kW di potenza IT ([D.L. 131/2024, art. 16](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16)). Per i generatori, l'autorità che li autorizza.
+- **Che cosa puoi fare:** segnalare un documento pubblico con la data di apertura.
+
+<a id="gap-aria"></a>
+
+### Aria già carica
+
+Riguarda la zona: traffico, industria e riscaldamento pesano molto di più. Conta perché un generatore che si accende lì si aggiunge a un'aria con meno margine.
+
+- **Che cosa manca:** l'NO₂ al suolo, che il satellite non vede da solo, e quanto ne viene da ciascuna fonte.
+- **Chi lo ha:** l'agenzia ambientale regionale o provinciale, con le centraline ([D.Lgs 229/2026](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-11-11;229), in vigore dal 29 dicembre 2026). Le fonti stanno negli inventari di ISPRA e delle Regioni.
+- **Che cosa puoi fare:** confrontare la scheda con la centralina più vicina.
+
+<a id="gap-cieco"></a>
+
+### Punto cieco
+
+È la lacuna più facile da colmare.
+
+- **Che cosa manca:** il contorno dell'edificio e la potenza IT installata.
+- **Chi lo ha:** il contorno si vede dalle immagini aeree. Potenza e superficie le deve pubblicare il gestore, da 500 kW in su.
+- **Che cosa puoi fare:** disegnare l'edificio su OpenStreetMap. Al calcolo successivo il satellite lo controlla, se è abbastanza grande.
+
+I segnali non cambiano la stima.
 
 ## Nel codice
 

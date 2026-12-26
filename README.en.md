@@ -56,7 +56,7 @@ The texts live in `docs/`, the numeric assumptions in `pipeline/config.py`.
 
 ## Take part
 
-The most useful way is to add or correct a data center on OpenStreetMap: the [Open data](https://agentengineering.it/dc-monitor/mappa/open-data.html) page explains how. An error in the data can be reported with [this form](https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml). The state of the work is in the [Roadmap](https://github.com/agent-engineering-studio/dc-monitor/issues/15), the project's commitments in the [manifesto](MANIFESTO.en.md).
+The most useful way is to add or correct a data center on OpenStreetMap: the [Contributing](https://agentengineering.it/dc-monitor/en/contribuire/) guide explains how. An error in the data can be reported with [this form](https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml). The state of the work is in the [Roadmap](https://github.com/agent-engineering-studio/dc-monitor/issues/15), the project's commitments in the [manifesto](https://agentengineering.it/dc-monitor/mappa/manifesto-en.html).
 
 ## Licences
 
