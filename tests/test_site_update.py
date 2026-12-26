@@ -110,6 +110,8 @@ if os.environ.get("FAKE_DOCKER_DOWN"):
 cmd = [a.replace("/app/data", data) for a in args[2:]]
 if cmd[0] == "cat":
     sys.stdout.write(open(cmd[1]).read())
+elif cmd[2:4] == ["pipeline.jobs", "add"]:
+    pass
 elif cmd[2] == "pipeline.jobs":
     sys.stdout.write(open(os.environ["FAKE_JOBS"]).read())
 else:
@@ -279,6 +281,37 @@ def test_status(world):
     assert res["last_job"]["message"] == "Overpass non risponde" and not res["ready"]
     code, out, _ = world.run("status", FAKE_DOCKER_DOWN="1")
     assert (code, last(out)) == (1, "esito: errore")
+
+
+@pytest.mark.parametrize("last_state, date, same_code, action", [
+    ("ok", "2026-12-26", True, "niente"),
+    ("parziale", "2026-12-26", True, "niente"),
+    ("ok", "2026-12-26", False, "calcolo"),
+    ("errore", "2026-12-26", True, "calcolo"),
+    ("ok", None, True, "calcolo"),
+    ("in corso", "2026-12-26", False, "attesa"),
+    (None, "2026-11-05", False, "attesa"),        # il mese nuovo lo accoda il worker
+    (None, None, False, "attesa"),
+])
+def test_decide_refresh(last_state, date, same_code, action):
+    now = datetime(2026, 12, 26, 12, tzinfo=UTC)
+    listed = [{**su.parse_jobs(jobs.line(job(5, last_state)))[0], "period": "2026-12"}] if last_state else []
+    status = su.job_status(listed, date and f"{date}T00:00:00+00:00", "IT", now)
+    assert su.decide_refresh(status, "IT", same_code)[0] == action
+
+
+def test_refresh_queues_once_until_the_code_changes(world):
+    Path(world.env["FAKE_JOBS"]).write_text(jobs.line(job(5, "ok")) + "\n")
+    added = "pipeline.jobs add --kind paese --country IT"
+    code, out, _ = world.run("refresh")                       # non si sa con quale codice sono fatti i dati
+    assert (code, last(out)) == (0, "esito: calcolo") and world.log().count(added) == 1
+    code, out, _ = world.run("refresh")
+    assert (code, last(out)) == (0, "esito: pronto") and world.log().count(added) == 1
+    (world.repo / "pipeline" / "mcp_server.py").write_text("# non cambia i numeri")
+    assert last(world.run("refresh")[1]) == "esito: pronto"
+    (world.repo / "data_reference").mkdir(exist_ok=True)
+    (world.repo / "data_reference" / "declared_power.csv").write_text("nuova fonte")
+    assert last(world.run("refresh")[1]) == "esito: calcolo" and world.log().count(added) == 2
 
 
 def test_full_round_leaves_a_dirty_checkout_untouched(world):
@@ -466,6 +499,7 @@ def test_make_targets_pass_options_and_data_root(tmp_path):
 
     base = "scripts/site_update.py"
     assert make("site-due") == f"{base} due --country IT | /disco/prova"
+    assert make("refresh", "COUNTRY=FR") == f"{base} refresh --country FR | /disco/prova"
     assert make("site-status", "WAIT=540") == f"{base} status --country IT --wait 540 | /disco/prova"
     assert make("site-prepare", "ACCEPT=1", "COUNTRY=FR") == f"{base} prepare --country FR --accept-changes | /disco/prova"
     assert make("site-prepare", "ACCEPT=0") == f"{base} prepare --country IT | /disco/prova"

@@ -98,7 +98,7 @@ Gli altri comandi `make` funzionano come prima e parlano con questa macchina. Pe
 
     eval "$(make -s mac-env)"
 
-I calcoli del mese partono solo a macchina accesa: all'avvio il worker recupera quelli scaduti.
+`make mac-start` controlla che tutto risponda. I calcoli del mese partono solo a macchina accesa: all'avvio il worker recupera quelli scaduti. Il calcolo dell'Italia si rifà anche se l'ultimo è fallito o se sono cambiati il codice della stima o le fonti. Il report torna allora in bozza.
 
 **Hai già una base di dati in Docker Desktop?** Colima parte con una base di dati vuota. Per portare lo storico, prima del passo 2 crea una copia con `make backup` e ferma tutto con `make down`. Dopo il passo 4 ripristinala con `make restore FILE=backup/dcmonitor-AAAAMMGG-HHMM.dump`, con la data della tua copia. Se avevi già `DATA_ROOT`, la copia sta in `$DATA_ROOT/dc-monitor/backup/`: scrivi il percorso completo. Il volume di Docker Desktop resta dov'è.
 

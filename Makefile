@@ -11,11 +11,12 @@
 #                   (con DATA_ROOT: $DATA_ROOT/dc-monitor/backup/)
 #   make restore    ripristina la base di dati da un file, es. make restore FILE=backup/dcmonitor-....dump
 #   make logs       segue i registri di tutti i servizi
-#   make smoke      controlla che il sito risponda tramite il proxy e sulla porta diretta
+#   make smoke      controlla che rispondano il sito, tramite il proxy e sulla porta diretta, e il server MCP
 #   make tiles      scarica lo sfondo della mappa (PMTiles) per l'area BBOX fino a MAXZOOM
 #   make data-init  prepara $DATA_ROOT/dc-monitor al primo uso (DATA_ROOT dall'ambiente o da .env)
 #   make data-move  copia ./data in $DATA_ROOT/dc-monitor senza sovrascrivere né cancellare
-#   make mac-start  su un Mac con DC_MONITOR_COLIMA=1: accende la macchina Colima sul disco esterno e avvia
+#   make mac-start  su un Mac con DC_MONITOR_COLIMA=1: accende la macchina Colima sul disco esterno,
+#                   avvia, controlla che tutto risponda e rifà il calcolo se serve (COUNTRY=IT)
 #   make mac-stop   ferma applicazione e macchina; dati e base di dati restano
 #   make mac-status macchina, contenitori e spazio sul disco
 #   make mac-env    variabili per usare docker a mano: eval "$(make -s mac-env)"
@@ -55,9 +56,13 @@ endif
 ifeq ($(origin WEB_PORT),undefined)
 WEB_PORT := $(or $(call env_value,WEB_PORT),8000)
 endif
+ifeq ($(origin MCP_PORT),undefined)
+MCP_PORT := $(or $(call env_value,MCP_PORT),8765)
+endif
 # una variabile presente ma vuota vale il valore predefinito, come in Compose
 HTTPS_PORT := $(or $(strip $(HTTPS_PORT)),443)
 WEB_PORT := $(or $(strip $(WEB_PORT)),8000)
+MCP_PORT := $(or $(strip $(MCP_PORT)),8765)
 ifeq ($(origin DC_MONITOR_COLIMA),undefined)
 DC_MONITOR_COLIMA := $(call env_value,DC_MONITOR_COLIMA)
 endif
@@ -87,7 +92,7 @@ endif
 
 .DEFAULT_GOAL := help
 .PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move \
-	mac-start mac-stop mac-status mac-env site-due site-status site-prepare site-pr site-weekly \
+	mac-start mac-stop mac-status mac-env refresh site-due site-status site-prepare site-pr site-weekly \
 	site-weekly-plist
 
 help:
@@ -170,14 +175,21 @@ tiles: check-data
 mac-start: check-data
 	@scripts/mac.sh start
 	@$(MAKE) --no-print-directory run
+	@$(MAKE) --no-print-directory smoke
+	@$(MAKE) --no-print-directory refresh
+	@echo "pronto: apri http://127.0.0.1:$(WEB_PORT). Per spegnere: make mac-stop"
 
 mac-stop mac-status mac-env:
 	@scripts/mac.sh $(@:mac-%=%)
 
 # Aggiornamento dei dati del sito con una pull request (issue #92). DATA_ROOT passa allo script anche senza Colima;
 # l'esito è nell'ultima riga stampata, perché make riduce a 2 ogni codice di uscita diverso da zero.
-site-due site-status site-prepare site-pr: export DATA_ROOT := $(DATA_ROOT)
+refresh site-due site-status site-prepare site-pr: export DATA_ROOT := $(DATA_ROOT)
 SITE_UPDATE = python3 scripts/site_update.py
+
+# Accoda il calcolo solo se mancano i dati, l'ultimo è fallito o sono cambiati il codice della stima o le fonti.
+refresh:
+	@$(SITE_UPDATE) refresh --country $(COUNTRY)
 
 site-due:
 	@$(SITE_UPDATE) due --country $(COUNTRY)
@@ -201,8 +213,11 @@ site-weekly:
 site-weekly-plist:
 	@scripts/weekly.sh plist $(COUNTRY)
 
-# Controllo rapido che il sito risponda tramite il proxy e sulla porta diretta: pagina e salute dell'API.
+# Controllo rapido: pagina e salute dell'API tramite il proxy e sulla porta diretta, server MCP. Appena avviati i
+# servizi possono non rispondere ancora: si riprova per una ventina di secondi.
+CURL = curl -fsS --max-time 10 --retry 10 --retry-delay 2 --retry-all-errors
 smoke:
-	@curl -fsSk -o /dev/null https://localhost:$(HTTPS_PORT)/ && echo "pagina: ok"
-	@curl -fsSk https://localhost:$(HTTPS_PORT)/api/health && echo "  <- /api/health: ok"
-	@curl -fsS -o /dev/null http://127.0.0.1:$(WEB_PORT)/ && echo "porta diretta $(WEB_PORT): ok"
+	@$(CURL) -k -o /dev/null https://localhost:$(HTTPS_PORT)/ && echo "pagina: ok"
+	@$(CURL) -k https://localhost:$(HTTPS_PORT)/api/health && echo "  <- /api/health: ok"
+	@$(CURL) -o /dev/null http://127.0.0.1:$(WEB_PORT)/ && echo "porta diretta $(WEB_PORT): ok"
+	@$(CURL) -o /dev/null http://127.0.0.1:$(MCP_PORT)/health && echo "server per Claude $(MCP_PORT): ok"

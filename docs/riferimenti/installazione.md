@@ -145,7 +145,7 @@ Primo avvio:
     git clone https://github.com/agent-engineering-studio/dc-monitor.git && cd dc-monitor
     cp .env.example .env     # DC_MONITOR_DB_PASSWORD lunga e casuale, DC_MONITOR_DOMAIN con il nome pubblico
     docker compose up -d     # oppure make run
-    make smoke               # pagina e /api/health tramite il proxy e sulla porta diretta
+    make smoke               # pagina e /api/health tramite il proxy, porta diretta e server MCP
 
 Con un nome pubblico che punta al server, Caddy ottiene il certificato da Let's Encrypt al primo accesso; con `localhost` usa un certificato locale.
 
@@ -192,13 +192,14 @@ Il ripristino ferma applicazione, worker e server MCP, sostituisce il contenuto 
 
 **Mac con Colima (issue #101).** Con `DC_MONITOR_COLIMA=1` e `DATA_ROOT` in `.env`, tutti i comandi `make` usano una macchina virtuale Colima propria, accesa solo quando serve. I passi sono nella [guida](https://agentengineering.it/dc-monitor/guida/).
 
-    make mac-start     # accende la macchina, la crea la prima volta, e avvia l'applicazione
+    make mac-start     # accende la macchina, avvia l'applicazione, la controlla e rifà il calcolo se serve
     make mac-stop      # ferma tutto; da fare prima di espellere il disco
     make mac-status    # macchina, contenitori e spazio
     eval "$(make -s mac-env)"     # per usare docker a mano nella stessa finestra
 
 - La macchina e la base di dati stanno in `$DATA_ROOT/dc-monitor-colima`, fuori dalla cartella dei dati, che i contenitori vedono. Il disco deve essere APFS e il percorso della macchina non può superare 52 caratteri.
 - La macchina vede solo la cartella dei dati e `pages/data` del repository. Docker Desktop, il contesto Docker attivo e gli altri profili Colima non cambiano.
+- Il calcolo all'avvio si decide con `make refresh`: confronta il codice della stima e le fonti con l'impronta dell'ultimo calcolo accodato, in `.calc_code.json` nella cartella dei dati. Un altro paese si sceglie con `COUNTRY=FR`.
 - Misure scelte: 4 processori, 6 GB di memoria e un disco virtuale fino a 60 GB, che occupa solo ciò che usa. Si cambiano esportando `DC_MONITOR_MAC_CPU`, `DC_MONITOR_MAC_MEMORY_GB` e `DC_MONITOR_MAC_DISK_GB` prima di `make mac-start`. Il disco virtuale si può solo ingrandire.
 - Qui PostGIS è l'immagine `imresamu/postgis:17-3.5`, nativa per arm64. Non è quella ufficiale, che resta in uso altrove. Una base di dati si porta dall'una all'altra con `make backup` e `make restore`.
 
