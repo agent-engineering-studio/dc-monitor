@@ -95,6 +95,10 @@ def test_catalog_has_the_mandatory_properties_and_says_estimated():
         assert p in dataset, p
     dists = ttl.split("a dcatapit:Distribution")[1:]
     assert len(dists) == 5 and all(p in d for d in dists for p in ("dct:format", "dcat:accessURL", "dct:license"))
+    # ciò che CKAN legge per mostrare licenza, formato e parole chiave (prova del 26 dicembre 2026)
+    assert 'dct:title "Open Data Commons Open Database License (ODbL)" ;' in ttl
+    assert all(f'file-type/{f}> a dct:IMT ;\n    rdfs:label "{label}" .' in ttl for f, label in (("CSV", "CSV"), ("GEOJSON", "GeoJSON")))
+    assert "dcat:keyword" in dataset and all("dcat:mediaType <https://www.iana.org/" in d for d in dists)
     assert "stimate, non misurate" in ttl and "estimated, not measured" in ttl
     for name in re.findall(r"dcat:accessURL <[^>]*/([^/>]+)>", ttl):
         assert name in od.FILES
