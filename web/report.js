@@ -15,7 +15,7 @@ function block(lines) {
   for (const line of lines) {
     if (line.startsWith("- ")) { ul = ul || el("ul"); ul.append(el("li", line.slice(2))); continue; }
     if (ul) { out.push(ul); ul = null; }
-    out.push(el("p", line));
+    if (line) out.push(el("p", line));       // la riga vuota serve solo al file .md
   }
   if (ul) out.push(ul);
   return out;

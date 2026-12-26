@@ -55,6 +55,31 @@ def rng(r: dict, digits: int, lang: str) -> str:
 
 # ---------- testi fissi ----------
 
+# Nome del paese nel titolo e nella prima frase; per un paese che manca qui resta il codice.
+COUNTRY_NAMES = {
+    "it": {"IT": ("Italia", "in Italia"), "FR": ("Francia", "in Francia"), "DE": ("Germania", "in Germania"),
+           "ES": ("Spagna", "in Spagna"), "NL": ("Paesi Bassi", "nei Paesi Bassi"), "IE": ("Irlanda", "in Irlanda"),
+           "GB": ("Regno Unito", "nel Regno Unito")},
+    "en": {"IT": ("Italy", "in Italy"), "FR": ("France", "in France"), "DE": ("Germany", "in Germany"),
+           "ES": ("Spain", "in Spain"), "NL": ("Netherlands", "in the Netherlands"), "IE": ("Ireland", "in Ireland"),
+           "GB": ("United Kingdom", "in the United Kingdom")},
+}
+
+# Gli esiti del satellite con le parole della mappa (`legend.status.*` in web/i18n/, un test le confronta):
+# «coerente» da solo farebbe pensare che il satellite confermi le emissioni.
+STATUS = {
+    "it": {"coerente": "Edificio visto dal satellite", "sottostimato": "NO₂ in aumento dopo l'apertura",
+           "smentito": "Edificio non visto: c'è vegetazione", "non verificabile": "Edificio non controllabile"},
+    "en": {"coerente": "Building seen by the satellite", "sottostimato": "NO₂ rising after opening",
+           "smentito": "Building not seen: vegetation there", "non verificabile": "Building not checkable"},
+}
+
+
+def country_name(code: str, lang: str) -> tuple[str, str]:
+    """Nome da solo e nome con la preposizione."""
+    return COUNTRY_NAMES[lang].get(code, (code, f"{'nel paese' if lang == 'it' else 'in country'} {code}"))
+
+
 T = {
     "it": {
         "title": "Data center e emissioni: {country}",
@@ -81,6 +106,44 @@ T = {
 }
 
 
+def _national_total(s: dict, an: dict | None, lang: str, mt: str, forb: str, regional: bool) -> str:
+    """Prima frase quando il totale viene dalla potenza nazionale: è di tutti i data center del paese, non dei soli siti
+    mappati, e dice quanta parte è ripartita fra loro."""
+    it, sites = lang == "it", num(s["sites"], 0, lang)
+    where = country_name(s["country"], lang)[1]
+    text = (f"Le emissioni annue stimate legate all'elettricità consumata dai data center {where} sono {mt} ({forb}). " if it else
+            f"The estimated annual emissions linked to the electricity used by data centers {where} are {mt} ({forb}). ")
+    idle = len((s.get("service") or {}).get("not_in_service") or [])
+    refuted = ((s.get("verification") or {}).get("by_status") or {}).get("smentito", 0)
+    # un sito può essere sia smentito sia non in funzione: con entrambi non si sa quanti restano, e non si scrive un numero
+    counted = None if idle and refuted else s["sites"] - idle - refuted
+    if counted == s["sites"]:
+        who = f"i {sites} siti mappati in OpenStreetMap" if it else f"the {sites} sites mapped in OpenStreetMap"
+    elif counted is not None:
+        n = num(counted, 0, lang)
+        who = f"{n} dei {sites} siti mappati in OpenStreetMap" if it else f"{n} of the {sites} sites mapped in OpenStreetMap"
+    else:
+        who = (f"una parte dei {sites} siti mappati in OpenStreetMap" if it else f"some of the {sites} sites mapped in OpenStreetMap")
+    if an:
+        rest = round(100 * (1 - mapped_part(an)))
+        if rest:
+            text += (f"Il {100 - rest}% è ripartito fra {who}; il {rest}% non è attribuito ad alcun sito. " if it else
+                     f"{100 - rest}% is divided among {who}; {rest}% is not attributed to any site. ")
+        else:
+            text += f"Il totale è ripartito fra {who}. " if it else f"The total is divided among {who}. "
+    grid = ((", corretta per regione" if it else ", adjusted by region") if regional else "")
+    return text + (
+        f"È una stima, non una misura: deriva dalla potenza nazionale nota, da ipotesi dichiarate e dall'intensità media della "
+        f"rete nazionale{grid}." if it else
+        f"It is an estimate, not a measurement: it derives from the known national power, declared assumptions and the average "
+        f"intensity of the national grid{grid}.")
+
+
+def mapped_part(an: dict) -> float:
+    """Parte delle emissioni stimate del paese ripartita fra i siti mappati, da 0 a 1."""
+    return sum(g["tco2_y"]["central"] for g in an["by_operator"]) / (an["total"]["tco2_y"]["central"] or 1.0)
+
+
 def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
     """Paragrafi ed elenchi fissi di ogni sezione. Ogni numero del report nasce qui."""
     it = lang == "it"
@@ -92,12 +155,13 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
     grid_it = "intensità media della rete nazionale, corretta per regione" if regional else "intensità media della rete nazionale"
     grid_en = "average intensity of the national grid, adjusted by region" if regional else "average intensity of the national grid"
     out: dict[str, list[str]] = {}
-    out["sintesi"] = [
-        (f"Le emissioni annue stimate legate all'elettricità consumata dai {num(s['sites'], 0, lang)} data center mappati "
+    sites = num(s["sites"], 0, lang)
+    out["sintesi"] = [_national_total(s, an, lang, mt, forb, regional)] if s.get("national_it_mw_reference") else [
+        (f"Le emissioni annue stimate legate all'elettricità consumata dai {sites} data center mappati "
          f"in OpenStreetMap sono {mt} ({forb}). È una stima, non una misura: deriva dalla superficie mappata, da ipotesi "
          f"dichiarate e dall'{grid_it}.")
         if it else
-        (f"The estimated annual emissions linked to the electricity used by the {num(s['sites'], 0, lang)} data centers mapped "
+        (f"The estimated annual emissions linked to the electricity used by the {sites} data centers mapped "
          f"in OpenStreetMap are {mt} ({forb}). It is an estimate, not a measurement: it derives from the mapped floor area, "
          f"declared assumptions and the {grid_en}."),
     ]
@@ -141,7 +205,7 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
         # Una base sola per tutte le quote, la stessa della mappa: le emissioni stimate di tutto il paese, compresa la
         # parte non attribuita ad alcun sito. Sui soli siti mappati la quota di una regione sembrerebbe più alta.
         whole = an["total"]["tco2_y"]["central"] or 1.0
-        mapped = sum(g["tco2_y"]["central"] for g in an["by_operator"]) / whole
+        mapped = mapped_part(an)
 
         def part(g):
             return pct(g["tco2_y"]["central"] / whole, lang)
@@ -189,10 +253,11 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
     v = s.get("verification") or {}
     if v.get("performed"):
         bs = v.get("by_status", {})
-        out["verifica"] = [("Esiti della verifica satellitare: " if it else "Outcomes of the satellite check: ")
-                           + ", ".join(f"{st} {num(n, 0, lang)}" for st, n in bs.items()) + ". "
-                           + ("Il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore."
-                              if it else "The satellite can refute an estimate or flag it as incomplete, not confirm its value.")]
+        out["verifica"] = [f"- {STATUS[lang].get(st, st)} ({num(n, 0, lang)})." for st, n in bs.items()] + ["", (
+            "Vedere un edificio non dice quanto emette: il satellite può smentire una stima o segnalarla come incompleta, "
+            "non confermarne il valore." if it else
+            "Seeing a building does not say how much it emits: the satellite can refute an estimate or flag it as incomplete, "
+            "not confirm its value.")]
     else:
         out["verifica"] = ["La verifica satellitare non è stata eseguita su questi dati." if it
                            else "The satellite check was not run on these data."]
@@ -345,7 +410,8 @@ def build(summary: dict, analysis: dict | None, lang: str) -> dict:
     com = {k: {"text": FALLBACK[lang][k], "by": None, "discarded": None} for k in COMMENTED}
     order = ("sintesi", "numeri", "ripartizione", "sensibilita", "verifica", "limiti", "fonti")
     sections = [{"id": sid, "title": T[lang]["sections"][sid], "fixed": fixed[sid], "comment": com.get(sid)} for sid in order]
-    return {"country": summary["country"], "lang": lang, "title": T[lang]["title"].format(country=summary["country"]),
+    return {"country": summary["country"], "lang": lang,
+            "title": T[lang]["title"].format(country=country_name(summary["country"], lang)[0]),
             "data_generated_at": summary["generated_at"], "sections": sections,
             "content_hash": content_hash(sections), "status": "bozza", "approval": None}
 

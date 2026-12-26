@@ -2,11 +2,11 @@
 # I totali nazionali non sono omogenei: value_kind dice che cosa rappresenta il valore (installata,
 # contrattualizzata, stimata dal consumo). Dove manca un dato affidabile it_mw resta vuoto e il paese
 # usa la stima non calibrata, con l'avviso nel riepilogo.
-country,it_mw,year,value_kind,source_title,source_url,read_at,note
-IT,609,2025,installata,"Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT)",https://www.osservatori.net/,2026-12-12,
-FR,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata
-DE,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata
-ES,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata
-NL,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata
-IE,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata
-GB,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata
+country,it_mw,year,value_kind,source_title,source_url,read_at,note,source_title_en
+IT,609,2025,installata,"Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT)",https://www.osservatori.net/,2026-12-12,,"Data Center Observatory of the Politecnico di Milano (national IT power total)"
+FR,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
+DE,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
+ES,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
+NL,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
+IE,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
+GB,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,

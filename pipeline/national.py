@@ -10,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NATIONAL_FILE = ROOT / "data_reference" / "national_it_mw.csv"
+KIND_EN = {"installata": "installed", "contrattualizzata": "contracted", "stimata dal consumo": "estimated from consumption",
+           "non indicato": "not stated"}
 
 
 def parse(text: str) -> dict[str, dict]:
@@ -39,6 +41,7 @@ def reference_mw(country: str, table: dict | None = None) -> float | None:
 def source(row: dict) -> dict:
     """Voce delle fonti del riepilogo per un totale nazionale."""
     kind = row.get("value_kind") or "non indicato"
-    return {"name": f"{row['source_title']} ({kind}, {row['year']})", "name_en": f"{row['source_title']} ({kind}, {row['year']})",
+    title_en, kind_en = row.get("source_title_en") or row["source_title"], KIND_EN.get(kind, kind)
+    return {"name": f"{row['source_title']} ({kind}, {row['year']})", "name_en": f"{title_en} ({kind_en}, {row['year']})",
             "license": "dato citato, fornito a mano", "license_en": "cited figure, entered by hand", "license_url": "",
             "attribution": row["source_title"], "url": row["source_url"], "read_at": row["read_at"] or None}
