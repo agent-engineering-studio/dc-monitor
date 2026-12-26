@@ -14,4 +14,4 @@ All by the lead, in order: they share `run.py`, `app.js` and the texts.
 - [x] T1 (R1, R6, R7): calculation, run and publish check; `tests/test_estimate_vs_declared.py`; Italian run before and after.
 - [x] T2 (R2, R3, R4, R5): `compare.js`, site card, panel section, texts; tests with Node; browser check.
 - [x] T3 (R8): `dati/file.md`, `riferimenti/calcolo.md`, `riferimenti/interfaccia.md` in both languages; `.claude/rules/`.
-- [ ] T4: full tests, ruff, strict docs build, independent review, `check-spec`, pull request.
+- [x] T4: full tests, ruff, strict docs build, independent review, `check-spec`, pull request.
