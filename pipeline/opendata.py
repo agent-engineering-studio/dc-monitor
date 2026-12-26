@@ -23,6 +23,7 @@ COUNTRIES = ("IT",)
 FILES = ("README.md", "sites.csv", "sites.geojson", "sources.csv", "missing.csv", "template.csv", "fields.csv", "catalog.ttl")
 SITE = "https://agentengineering.it/dc-monitor/"
 BASE = SITE + "mappa/opendata/"
+MEDIA = {"CSV": "text/csv", "GEOJSON": "application/geo+json"}
 
 # Colonne del file da completare: codice, unità o formato, significato in italiano e in inglese. Le prime cinque sono
 # già scritte. Le voci sono quelle della scheda nel modello Word (scripts/request_template.py).
@@ -139,7 +140,10 @@ def _lit(text: str, lang: str = "") -> str:
 
 def catalog(name: str, code: str, summary: dict) -> str:
     """Catalogo con un dataset, nel profilo DCAT-AP_IT. Le proprietà obbligatorie sono quelle delle linee guida su docs.italia.it;
-    i codici di licenza vengono dai vocabolari controllati italiani, temi, frequenza e formati da quelli europei."""
+    i codici di licenza vengono dai vocabolari controllati italiani, temi, frequenza e formati da quelli europei.
+
+    Etichetta del formato, tipo di file e titolo della licenza servono a CKAN (provato con 2.11 e ckanext-dcat 2.4.6): senza,
+    mostra l'indirizzo al posto di «CSV» e lascia vuota la licenza. Il titolo è quello del suo elenco, da non tradurre."""
     url, date = f"{BASE}{summary['country']}/{code}/", summary["generated_at"][:10]
     dataset, eu = f"{url}#dataset", "http://publications.europa.eu/resource/authority/"
     files = [("sites.csv", "CSV", "Siti con le stime e i dati noti", "Sites with the estimates and the known data"),
@@ -152,13 +156,18 @@ def catalog(name: str, code: str, summary: dict) -> str:
     dct:title {_lit(it, "it")}, {_lit(en, "en")} ;
     dct:description {_lit(it + ".", "it")}, {_lit(en + ".", "en")} ;
     dct:format <{eu}file-type/{fmt}> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/{MEDIA[fmt]}> ;
     dct:license <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> ;
     dcat:accessURL <{url}{f}> ;
     dcat:downloadURL <{url}{f}> .""" for f, fmt, it, en in files)
+    formats = "\n".join(f"""
+<{eu}file-type/{fmt}> a dct:IMT ;
+    rdfs:label "{label}" .""" for fmt, label in (("CSV", "CSV"), ("GEOJSON", "GeoJSON")))
     return f"""@prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dcatapit: <http://dati.gov.it/onto/dcatapit#> .
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <{url}#catalog> a dcatapit:Catalog, dcat:Catalog ;
@@ -178,6 +187,7 @@ def catalog(name: str, code: str, summary: dict) -> str:
         _lit("Data centers mapped on OpenStreetMap, with estimated power, energy use and CO₂ emissions and their range, the declared "
              "data with their source and the missing data. Emissions are estimated, not measured.", "en")} ;
     dct:modified "{date}"^^xsd:date ;
+    dcat:keyword "data center"@it, "energia"@it, "emissioni"@it, "ambiente"@it ;
     dcat:theme <{eu}data-theme/ENVI>, <{eu}data-theme/ENER> ;
     dct:rightsHolder <{SITE}#agent> ;
     dct:publisher <{SITE}#agent> ;
@@ -191,7 +201,9 @@ def catalog(name: str, code: str, summary: dict) -> str:
 
 <https://w3id.org/italia/controlled-vocabulary/licences/A310_ODBL> a dcatapit:LicenseDocument, dct:LicenseDocument ;
     dct:type <https://w3id.org/italia/controlled-vocabulary/licences/A3_ShareAlike> ;
+    dct:title "Open Data Commons Open Database License (ODbL)" ;
     foaf:name "Open Data Commons Open Database License 1.0 (ODbL)" .
+{formats}
 {dist}
 """
 
