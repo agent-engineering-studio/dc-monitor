@@ -264,6 +264,8 @@
       "notice": "Emissioni stimate, mai misurate.",
       "facts": ["Siti", "Dati calcolati il", "Licenza dei dati", "Mappa"],
       "zone": ["Zona", "Solo i siti nel riquadro di questa installazione"],
+      "part": "Questo file contiene {n} dei {of} siti mappati in questo territorio.",
+      "more": "Siti fuori dal riquadro di cui non sappiamo ancora la Regione o il Comune: {n}. I siti mappati possono quindi essere di più.",
       "notes": [
         ["Forbice", "Ogni stima ha tre valori: basso, centrale e alto. Citare solo il centrale nasconde quanto è incerta."],
         ["Affidabilità", "Dice quanto si sa del sito: di solito è molto bassa se è solo un punto sulla mappa."],
@@ -284,6 +286,8 @@
       "notice": "Estimated emissions, never measured.",
       "facts": ["Sites", "Data calculated on", "Data licence", "Map"],
       "zone": ["Area", "Only the sites in this installation's box"],
+      "part": "This file has {n} of the {of} sites mapped in this area.",
+      "more": "Sites outside the box whose region or municipality we do not know yet: {n}. There may therefore be more mapped sites.",
       "notes": [
         [
           "Range",

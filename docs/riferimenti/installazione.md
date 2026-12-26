@@ -88,7 +88,7 @@ Un'installazione può mostrare solo una parte del territorio (issue #115). La zo
 
 Il calcolo resta nazionale, perché la stima ripartisce fra tutti i siti la potenza IT del paese. L'API filtra i risultati già calcolati: cambiare zona chiede solo un riavvio. Mappa, elenco, totale, analisi e scarico contengono i siti nel riquadro. Report, storico del totale, sensibilità alle ipotesi, pacchetto della verifica e vista mondiale riguardano numeri nazionali e in una zona non ci sono. Il server MCP, che lavora solo in locale, continua a vedere tutta la nazione.
 
-Un rettangolo non segue i confini. Sui dati del 24 dicembre 2026 quello della Lombardia contiene 39 siti, di cui 32 lombardi; quello del Piemonte 30, di cui 7 piemontesi. Per questo la pagina dice quanti siti sono di ogni regione e quanto pesano sulla stima nazionale.
+Un rettangolo non segue i confini. Sui dati del 24 dicembre 2026 quello della Lombardia contiene 39 siti, di cui 32 lombardi; quello del Piemonte 30, di cui 7 piemontesi. Per questo la pagina dice quanti siti sono di ogni regione e quanto pesano sulla stima nazionale. Se il riquadro taglia una Regione o un Comune, la pagina «Lacune», le lettere che elencano i siti e il file Excel lo dicono: vedi [Pagina «Lacune»](interfaccia.md#pagina-lacune).
 
 Coordinate incomplete, invertite o lontane dal paese fermano l'avvio con un messaggio che dice che cosa correggere. Un riquadro senza siti dice «nessun sito mappato in OpenStreetMap»: non significa che non ci siano data center.
 

@@ -88,7 +88,7 @@ An installation can show only part of the territory (issue #115). The area is se
 
 The calculation stays national, because the estimate shares out the country's IT power among all sites. The API filters results already calculated: changing the area only needs a restart. Map, list, total, analysis and download contain the sites in the box. Report, history of the total, sensitivity to the assumptions, results package of the check and world view concern national figures and are not available for an area. The MCP server, which works only locally, still sees the whole country.
 
-A rectangle does not follow borders. On the data of 24 December 2026 the one for Lombardy contains 39 sites, 32 of them in Lombardy; the one for Piedmont 30, 7 of them in Piedmont. So the page says how many sites belong to each region and how much they weigh in the national estimate.
+A rectangle does not follow borders. On the data of 24 December 2026 the one for Lombardy contains 39 sites, 32 of them in Lombardy; the one for Piedmont 30, 7 of them in Piedmont. So the page says how many sites belong to each region and how much they weigh in the national estimate. If the box cuts a Region or a Municipality, the "Gaps" page, the letters that list sites and the Excel file say so: see ["Gaps" page](interfaccia.md#gaps-page).
 
 Coordinates that are incomplete, swapped or far from the country stop the start with a message saying what to fix. A box without sites says "no site mapped in OpenStreetMap": it does not mean that there are no data centers.
 

@@ -25,6 +25,12 @@ function group(feats, area) {
 }
 export const regions = (feats) => group(feats, areaOf);
 export const municipalities = (feats) => group(feats, (p) => (p.place || {}).municipality);
+/* Un riquadro non segue i confini (issue #115): quanti siti del territorio si vedono, su quanti mappati in tutto il paese.
+   `null` se non c'è un riquadro, se il territorio c'è tutto o se il riepilogo non porta il conteggio. */
+export function coverage(s, n, region, town) {
+  const a = (((s || {}).zone || {}).areas || {})[region], of = a && (town ? a.municipalities[town] : a.sites);
+  return of > n ? { n, of } : null;
+}
 export const unplaced = (feats) => feats.filter((f) => !keyOf(areaOf(f.properties)));
 
 // Dati di ogni sito, dal più pesante per la stima. L'elenco ufficiale dei siti («list») riguarda invece tutto il paese.
@@ -95,16 +101,18 @@ const partiesOf = (by, p) => new Map(PARTIES[by](p).filter(([k]) => k));
    tipo di destinatario, e chiede solo ciò che manca. Con un territorio scelto (`place`) il testo elenca i siti, e
    gestori e Comuni hanno una lettera ciascuno con i soli siti propri: `skipped` conta quelli di cui non si sa il
    gestore. I siti sono numerati: accanto a un dato che manca solo ad alcuni ci sono i loro numeri. Ogni lettera porta
-   i propri dati (`data`). Senza territorio il testo è generale. Nessun segnaposto da riempire. */
-export function letters({ pack, summary, feats, chosen, place, country, lang }) {
+   i propri dati (`data`). Senza territorio il testo è generale. Nessun segnaposto da riempire. `area` porta le chiavi del
+   territorio scelto: se il riquadro dell'installazione lo taglia, sotto l'elenco si dice che non è completo. */
+export function letters({ pack, summary, feats, chosen, place, country, lang, area = {} }) {
   const own = (v) => (typeof v === "string" ? v : v[lang]), txt = pack.request;
   const lacks = (f, k) => k === "list" || datumState(f.properties, k, summary) !== "known";
   const put = (v, vars) => own(v).replace(/\{(place|country|where)\}/g, (m, k) => vars[k]);
+  const cut = !!coverage(summary, feats.length, area.region, area.municipality);
   const write = (r, asked, sites) => {
     const where = put(place ? txt.where : r.everywhere, { place, country });
     const basis = [r.basis, ...asked.map((k) => pack.data[k].basis)].filter(Boolean).map(own);
     const list = !place || asked.every((k) => k === "list") ? [] : ["", own(txt.sites), ...sites.map(({ properties: p }, i) =>
-      (i + 1) + ". " + (p.name || own(txt.unnamed)) + (townOf(p) ? " (" + townOf(p) + ")" : "") + (p.osm_url ? ": " + p.osm_url : ""))];
+      (i + 1) + ". " + (p.name || own(txt.unnamed)) + (townOf(p) ? " (" + townOf(p) + ")" : "") + (p.osm_url ? ": " + p.osm_url : "")), ...(cut ? [own(txt.part)] : [])];
     const only = (k) => {
       const n = sites.flatMap((f, i) => (lacks(f, k) ? [i + 1] : []));
       return !list.length || n.length === sites.length ? "" : " " + own(txt.only).replace("{n}", n.join(", "));

@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -131,6 +132,39 @@ def test_api_serves_only_the_zone(client):
     assert client.get(f"/api/sites/{one}/history").status_code == 200
     with zipfile.ZipFile(io.BytesIO(client.get(base + "/download").content)) as pack:
         assert "Lombardia" in pack.read("LICENZA.txt").decode() and out not in pack.read("siti_IT.csv").decode()
+
+
+def _site(i, lon, region=None, province=None, town=None):
+    def area(x):
+        return x and {"code": x if x[0].isupper() and "-" in x else None, "name": x}
+    return {"geometry": {"coordinates": [lon, 45.0]},
+            "properties": {"id": i, "place": {"region": area(region), "province": area(province), "municipality": area(town)}}}
+
+
+def test_areas_count_the_whole_country_only_where_the_box_has_a_site():
+    feats = [_site("a", 9, "IT-25", town="Siziano"), _site("b", 20, "IT-25", town="Siziano"), _site("c", 20, "IT-25", town="Pavia"),
+             _site("d", 20, "IT-34", town="Verona"), _site("e", 9, None, "IE-D", "Dublin"), _site("f", 20, None, "IE-D", "Swords"),
+             {"geometry": {"coordinates": [9, 45]}, "properties": {"id": "g", "place": None}}]
+    inside, outside = zone.split(feats, zone.Zone("IT", (8, 44, 10, 46)))
+    lost = [_site("h", 20), _site("i", 20, "IT-25"), {"geometry": {}, "properties": {"id": "l"}}]        # senza territorio o senza Comune
+    assert zone.unplaced(outside) == 0 and zone.unplaced(outside + lost) == 3
+    assert zone.areas(inside, feats) == {"IT-25": {"sites": 3, "municipalities": {"Siziano": 2}},      # Pavia e Verona non ci sono
+                                         "IE-D": {"sites": 2, "municipalities": {"Dublin": 1}}}         # senza regioni vale la provincia
+
+
+def test_areas_served_by_the_api_match_the_published_data(client):
+    national = json.loads((ROOT / "pages" / "data" / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
+    shown = client.get("/api/countries/IT/sites").json()["features"]
+    got = client.get("/api/countries/IT/summary").json()["zone"]["areas"]
+
+    def tally(feats, *levels):
+        return Counter(tuple(f["properties"]["place"][x]["code"] for x in levels) for f in feats)
+    here, whole = tally(shown, "region"), tally(national, "region")
+    assert {(k,): v["sites"] for k, v in got.items()} == {k: whole[k] for k in here}
+    assert any(whole[k] > n for k, n in here.items()) and whole[("IT-25",)] == here[("IT-25",)]    # tagliati e interi
+    towns = tally(national, "region", "municipality")
+    assert {(r, t): n for r, v in got.items() for t, n in v["municipalities"].items()} == {
+        k: towns[k] for k in tally(shown, "region", "municipality")}
 
 
 def test_empty_box_is_zero_sites_not_an_error(client, monkeypatch):

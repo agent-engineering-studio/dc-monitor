@@ -330,10 +330,13 @@ def field_rows(lang: str) -> list[list]:
     return [[_title(c[0], lang), c[0], (f := TEXTS["fields"][c[0]])["unit"][i], f["meaning"][i], f["meaning"][1 - i]] for c in COLUMNS]
 
 
-def readme_rows(name: str, n: int, summary: dict, lang: str) -> list[list]:
+def readme_rows(name: str, n: int, summary: dict, lang: str, total: int | None = None) -> list[list]:
+    """`total`: siti del territorio in tutto il paese; se il riquadro ne lascia fuori, il foglio lo dice (issue #115)."""
     x, lic, zone = TEXTS["readme"][lang], summary["license"], summary.get("zone")
     facts = [n, summary["generated_at"][:10], f'{lic["license"]}, {lic["license_url"]}', MAP_URL + ("?lang=en" if lang == "en" else "")]
-    where = [[x["zone"][0], x["zone"][1] + (f': {zone["name"]}' if zone.get("name") else "") + "."]] if zone else []
+    where = [[x["zone"][0], x["zone"][1] + (f': {zone["name"]}' if zone.get("name") else "") + "."
+              + (" " + x["part"].replace("{n}", str(n)).replace("{of}", str(total)) if total and total > n else "")
+              + (" " + x["more"].replace("{n}", str(away)) if (away := zone.get("unplaced_outside")) else "")]] if zone else []
     return [[x["title"].replace("{name}", name)], [x["notice"]], [],
             *([k, v] for k, v in zip(x["facts"], facts, strict=True)), *where, [], *x["notes"]]
 
@@ -378,11 +381,12 @@ def workbook(code: str, collection: dict, summary: dict, lang: str = "it") -> by
     collection, summary = export._without_zones(collection, summary)
     feats = [f for f in collection["features"] if (area_of(f["properties"]) or {}).get("code") == code]
     feats.sort(key=lambda f: (-f["properties"]["tco2_y"]["central"], f["properties"]["id"]))
+    total = (((summary.get("zone") or {}).get("areas") or {}).get(code) or {}).get("sites")
     wb, heads, sheets = Workbook(), TEXTS["heads"][lang], TEXTS["sheets"][lang]
     wb.remove(wb.active)
     wb.properties.title, wb.properties.creator = f"dc-monitor, {name}", "dc-monitor"
     wb.properties.created = wb.properties.modified = datetime.fromisoformat(summary["generated_at"]).replace(tzinfo=None)
-    _sheet(wb, sheets[0], None, readme_rows(name, len(feats), summary, lang), [24, 100])
+    _sheet(wb, sheets[0], None, readme_rows(name, len(feats), summary, lang, total), [24, 100])
     wb[sheets[0]]["A1"].font = Font(bold=True, size=16)
     wb[sheets[0]]["A1"].alignment = wb[sheets[0]]["A2"].alignment = Alignment(wrap_text=False)
     wb[sheets[0]]["A2"].font = Font(bold=True)

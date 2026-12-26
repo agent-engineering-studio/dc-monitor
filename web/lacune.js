@@ -4,7 +4,7 @@ import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
 import { choose, clean, excelFile, NOWHERE } from "./territory.js";
 import { STATES } from "./facts.js";
-import { available, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, pickLetter, ready, regions, searchesFor, unplaced } from "./gaps.js";
+import { available, coverage, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, pickLetter, ready, regions, searchesFor, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -137,7 +137,7 @@ function drawChoice(g, feats, name) {
 
 function drawLetters(feats, name) {
   const { pack, summary, country } = data;
-  const list = letters({ pack, summary, feats, chosen: [...chosen], place: name, country: countryName(country), lang: currentLang() });
+  const list = letters({ pack, summary, feats, chosen: [...chosen], place: name, country: countryName(country), lang: currentLang(), area: place });
   const done = ready(list);
   $("letters-state").textContent = done.length ? t("gaps.ready", { list: done.map((id) => own(pack.recipients[id].title)).join(", ") })
     : list.length ? t("gaps.nobody") : "";
@@ -190,12 +190,16 @@ function draw() {
   const towns = region ? municipalities(region.feats) : [], town = towns.find((m) => m.key === place.municipality);
   place = { region: region ? region.key : "", municipality: town ? town.key : "" };
   const feats = (town || region || { feats: all }).feats, name = (town || region || { name: wholeName() }).name;
-  const options = (sel, first, items) => { sel.replaceChildren(new Option(first, ""), ...items.map((m) => new Option(m.name + " (" + m.feats.length + ")", m.key))); };
+  // «4» se il territorio c'è tutto, «4 di 10» se il riquadro dell'installazione lo taglia
+  const seen = (m, r, k) => { const c = coverage(s, m.feats.length, r, k); return c ? t("gaps.partOf", c) : String(m.feats.length); };
+  const options = (sel, first, items, r) => {
+    sel.replaceChildren(new Option(first, ""), ...items.map((m) => new Option(m.name + " (" + (r ? seen(m, r, m.key) : seen(m, m.key)) + ")", m.key)));
+  };
   $("region-box").hidden = !list.length;
   options($("region"), wholeName() + " (" + all.length + ")", list);
   $("region").value = place.region;
   $("town-box").hidden = !towns.length;
-  options($("town"), t("gaps.allTowns"), towns);
+  options($("town"), t("gaps.allTowns"), towns, place.region);
   $("town").value = place.municipality;
   // «Mappa» apre lo stesso territorio; dove mancano le regioni il primo livello è la provincia
   const first = region && !region.feats[0].properties.place.region ? "provincia" : "regione";
@@ -203,11 +207,19 @@ function draw() {
     : clean(all, { ...NOWHERE, [first]: place.region });
   const q = new URLSearchParams([["paese", country], ...Object.entries(spot).filter(([, v]) => v)]);
   $("to-map").href = "./#" + q;
+  $("gaps-box").hidden = !s.zone || !!region;
+  if (s.zone && !region) {
+    $("gaps-box").replaceChildren(t(list.length ? "gaps.boxAreas" : "zone.box"), ...list.flatMap((r, i) => {
+      const a = el("a", r.name + " (" + seen(r, r.key) + ")");
+      a.href = makeHash(country, r.key);
+      return [i ? ", " : " ", a];
+    }), list.length ? "." : "");
+  }
   $("place").textContent = name;
   document.title = t("gaps.title") + " · " + name;
   const lost = region ? 0 : unplaced(all).length;
   $("gaps-lost").hidden = !!region;
-  $("gaps-lost").textContent = !list.length ? t("gaps.noPlaces") : t("gaps.others") + (lost ? " " + t("gaps.unplaced", { n: lost }) : "");
+  $("gaps-lost").textContent = !list.length ? t("gaps.noPlaces") : t(s.zone ? "gaps.othersZone" : "gaps.others") + (lost ? " " + t("gaps.unplaced", { n: lost }) : "");
 
   const xl = region && excelFile(country, { code: region.code, name: region.name }, currentLang());
   $("excel-wrap").hidden = !xl;
@@ -222,6 +234,10 @@ function draw() {
   $("gaps-estimate").textContent = [t(sum.none ? "gaps.estimateNone" : "gaps.estimate", vars),
     sum.extra ? t("gaps.extra") : "", sum.excluded ? t("gaps.excluded", { n: sum.excluded }) : "",
     sum.idle ? t("gaps.idle", { n: sum.idle }) : ""].filter(Boolean).join(" ");
+  const part = region && coverage(s, feats.length, place.region, place.municipality);
+  const away = (s.zone || {}).unplaced_outside;             // senza luogo: potrebbero stare anche in questo territorio
+  $("gaps-part").textContent = [part ? t("gaps.part", part) : "", away ? t("gaps.partMore", { n: away }) : ""].filter(Boolean).join(" ");
+  $("gaps-part").hidden = !$("gaps-part").textContent;
   $("gaps-reliability").hidden = sum.none;
   $("gaps-reliability").textContent = t(!s.national_it_mw_reference ? "reliability.uncalibrated"
     : !region && !s.zone ? "reliability.calibrated" : "reliability.zone");
