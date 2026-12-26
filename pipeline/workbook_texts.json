@@ -220,6 +220,7 @@
         "NO₂ before and after opening, from Sentinel-5P. It does not measure CO₂ and does not confirm the estimate."
       ]
     },
+    "zone_no2": {"unit": ["µmol/m²", "µmol/m²"], "title": ["NO₂ della zona", "NO₂ of the area"], "meaning": ["Media degli ultimi 12 mesi misurata dal satellite Sentinel-5P in una cella di circa 11 × 8 km. È l'aria di tutti, non l'emissione del sito.", "Mean of the last 12 months measured by the Sentinel-5P satellite in a cell of about 11 × 8 km. It is everyone's air, not the site's emission."]},
     "signals": {
       "unit": ["", ""],
       "title": ["Criticità", "Critical issues"],

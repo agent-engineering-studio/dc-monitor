@@ -15,11 +15,6 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
-from openpyxl import Workbook
-from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter
-
 from pipeline import export
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -240,6 +235,7 @@ COLUMNS = [
     ("generators", _generators, 22, None),
     ("satellite_ground", lambda p, lang: _seen(p, lang, "building"), 40, None),
     ("satellite_air", lambda p, lang: _seen(p, lang, "no2"), 40, None),
+    ("zone_no2", _block("criticality", "air_umol_m2"), 14, "0.0"),
     ("signals", _signals, 30, None),
     ("air_station", _block("air_station", "name"), 28, None),
     ("air_station_km", _block("air_station", "distance_km"), 12, "0.0"),
@@ -342,17 +338,20 @@ def readme_rows(name: str, n: int, summary: dict, lang: str) -> list[list]:
             *([k, v] for k, v in zip(x["facts"], facts, strict=True)), *where, [], *x["notes"]]
 
 
-# --- scrittura ------------------------------------------------------------------------------------------------------
+# --- scrittura (openpyxl si carica solo qui: publish.py usa le righe e resta con la libreria standard) ---
 
 def _clean(value: object) -> object:
     """Testo vuoto come cella vuota; niente formule né caratteri che Excel rifiuta: i nomi li scrive chiunque."""
     if not isinstance(value, str):
         return value
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
     text = ILLEGAL_CHARACTERS_RE.sub("", value)
     return export.safe_cell(text)[:MAX_CELL] if text else None
 
 
-def _sheet(wb: Workbook, title: str, head: list[str] | None, rows: list[list], widths: list[int], wrap: bool = True) -> None:
+def _sheet(wb, title: str, head: list[str] | None, rows: list[list], widths: list[int], wrap: bool = True) -> None:
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
     ws = wb.create_sheet(title)
     for row in ([head] if head else []) + rows:
         ws.append([_clean(x) for x in row])
@@ -373,6 +372,8 @@ def _sheet(wb: Workbook, title: str, head: list[str] | None, rows: list[list], w
 
 def workbook(code: str, collection: dict, summary: dict, lang: str = "it") -> bytes:
     """Il file della regione `code`. KeyError se nessun sito sta in quella regione."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font
     name = areas(collection)[code]
     collection, summary = export._without_zones(collection, summary)
     feats = [f for f in collection["features"] if (area_of(f["properties"]) or {}).get("code") == code]

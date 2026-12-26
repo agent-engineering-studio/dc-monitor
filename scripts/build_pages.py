@@ -182,6 +182,10 @@ def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROO
             for m in (no2 or {}).get("months", []):
                 save(c, f"{base}/no2/{m['month']}.png")
 
+    if (data / "opendata").is_dir():         # registro open data (issue #113): file già pronti, a un indirizzo stabile
+        shutil.copytree(data / "opendata", out / "opendata")
+        written += [p.relative_to(out).as_posix() for p in sorted((out / "opendata").rglob("*")) if p.is_file()]
+
     if tiles is not None:
         (out / "tiles").mkdir(exist_ok=True)
         shutil.copyfile(tiles, out / "tiles" / api_main.PMTILES_FILE)
