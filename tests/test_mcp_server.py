@@ -665,9 +665,9 @@ def test_propose_match_refusals(matching, change, reason):
 # ---------- commento al report ----------
 
 GOOD = {
-    "sintesi": "La stima centrale è 1,36 Mt CO₂ l'anno, con una forbice da 0,73 a 2,17 Mt CO₂.",
+    "sintesi": "La stima centrale è 1,13 Mt CO₂ l'anno, con una forbice da 0,64 a 1,90 Mt CO₂.",
     "ripartizione": "La Lombardia pesa per il 66% delle emissioni stimate del paese, e i primi 10 siti per il 60%.",
-    "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,91 a 1,81 Mt CO₂.",
+    "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,79 a 1,58 Mt CO₂.",
     "limiti": "Solo 1 dei 2 siti noti risulta mappato: l'elenco di riferimento è parziale.",
 }
 
@@ -714,7 +714,7 @@ def test_get_report_and_comment(drafted):
 @pytest.mark.parametrize("text, reason", [
     ("Il satellite conferma la stima.", "espressione vietata"),
     ("Le immagini Sentinel misurano i consumi.", "il satellite conferma o misura"),
-    ("Il totale è 1,36 Mt CO₂.", "senza forbice"),
+    ("Il totale è 1,13 Mt CO₂.", "senza forbice"),
     ("La Lombardia pesa per il 99% del totale.", "numero non presente"),
     ("   ", "paragrafo vuoto"),
 ])

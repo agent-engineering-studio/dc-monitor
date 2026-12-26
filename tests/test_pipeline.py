@@ -86,21 +86,21 @@ def test_power_from_geometry(overpass):
 
 
 def test_national_cross_check_italy():
-    """609 MW IT × 0,6 × 1,5 × 8760 h × 284,78 g/kWh = 1,37 MtCO2."""
+    """609 MW IT × 0,5 × 1,5 × 8760 h × 284,78 g/kWh = 1,14 MtCO2."""
     a = Assumptions()
     mwh = energy_mwh(Range(609, 609, 609), a)
     t = emissions_tco2(mwh, 284.78)
-    assert mwh.central == pytest.approx(4_801_356, rel=1e-6)
-    assert t.central / 1e6 == pytest.approx(1.367, abs=0.001)
-    assert t.low / 1e6 == pytest.approx(0.729, abs=0.001)
-    assert t.high / 1e6 == pytest.approx(2.188, abs=0.001)
+    assert mwh.central == pytest.approx(4_001_130, rel=1e-6)
+    assert t.central / 1e6 == pytest.approx(1.139, abs=0.001)
+    assert t.low / 1e6 == pytest.approx(0.638, abs=0.001)
+    assert t.high / 1e6 == pytest.approx(1.914, abs=0.001)
 
 
 def test_calibration_preserves_national_total(overpass):
     sites, _ = osm.parse(overpass)
     feats, summary = estimate(sites, 284.78, Assumptions(), national_it_mw=609)
     assert sum(f["properties"]["it_mw"]["central"] for f in feats) == pytest.approx(609, rel=1e-3)
-    assert summary["total_mtco2_y"]["central"] == 1.37
+    assert summary["total_mtco2_y"]["central"] == 1.14
     assert summary["calibration_factor_k"] > 1
 
 
@@ -147,7 +147,7 @@ def test_api(tmp_path, monkeypatch, overpass):
     assert c.get("/api/countries").json() == ["IT"]
     assert len(c.get("/api/countries/it/sites").json()["features"]) == 5
     # i siti di prova sono in Lombardia: intensità regionale 284,78 × 186,1/192,6 (ISPRA 2024) = 275,2 g/kWh (issue #14)
-    assert c.get("/api/countries/IT/summary").json()["total_mtco2_y"]["central"] == 1.32
+    assert c.get("/api/countries/IT/summary").json()["total_mtco2_y"]["central"] == 1.1
     assert c.get("/api/countries/FR/sites").status_code == 404
     assert c.get("/api/countries/..%2F..%2Fetc/sites").status_code in (404, 422)
     assert c.get("/api/countries/ITA/sites").status_code == 422

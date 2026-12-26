@@ -151,7 +151,7 @@ Medie pubblicate (issue #81). Il sito è pubblico e non commerciale: il maintain
 Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vanno sostituite con valori reali dove gli operatori li pubblicano.
 
 - Densità di potenza IT: 0,3 / 0,8 / 1,5 kW per m² di superficie lorda (basso / centrale / alto).
-- Fattore di carico, cioè carico medio su potenza nominale: 0,4 / 0,6 / 0,8.
+- Fattore di carico, cioè carico medio su potenza nominale: 0,35 / 0,5 / 0,7. Le fonti sono [qui sotto](#da-dove-viene-il-fattore-di-carico).
 - PUE: 1,2 / 1,5 / 1,8.
 - Potenza di un sito mappato come punto: 0,1 / 0,5 / 2 MW.
 - Copertura edificata di un campus: 30%.
@@ -171,14 +171,34 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Aria al suolo (`AIR_STATIONS`, issue #126): si associa la centralina NO2 più vicina entro 10 km; la media annua si pubblica solo con almeno il 75% delle ore dell'anno valide.
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
+### Da dove viene il fattore di carico
+
+Fino a dicembre 2026 era 0,4 / 0,6 / 0,8, senza una fonte. Il maintainer ha scelto 0,35 / 0,5 / 0,7 il 26 dicembre 2026 (issue #163), dopo il confronto con i dati qui sotto, letti lo stesso giorno. Resta un'ipotesi. Dove non è scritto altro, il rapporto è un calcolo nostro: energia totale / PUE / (potenza IT × ore dell'anno).
+
+- **Italia, periodo 2025: 0,52.** 42 centri, 131.900 kW IT, 863.562.045 kWh, PUE 1,43. Nel periodo 2024 era 0,42, con 33 centri, 113.348 kW, 634.857.393 kWh e PUE 1,52. Fonte: [cruscotto della Commissione europea](https://link.europa.eu/q7x39t) sui centri dati, aggiornato al 26 novembre 2026, © Unione europea, CC BY 4.0.
+- **Quindici paesi dell'Unione, periodo 2025: 0,42.** 1.053 centri, 5.568.841 kW IT, 27.021.740.983 kWh, PUE 1,31. La Francia, da sola, dà 0,45. Stessa fonte.
+- **Colocation francese, 2024: 0,36.** Circa 600 MW e 1,9 TWh dei soli apparati informatici, per 23 operatori. Fonte: [Arcep, Pour un numérique soutenable 2026](https://www.arcep.fr/fileadmin/user_upload/observatoire/enquete-pns/edition-2026/enquete-annuelle-pour-un-numerique-soutenable_edition2026_mai2026.pdf), dati citati.
+- **Germania, 2026: 0,52.** 3.300 MW e 15 miliardi di kWh dei soli apparati informatici: sono stime di Borderstep, non dichiarazioni. Fonte: [studio Bitkom 2026](https://www.bitkom.org/sites/main/files/2026-12/bitkom-studie-rechenzentren-in-deutschland-2026.pdf), dati citati.
+- **CINECA, Casalecchio di Reno, 2025: 0,72.** 1.850 kW IT, 15.724.746 kWh, PUE 1,3502. Fonte: [rendicontazione del CINECA](https://cineca.amministrazionetrasparente.cineca.it/archiviofile/cineca/Informazioni%20ambientali/2026_CINECA_Direttiva%20Efficienza%20Energetica%202023-1791.pdf), dati citati.
+- **Un'altra ipotesi, per confronto: 0,5-0,6** per i centri commerciali, nel [rapporto dell'Università di Padova e del WWF](https://www.wwf.it/uploads/WWF-Report-Data-Center-2026.pdf).
+
+Il valore centrale sta vicino al dato italiano più recente, quello basso alla colocation francese, quello alto al CINECA. Vanno letti con quattro cautele:
+
+- i 42 centri italiani sono circa il 22% dei 609 MW e possono non rappresentare gli altri;
+- sono dati dichiarati dai gestori: nel [primo rapporto](https://op.europa.eu/o/opportal-service/download-handler?identifier=83be4c3e-5c79-11f0-a9d0-01aa75ed71a1&format=PDF&language=en&productionSystem=cellar) la Commissione considerava affidabile il 70,1% dei centri;
+- il [regolamento europeo](https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj) conta la potenza nominale degli apparati installati o, se non si può determinare, quella massima che il centro può reggere. Del totale del Politecnico non abbiamo trovato la definizione esatta: le due potenze possono non coincidere;
+- 609 MW è la potenza a fine 2025. I centri appena aperti si riempiono poco alla volta, e un anno intero a quel carico può essere una sovrastima.
+
+Il PUE resta 1,5, anche se i centri italiani del cruscotto dichiarano 1,43.
+
 ## Primo risultato: il totale italiano
 
 Con 609 MW IT, le ipotesi centrali e l'intensità 2025 della rete italiana:
 
-    609 MW × 0,6 × 1,5 × 8760 h = 4,80 TWh/anno
-    4,80 TWh × 284,78 g/kWh    = 1,37 Mt CO2/anno   (forbice 0,73 – 2,19)
+    609 MW × 0,5 × 1,5 × 8760 h = 4,00 TWh/anno
+    4,00 TWh × 284,78 g/kWh    = 1,14 Mt CO2/anno   (forbice 0,64 – 1,91)
 
-Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 è 1,36 Mt CO2/anno (forbice 0,73 – 2,17), compreso il consumo dichiarato dal CINECA, con la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
+Questo numero, con la sola media nazionale, non dipende da OSM. Con l'intensità regionale il totale dipende da dove stanno i siti: con i 71 siti OSM del 13 dicembre 2026 e il fattore di carico di allora (0,4 / 0,6 / 0,8) era 1,36 Mt CO2/anno (forbice 0,73 – 2,17), compreso il consumo dichiarato dal CINECA, con la quota non attribuita alla media nazionale. Circa due terzi della potenza dei siti mappati sono in Lombardia, dove il fattore è un po' sotto la media.
 
 ## Regione, provincia e comune di ogni sito
 
@@ -249,7 +269,7 @@ Le soglie stanno in `ANALYSIS` in `pipeline/config.py`:
 - `change_min` = 25%: variazione delle emissioni centrali di un sito oltre cui il confronto la segnala;
 - `campus_coverage_bounds` = 15% e 50%: forbice della copertura del campus usata solo nella sensibilità, perché la stima usa un valore unico, 30%.
 
-Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW:
+Sui dati di Overpass del 13 dicembre 2026, calibrati su 609 MW e con il fattore di carico di allora (0,4 / 0,6 / 0,8):
 
 - la Lombardia raccoglie 32 siti su 71 e il 70% delle emissioni stimate, poi Emilia-Romagna (11%) e Piemonte (6%); nessun sito resta fuori dalle regioni;
 - i primi dieci siti fanno il 62% del totale;

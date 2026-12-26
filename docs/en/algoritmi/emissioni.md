@@ -7,7 +7,7 @@ Once the power of the computers is known, three steps are missing: how hard they
     energy (MWh/year)    = IT power (MW) × load factor × PUE × 8760 hours
     emissions (t/year)   = energy (MWh) × grid intensity (g/kWh) / 1000
 
-- **Load factor:** a data centre does not always run flat out. On average {{s:assumptions.load_factor.central|%}} of the installed power is assumed, with a range from {{s:assumptions.load_factor.low|%}} to {{s:assumptions.load_factor.high|%}}.
+- **Load factor:** a data centre does not always run flat out. On average {{s:assumptions.load_factor.central|%}} of the installed power is assumed, with a range from {{s:assumptions.load_factor.low|%}} to {{s:assumptions.load_factor.high|%}}. The comparisons with public data are in the [details of the calculation](../riferimenti/calcolo.md#where-the-load-factor-comes-from).
 - **PUE:** all the energy of the site divided by that of the computers alone. {{s:assumptions.pue.central}} is assumed. For example, a PUE of 1.5 means half a kilowatt-hour more, for cooling and equipment, for each kilowatt-hour of the computers. The range goes from {{s:assumptions.pue.low}} to {{s:assumptions.pue.high}}. If an operator has an eligible figure with its own PUE, that one is used.
 - **8760** is the number of hours in a year.
 

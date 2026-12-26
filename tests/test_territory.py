@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from pipeline import analysis
-from pipeline.config import Assumptions
+from pipeline.zone import assumptions_of
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
@@ -81,10 +81,11 @@ def test_countries_without_a_level_or_without_places():
 
 
 def test_total_of_a_territory_is_the_one_of_the_pipeline():
+    a = assumptions_of(SUMMARY)     # le ipotesi con cui sono stati calcolati i dati pubblicati, non quelle del codice di oggi
     lomb = [f for f in SITES if code(f, "region") == "IT-25"]
     rest = [f for f in SITES if code(f, "region") != "IT-25"]
     got = node("m.summaryOf(a[0], a[1], a[2])", SUMMARY, SITES, {**NOWHERE, "regione": "IT-25"})
-    want = analysis.subtotal(lomb, Assumptions(), SUMMARY["carbon_intensity_g_kwh"], True, rest)
+    want = analysis.subtotal(lomb, a, SUMMARY["carbon_intensity_g_kwh"], True, rest)
     for k in ("low", "central", "high"):
         assert got["total_mtco2_y"][k] * 1e6 == pytest.approx(want["tco2_y"][k], abs=1)
         assert got["total_it_mw"][k] == pytest.approx(want["it_mw"][k], abs=0.1)
@@ -93,7 +94,7 @@ def test_total_of_a_territory_is_the_one_of_the_pipeline():
     assert got["territory"]["name"] == lomb[0]["properties"]["place"]["region"]["name"]
     assert got["territory"]["level"] == "regione"
     # la quota è sul totale non arrotondato, con la potenza non attribuita: come in pipeline/zone.py
-    nation = analysis.subtotal(SITES + [analysis.unattributed_feature(SUMMARY["unattributed_it_mw"])], Assumptions(),
+    nation = analysis.subtotal(SITES + [analysis.unattributed_feature(SUMMARY["unattributed_it_mw"])], a,
                                SUMMARY["carbon_intensity_g_kwh"], True)
     assert got["territory"]["share"] == pytest.approx(want["tco2_y"]["central"] / nation["tco2_y"]["central"], rel=1e-5)
     assert got["coverage"] is None and got["changes"] is None and got["unattributed_it_mw"] == 0   # valgono solo per il paese
