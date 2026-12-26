@@ -491,6 +491,35 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .chart { margin: 0; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart figcaption { font-size: var(--t-xs); color: var(--muted); margin-top: var(--s-1); }
+/* scheda, issue #172: passi della stima, aria della zona, area sulla mappa */
+.card-q { margin: var(--s-4) 0 var(--s-1); font-size: 15px; font-weight: 600; color: var(--ink); }
+.card-say h3 + .card-q { margin-top: var(--s-2); }
+.card-say .rangebar { margin-top: var(--s-2); }
+.card-gaps { margin: var(--s-4) 0; padding: var(--s-3) 0; border-top: 1px solid var(--line); font-weight: 600; }
+.steps { margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+.steps > li { position: relative; padding: 0 0 var(--s-4) 22px; }
+.steps > li::before { content: ""; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 19px; bottom: -5px; border-left: 2px solid var(--line-strong); }
+.steps > li:last-child { padding-bottom: 0; }
+.steps .note { margin: var(--s-1) 0 0; }
+.step-name { margin: 0; font-size: var(--t-sm); color: var(--muted); }
+.step-value { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.step-value.strong { font-weight: 600; }
+.step-value .sub { color: var(--muted); font-size: var(--t-sm); }
+.step-bar { position: relative; height: 10px; margin: 8px 0 6px; border-radius: 5px; background: var(--surface-2); }
+.step-bar span { position: absolute; }
+.sb-range { top: 0; bottom: 0; min-width: 3px; border-radius: 5px; background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 6px); border: 1.5px solid var(--accent); }
+.sb-mid { top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.sb-other, .sb-key { width: 10px; height: 10px; transform: rotate(45deg); background: var(--link); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--link); }
+.sb-other { top: 0; margin-left: -5px; }
+.sb-key { display: inline-block; margin: 0 8px 1px 2px; }
+.step-other { margin-top: var(--s-2); }
+.step-why summary { min-height: 32px; padding: 6px 0; font-size: var(--t-sm); cursor: pointer; }
+.air-chart { margin: var(--s-2) 0; }
+.air-site { fill: var(--link); stroke: var(--ink); stroke-width: 2; }
+.air-chart figcaption { font-size: inherit; color: inherit; }
+.cell-label { padding: 2px 8px; border: 1px solid var(--ink); border-radius: var(--r-2); background: var(--surface); color: var(--ink); font-size: var(--t-xs); pointer-events: none; }
+.gaps-unused { margin: var(--s-2) 0; padding-left: 10px; border-left: 3px solid var(--line-strong); }
 .ch-frame { fill: var(--surface-2); stroke: none; }
 .ch-band { fill: var(--link); opacity: 0.12; }
 .ch-area { fill: var(--accent); opacity: 0.18; }
@@ -543,7 +572,7 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .gaps-have { margin: 0; padding: 0; list-style: none; }
 .gaps-have li { padding: var(--s-3) 0; border-top: 1px solid var(--line); }
 .gaps-have p { margin: 4px 0 0; }
-.card-states, .gaps-states, .gaps-box details ul { margin: var(--s-2) 0 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+.gaps-states, .gaps-box details ul { margin: var(--s-2) 0 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
 .gaps-box summary { padding: 11px 0; font-size: 15px; cursor: pointer; }
 .gaps-choose { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin: var(--s-3) 0; padding: var(--s-3) 20px; border: 1px solid var(--line); border-radius: var(--r-3); }
 .gaps-choose label { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; }

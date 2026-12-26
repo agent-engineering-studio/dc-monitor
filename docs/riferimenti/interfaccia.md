@@ -41,11 +41,11 @@ Nel riquadro, sopra «Altri numeri, fonti e dati», una sezione elenca i siti it
 
 Il clic su un cerchio apre la scheda del sito: a destra su schermo largo, al posto del riquadro, con la scala dell'NO2 che passa a sinistra; come foglio dal basso su schermo stretto. La mappa sposta il sito, se serve, nella parte libera, e lo segna con un doppio anello chiaro e scuro, visibile su ogni sfondo. Accanto a ogni titolo un'etichetta dice da dove viene il dato, sempre a parole e non solo con il colore:
 
-- **Emissioni di CO₂, «stima nostra»**: il valore con la forbice, come è stata ricavata la potenza e l'affidabilità. La frase dice che è un calcolo e che non abbiamo trovato misure delle emissioni del sito;
-- **Terreno e aria, «misurati dal satellite»**: per primo l'NO₂ misurato nella zona, con il valore più basso e più alto fra i siti e, dove c'è, la media della centralina a terra più vicina. La scheda dice che quell'inquinamento è reale e che è la somma di tutte le cause: il satellite non può attribuirlo al sito. Poi che cosa risulta da Sentinel-2 e Sentinel-5P, con la frase fissa che il satellite non misura la CO₂ del sito e non conferma la stima. Se è riuscito un solo controllo l'etichetta è «misurato solo il terreno» o «misurata solo l'aria»; se nessuno, «nessuna misura utile»;
+- **Emissioni di CO₂, «stima nostra»**: la forbice disegnata con il valore centrale, la frase che è un calcolo e non una misura, e l'affidabilità;
+- **Come arriviamo a questo numero** (issue #172): un passo alla volta, dalla superficie mappata alla potenza ricavata da lì, alla potenza usata, all'elettricità e alla CO₂, ognuno con la forbice. Le potenze stanno sulla stessa scala. Un dato dichiarato prende il posto del passo calcolato, con l'etichetta «da una fonte». Una potenza dichiarata che la stima non usa resta in vista come rombo sulla stessa barra, con il collegamento, e il motivo si apre a richiesta. Le regole stanno in `web/steps.js`;
+- **Terreno e aria, «misurati dal satellite»**: quattro domande. C'è un edificio? Com'è l'aria in questa zona, con l'NO₂ fra il valore più basso e il più alto dei siti, la nostra soglia e, dove c'è, la centralina a terra più vicina. Questo NO₂ viene dal data center? Il satellite non può dirlo: il valore è la media di una cella di 0,1° (circa 11 × 8 km alla latitudine di Milano), che la mappa disegna finché la scheda è aperta. E la CO₂? Copernicus oggi non può misurarla. Il confronto prima e dopo l'apertura compare solo dove è riuscito. Se è riuscito un solo controllo l'etichetta è «misurato solo il terreno» o «misurata solo l'aria»; se nessuno, «nessuna misura utile»;
 - **Gestore e apertura, «da una fonte»**, solo se una fonte c'è (issue #126): il dato e il collegamento, accanto a OpenStreetMap e mai al suo posto. Un legame dedotto da noi porta «forse» e non toglie il gestore dai dati mancanti;
-- **Potenza, «da una fonte»**, solo se una fonte c'è: il valore, che cosa significa (massimo, obiettivo o potenza installata) e il collegamento;
-- **Dati che mancano**: scelti da `web/facts.js`, con chi può darli, l'obbligo di legge e il collegamento a come chiederli.
+- **Dati che mancano per questo sito**: solo il numero, con il collegamento alla pagina «Lacune» aperta su quel sito.
 
 Un sito senza nome prende quello del Comune, per esempio «Data center a Ferrera Erbognone».
 
@@ -69,7 +69,7 @@ Controllata il 16 dicembre 2026 con Chromium senza interfaccia (Playwright), su 
 
 ### Pagina «Lacune»
 
-`web/lacune.html` (issue #113 e #127) separa i dati che ci sono già da quelli che non abbiamo, e prepara una richiesta per chi li ha. Si apre sul paese intero; Regione e Comune sono un filtro facoltativo, che l'indirizzo della pagina ricorda. Il pulsante «Come chiedere questi dati» della scheda di un sito la apre sul suo Comune.
+`web/lacune.html` (issue #113 e #127) separa i dati che ci sono già da quelli che non abbiamo, e prepara una richiesta per chi li ha. Si apre sul paese intero; Regione e Comune sono un filtro facoltativo, che l'indirizzo della pagina ricorda. La scheda di un sito la apre su quel sito solo (`lacune.html#IT/sito/w86005985`, issue #172): i dati che gli mancano, un eventuale valore dichiarato non usato con il motivo, i controlli che il satellite non ha potuto fare e una richiesta che nomina solo lui.
 
 - **Già disponibile**: per ogni dato quanti siti lo hanno, con fonte, licenza e data di lettura.
 - **Che cosa non abbiamo**: per ogni dato quanti siti non lo hanno, che cosa cambia per la stima, dove si è cercato e a chi chiederlo. Lo stato è uno di quattro: «pubblicato, ma non basta», se una fonte c'è ma non dà ciò che serve; «pubblico, ma non riusabile per il singolo sito»; «cercato e non trovato»; «non ancora cercato». Gli ultimi tre vengono da `data_reference/source_searches.csv`: per ogni sito vale la riga più precisa fra sito, Regione e paese, e ogni nota dice per quali siti vale. La pagina non dice mai che un dato non esiste.

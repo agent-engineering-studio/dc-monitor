@@ -10,6 +10,10 @@
       "it": "in questo territorio, {place},",
       "en": "in this area, {place},"
     },
+    "whereSite": {
+      "it": "elencati qui sotto",
+      "en": "listed below"
+    },
     "only": {
       "it": "(solo per questi numeri dell'elenco qui sotto: {n})",
       "en": "(only for these numbers in the list below: {n})"

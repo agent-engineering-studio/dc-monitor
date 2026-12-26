@@ -34,7 +34,7 @@
     <p id="gaps-state" class="gaps-note" role="status" aria-live="polite">Carico i dati…</p>
     <button id="gaps-retry" class="button" type="button" data-i18n="state.retry" hidden>Riprova</button>
     <div id="gaps-body" class="gaps-body" hidden>
-      <div class="gaps-filter" role="group" aria-label="Territorio" data-i18n-aria="gaps.filter">
+      <div id="filter" class="gaps-filter" role="group" aria-label="Territorio" data-i18n-aria="gaps.filter">
         <div id="region-box" class="field">
           <label for="region" data-i18n="gaps.filter">Territorio</label>
           <select id="region"></select>
@@ -46,6 +46,7 @@
       </div>
       <p id="gaps-box" class="gaps-note" hidden></p>
       <h2 id="place" tabindex="-1"></h2>
+      <p id="site-back" hidden><a id="site-back-link" href="#"></a></p>
       <p id="gaps-estimate"></p>
       <p id="gaps-part" hidden></p>
       <p id="gaps-reliability" class="gaps-note"></p>

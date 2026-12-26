@@ -1,6 +1,6 @@
 /* Che cosa si sa davvero di un sito, a parole (issue #113). Funzione pura, senza pagina: la prova tests/test_site_facts.py.
    Restituisce chiavi dei testi. Il satellite racconta fatti (edificio visto, aria confrontata), mai una conferma
-   della stima: per questo `seen` finisce sempre con la frase che lo dice. */
+   della stima: la scheda lo dice sempre, con `say.notProof`. */
 import { declaredView } from "./declared.js";
 
 // Stati dove vale l'obbligo di pubblicazione della direttiva (UE) 2023/1791.
@@ -100,13 +100,29 @@ export function datumState(p, datum, summary) {
 export const searchBehind = (p, datum, summary) =>
   (Object.values(SEARCHED).includes(datumState(p, datum, summary)) ? searchFor(p, datum, summary.source_searches) : null);
 
-export function siteFacts(p, country, summary) {
+// Dati di ogni sito, dal più pesante per la stima. L'elenco ufficiale dei siti («list») riguarda invece tutto il paese.
+export const DATA = ["power", "energy", "generators", "ground_air", "size", "opening", "operator"];
+// Ciò che l'istantanea non ha mai letto non si chiama mancante: le pagine non ne parlano.
+export const shown = (s) => DATA.filter((k) => (k !== "opening" || !!s.cited) && (k !== "ground_air" || !!(s.air_stations || {}).performed));
+// I dati che mancano a un sito: la scheda ne dice il numero, la pagina «Lacune» aperta sul sito li elenca (issue #172).
+export const missingOf = (p, s) => shown(s || {}).filter((k) => datumState(p, k, s) !== "known");
+
+/* Che cosa ha visto il satellite: `building` sempre; `air`, il confronto prima e dopo l'apertura, solo dove è riuscito. Il
+   motivo per cui altrove manca sta fra i dettagli mese per mese e nella pagina «Lacune». */
+export function seenBy(p) {
   const v = p.verification;
-  const seen = !v ? ["say.notRun"] : ["say.building." + v.building.result, "say.air." + v.no2.result, "say.notProof"];
-  // l'apertura si dice ignota solo se l'istantanea ha letto le date citate
-  const data = ["power", "energy", "size", "operator", "generators"].concat((summary || {}).cited ? ["opening"] : []);
-  const states = data.map((k) => [k, datumState(p, k, summary)]).filter(([, state]) => state !== "known")
-    .map(([k, state]) => ["say.unknown." + (k === "generators" && combustion(p) ? "generatorsUse" : k), state]);
-  return { seen, unknown: states.map(([k]) => k), states: Array.isArray((summary || {}).source_searches) ? states : [],
-    who: EU.has(country) ? "say.who" : "say.whoElsewhere" };
+  if (!v) return null;
+  return { building: "seen.building." + v.building.result, air: v.no2.result === "non_verificabile" ? null : "seen.air." + v.no2.result };
+}
+
+/* Lato in gradi della cella di cui la pipeline legge l'NO2 (CRITICALITY["air_cell_deg"] in config.py, un test li confronta).
+   Il sito sta dentro la cella, non per forza al centro. Restituisce [ovest, sud, est, nord]. */
+export const AIR_CELL_DEG = 0.1;
+// Lati in km della cella: in altezza circa 11, in larghezza sempre meno andando verso nord (8 a Milano).
+export const airCellKm = (lat, step = AIR_CELL_DEG) => ({ h: Math.round(step * 111.32), w: Math.round(step * 111.32 * Math.cos((lat * Math.PI) / 180)) });
+export function airCell([lon, lat], step = AIR_CELL_DEG) {
+  // come round() di Python: a metà esatta vale il numero pari, altrimenti sul bordo si disegnerebbe la cella accanto
+  const even = (x) => (Math.abs(x % 1) === 0.5 ? 2 * Math.round(x / 2) : Math.round(x));
+  const mid = (x) => even(x / step) * step, cut = (x) => Math.round(x * 1e4) / 1e4;
+  return [cut(mid(lon) - step / 2), cut(mid(lat) - step / 2), cut(mid(lon) + step / 2), cut(mid(lat) + step / 2)];
 }

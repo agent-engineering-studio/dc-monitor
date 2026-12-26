@@ -5,6 +5,7 @@
   "request": {
     "open": "Buongiorno,\nper stimare con dati aperti i consumi e le emissioni dei centri dati {where} chiedo:",
     "where": "in questo territorio, {place},",
+    "whereSite": "elencati qui sotto",
     "only": "(solo per questi numeri dell'elenco qui sotto: {n})",
     "sites": "I centri interessati, come risultano su OpenStreetMap:",
     "part": "L'elenco copre solo una parte di questo territorio: possono esserci altri centri.",

@@ -41,11 +41,11 @@ In the panel, above "More figures, sources and data", a section lists the Italia
 
 Clicking a circle opens the site card: on the right on wide screens, in place of the box, with the NO2 scale moving to the left; as a bottom sheet on narrow ones. If needed the map moves the site into the free part, and marks it with a double light and dark ring, visible on any background. Next to each title a label says where the data come from, always in words and not only with colour:
 
-- **CO₂ emissions, "our estimate"**: the value with its range, how the power was derived and the reliability. The sentence says it is a calculation and that we found no measurements of the site's emissions;
-- **Ground and air, "measured by satellite"**: first the NO₂ measured in the area, with the lowest and highest values among the sites and, where there is one, the mean of the nearest ground station. The card says that this pollution is real and is the sum of all causes: the satellite cannot attribute it to the site. Then what Sentinel-2 and Sentinel-5P show, with the fixed sentence that the satellite does not measure the site's CO₂ and does not confirm the estimate. If only one check worked the label is "only the ground measured" or "only the air measured"; if neither, "no useful measurement";
+- **CO₂ emissions, "our estimate"**: the range drawn with its central value, the sentence that it is a calculation and not a measurement, and the reliability;
+- **How we get to this figure** (issue #172): one step at a time, from the mapped area to the power derived from it, the power used, electricity and CO₂, each with its range. Powers share the same scale. A declared value takes the place of the calculated step, labelled "from a source". A declared power that the estimate does not use stays visible as a diamond on the same bar, with its link, and the reason opens on request. The rules are in `web/steps.js`;
+- **Ground and air, "measured by satellite"**: four questions. Is there a building? What is the air like in this area, with the NO₂ between the lowest and highest of the sites, our threshold and, where there is one, the nearest ground station. Does this NO₂ come from the data center? The satellite cannot tell: the value is the mean of a 0.1° cell (about 11 × 8 km at the latitude of Milan), which the map draws while the card is open. What about CO₂? Copernicus cannot measure it today. The before and after opening comparison appears only where it worked. If only one check worked the label is "only the ground measured" or "only the air measured"; if neither, "no useful measurement";
 - **Operator and opening, "from a source"**, only if there is a source (issue #126): the figure and the link, next to OpenStreetMap and never in its place. A link inferred by us carries "perhaps" and does not remove the operator from the missing data;
-- **Power, "from a source"**, only if there is a source: the value, what it means (maximum, target or installed power) and the link;
-- **Missing data**: chosen by `web/facts.js`, with who can give them, the legal obligation and the link to how to ask.
+- **Data missing for this site**: only the number, with the link to the "Gaps" page opened on that site.
 
 A site without a name takes that of its municipality, for example "Data center in Ferrera Erbognone".
 
@@ -69,7 +69,7 @@ Checked on 16 December 2026 with headless Chromium (Playwright), on desktop and 
 
 ### "Gaps" page
 
-`web/lacune.html` (issues #113 and #127) separates the data already available from those we do not have, and prepares a request for whoever holds them. It opens on the whole country; region and municipality are an optional filter, remembered by the page address. The "How to ask for these data" button on a site's card opens it on that site's municipality.
+`web/lacune.html` (issues #113 and #127) separates the data already available from those we do not have, and prepares a request for whoever holds them. It opens on the whole country; region and municipality are an optional filter, remembered by the page address. A site's card opens it on that site alone (`lacune.html#IT/sito/w86005985`, issue #172): the data it lacks, any declared value not used with the reason, the checks the satellite could not make and a request that names only that site.
 
 - **Already available**: for each item, how many sites have it, with source, licence and read date.
 - **What we do not have**: for each item, how many sites lack it, what it changes for the estimate, where we looked and whom to ask. The state is one of four: "published, but not enough", when a source exists but does not give what is needed; "public, but not usable for the single site"; "looked for and not found"; "not looked for yet". The last three come from `data_reference/source_searches.csv`: for each site the most specific row counts, among site, region and country, and each note says which sites it applies to. The page never says that a figure does not exist.
