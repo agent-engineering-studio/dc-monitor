@@ -7,7 +7,7 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
-import { basis, declaredRole, historyKey, operatorOf, outOfEstimate, satellite, siteFacts } from "./facts.js";
+import { airSpan, airZone, basis, declaredRole, historyKey, operatorOf, outOfEstimate, satellite, siteFacts } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
 import { subtotal, outsideOf } from "./sums.js";
 import * as territory from "./territory.js";
@@ -47,9 +47,18 @@ import * as territory from "./territory.js";
     fioco: { fo: 0.12, sw: 0.75, halo: false },
   };
 
-  // Due letture della stessa mappa: quanto è solida la stima, e che cosa ha visto il satellite.
+  // La mappa ha una lettura sola, `zone`: grandezza dalla stima, colore dall'NO2 misurato nella zona. Affidabilità, esito
+  // del satellite e segnali stanno nella scheda e nei filtri dell'elenco.
   // Ogni voce: chiave nei dati, proprietà CSS del colore, forma, chiave del testo della legenda.
   const SCHEMES = {
+    zone: {
+      key: (p) => { const a = airZone(p); return a ? (a.high ? "alta" : "altra") : "ignota"; },
+      items: [
+        ["alta", "--zn-alta", "alone", "zone.high"],
+        ["altra", "--zn-altra", "pieno", "zone.other"],
+        ["ignota", "--zn-altra", "tenue", "zone.unknown"],
+      ],
+    },
     confidence: {
       key: (p) => p.confidence,
       items: [
@@ -72,12 +81,12 @@ import * as territory from "./territory.js";
     criticality: {
       key: (p) => (p.criticality && p.criticality.main) || "nessuna",
       items: [
-        ["sottostimato", "--cr-sottostimato", "alone", "legend.crit.sottostimato"],
-        ["smentito", "--cr-smentito", "vuoto", "legend.crit.smentito"],
-        ["combustione", "--cr-combustione", "pieno", "legend.crit.combustione"],
-        ["aria", "--cr-aria", "anello", "legend.crit.aria"],
-        ["cieco", "--cr-cieco", "tenue", "legend.crit.cieco"],
-        ["nessuna", "--cr-nessuna", "fioco", "legend.crit.nessuna"],
+        ["sottostimato", "--cr-sottostimato", "alone"],
+        ["smentito", "--cr-smentito", "vuoto"],
+        ["combustione", "--cr-combustione", "pieno"],
+        ["aria", "--cr-aria", "anello"],
+        ["cieco", "--cr-cieco", "tenue"],
+        ["nessuna", "--cr-nessuna", "fioco"],
       ],
     },
   };
@@ -332,7 +341,6 @@ import * as territory from "./territory.js";
   function describeWorld(w) {
     $("mt").textContent = n2.format(w.total_mtco2_y.central);
     $("mt-range").textContent = t("headline.range", spanOf(w.total_mtco2_y, n2));
-    $("mt-measured").textContent = t("headline.measured", { n: n0.format(w.sites) });
     $("mt-unit").dataset.i18n = "unit.mtYear";          // un territorio piccolo l'aveva messa in tonnellate
     $("mt-unit").textContent = t("unit.mtYear");
     title(null);
@@ -354,8 +362,6 @@ import * as territory from "./territory.js";
     $("method").textContent = t("world.method");
     $("calibration").textContent = t("world.calibration", { cal: n0.format(w.countries_calibrated), unc: n0.format(w.countries_uncalibrated) });
     $("verification").textContent = t("world.clusterHint");
-    $("colorby-box").hidden = true;
-    $("colorby").value = "confidence";
     $("updated").textContent = t("updated.text", { date: day(w.generated_at) });
     showFullVersion(w.generated_at);
     const ul = $("sources");
@@ -512,8 +518,7 @@ import * as territory from "./territory.js";
     return a;
   }
   const range = (r, f) => f.format(r.low) + " – " + f.format(r.high);
-  const scheme = () => SCHEMES[$("colorby").value] || SCHEMES.confidence;
-  const itemOf = (p) => scheme().items.find((i) => i[0] === scheme().key(p)) || FALLBACK;
+  const itemOf = (p) => SCHEMES.zone.items.find((i) => i[0] === SCHEMES.zone.key(p)) || FALLBACK;
 
   // Simbolo della legenda: stesso colore e stessa forma del marcatore sulla mappa.
   function markSvg(cssVar, mark) {
@@ -670,6 +675,27 @@ import * as territory from "./territory.js";
     return box;
   }
 
+  // L'aria misurata nella zona, prima di tutto il resto: dal satellite e, dove c'è, dalla centralina a terra più vicina.
+  function airLines(p) {
+    const a = airZone(p), g = p.air_station, out = [];
+    if (a) {
+      const span = airSpan(current ? current.sites.features.map((f) => f.properties) : []);
+      const lim = current.summary.criticality.thresholds;
+      const line = phrase("say.zone", n0.format(a.umol) + " µmol/m²", { months: lim.air_months });
+      line.append(" " + t(a.high ? "say.zone.high" : "say.zone.other", { limit: n0.format(lim.air_loaded_umol_m2) })
+        + (span ? " " + t("say.zone.span", { low: n0.format(span.low), high: n0.format(span.high) }) : ""));
+      out.push(line);
+    }
+    if (g && g.no2_ug_m3 != null) {
+      const line = phrase("say.station", n1.format(g.no2_ug_m3) + " µg/m³", { name: g.name, km: n1.format(g.distance_km), year: g.year });
+      const link = safeLink(g.url, "ARPA Lombardia");
+      if (link) line.append(" ", link);
+      out.push(line);
+    }
+    if (a) out.push(el("p", t("say.zone.cause"), "say"));
+    return out;
+  }
+
   // La scheda separa ciò che è stimato, misurato, dichiarato e mancante (issue #113); numeri, grafici e fonti si aprono a richiesta.
   function renderCard(p) {
     $("card-title").textContent = siteName(p);
@@ -701,7 +727,7 @@ import * as territory from "./territory.js";
     const why = el("a", t("card.ask"), "button card-ask");
     why.href = "lacune.html" + siteHash(p, current ? current.summary.country : "");   // si apre sul territorio del sito
     body.append(est,
-      say("card.seen", satellite(p), ...facts0.seen.map((k) => el("p", t(k), "say")),
+      say("card.seen", satellite(p), ...airLines(p), ...facts0.seen.map((k) => el("p", t(k), "say")),
         ...(satellite(p) !== "nomeas" ? [el("p", t("say.copernicus." + satellite(p)), "note")] : [])));
     if (p.cited) body.append(citedBlock(p.cited));
     if (p.declared) {
@@ -1148,13 +1174,17 @@ import * as territory from "./territory.js";
     const feats = mode === "world" && world ? world.sites.features : current ? shown() : [];
     const all = mode === "world" ? feats : current ? scope() : [];
     // solo le classi che esistono in questi dati; i filtri cambiano i conteggi, non le voci
-    scheme().items.filter(([key]) => all.some((f) => scheme().key(f.properties) === key)).forEach(([key, cssVar, mark, textKey]) => {
-      const li = el("li"), text = el("span", t(textKey) + " ");
-      text.append(el("span", "(" + n0.format(feats.filter((f) => scheme().key(f.properties) === key).length) + ")", "count"));
+    const cr = current && mode !== "world" ? current.summary.criticality : null, limits = (cr && cr.thresholds) || {};
+    const limit = n0.format(limits.air_loaded_umol_m2 || 0), measured = all.some((f) => airZone(f.properties));
+    const { items, key: keyOf } = mode === "world" ? SCHEMES.confidence : SCHEMES.zone;   // nel mondo l'NO2 non c'è
+    items.filter(([key]) => all.some((f) => keyOf(f.properties) === key)).forEach(([key, cssVar, mark, textKey]) => {
+      const li = el("li"), text = el("span", t(textKey, { limit }) + " ");
+      text.append(el("span", "(" + n0.format(feats.filter((f) => keyOf(f.properties) === key).length) + ")", "count"));
       li.append(markSvg(cssVar, mark), text);
       ul.append(li);
     });
-    $("legend-crit").hidden = scheme() !== SCHEMES.criticality;
+    $("zone-hint").textContent = t("zone.size") + (measured && mode !== "world"
+      ? " " + t("zone.color", { limit, months: limits.air_months }) : "");
   }
 
   async function draw(fit) {
@@ -1396,14 +1426,13 @@ import * as territory from "./territory.js";
     $("mt-unit").textContent = t($("mt-unit").dataset.i18n);
     const k = s.sites_by_kind || {};
     $("mt-range").textContent = t("headline.range", spanOf(mt, small ? n0 : n2));
-    $("mt-measured").textContent = t("headline.measured", { n: n0.format(s.sites) });
     const idle = ((s.service || {}).not_in_service || []).length;
     $("mt-idle").hidden = !idle;
     $("mt-idle").textContent = idle ? t("headline.idle", { n: n0.format(idle), date: day(s.service.reference_date) }) : "";
     // un riquadro senza siti, o con i soli siti fuori dal calcolo, non è una stima di zero emissioni
     const none = !!part && (!s.sites || !(s.total_mtco2_y.high > 0));
     if (none) $("mt").textContent = "–";
-    ["mt-estimate", "mt-measured", "mt-basis"].forEach((id) => { $(id).hidden = none; });
+    ["mt-estimate", "mt-basis"].forEach((id) => { $(id).hidden = none; });
     title(s.country, part);
     $("mt-zone").textContent = s.zone ? zoneText(s) : s.territory && s.territory.share !== null
       ? (s.territory.boxed ? t("zone.box") + " " : "") + t("zone.share", { share: new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1 }).format(s.territory.share) }) : "";
@@ -1455,11 +1484,6 @@ import * as territory from "./territory.js";
         + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length, m: idle }) : "")
       : t("calibration.none");
     const v = s.verification || { performed: false };
-    const crit = s.criticality && s.criticality.performed;
-    $("colorby-crit").hidden = !crit;
-    // si parte da che cosa ha visto il satellite, la domanda più frequente (issue #113)
-    if (!colorbyTouched) $("colorby").value = v.performed ? "verification" : "confidence";
-    $("colorby-box").hidden = !v.performed;
     $("verification").textContent = v.performed ? verificationText(v) : t("verification.none");
     $("updated").textContent = s.osm_timestamp
       ? t("updated.withOsm", { date: day(s.generated_at), osm: day(s.osm_timestamp) })
@@ -1614,7 +1638,6 @@ import * as territory from "./territory.js";
     if (map) restyle();
   }
 
-  let colorbyTouched = false;
   (async function init() {
     try { await setLang(pickLang(), { remember: false }); } catch (e) { /* dizionario non raggiungibile: restano i testi italiani dell'HTML */ }
     formats();
@@ -1634,7 +1657,6 @@ import * as territory from "./territory.js";
     setState("loading", "state.loadingMap", "");
     await createMap();
     const select = $("country");
-    $("colorby").addEventListener("change", () => { colorbyTouched = true; if (current) draw(false); });
     let list = [];
     try { list = await getJson("/api/countries"); } catch (e) { /* gestito sotto */ }
     if (!list.length) {
@@ -1656,7 +1678,7 @@ import * as territory from "./territory.js";
     countries = hasWorld ? ["WORLD", ...list] : list;
     fillCountries();
     select.addEventListener("change", () => {
-      colorbyTouched = false; closeCard(); view = { ...VIEW0 };
+      closeCard(); view = { ...VIEW0 };
       // L'indirizzo segue la scelta prima del caricamento: altrimenti a fine lettura riaprirebbe il paese di prima.
       const url = new URL(window.location.href);
       url.hash = "paese=" + select.value;

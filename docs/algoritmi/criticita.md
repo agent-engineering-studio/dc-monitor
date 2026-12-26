@@ -1,10 +1,10 @@
 # Le criticità
 
-La mappa può colorare i siti per **criticità**. Non è una classifica di chi inquina di più: è un elenco di posti dove manca un dato o dove conviene guardare meglio.
+La scheda di ogni sito elenca le sue **criticità**, e l'elenco dei siti si può filtrare per ciascuna. Non è una classifica di chi inquina di più: è un elenco di posti dove manca un dato o dove conviene guardare meglio.
 
 ## I cinque segnali
 
-Sono in ordine di priorità: il primo presente dà il colore al sito, la scheda li elenca tutti.
+Sono in ordine di priorità: la scheda li elenca tutti così. Sulla mappa il colore dipende da uno solo, «aria già carica».
 
 1. **Sottostimato.** L'NO₂ attorno al sito è aumentato dopo l'apertura: può esserci una combustione sul posto. Oggi: {{s:criticality.by_signal.sottostimato}}.
 2. **Smentito.** Dove la mappa indica un data center c'è ancora terreno vegetato. Oggi: {{s:criticality.by_signal.smentito}}.

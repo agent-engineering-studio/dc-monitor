@@ -169,8 +169,13 @@ def test_dictionaries_never_claim_that_emissions_are_confirmed_or_measured():
                       "origin.air": "misurata solo l'aria"},
                "en": {"origin.meas": "measured by satellite", "origin.ground": "only the ground measured",
                       "origin.air": "only the air measured"}}
+    # L'NO2 della zona è misurato davvero (Sentinel-5P, centraline): queste frasi parlano solo di quello, mai di CO₂.
+    no2_only = {"no2.title", "no2.note", "zone.color", "say.zone", "say.station"}
     for lang, words in _dicts().items():
         assert {k: words[k] for k in allowed[lang]} == allowed[lang]
+        for k in no2_only:
+            assert ("NO₂" in words[k] or "Sentinel-5P" in words[k]) and "CO₂" not in words[k], (lang, k)
+        assert "Non sono le emissioni" in words["no2.note"] or "These are not the data centers' emissions" in words["no2.note"]
         assert words["card.seen"] == {"it": "Terreno e aria", "en": "Ground and air"}[lang]
     # quelle etichette arrivano solo da satellite(p), e solo accanto a quel titolo
     for path in [*WEB.glob("*.js"), *WEB.glob("*.html")]:
@@ -183,7 +188,7 @@ def test_dictionaries_never_claim_that_emissions_are_confirmed_or_measured():
     assert len(re.findall(r'"origin\.', js)) == 1 and 't("origin." + origin)' in js
     for lang, words in _dicts().items():
         for k, v in words.items():
-            if k in allowed[lang]:
+            if k in allowed[lang] or k in no2_only:
                 continue
             for m in re.finditer(r"conferm|misur|confirm|measur", v.lower()):
                 before = v.lower()[max(0, m.start() - 40):m.start()]

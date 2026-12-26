@@ -60,11 +60,25 @@ def test_every_check_result_has_a_sentence_and_none_confirms_the_estimate():
     assert "non conferma la stima" in IT["say.notProof"] and "does not confirm the estimate" in EN["say.notProof"]
 
 
-def test_total_says_estimate_and_that_nothing_is_measured():
+def test_total_says_estimate():
     html = (WEB / "index.html").read_text(encoding="utf-8")
     top = html[:html.index('<details id="more"')]
-    assert 'data-i18n="headline.estimate"' in top and 'id="mt-range"' in top and 'id="mt-measured"' in top
-    assert re.search(r"Nessun sito.*0 su \{n\}", IT["headline.measured"])
+    assert 'data-i18n="headline.estimate"' in top and 'id="mt-range"' in top
+    assert 'data-i18n="purpose.values"' in top and 'data-i18n="no2.note"' in top
+    assert "colorby" not in html        # una lettura sola: grandezza dalla stima, colore dall'NO2 misurato
+
+
+def test_measured_air_of_the_area():
+    """L'NO2 della zona è una misura e si dice per ogni sito, con o senza confronto prima e dopo l'apertura."""
+    def site(umol, *codes):
+        return {"criticality": {"air_umol_m2": umol, "signals": [{"code": c} for c in codes]},
+                "verification": check("non_verificabile", "non_verificabile")}
+    high, low, none = site(126.1, "aria"), site(17.9, "cieco"), site(None)
+    assert run("a.map(m.airZone)", high, low, none, {}) == [{"umol": 126.1, "high": True}, {"umol": 17.9, "high": False}, None, None]
+    assert run("a.map(m.satellite)", high, none) == ["air", "nomeas"]
+    assert run("[m.airSpan(a), m.airSpan(a.slice(1))]", high, low, none) == [{"low": 17.9, "high": 126.1}, None]
+    # la causa si dice sempre: l'inquinamento è reale, ma non si può attribuire al sito
+    assert "somma di tutte le cause" in IT["say.zone.cause"] and "sum of all causes" in EN["say.zone.cause"]
 
 
 def run(expr, *args):

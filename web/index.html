@@ -41,7 +41,7 @@
       </div>
     </div>
 
-    <p id="purpose" class="purpose"><span data-i18n="purpose.text">Serve a capire quanta CO₂ possono causare i data center, e quali dati mancano per saperlo davvero.</span> <span class="purpose-more" data-i18n="purpose.values">I valori sono stime, non misure.</span> <a href="https://agentengineering.it/dc-monitor/wiki/" data-i18n="purpose.link" data-i18n-href="docs.allHref">A che cosa serve</a></p>
+    <p id="purpose" class="purpose"><span data-i18n="purpose.text">Serve a capire quanta CO₂ possono causare i data center, e quali dati mancano per saperlo davvero.</span> <span class="purpose-more" data-i18n="purpose.values">Le emissioni sono stime, non misure.</span> <a href="https://agentengineering.it/dc-monitor/wiki/" data-i18n="purpose.link" data-i18n-href="docs.allHref">A che cosa serve</a></p>
 
     <!-- Territorio (issue #115): regione, provincia o comune; cambia mappa, elenco e totale. -->
     <section id="place-box" class="place-box" aria-label="Territorio" data-i18n-aria="place.aria" hidden>
@@ -53,7 +53,6 @@
     <section id="headline" class="headline" aria-live="polite">
       <p class="big"><span id="mt" class="value">–</span> <small id="mt-unit" data-i18n="unit.mtYear">Mt CO₂ / anno</small></p>
       <p id="mt-estimate" class="headline-line"><strong data-i18n="headline.estimate">Stima</strong><span id="mt-range" class="value"></span></p>
-      <p id="mt-measured" class="headline-line"></p>
       <p id="mt-basis" class="headline-line basis"></p>
       <p id="mt-idle" class="headline-line basis" hidden></p>
       <p id="mt-zone" class="headline-line basis"></p>
@@ -61,27 +60,20 @@
     </section>
 
     <section id="colors" class="colors">
-      <div id="colorby-box" class="field field-row" hidden>
-        <label for="colorby" data-i18n="colorby.label">Colora per</label>
-        <select id="colorby">
-          <option value="verification" data-i18n="colorby.verification">Satellite</option>
-          <option value="confidence" data-i18n="colorby.confidence">Affidabilità della stima</option>
-          <option value="criticality" id="colorby-crit" data-i18n="colorby.criticality" hidden>Criticità</option>
-        </select>
-      </div>
+      <h2 id="colors-title" data-i18n="zone.title">I data center</h2>
       <ul class="legend" id="legend"></ul>
-      <p id="legend-crit" class="hint" hidden><span data-i18n="legend.critHint">Il segnale più importante colora il sito; la scheda li elenca tutti. Nessun segnale misura le emissioni: dicono dove guardare.</span> <a href="https://agentengineering.it/dc-monitor/algoritmi/criticita/" data-i18n="legend.critLink" data-i18n-href="legend.critHref">Come colmare queste lacune</a></p>
+      <p id="zone-hint" class="hint"></p>
     </section>
 
     <!-- L'NO2 è sempre acceso: scala, mese e la riga che dice che cos'è restano in vista (issue #113). -->
     <section id="no2-box" class="no2-box" aria-labelledby="no2-title">
       <div class="no2-head">
-        <h2 id="no2-title" data-i18n="no2.title">NO₂ nell'aria</h2>
+        <h2 id="no2-title" data-i18n="no2.title">NO₂ misurato nell'aria</h2>
         <select id="no2-month" aria-label="Mese" data-i18n-aria="no2.month" hidden></select>
       </div>
       <p id="no2-status" class="hint"></p>
       <div id="no2-legend" class="no2-legend" role="img" hidden></div>
-      <p class="hint" data-i18n="no2.note">Dati del satellite europeo Copernicus Sentinel-5P. È l'aria della zona: traffico, riscaldamento, industria. Non sono le emissioni dei data center.</p>
+      <p class="hint" data-i18n="no2.note">Misurato dal satellite europeo Copernicus Sentinel-5P: dove è scuro l'aria è più inquinata. Conta tutte le cause insieme (traffico, riscaldamento, industria). Non sono le emissioni dei data center.</p>
     </section>
 
     <details id="more" class="disclosure more">
@@ -97,7 +89,7 @@
         <div id="f-ci-row"><dt data-i18n="facts.ci">Intensità della rete</dt><dd><span id="f-ci" class="value">–</span><span id="f-ci-note" class="sub"></span></dd></div>
       </dl>
       <h2 data-i18n="legend.title">Come leggere la mappa</h2>
-      <p class="hint" data-i18n="legend.hint">L'area del cerchio è proporzionale alle emissioni stimate del sito. Forma e riempimento distinguono le classi anche senza colore.</p>
+      <p class="hint" data-i18n="legend.hint">L'area del cerchio è proporzionale alle emissioni stimate del sito.</p>
       <p class="hint" data-i18n="card.keyboardHint">Da tastiera: porta il fuoco sulla mappa, spostala con le frecce e premi Invio per aprire la scheda del sito più vicino al centro.</p>
       <p id="verification" class="hint"></p>
       <p id="no2-attr" class="hint"></p>
@@ -130,7 +122,7 @@
     </details>
 
     <button id="sheet-toggle" class="sheet-toggle" type="button" aria-controls="panel" aria-expanded="false">
-      <span class="sheet-label" data-i18n="sheet.show">Colori, legenda e altri numeri</span>
+      <span class="sheet-label" data-i18n="sheet.show">Legenda e altri numeri</span>
     </button>
   </aside>
 

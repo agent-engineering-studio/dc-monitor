@@ -21,6 +21,10 @@
   --map-bg: #e6eaed;
   --shadow: 0 8px 28px rgb(22 32 42 / 0.16);
 
+  /* cerchi sulla mappa: NO2 misurato nella zona, alto o no */
+  --zn-alta: #b1361e;
+  --zn-altra: #16202a;
+
   /* stati di verifica: colore + forma (vedi MARKS in app.js) */
   /* «visto» è inchiostro e non verde: il verde si leggerebbe come una conferma della stima (issue #113) */
   --st-coerente: #16202a;
@@ -68,6 +72,9 @@
     --focus: #7fc6de;
     --map-bg: #1b2229;
     --shadow: 0 8px 28px rgb(0 0 0 / 0.5);
+
+    --zn-alta: #ff7a5c;
+    --zn-altra: #e7ebee;
 
     --st-coerente: #e7ebee;
     --st-sottostimato: #c39bff;
@@ -204,7 +211,6 @@ select:disabled { opacity: 0.6; }
 .full-version ul { margin: 0; padding-left: 1.2em; }
 .full-version li { margin: var(--s-2) 0; }
 .hint:empty { display: none; }
-#colorby-box { margin-bottom: var(--s-2); }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .field-row label { margin: 0; flex: none; font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
 .field-row select { width: auto; min-width: 0; font-size: var(--t-sm); padding: 6px 8px; }

@@ -45,7 +45,7 @@ Un dato secondario resta da verificare: il poligono OSM w1115952168 a Bologna pe
 
 ## Criticità sulla mappa (issue #82)
 
-La lettura «Criticità» della mappa mostra dove la stima o l'ambiente chiedono attenzione. I segnali si calcolano in `pipeline/criticality.py` con funzioni pure, dopo la verifica, e non cambiano la stima. Nessuno misura le emissioni di un sito: ognuno indica un dato che manca, e la pagina [Le criticità](../algoritmi/criticita.md) spiega per ciascuno chi lo ha e che cosa si può fare.
+I segnali di criticità, nella scheda e nei filtri dell'elenco, mostrano dove la stima o l'ambiente chiedono attenzione. I segnali si calcolano in `pipeline/criticality.py` con funzioni pure, dopo la verifica, e non cambiano la stima. Nessuno misura le emissioni di un sito: ognuno indica un dato che manca, e la pagina [Le criticità](../algoritmi/criticita.md) spiega per ciascuno chi lo ha e che cosa si può fare.
 
 - **Sottostimato**: lo stato di verifica omonimo, cioè NO2 in aumento dopo l'apertura.
 - **Smentito**: lo stato di verifica omonimo, cioè impronta ancora vegetata.
@@ -53,7 +53,7 @@ La lettura «Criticità» della mappa mostra dove la stima o l'ambiente chiedono
 - **Aria già carica**: media degli ultimi dodici mesi di NO2 troposferico Sentinel-5P nella cella di 0,1° (circa 11 × 8 km) che contiene il sito, sopra 100 µmol/m². È contesto ambientale: dice quanto è carica l'aria della zona, non quanto NO2 produce il data center.
 - **Punto cieco**: sito che Sentinel-2 non può controllare. Un punto lo è sempre, perché la sua dimensione non si conosce e riceve la potenza ipotizzata uguale per tutti, salvo dove una fonte dichiara quella installata; un'impronta sotto i 1000 m², quando la potenza stimata arriva a 5 MW. Un sito grande senza esito, per nubi, superficie mista o servizio non disponibile, non è un punto cieco: la scheda ne riporta il motivo.
 
-Il primo segnale nell'ordine qui sopra colora il sito; la scheda li elenca tutti, ognuno con il link al paragrafo di quella pagina. L'NO2 dell'aria si legge solo con le credenziali CDSE, con una richiesta per cella (i siti della stessa cella la condividono, più celle in parallelo) e il registro delle osservazioni come per la verifica; le esecuzioni successive chiedono solo i mesi nuovi. Con il solo pacchetto dei risultati il segnale «aria già carica» manca.
+«Aria già carica» colora i cerchi della mappa; la scheda elenca tutti i segnali nell'ordine qui sopra, ognuno con il link al paragrafo di quella pagina. L'NO2 dell'aria si legge solo con le credenziali CDSE, con una richiesta per cella (i siti della stessa cella la condividono, più celle in parallelo) e il registro delle osservazioni come per la verifica; le esecuzioni successive chiedono solo i mesi nuovi. Con il solo pacchetto dei risultati il segnale «aria già carica» manca.
 
 La soglia di 100 µmol/m² è un'ipotesi da tarare. Nella prima esecuzione sull'Italia (23 dicembre 2026, 67 siti) le medie vanno da 18 a 116 µmol/m², con mediana 77: con 70 si accendeva metà dei siti, con 100 resta il terzo più carico, il nucleo dell'area milanese. In quella esecuzione: 4 siti con combustione senza verifica (fra 22 e 48 MW, Noviglio compreso), nessun sottostimato né smentito. La lettura dell'aria è costata una ventina di richieste e meno di un'unità di elaborazione, su 10.000 al mese gratuite, perché parte delle celle era già nel registro.
 

@@ -1,10 +1,10 @@
 # Critical issues
 
-The map can colour the sites by **critical issues**. It is not a ranking of who pollutes most: it is a list of places where data are missing or where it is worth looking more closely.
+The card of each site lists its **critical issues**, and the list of sites can be filtered by each. It is not a ranking of who pollutes most: it is a list of places where data are missing or where it is worth looking more closely.
 
 ## The five signals
 
-They are in order of priority: the first one present gives the site its colour, the card lists them all.
+They are in order of priority: the card lists them all this way. On the map the colour depends on just one, «air already loaded».
 
 1. **Underestimated.** NO₂ around the site rose after opening: there may be combustion on site. Today: {{s:criticality.by_signal.sottostimato}}.
 2. **Refuted.** Where the map shows a data centre there is still vegetated land. Today: {{s:criticality.by_signal.smentito}}.
