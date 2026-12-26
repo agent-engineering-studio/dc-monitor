@@ -94,8 +94,16 @@ const townOf = (p) => ((p.place || {}).municipality || {}).name || "";
 const PARTIES = {
   operator: (p) => sureOperators(p).map((n) => [n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), n]),
   municipality: (p) => [[keyOf((p.place || {}).municipality), townOf(p)]],
+  province: (p) => [[keyOf((p.place || {}).province), ((p.place || {}).province || {}).name || ""]],
 };
 const partiesOf = (by, p) => new Map(PARTIES[by](p).filter(([k]) => k));
+
+/* Chi autorizza cambia con la Regione: dove il pacchetto lo dice (`regions`), la regola vale al posto di quella generale.
+   Vuoto se i siti stanno in più Regioni. */
+export function ruleFor(r, feats) {
+  const codes = new Set(feats.map((f) => (areaOf(f.properties) || {}).code));
+  return (codes.size === 1 && (r.regions || {})[[...codes][0]]) || {};
+}
 
 /* La richiesta (issue #127): apertura e chiusura uguali per tutti; cambiano dati, norma e destinatario. Una voce per
    tipo di destinatario, e chiede solo ciò che manca. Con un territorio scelto (`place`) il testo elenca i siti, e
@@ -127,16 +135,17 @@ export function letters({ pack, summary, feats, chosen, place, country, lang, ar
     const asked = (some) => mine.filter((k) => k === "list" || some.some((f) => lacks(f, k)));
     const all = asked(sites);
     if (!all.length) continue;
-    if (!place || !r.by) { out.push({ recipient: id, data: all, skipped: 0, letters: [{ key: "", name: "", data: all, text: write(r, all, sites) }] }); continue; }
+    const by = r.by || (place && ruleFor(r, sites).by);
+    if (!place || !by) { out.push({ recipient: id, data: all, skipped: 0, letters: [{ key: "", name: "", data: all, text: write(r, all, sites) }] }); continue; }
     const groups = new Map();
     for (const f of sites) {
-      for (const [k, name] of partiesOf(r.by, f.properties)) {
+      for (const [k, name] of partiesOf(by, f.properties)) {
         if (!groups.has(k)) groups.set(k, { key: k, name, some: [] });
         groups.get(k).some.push(f);
       }
     }
     const named = [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
-    out.push({ recipient: id, data: all, skipped: sites.filter((f) => !partiesOf(r.by, f.properties).size).length,
+    out.push({ recipient: id, by, data: all, skipped: sites.filter((f) => !partiesOf(by, f.properties).size).length,
       letters: named.map(({ key, name, some }) => ({ key, name, data: asked(some), text: write(r, asked(some), some) })) });
   }
   return out;

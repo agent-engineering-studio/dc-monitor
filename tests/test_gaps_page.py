@@ -121,6 +121,24 @@ def test_a_municipality_is_asked_only_about_its_own_sites():
     assert "way/1" not in x["letters"][0]["text"]
 
 
+def in_region(code, province, **p):
+    f = site("R", "Comune", **p)
+    f["properties"]["place"] |= {"region": {"name": "R", "code": code}, "province": province and {"name": province, "code": province}}
+    return f
+
+
+def test_the_authority_follows_the_rule_of_the_region():
+    feats = [in_region("IT-25", "Milano", name="Uno"), in_region("IT-25", "Pavia", name="Due"), in_region("IT-25", None, name="Tre")]
+    [x] = ask(feats, ["generators"], "Lombardia")
+    assert (x["by"], [y["name"] for y in x["letters"]], x["skipped"]) == ("province", ["Milano", "Pavia"], 1)
+    assert "Uno" in x["letters"][0]["text"] and "Due" not in x["letters"][0]["text"] and "273-bis" in x["letters"][0]["text"]
+    for code, place in (("IT-45", "Emilia-Romagna"), ("IT-52", "Toscana"), ("IT-25", None)):      # Arpae, nessuna regola, paese intero
+        [x] = ask([in_region(code, "A"), in_region(code, "B")], ["generators"], place)
+        assert len(x["letters"]) == 1 and not x["letters"][0]["name"]
+    rule = {"regions": {"IT-25": {"by": "province"}}}
+    assert node("m.ruleFor(a[0], a[1])", rule, [in_region("IT-25", "A"), in_region("IT-45", "B")]) == {}
+
+
 def test_only_what_is_missing_is_asked():
     known = site("Lombardia", "Voghera", id="w4", name="Quattro", operator="TIM", declared={"status": "used"})
     [x] = ask([known, SITES[0]], ["power", "energy"], "Lombardia")
@@ -326,7 +344,13 @@ def test_a_public_register_always_has_its_proof():
     for p in PACKS.values():
         for code, r in p.get("registers", {}).items():
             assert re.fullmatch(p["country"] + r"-\w+", code)
-            assert r["status"] == "public" and r["url"].startswith("https://") and date.fromisoformat(r["checked_at"]) and r["note"]
+            assert r["status"] in ("public", "unverified") and r["url"].startswith("https://")
+            assert date.fromisoformat(r["checked_at"]) and r["note"]
+            if r["status"] == "unverified":                 # dove si è cercato, mai che il registro non c'è
+                assert "non esist" not in r["note"]["it"] and re.search("Abbiamo cercato|In quella pagina", r["note"]["it"])
+        for code, r in p["recipients"].get("authority", {}).get("regions", {}).items():
+            assert re.fullmatch(p["country"] + r"-\w+", code) and r.get("by", "province") == "province"
+            assert r["who"] and r["url"].startswith("https://") and date.fromisoformat(r["checked_at"])
 
 
 def test_an_unverified_register_is_never_called_absent():
