@@ -1,0 +1,11 @@
+site_id,name,datum,search_state,ask,search_note,search_url,checked_at
+n13398669438,Equinix Genoa GN1,Potenza IT installata,non ancora cercato,Al gestore,,,
+n13398669438,Equinix Genoa GN1,Consumo annuo di elettricità,"pubblico, ma non riusabile per il singolo sito",Al gestore,La banca dati europea pubblica solo valori aggregati: per il regolamento (UE) 2024/1364 quelli dei singoli centri sono riservati.,https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj,2026-12-25
+n13398669438,Equinix Genoa GN1,"Generatori (potenza termica, combustibile, ore)",cercato e non trovato,All'autorità che autorizza le emissioni in aria,"Nel catalogo nazionale dei dati aperti la ricerca «medi impianti di combustione» non dà risultati. Alcune pagine locali ci sono, come quella della Provincia di Ancona.",https://www.dati.gov.it/,2026-12-25
+n13398669438,Equinix Genoa GN1,Aria al suolo (NO₂),non ancora cercato,All'agenzia ambientale regionale o provinciale,,,
+n13398669438,Equinix Genoa GN1,Superficie dell'edificio,non ancora cercato,Al Comune,,,
+w79191279,Quadrivium QGEN01,Potenza IT installata,"pubblicato, ma non basta",Al gestore,,,
+w79191279,Quadrivium QGEN01,Consumo annuo di elettricità,"pubblico, ma non riusabile per il singolo sito",Al gestore,La banca dati europea pubblica solo valori aggregati: per il regolamento (UE) 2024/1364 quelli dei singoli centri sono riservati.,https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj,2026-12-25
+w79191279,Quadrivium QGEN01,"Generatori (potenza termica, combustibile, ore)",cercato e non trovato,All'autorità che autorizza le emissioni in aria,"Nel catalogo nazionale dei dati aperti la ricerca «medi impianti di combustione» non dà risultati. Alcune pagine locali ci sono, come quella della Provincia di Ancona.",https://www.dati.gov.it/,2026-12-25
+w79191279,Quadrivium QGEN01,Aria al suolo (NO₂),non ancora cercato,All'agenzia ambientale regionale o provinciale,,,
+w79191279,Quadrivium QGEN01,Data di apertura,non ancora cercato,Al Comune,,,

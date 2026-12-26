@@ -1,0 +1,4 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+n6697593261,https://www.openstreetmap.org/node/6697593261,058091,Roma,Data center Roma Capitale,,,,,,,,,,,,,
+w1269297685,https://www.openstreetmap.org/way/1269297685,058091,Roma,,,,,,,,,,,,,,
+w1269297686,https://www.openstreetmap.org/way/1269297686,058091,Roma,,,,,,,,,,,,,,

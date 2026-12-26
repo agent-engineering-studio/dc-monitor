@@ -1,0 +1,3 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+n13398669438,https://www.openstreetmap.org/node/13398669438,010025,Genova,Equinix Genoa GN1,,,,,,,,,,,,,
+w79191279,https://www.openstreetmap.org/way/79191279,010025,Genova,Quadrivium QGEN01,,,,,,,,,,,,,

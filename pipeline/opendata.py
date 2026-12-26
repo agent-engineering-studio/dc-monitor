@@ -18,8 +18,8 @@ from pathlib import Path
 
 from . import export, workbook
 
-# Regioni con una cartella nel registro. Si comincia da una sola: le altre dopo che una persona ha letto il risultato.
-REGIONS = {"IT": ("IT-25",)}
+# Paesi con il registro: istruzioni, licenze e profilo del catalogo sono quelli italiani, un altro paese ha bisogno dei suoi.
+COUNTRIES = ("IT",)
 FILES = ("README.md", "sites.csv", "sites.geojson", "sources.csv", "missing.csv", "template.csv", "fields.csv", "catalog.ttl")
 SITE = "https://agentengineering.it/dc-monitor/"
 BASE = SITE + "mappa/opendata/"
@@ -216,7 +216,8 @@ def region_files(code: str, collection: dict, summary: dict) -> dict[str, bytes]
 
 
 def register(country: str, collection: dict, summary: dict) -> dict[str, bytes]:
-    """Percorso nell'istantanea e contenuto, per le regioni del registro che hanno almeno un sito."""
-    found = workbook.areas(collection)
-    return {f"opendata/{country}/{code}/{f}": body for code in REGIONS.get(country, ()) if code in found
+    """Percorso nell'istantanea e contenuto, per ogni regione con almeno un sito."""
+    if country not in COUNTRIES:
+        return {}
+    return {f"opendata/{country}/{code}/{f}": body for code in workbook.areas(collection)
             for f, body in region_files(code, collection, summary).items()}

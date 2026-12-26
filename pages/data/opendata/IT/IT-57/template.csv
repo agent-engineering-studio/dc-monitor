@@ -1,0 +1,2 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+n10852549720,https://www.openstreetmap.org/node/10852549720,109033,Porto San Giorgio,Studio BETA SRLS,,,,,,,,,,,,,

@@ -8,6 +8,7 @@ Nelle pagine di docs/ un numero che viene dall'istantanea o dalle ipotesi non si
     {{es:noviglio.it_mw.central|0}}        docs/esempio.json, estratto fisso e datato per gli esempi su un sito
     {{s:national_it_mw_reference|cmd}}     numero per un comando: punto decimale, niente separatore delle migliaia
     {{s:osm_timestamp|data}}               data per esteso; «mese» per AAAA-MM
+    {{registro:regioni}}                   elenco delle regioni nel registro open data, da pages/data/opendata/IT/
     {{svg:flusso}}                         docs/schemi/flusso.svg, con i testi nella lingua della pagina
 
 Un segnaposto malformato, un'ipotesi o un esempio che non esistono fermano la costruzione. Un dato che manca
@@ -17,6 +18,7 @@ un'istantanea fissa (tests/fixtures/wiki/).
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 from collections.abc import Callable
@@ -92,6 +94,26 @@ def svg(source: str, lang: str) -> str:
     return "\n".join(line.strip() for line in text.splitlines() if line.strip())
 
 
+REGISTER = "https://agentengineering.it/dc-monitor/mappa/opendata"
+REPO = "https://github.com/agent-engineering-studio/dc-monitor/tree/main/pages/data/opendata"
+_REGISTER_TEXT = {"it": ("sito", "siti", "file da completare", "istruzioni e tutti i file"),
+                  "en": ("site", "sites", "file to complete", "instructions and all the files")}
+
+
+def register_list(data: Path, lang: str) -> str:
+    """Una riga per regione del registro open data (issue #113), con il nome scritto nelle sue istruzioni."""
+    one, many, template, folder = _REGISTER_TEXT[lang]
+    rows = []
+    for path in (data / "opendata" / COUNTRY).glob("*/README.md"):
+        code, name = path.parent.name, path.read_text(encoding="utf-8").split("\n", 1)[0].removeprefix("# Data center: ")
+        with (path.parent / "template.csv").open(encoding="utf-8", newline="") as f:
+            n = sum(1 for _ in csv.DictReader(f))
+        url = f"{REGISTER}/{COUNTRY}/{code}"
+        rows.append((name, f"- **{name}**, {n} {one if n == 1 else many}: [{template}]({url}/template.csv), "
+                           f"[sites.csv]({url}/sites.csv), [{folder}]({REPO}/{COUNTRY}/{code})"))
+    return "\n".join(text for _, text in sorted(rows)) or ABSENT[lang]
+
+
 def filler(data: Path, docs: Path, lang: str, strict: bool = False) -> Callable[[str], str]:
     """Funzione che riempie i segnaposto di una pagina nella lingua indicata."""
     summary = json.loads((data / f"summary_{COUNTRY}.json").read_text(encoding="utf-8"))
@@ -107,6 +129,10 @@ def filler(data: Path, docs: Path, lang: str, strict: bool = False) -> Callable[
             if not re.fullmatch(r"[a-z-]+", path) or not file.is_file():
                 raise WikiError(f"schema inesistente: {path}")
             return svg(file.read_text(encoding="utf-8"), lang)
+        if kind == "registro":
+            if path != "regioni":
+                raise WikiError(f"elenco inesistente: {path}")
+            return register_list(data, lang)
         if kind not in trees:
             raise WikiError(f"segnaposto sconosciuto: {m[0]}")
         try:
