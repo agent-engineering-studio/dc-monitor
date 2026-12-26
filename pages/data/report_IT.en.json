@@ -1,0 +1,124 @@
+{
+  "country": "IT",
+  "lang": "en",
+  "title": "Data centers and emissions: Italy",
+  "data_generated_at": "2026-12-26T09:56:07+00:00",
+  "sections": [
+    {
+      "id": "sintesi",
+      "title": "Summary",
+      "fixed": [
+        "The estimated annual emissions linked to the electricity used by data centers in Italy are 1.37 Mt CO₂ (range 0.73–2.19 Mt). 75% is divided among 70 of the 72 sites mapped in OpenStreetMap; 25% is not attributed to any site. It is an estimate, not a measurement: it derives from the known national power, declared assumptions and the average intensity of the national grid, adjusted by region."
+      ],
+      "comment": {
+        "text": "The figure must be read with its range: the estimate depends on declared assumptions that can be changed.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "numeri",
+      "title": "Key figures",
+      "fixed": [
+        "- Estimated emissions: 1.37 Mt CO₂ / year (range 0.73–2.19 Mt).",
+        "- IT power: 609 MW (national reference value).",
+        "- Estimated electricity use: 4.80 TWh (range 2.57–7.68 TWh).",
+        "- Grid intensity: 285 g CO₂/kWh, national annual average 2025.",
+        "- Sites: 43 buildings, 5 campuses, 24 points.",
+        "- Calibration: OSM geometry gives 182.4 MW; factor k = 3.40.",
+        "- Power not attributed to mapped sites: 151.4 MW, included in the national total: it is the part removed from the sites by the applied limits and from those not yet in service, and no data say where it is.",
+        "- Sites left out of the estimate because not yet in service at its date: 2.",
+        "- Declared power figures used: 4.",
+        "- Declared electricity use figures used: 1."
+      ],
+      "comment": null
+    },
+    {
+      "id": "ripartizione",
+      "title": "Breakdown",
+      "fixed": [
+        "- Main regions, as a share of the whole country's estimated emissions: Lombardia 46%, 0.63 Mt CO₂ (range 0.14–1.38 Mt), 32 sites; Emilia-Romagna 14%, 0.19 Mt CO₂ (range 0.04–0.64 Mt), 10 sites; Piemonte 6%, 0.09 Mt CO₂ (range 0.02–0.26 Mt), 7 sites.",
+        "- Main operators, as a share of the whole country's estimated emissions: Stack Infrastructure 18%, 0.24 Mt CO₂ (range 0.05–0.72 Mt), 5 sites; Data4 Italia 11%, 0.15 Mt CO₂ (range 0.03–0.44 Mt), 9 sites; Noovle S.p.A 5%, 0.07 Mt CO₂ (range 0.01–0.21 Mt), 2 sites.",
+        "- Sites without an operator in OSM: 32, 27% of the whole country's estimated emissions.",
+        "- The top 10 sites make up 43% of the whole country's estimated emissions.",
+        "- Not attributed to any mapped site: 25% of the whole country's estimated emissions."
+      ],
+      "comment": {
+        "text": "The breakdown depends on how sites are mapped in OpenStreetMap: where operator or geometry are missing, a site's weight is more uncertain.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "sensibilita",
+      "title": "Sensitivity to the assumptions",
+      "fixed": [
+        "- Load factor, with calibration: the total ranges from 0.92 to 1.83 Mt CO₂.",
+        "- Load factor, without calibration: the total ranges from 0.22 to 0.44 Mt CO₂.",
+        "- PUE, with calibration: the total ranges from 1.10 to 1.64 Mt CO₂.",
+        "- PUE, without calibration: the total ranges from 0.26 to 0.39 Mt CO₂.",
+        "- Power density, with calibration: the total ranges from 1.36 to 1.37 Mt CO₂.",
+        "- Power density, without calibration: the total ranges from 0.15 to 0.58 Mt CO₂."
+      ],
+      "comment": {
+        "text": "The assumptions that move the total most are those listed above; with calibration the others only change the split between sites.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "verifica",
+      "title": "Satellite check",
+      "fixed": [
+        "- Building seen by the satellite (34).",
+        "- NO₂ rising after opening (0).",
+        "- Building not seen: vegetation there (0).",
+        "- Building not checkable (38).",
+        "",
+        "Seeing a building does not say how much it emits: the satellite can refute an estimate or flag it as incomplete, not confirm its value."
+      ],
+      "comment": null
+    },
+    {
+      "id": "limiti",
+      "title": "Limits",
+      "fixed": [
+        "- The power of individual sites is derived from the floor area mapped in OSM with assumed densities: the split between sites is the most uncertain part.",
+        "- Grid intensity is a national annual average adjusted by region: it does not distinguish hours or renewable purchases, nor exchanges between regions.",
+        "- Known sites mapped in OSM: 1 of 2, on a partial reference list."
+      ],
+      "comment": {
+        "text": "These limits must be cited together with every figure in the report.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "fonti",
+      "title": "Sources",
+      "fixed": [
+        "- OpenStreetMap, via the Overpass API. Licence: ODbL 1.0. Read on 2026-12-26.",
+        "- Ember, Yearly Electricity Data, via the Our World in Data energy dataset. Licence: CC BY 4.0. Read on 2026-12-24.",
+        "- Data Center Observatory of the Politecnico di Milano (national IT power total) (installed, 2025). Licence: cited figure, entered by hand. Read on 2026-12-12.",
+        "- Copernicus Sentinel-2 L2A and Sentinel-5P L2, Copernicus Data Space Ecosystem. Licence: Free and open Copernicus data. Read on 2026-12-26.",
+        "- Documented operators and entry-into-service dates, one public source per figure (data_reference/calibration_sites.csv). Licence: figures cited with their source. Read on 2026-12-26.",
+        "- Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (boundaries used for the aggregates by region). Licence: Public domain. Read on 2026-12-16.",
+        "- ISPRA, Electricity sector: CO2 emissions and other impacts, 2026 edition (Rapporti 430/2026), table 2.3. Licence: reproduction authorised with the source cited. Read on 2026-12-23.",
+        "- Annual and monthly intensity means per bidding zone, computed by dc-monitor from ENTSO-E (Terna) data. Licence: aggregate figures computed by us only; generation data are not republished and not in the ZIP. Read on 2026-12-23.",
+        "- IT power declared by operators, one public source per site (data_reference/declared_power.csv). Licence: figures cited with their source. Read on 2026-12-26.",
+        "- Wikidata, data centers with coordinates (reference list for OSM coverage). Licence: CC0 1.0. Read on 2026-12-16.",
+        "- Yearly consumption declared by operators, one public source per site (data_reference/declared_energy.csv). Licence: figures cited with their source. Read on 2026-12-25.",
+        "- ARPA Lombardia, air quality stations and hourly measurements (NO2). Licence: CC0 1.0. Read on 2026-12-26.",
+        "- Sites not yet in service at the date of the estimate, one public source per site (data_reference/service_status.csv). Licence: figures cited with their source. Read on 2026-12-26."
+      ],
+      "comment": null
+    }
+  ],
+  "content_hash": "7e66a7544bd6bc01a54d9681b284c7420b4ce6aae189c5f8fab0424e1dd7ef0b",
+  "status": "approvato",
+  "approval": {
+    "who": "Giuseppe Zileni",
+    "date": "2026-12-26",
+    "content_hash": "7e66a7544bd6bc01a54d9681b284c7420b4ce6aae189c5f8fab0424e1dd7ef0b"
+  }
+}

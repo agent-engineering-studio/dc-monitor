@@ -1,0 +1,124 @@
+{
+  "country": "IT",
+  "lang": "it",
+  "title": "Data center e emissioni: Italia",
+  "data_generated_at": "2026-12-26T09:56:07+00:00",
+  "sections": [
+    {
+      "id": "sintesi",
+      "title": "Sintesi",
+      "fixed": [
+        "Le emissioni annue stimate legate all'elettricità consumata dai data center in Italia sono 1,37 Mt CO₂ (forbice 0,73–2,19 Mt). Il 75% è ripartito fra 70 dei 72 siti mappati in OpenStreetMap; il 25% non è attribuito ad alcun sito. È una stima, non una misura: deriva dalla potenza nazionale nota, da ipotesi dichiarate e dall'intensità media della rete nazionale, corretta per regione."
+      ],
+      "comment": {
+        "text": "Il numero va letto con la sua forbice: la stima dipende da ipotesi dichiarate che si possono cambiare.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "numeri",
+      "title": "Numeri principali",
+      "fixed": [
+        "- Emissioni stimate: 1,37 Mt CO₂ / anno (forbice 0,73–2,19 Mt).",
+        "- Potenza IT: 609 MW (valore nazionale di riferimento).",
+        "- Consumo elettrico stimato: 4,80 TWh (forbice 2,57–7,68 TWh).",
+        "- Intensità della rete: 285 g CO₂/kWh, media annua nazionale 2025.",
+        "- Siti: 43 edifici, 5 campus, 24 punti.",
+        "- Calibrazione: la geometria OSM dà 182,4 MW; fattore k = 3,40.",
+        "- Potenza non attribuita a siti mappati: 151,4 MW, compresa nel totale nazionale: è la parte tolta ai siti dai limiti applicati e a quelli non ancora in funzione, e nessun dato dice dove sia.",
+        "- Siti fuori dalla stima perché non ancora in funzione alla sua data: 2.",
+        "- Potenze dichiarate usate: 4.",
+        "- Consumi dichiarati usati: 1."
+      ],
+      "comment": null
+    },
+    {
+      "id": "ripartizione",
+      "title": "Ripartizione",
+      "fixed": [
+        "- Regioni principali, in quota sulle emissioni stimate di tutto il paese: Lombardia 46%, 0,63 Mt CO₂ (forbice 0,14–1,38 Mt), 32 siti; Emilia-Romagna 14%, 0,19 Mt CO₂ (forbice 0,04–0,64 Mt), 10 siti; Piemonte 6%, 0,09 Mt CO₂ (forbice 0,02–0,26 Mt), 7 siti.",
+        "- Operatori principali, in quota sulle emissioni stimate di tutto il paese: Stack Infrastructure 18%, 0,24 Mt CO₂ (forbice 0,05–0,72 Mt), 5 siti; Data4 Italia 11%, 0,15 Mt CO₂ (forbice 0,03–0,44 Mt), 9 siti; Noovle S.p.A 5%, 0,07 Mt CO₂ (forbice 0,01–0,21 Mt), 2 siti.",
+        "- Siti senza operatore in OSM: 32, 27% delle emissioni stimate di tutto il paese.",
+        "- I primi 10 siti fanno il 43% delle emissioni stimate di tutto il paese.",
+        "- Non attribuito ad alcun sito mappato: 25% delle emissioni stimate di tutto il paese."
+      ],
+      "comment": {
+        "text": "La ripartizione dipende da come i siti sono mappati in OpenStreetMap: dove mancano operatore o geometria, il peso di un sito è più incerto.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "sensibilita",
+      "title": "Sensibilità alle ipotesi",
+      "fixed": [
+        "- Fattore di carico, con calibrazione: il totale va da 0,92 a 1,83 Mt CO₂.",
+        "- Fattore di carico, senza calibrazione: il totale va da 0,22 a 0,44 Mt CO₂.",
+        "- PUE, con calibrazione: il totale va da 1,10 a 1,64 Mt CO₂.",
+        "- PUE, senza calibrazione: il totale va da 0,26 a 0,39 Mt CO₂.",
+        "- Densità di potenza, con calibrazione: il totale va da 1,36 a 1,37 Mt CO₂.",
+        "- Densità di potenza, senza calibrazione: il totale va da 0,15 a 0,58 Mt CO₂."
+      ],
+      "comment": {
+        "text": "Le ipotesi che spostano di più il totale sono quelle elencate sopra; con la calibrazione le altre cambiano solo la ripartizione fra i siti.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "verifica",
+      "title": "Verifica satellitare",
+      "fixed": [
+        "- Edificio visto dal satellite (34).",
+        "- NO₂ in aumento dopo l'apertura (0).",
+        "- Edificio non visto: c'è vegetazione (0).",
+        "- Edificio non controllabile (38).",
+        "",
+        "Vedere un edificio non dice quanto emette: il satellite può smentire una stima o segnalarla come incompleta, non confermarne il valore."
+      ],
+      "comment": null
+    },
+    {
+      "id": "limiti",
+      "title": "Limiti",
+      "fixed": [
+        "- La potenza dei singoli siti si ricava dalla superficie mappata in OSM con densità ipotizzate: la ripartizione fra siti è la parte più incerta.",
+        "- L'intensità della rete è una media annua nazionale, corretta per regione: non distingue ore e acquisti di energia rinnovabile, né gli scambi fra regioni.",
+        "- Siti noti mappati in OSM: 1 su 2, su un elenco di riferimento parziale."
+      ],
+      "comment": {
+        "text": "Questi limiti vanno citati insieme a ogni numero del report.",
+        "by": null,
+        "discarded": null
+      }
+    },
+    {
+      "id": "fonti",
+      "title": "Fonti",
+      "fixed": [
+        "- OpenStreetMap, via Overpass API. Licenza: ODbL 1.0. Letta il 2026-12-26.",
+        "- Ember, Yearly Electricity Data, via il dataset energia di Our World in Data. Licenza: CC BY 4.0. Letta il 2026-12-24.",
+        "- Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT) (installata, 2025). Licenza: dato citato, fornito a mano. Letta il 2026-12-12.",
+        "- Copernicus Sentinel-2 L2A e Sentinel-5P L2, Copernicus Data Space Ecosystem. Licenza: Dati Copernicus aperti e gratuiti. Letta il 2026-12-26.",
+        "- Gestori e date di entrata in esercizio documentati, una fonte pubblica per dato (data_reference/calibration_sites.csv). Licenza: dati citati con la loro fonte. Letta il 2026-12-26.",
+        "- Natural Earth, Admin 1 – States, Provinces 1:10m, v5.1.2 (confini usati per gli aggregati per regione). Licenza: Pubblico dominio. Letta il 2026-12-16.",
+        "- ISPRA, Settore elettrico: emissioni di CO2 e altri impatti, edizione 2026 (Rapporti 430/2026), tabella 2.3. Licenza: riproduzione autorizzata citando la fonte. Letta il 2026-12-23.",
+        "- Medie annue e mensili dell'intensità per zona di mercato, calcolate da dc-monitor da dati ENTSO-E (Terna). Licenza: solo cifre aggregate calcolate da noi; i dati di produzione non sono ripubblicati e non sono nello ZIP. Letta il 2026-12-23.",
+        "- Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv). Licenza: dati citati con la loro fonte. Letta il 2026-12-26.",
+        "- Wikidata, data center con coordinate (elenco di riferimento per la copertura di OSM). Licenza: CC0 1.0. Letta il 2026-12-16.",
+        "- Consumi annui dichiarati dai gestori, una fonte pubblica per sito (data_reference/declared_energy.csv). Licenza: dati citati con la loro fonte. Letta il 2026-12-25.",
+        "- ARPA Lombardia, stazioni e misure orarie di qualità dell'aria (NO2). Licenza: CC0 1.0. Letta il 2026-12-26.",
+        "- Siti non ancora in funzione alla data della stima, una fonte pubblica per sito (data_reference/service_status.csv). Licenza: dati citati con la loro fonte. Letta il 2026-12-26."
+      ],
+      "comment": null
+    }
+  ],
+  "content_hash": "cee9d9d771f40a3cb2448864cd38a3969bf033fd3973ea7c5a16c1f1cc2fd561",
+  "status": "approvato",
+  "approval": {
+    "who": "Giuseppe Zileni",
+    "date": "2026-12-26",
+    "content_hash": "cee9d9d771f40a3cb2448864cd38a3969bf033fd3973ea7c5a16c1f1cc2fd561"
+  }
+}
