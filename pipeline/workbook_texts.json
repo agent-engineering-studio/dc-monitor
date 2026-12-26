@@ -266,7 +266,7 @@
       "notes": [
         ["Forbice", "Ogni stima ha tre valori: basso, centrale e alto. Citare solo il centrale nasconde quanto è incerta."],
         ["Affidabilità", "Dice quanto si sa del sito: di solito è molto bassa se è solo un punto sulla mappa."],
-        ["Cella vuota", "Vuol dire «non noto», mai zero. Se il satellite vede ancora vegetazione dove la mappa indica il data center, il sito resta fuori dal calcolo e la sua stima è vuota."],
+        ["Cella vuota", "Vuol dire «non noto», mai zero. Se il satellite vede ancora vegetazione dove la mappa indica il data center, il sito resta fuori dal calcolo e la sua stima è vuota. Lo stesso vale per un sito non ancora in funzione alla data della stima."],
         [
           "Totale",
           "Non sommare le colonne «basso» e «alto»: la forbice verrebbe troppo larga. Il totale della regione, con la sua forbice, è sulla mappa."
@@ -289,7 +289,7 @@
           "Every estimate has three values: low, central and high. Quoting only the central one hides how uncertain it is."
         ],
         ["Reliability", "It says how much is known about the site: usually very low if it is only a point on the map."],
-        ["Empty cell", "It means \"not known\", never zero. If the satellite still sees vegetation where the map shows the data center, the site is left out of the calculation and its estimate is empty."],
+        ["Empty cell", "It means \"not known\", never zero. If the satellite still sees vegetation where the map shows the data center, the site is left out of the calculation and its estimate is empty. The same holds for a site not yet in service at the date of the estimate."],
         [
           "Total",
           "Do not add up the \"low\" and \"high\" columns: the range would come out too wide. The total of the region, with its range, is on the map."

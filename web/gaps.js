@@ -1,7 +1,7 @@
 /* Che cosa manca in un territorio e a chi chiederlo (issue #113 e #127). Funzioni pure, provate con Node in tests/test_gaps_page.py.
    Vale per ogni paese: le lacune si ricavano dai siti. Norme, enti e testi della richiesta stanno invece nel
    pacchetto del paese, web/countries/XX.json. */
-import { datumState, EU, operatorOf, searchBehind, SEARCHED, sureOperators } from "./facts.js";
+import { datumState, EU, operatorOf, outOfEstimate, searchBehind, SEARCHED, sureOperators } from "./facts.js";
 import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
@@ -152,7 +152,8 @@ export const siteHash = (p, country) =>
 /* Stima delle emissioni di un territorio in t/anno. Per il paese intero vale il totale pubblicato, che può comprendere
    potenza nazionale non attribuita ad alcun sito: `extra` lo dice. `excluded`: siti smentiti, fuori dalla stima. */
 export function estimate(feats, all, s, picked) {
-  const mt = s.total_mtco2_y, excluded = feats.filter((f) => (f.properties.verification || {}).status === "smentito").length;
+  const mt = s.total_mtco2_y, out = feats.map((f) => outOfEstimate(f.properties));
+  const excluded = out.filter((x) => x === "refuted").length, idle = out.filter((x) => x === "idle").length;
   const sum = picked ? subtotal(feats, s, outsideOf(feats, all, s)) : { low: mt.low * 1e6, central: mt.central * 1e6, high: mt.high * 1e6 };
-  return { ...sum, excluded, none: !(sum.high > 0), extra: !picked && s.unattributed_it_mw > 0 };
+  return { ...sum, excluded, idle, none: !(sum.high > 0), extra: !picked && s.unattributed_it_mw > 0 };
 }

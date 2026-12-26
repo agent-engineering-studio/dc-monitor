@@ -43,7 +43,7 @@ Con densità, carico e PUE tutti bassi o tutti alti si ottiene:
 - **Potenza:** da {{es:noviglio.it_mw.low|1}} a {{es:noviglio.it_mw.high|1}} MW.
 - **Emissioni stimate:** da {{es:noviglio.tco2_y.low|0}} a {{es:noviglio.tco2_y.high|0}} tonnellate all'anno.
 
-È una forbice enorme, e non comprende tutto: la quota di terreno costruita resta ferma al {{es:s.assumptions.campus_coverage|%}}. Per questo l'affidabilità è **bassa**. C'è anche uno sfasamento: il sito ha aperto nel 2026, mentre il totale nazionale da dividere è di fine 2025. Il valore centrale non va letto come «Noviglio emette questa quantità»: è la quota che gli spetta con queste ipotesi.
+È una forbice enorme, e non comprende tutto: la quota di terreno costruita resta ferma al {{es:s.assumptions.campus_coverage|%}}. Per questo l'affidabilità è **bassa**. C'è anche uno sfasamento: il sito ha aperto nel 2026, mentre il totale nazionale da dividere è di fine 2025. È il caso previsto dalla regola sui [siti non ancora in funzione](calibrazione.md#i-siti-non-ancora-in-funzione), che toglie un sito dalla stima quando una persona approva la fonte. Il conto qui sopra mostra il metodo, senza quella regola. Il valore centrale non va letto come «Noviglio emette questa quantità»: è la quota che gli spetta con queste ipotesi.
 
 ## 7. Il satellite
 
@@ -60,4 +60,4 @@ Lo stato è **coerente**, «edificio visto» sulla mappa: il satellite non ha tr
 
 Il dato mancante è la potenza installata, con la sua data. Con quel numero, pubblicato dall'operatore, la forbice della potenza scenderebbe a ±{{c:DECLARED.range|%}}. Quella delle emissioni resterebbe larga finché non si conoscono anche il PUE e il carico, o direttamente l'energia consumata. La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) spiega che la legge ne prevede già la pubblicazione.
 
-Puoi aprire [la scheda di Noviglio sulla mappa](https://agentengineering.it/dc-monitor/#paese=IT&sito=way/945724439) e confrontare i numeri.
+Puoi aprire [la scheda di Noviglio sulla mappa](https://agentengineering.it/dc-monitor/#paese=IT&sito=way/945724439) e leggere che cosa se ne sa oggi.

@@ -134,7 +134,14 @@ def refuted(p: dict) -> bool:
     return (p.get("verification") or {}).get("status") == "smentito"
 
 
+def no_estimate(p: dict) -> bool:
+    """Sito fuori dal calcolo: smentito, o non ancora in funzione alla data della stima (issue #140)."""
+    return refuted(p) or bool(p.get("service"))
+
+
 def _basis(p: dict, lang: str) -> str:
+    if d := p.get("service"):
+        return _texts(lang)["say.idle." + d["state"]]
     if refuted(p):
         return _texts(lang)["say.zeroed"]
     use = export._declared(p)[3]
@@ -200,7 +207,7 @@ def _block(block: str, key: str):
 # workbook_texts.json. Latitudine e longitudine vengono dalla geometria.
 def _range(field: str, fmt: str) -> list[tuple]:
     """Le tre colonne di una stima, sempre insieme: basso, centrale, alto."""
-    return [(f"{field}_{k}", lambda p, _l, k=k: None if refuted(p) else p[field][k], 14, fmt) for k in ("low", "central", "high")]
+    return [(f"{field}_{k}", lambda p, _l, k=k: None if no_estimate(p) else p[field][k], 14, fmt) for k in ("low", "central", "high")]
 
 
 COLUMNS = [
@@ -219,7 +226,7 @@ COLUMNS = [
     ("power_basis", _basis, 48, None),
     *_range("mwh_y", "#,##0"),
     *_range("tco2_y", "#,##0"),
-    ("confidence", lambda p, lang: None if refuted(p) else _t(lang, "confidence", p["confidence"]), 14, None),
+    ("confidence", lambda p, lang: None if no_estimate(p) else _t(lang, "confidence", p["confidence"]), 14, None),
     ("ci_g_kwh", lambda p, _l: p.get("ci_g_kwh"), 12, "#,##0.0"),
     ("declared_mw", _block("declared", "it_mw"), 12, "#,##0.0##"),
     ("declared_type", lambda p, lang: _t(lang, "declaredType", (p.get("declared") or {}).get("value_type")), 24, None),
@@ -262,7 +269,8 @@ def source_rows(feats: list[dict], lang: str) -> list[list]:
     tx, out = _texts(lang), []
 
     def add(p, datum, value, d, note=None):
-        label = TEXTS["declared_power"][LANGS.index(lang)] if datum == "power" else tx["datum." + datum]
+        label = (TEXTS["declared_power"][LANGS.index(lang)] if datum == "power" else tx["service.title"] if datum == "service"
+                 else tx["datum." + datum])
         out.append([p["id"], p["name"], label, value, d.get("quote"), d.get("source_title"), d.get("source_url"),
                     d.get("published_date"), d.get("read_at"), note])
 
@@ -278,6 +286,8 @@ def source_rows(feats: list[dict], lang: str) -> list[list]:
             if d := (p.get("cited") or {}).get(key):
                 for x in (d, *(d.get("others") or [])):
                     add(p, datum, x["value"], x, None if x["site_link"] == "certo" else tx["cited.probable"])
+        if d := p.get("service"):
+            add(p, "service", tx["service." + d["state"]], d, d["note_en" if lang == "en" else "note"])
         if (a := p.get("air_station")) and a.get("no2_ug_m3") is not None:
             add(p, "ground_air", f'{a["no2_ug_m3"]:g} µg/m³ ({a["year"]})', {"source_title": a["name"], "source_url": a["url"]})
     return out

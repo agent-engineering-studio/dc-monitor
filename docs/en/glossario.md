@@ -26,7 +26,7 @@ The words that come up across the site, briefly explained. Each entry also says 
 - **Footprint.** The area of the outline drawn on the map, in square metres.
 - **Power density.** The kW of IT power assumed for every square metre. It is the assumption that turns an area into a power.
 - **Calibration and factor k.** The step that brings the sum of the sites to the known national total. Factor k is the multiplier: today {{s:calibration_factor_k|2}}.
-- **Unattributed power.** The part of the national total not assigned to any site, because a documented maximum prevents it. Today it is {{s:unattributed_it_mw|1}} MW.
+- **Unattributed power.** The part of the national total not assigned to any site, because a documented maximum prevents it or because the site was not yet in service. Today it is {{s:unattributed_it_mw|1}} MW.
 - **Declared power.** A value published by the operator or in an official document, with its source quoted. A target or an announced minimum does not limit the estimate.
 - **Scenario.** A "what if?" test on a single site. It does not change the estimate.
 

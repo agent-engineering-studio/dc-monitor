@@ -221,6 +221,14 @@ def differences(old: dict, new: dict, country: str, notes: list) -> dict:
         "cambi_di_stato": [{**site(b["sites"], i), "prima": status(a["sites"][i]), "dopo": status(b["sites"][i])}
                            for i in sorted(set(a["sites"]) & set(b["sites"]))
                            if status(a["sites"][i]) != status(b["sites"][i])],
+        # il valore di prima, perché quello di dopo è uno zero che non è una stima (issue #140)
+        "usciti_dalla_stima": [{**site(b["sites"], i), "tco2_y": (a["sites"].get(i) or {}).get("tco2_y")}
+                               for i in sorted(b["sites"])
+                               if b["sites"][i].get("service") and not (a["sites"].get(i) or {}).get("service")],
+        "rientrati_nella_stima": [{**site(b["sites"], i), "tco2_y": b["sites"][i].get("tco2_y")}
+                                  for i in sorted(set(a["sites"]) & set(b["sites"]))
+                                  if a["sites"][i].get("service") and not b["sites"][i].get("service")],
+        "non_attribuita_mw": pair("unattributed_it_mw"),
         "note": [clean_text(n, 300) for n in notes],
         "report": {"prima": a["report"], "dopo": b["report"]},
         "mesi_no2_nuovi": [clean_text(m) for m in sorted(b["months"] - a["months"])],
@@ -268,6 +276,13 @@ def difference_lines(d: dict, quote=lambda s: f"«{s}»") -> list:
     listed("Siti tolti", d["siti_tolti"], name)
     listed("Siti che cambiano stato", d["cambi_di_stato"],
            lambda r: f"{name(r)} da {quote(r['prima'] or 'assente')} a {quote(r['dopo'] or 'assente')}")
+    if d["usciti_dalla_stima"]:
+        listed("Siti usciti dalla stima perché non ancora in funzione alla sua data", d["usciti_dalla_stima"],
+               lambda r: f"{name(r)}, prima {total(r['tco2_y'])} t CO2/anno" if r["tco2_y"] else name(r))
+    if d["rientrati_nella_stima"]:
+        listed("Siti rientrati nella stima", d["rientrati_nella_stima"], lambda r: f"{name(r)}, ora {total(r['tco2_y'])} t CO2/anno")
+    if d["non_attribuita_mw"]["prima"] != d["non_attribuita_mw"]["dopo"]:
+        out.append(f"Potenza non attribuita ad alcun sito, MW: {arrow(d['non_attribuita_mw'])}")
     out.append(f"Report: {present(d['report']['dopo'])} (prima {present(d['report']['prima'])})")
     out.append("Mesi NO2 nuovi: " + (", ".join(d["mesi_no2_nuovi"]) or "nessuno"))
     if d["mesi_no2_tolti"]:

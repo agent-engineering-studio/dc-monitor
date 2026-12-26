@@ -19,7 +19,7 @@ It serves to **calibrate** the estimate, that is, to bring it to a known total. 
 
 So OpenStreetMap only decides how the total is split among sites. A factor this high says that something is missing: unmapped sites, assumed densities that are too low, or both. With today's data they cannot be told apart.
 
-Eligible [declared powers](potenze-dichiarate.md) are taken out of the total before the rest is shared. A documented maximum stops a site, and the excess stays «unattributed»: today {{s:unattributed_it_mw|1}} MW. With the grid intensity ([Ember](ember.md) and [ISPRA](ispra.md)) this gives an estimate of {{s:total_mtco2_y.central|2}} million tonnes of CO₂ a year, with a range from {{s:total_mtco2_y.low|2}} to {{s:total_mtco2_y.high|2}}. See [how it works](../come-funziona.md).
+Eligible [declared powers](potenze-dichiarate.md) are taken out of the total before the rest is shared. A documented maximum stops a site, and the excess stays «unattributed», like that of the sites not yet in service: today {{s:unattributed_it_mw|1}} MW. With the grid intensity ([Ember](ember.md) and [ISPRA](ispra.md)) this gives an estimate of {{s:total_mtco2_y.central|2}} million tonnes of CO₂ a year, with a range from {{s:total_mtco2_y.low|2}} to {{s:total_mtco2_y.high|2}}. See [how it works](../come-funziona.md).
 
 ## How to get it
 

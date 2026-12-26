@@ -1,0 +1,12 @@
+# Siti non ancora in funzione alla data dello scenario (issue #140; DECLARED["reference_date"] in pipeline/config.py).
+# Una riga per sito, compilata a mano. Un sito vale zero solo se la riga supera tutti i controlli di pipeline/service.py:
+#   state=aperto_dopo: opened (AAAA-MM) è un mese successivo a quello dello scenario;
+#   state=in_costruzione: una fonte del giorno state_date (AAAA-MM-GG), non prima della data dello scenario, lo dice in
+#   costruzione. Se la fonte riprende documenti più vecchi, la nota lo dice e chi approva ne tiene conto;
+#   partial: una parte era già attiva alla data dello scenario? si, no, non_noto. Con «si» il sito resta nella stima;
+#   site_link: certo o probabile, come in calibration_sites.csv: la fonte parla di questo edificio?
+#   checked_at: giorno in cui una persona ha approvato la riga. Vuoto: la riga non ha alcun effetto.
+# La potenza tolta non va agli altri siti: resta «non attribuita». quote = frase copiata alla lettera dalla fonte.
+osm_id,state,opened,state_date,partial,site_link,source_url,source_title,published_date,quote,read_at,checked_at,note,note_en
+w945724439,aperto_dopo,2026-09,,non_noto,certo,https://www.ilgiorno.it/cronaca/noviglio-il-lato-oscuro-del-data-center-rumori-sospetti-fumo-e-domande-senza-risposta-a5cf685e,"Noviglio, il lato oscuro del data center (Il Giorno)",2026-09-23,Il Data Center di Noviglio inaugurato il 22 settembre: già emergono le proteste dei residenti dopo l'entrata in funzione,2026-12-23,2026-12-26,Non sappiamo se una parte fosse già attiva prima dell'inaugurazione.,We do not know whether part of it was already active before the opening.
+w1269297685,in_costruzione,,2026-06-08,non_noto,probabile,https://va.mite.gov.it/File/Documento/1410650,"Ministero dell'Ambiente, Commissione VIA, parere n. 922 dell'8 giugno 2026",2026-06-08,è in fase di costruzione il Data Center B,2026-12-26,2026-12-26,"Che il Data Center B sia questo edificio è una nostra deduzione. Il parere riprende documenti di Aruba del maggio 2025; l'elenco di Aruba per il 2025 riporta a Roma solo il Data Center A.","That Data Center B is this building is our own deduction. The opinion draws on Aruba documents from May 2025; Aruba's list for 2025 has only Data Center A in Rome."

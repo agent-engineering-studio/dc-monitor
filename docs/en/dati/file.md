@@ -92,6 +92,7 @@ It is `null` for almost all sites. Where present, it contains:
 These fields are there only where the figure was found. Only a consumption with `status` equal to `used` enters the estimate.
 
 - `declared_energy`: the yearly consumption declared by the operator: `energy_mwh` in MWh, `pue`, `year`, `perimeter` what it covers, `status` (`used` if it takes the place of the calculated energy, `excluded` if not) with the reason in `reason`. Then the source (`source_url`, `source_title`), the verbatim sentence (`quote`), the read date (`read_at`), the check by a person (`scope_check`) and its reason in the two languages (`scope_note`, `scope_note_en`);
+- `service`: `null` for the sites in the estimate. For a site not yet in service at the date of the estimate (`scenario_date`) it says why: `state` (`aperto_dopo`, opened later, or `in_costruzione`, under construction), `opened` the opening month, `state_date` the date of the source that says it is under construction, `partial` whether a part was already active, `site_link` how certain the link with the building is, `removed_mw` the power moved to the unattributed share. Then the source, the exact sentence, the reading date, the day a person approved it (`checked_at`) and the notes. Its zero values are **not** an estimate of zero emissions;
 - `air_station`: the nearest air quality station: `name` and `municipality` say which one, `distance_km` how far, `no2_ug_m3` the NO₂ mean of the year `year` in µg/m³, `hours` the valid hours, `url` the source. It is the air at that point, not the emission of the site. Without enough valid hours the mean is `null`.
 
 **The satellite checks: `verification`**
@@ -125,6 +126,7 @@ The country totals and everything needed to redo the calculation.
 - `calibration_factor_k`: the factor k that leads from one to the other;
 - `sites_capped`, `max_site_factor`: the sites stopped by a documented maximum and the limit on the multiplier, if set;
 - `unattributed_it_mw`, `unattributed_by_reason`: the power not attributed to any site, and why;
+- `service`: the sites out of the estimate because they were not yet in service (`not_in_service`) at the date `reference_date`, the rows with no effect and why (`unused`), and the date of the last reading (`read_at`). `not_in_service_it_mw` says how much power each would have had;
 - `declared_power`: how many declared values were read (`rows`), used (`sites_used`) and excluded (`excluded`), how much power they cover (`it_mw`), how much is left (`residual_it_mw`) and whether they exceed the national total (`exceeds_national_total`). `unmatched` lists those without a site on the map, `reference_date` is the date at which they are assessed, `schema` the version of the fields.
 - `cited`: how many sites have data from cited sources (`sites`), how many an operator (`operator`), how many an opening date (`in_service`), and the date of the last reading (`read_at`).
 

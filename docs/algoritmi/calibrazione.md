@@ -31,9 +31,17 @@ Un obiettivo o un minimo annunciato non è un tetto. «Almeno 48 MW» non dice c
 
 Ciò che un tetto toglie non si sposta sugli altri siti: nessun dato dice dove sia. Resta nel totale nazionale come **potenza non attribuita**, oggi {{s:unattributed_it_mw|1}} MW. Non è potenza che sappiamo mancare: è la parte che non si può assegnare onestamente a nessuno.
 
+## I siti non ancora in funzione
+
+Il totale nazionale è quello di fine 2025. Un sito aperto dopo, o ancora in costruzione a quella data, non ne fa parte: resta sulla mappa, ma **fuori dalla stima**. Servono una fonte citata e l'approvazione di una persona, riga per riga, in [service_status.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/service_status.csv).
+
+La potenza che la ripartizione gli avrebbe dato non passa agli altri siti: diventa potenza non attribuita. Così gli altri numeri non salgono senza un dato nuovo.
+
+Se la fonte dice che una parte era già attiva, il sito resta nella stima. Se non lo dice, la scheda lo scrive.
+
 ## «E se fosse così?»
 
-Per un sito molto incerto si può chiedere che cosa cambierebbe con un'altra potenza. È uno **scenario**: rifà il conto con gli stessi dati e cambia una sola ipotesi. La stima principale non lo legge mai. Oggi ce n'è uno, su Noviglio, descritto nell'[esempio](esempio.md).
+Per un sito molto incerto si può chiedere che cosa cambierebbe con un'altra potenza. È uno **scenario**: rifà il conto con gli stessi dati e cambia una sola ipotesi. La stima principale non lo legge mai. Ne è previsto uno, su Noviglio, descritto nell'[esempio](esempio.md): non si calcola quando il sito è fuori dalla stima.
 
 ## Senza totale nazionale
 

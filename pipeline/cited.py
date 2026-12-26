@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FACTS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
 ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
+SERVICE_FILE = ROOT / "data_reference" / "service_status.csv"
 FIELDS = ("operator", "in_service")
 # «certo»: la fonte e il sito coincidono senza dubbio; «probabile»: il legame è un'inferenza, e la scheda lo dice.
 LINKS = ("certo", "probabile")
@@ -95,9 +96,11 @@ def _energy_used(d: dict | None) -> tuple:
     return (d.get("energy_mwh"), d.get("pue")) if d and d.get("status") == "used" else ()
 
 
-def update_files(country: str, folder: Path, facts_text: str, declared_text: str, energy_text: str = "") -> dict:
+def update_files(country: str, folder: Path, facts_text: str, declared_text: str, energy_text: str = "", service_text: str = "") -> dict:
     """Aggiorna i dati citati nei file già calcolati. Stima e data dei dati non cambiano; se cambierebbero, si ferma."""
     names = (f"sites_{country}.geojson", f"summary_{country}.json", f"analysis_{country}.json")
+    from . import service  # service usa le costanti di questo modulo
+
     with paths.exclusive(folder):
         if not all((folder / n).is_file() for n in names):
             raise SystemExit(f"mancano {', '.join(names)} in {folder}")
@@ -111,13 +114,22 @@ def update_files(country: str, folder: Path, facts_text: str, declared_text: str
         energy, _ = declared.attach_energy({p["id"]: p["kind"] for p in props}, declared.parse_energy(energy_text),
                                            DECLARED["reference_date"])
         energy = declared.refute_energy(energy, refuted)
+        idle, unused = service.attach([p["id"] for p in props], service.parse(service_text), DECLARED["reference_date"])
+        idle = {i: d for i, d in idle.items() if i not in refuted}
+        per_site = declared.refute(per_site, idle.keys(), declared.IDLE)
+        energy = declared.refute_energy(energy, idle.keys(), declared.IDLE)
         changed = [p["id"] for p in props if _in_estimate(p.get("declared")) != _in_estimate(per_site.get(p["id"]))
                    or _energy_used(p.get("declared_energy")) != _energy_used(energy.get(p["id"]))]
+        changed += [p["id"] for p in props if bool(p.get("service")) != (p["id"] in idle)]
         if changed:
-            raise SystemExit(f"I dati dichiarati di {', '.join(changed)} cambiano la stima: serve un calcolo intero. "
+            raise SystemExit(f"I dati di {', '.join(changed)} cambiano la stima: serve un calcolo intero. "
                              "I file restano com'erano.")
         for p in props:
             p["declared"] = per_site.get(p["id"])
+        if "service" in summary:            # fonte e note di una riga già attiva possono cambiare, la potenza tolta no
+            service.write(sites["features"], idle, {p["id"]: p["service"]["removed_mw"] for p in props
+                                                    if p.get("service") and p["service"]["removed_mw"] is not None})
+            summary["service"] = service.summary(idle, unused, DECLARED["reference_date"])
         result = attach(sites["features"], facts_text)
         summary["cited"] = result
         summary["declared_power"] = {**summary["declared_power"], **declared_summary(per_site, unmatched, len(rows))}
@@ -127,6 +139,7 @@ def update_files(country: str, folder: Path, facts_text: str, declared_text: str
         facts_read = max(filter(None, (openings, result["read_at"])), default=None)
         for d in (sites, summary, analysis):
             d["sources"] = with_source(with_source(d["sources"], "calibration_sites", facts_read), "declared_power", read)
+            d["sources"] = with_source(d["sources"], "service_status", max((x["read_at"] for x in idle.values()), default=None))
         for n, d, indent in zip(names, (sites, summary, analysis), (None, 2, 2), strict=True):
             paths.replace_text(folder / n, json.dumps(d, ensure_ascii=False, indent=indent))
     return result
@@ -141,7 +154,8 @@ def main(argv=None) -> None:
     if not re.fullmatch(r"[A-Z]{2}", country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
     r = update_files(country, a.data or paths.data_dir(), FACTS_FILE.read_text(encoding="utf-8"),
-                     DECLARED_FILE.read_text(encoding="utf-8"), ENERGY_FILE.read_text(encoding="utf-8"))
+                     DECLARED_FILE.read_text(encoding="utf-8"), ENERGY_FILE.read_text(encoding="utf-8"),
+                     SERVICE_FILE.read_text(encoding="utf-8"))
     print(f"Siti con dati citati: {r['sites']} (gestore {r['operator']}, apertura {r['in_service']})")
 
 

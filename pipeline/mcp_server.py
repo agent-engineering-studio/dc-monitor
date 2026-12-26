@@ -119,6 +119,8 @@ def compact(f: dict) -> dict:
     return {"id": p["id"], "name": p.get("name") or "", "operator": p.get("operator") or "", "kind": p.get("kind"),
             "lat": lat, "lon": lon, "it_mw": p["it_mw"], "tco2_y": p["tco2_y"], "confidence": p["confidence"],
             "status": (p.get("verification") or {}).get("status"),
+            # fuori dalla stima perché non ancora in funzione: lo zero non è la sua stima (issue #140)
+            "not_in_service": bool(p.get("service")),
             "criticality": (p.get("criticality") or {}).get("main")}
 
 
@@ -166,7 +168,8 @@ def run_diff(before: list[dict], after: list[dict], min_change: float, limit: in
     new = {f["properties"]["id"]: f["properties"] for f in after}
 
     def value(p):
-        return {"tco2_y": p["tco2_y"], "confidence": p["confidence"]}
+        # un sito fuori dalla stima vale zero, e zero non è la sua stima (issue #140)
+        return {"tco2_y": p["tco2_y"], "confidence": p["confidence"], **({"not_in_service": True} if p.get("service") else {})}
 
     def site(p):
         return {"id": p["id"], "name": p.get("name") or "", "operator": p.get("operator") or ""}

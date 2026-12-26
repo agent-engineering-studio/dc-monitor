@@ -31,9 +31,17 @@ A target or an announced minimum is not a ceiling. "At least 48 MW" does not say
 
 What a ceiling takes away does not move to the other sites: no data say where it is. It stays in the national total as **unattributed power**, today {{s:unattributed_it_mw|1}} MW. It is not power we know to be missing: it is the part that cannot honestly be assigned to anyone.
 
+## Sites not yet in service
+
+The national total is that of the end of 2025. A site that opened later, or was still under construction at that date, is not part of it: it stays on the map, but **out of the estimate**. This takes a cited source and a person's approval, row by row, in [service_status.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/service_status.csv).
+
+The power that the split would have given it does not go to the other sites: it becomes unattributed power. That way the other numbers do not rise without new data.
+
+If the source says that a part was already active, the site stays in the estimate. If it does not say, the card states so.
+
 ## "What if?"
 
-For a very uncertain site one can ask what would change with another power. That is a **scenario**: it redoes the calculation with the same data and changes a single assumption. The main estimate never reads it. Today there is one, on Noviglio, described in the [example](esempio.md).
+For a very uncertain site one can ask what would change with another power. That is a **scenario**: it redoes the calculation with the same data and changes a single assumption. The main estimate never reads it. One is defined, on Noviglio, described in the [example](esempio.md): it is not computed when the site is out of the estimate.
 
 ## Without a national total
 

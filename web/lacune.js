@@ -220,7 +220,8 @@ function draw() {
   const sum = estimate(feats, all, s, !!region);
   const g = gaps(feats, s), vars = { ...amount(sum), n: g.sites };
   $("gaps-estimate").textContent = [t(sum.none ? "gaps.estimateNone" : "gaps.estimate", vars),
-    sum.extra ? t("gaps.extra") : "", sum.excluded ? t("gaps.excluded", { n: sum.excluded }) : ""].filter(Boolean).join(" ");
+    sum.extra ? t("gaps.extra") : "", sum.excluded ? t("gaps.excluded", { n: sum.excluded }) : "",
+    sum.idle ? t("gaps.idle", { n: sum.idle }) : ""].filter(Boolean).join(" ");
   $("gaps-reliability").hidden = sum.none;
   $("gaps-reliability").textContent = t(!s.national_it_mw_reference ? "reliability.uncalibrated"
     : !region && !s.zone ? "reliability.calibrated" : "reliability.zone");

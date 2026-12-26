@@ -7,7 +7,7 @@ import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { declaredView } from "./declared.js";
-import { basis, declaredRole, historyKey, operatorOf, satellite, siteFacts } from "./facts.js";
+import { basis, declaredRole, historyKey, operatorOf, outOfEstimate, satellite, siteFacts } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
 import { subtotal, outsideOf } from "./sums.js";
 import * as territory from "./territory.js";
@@ -314,7 +314,7 @@ import * as territory from "./territory.js";
     const bounds = new maplibregl.LngLatBounds();
     const flat = feats.map((f) => {
       const p = f.properties;
-      const [, cssVar, mark] = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
+      const [, cssVar, mark] = (!p.service && SCHEMES.confidence.items.find((i) => i[0] === p.confidence)) || FALLBACK;
       const m = MARKS[mark];
       bounds.extend(f.geometry.coordinates);
       return { type: "Feature", geometry: f.geometry, properties: {
@@ -336,6 +336,7 @@ import * as territory from "./territory.js";
     $("mt-unit").dataset.i18n = "unit.mtYear";          // un territorio piccolo l'aveva messa in tonnellate
     $("mt-unit").textContent = t("unit.mtYear");
     title(null);
+    $("mt-idle").hidden = true;
     $("mt-zone").textContent = "";
     $("mt-basis").textContent = t("headline.world", { n: n0.format(w.countries_done) });
     $("mt-reliability").textContent = t("world.reliability", { n: n0.format(w.countries_done), cal: n0.format(w.countries_calibrated) });
@@ -575,7 +576,7 @@ import * as territory from "./territory.js";
   function criticalityBlock(c, p) {
     const box = el("div", undefined, "crit-block");
     if (!c.signals.length) {
-      box.append(el("p", t("card.critNone"), "note"));
+      if (!p.service) box.append(el("p", t("card.critNone"), "note"));     // fuori dalla stima non è «nessuna criticità»
       return box;
     }
     const page = t("legend.critHref");
@@ -656,6 +657,19 @@ import * as territory from "./territory.js";
     return d;
   }
 
+  // Sito non ancora in funzione alla data della stima (issue #140): perché è fuori, con la fonte, e dove va la sua potenza.
+  function idleText(d) {
+    const box = el("div"), date = day(d.scenario_date);
+    box.append(el("p", t("say.idle." + d.state), "say"), el("p", d.state === "aperto_dopo"
+      ? t("service.opened", { month: monthText(d.opened), date }) : t("service.building", { day: day(d.state_date), date }), "say"));
+    if (d.quote) box.append(el("blockquote", d.quote, "card-quote"));
+    const a = safeLink(d.source_url, d.source_title || t("declared.source"));
+    if (a) { const l = el("p", undefined, "card-link"); l.append(a); box.append(l); }
+    if (pick(d, "note")) box.append(el("p", pick(d, "note"), "note"));
+    if (d.removed_mw) box.append(el("p", t("service.removed", { mw: n1.format(d.removed_mw) }), "note"));
+    return box;
+  }
+
   // La scheda separa ciò che è stimato, misurato, dichiarato e mancante (issue #113); numeri, grafici e fonti si aprono a richiesta.
   function renderCard(p) {
     $("card-title").textContent = siteName(p);
@@ -667,8 +681,9 @@ import * as territory from "./territory.js";
     const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
 
     // un sito smentito vale zero perché escluso dal calcolo: non è una stima di zero emissioni
-    const zeroed = !!v && v.status === "smentito";
-    const est = say("card.estimated", "est", zeroed ? el("p", t("say.zeroed"), "say")
+    // o perché alla data della stima non era ancora in funzione (issue #140)
+    const zeroed = outOfEstimate(p);
+    const est = say("card.estimated", zeroed ? null : "est", zeroed === "refuted" ? el("p", t("say.zeroed"), "say") : zeroed ? idleText(p.service)
       : phrase("say.estimate", n0.format(p.tco2_y.central) + " " + t("unit.tYear"), spanOf(p.tco2_y, n0)));
     const rel = el("p", undefined, "card-rel");
     rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t("confidenceHelp." + p.confidence)));
@@ -716,7 +731,7 @@ import * as territory from "./territory.js";
         pw.append(el("p", t(limit.key, { cap: n1.format(limit.mw), type: label("declaredType", p.declared && p.declared.value_type) }), "note strong"));
       }
     }
-    const numbers = [em, pw];
+    const numbers = zeroed ? [] : [em, pw];
     // Potenza dichiarata (issue #5): usata o no, la fonte si mostra sempre, con il motivo se non è usata.
     const d = p.declared;
     if (d) {
@@ -763,7 +778,7 @@ import * as territory from "./territory.js";
     const det = el("section", undefined, "card-block");
     const g = p.onsite_generation;
     const use = el("section", undefined, "card-block");
-    use.append(heading("site.energy", p.declared_energy && p.declared_energy.status === "used" ? "decl" : "est"), rangeBar(p.mwh_y, n0, t("unit.mwhYear")));
+    use.append(heading("site.energy", p.declared_energy && p.declared_energy.status === "used" ? "decl" : zeroed ? null : "est"), ...(zeroed ? [] : [rangeBar(p.mwh_y, n0, t("unit.mwhYear"))]));
     // Consumo dichiarato dal gestore (issue #126): usato o no, si mostra con la fonte e la nota.
     const de = p.declared_energy;
     if (de && de.energy_mwh) {
@@ -776,7 +791,7 @@ import * as territory from "./territory.js";
       const a = safeLink(de.source_url, de.source_title || t("declared.source"));
       if (a) { const l = el("p", undefined, "card-link"); l.append(a); use.append(l); }
     }
-    numbers.splice(2, 0, use);
+    if (!zeroed || (de && de.energy_mwh)) numbers.splice(2, 0, use);
     det.append(heading("card.details", "open"), facts([
       ...(p.ci_g_kwh ? [[t("site.ci"), n0.format(p.ci_g_kwh) + " g CO₂/kWh",
         current && current.summary.carbon_intensity_regional && current.summary.carbon_intensity_regional.performed
@@ -978,6 +993,10 @@ import * as territory from "./territory.js";
     }
     if (selected !== id) return;
     box.replaceChildren(el("h3", t("history.title")));
+    // un'esecuzione a zero è quella in cui il sito era fuori dal calcolo: non è una stima e non entra nel grafico
+    const all = rows || [];
+    rows = rows && all.filter((r) => r.tco2_y.high > 0);
+    if (rows && rows.length < all.length) box.append(el("p", t("history.out", { n: all.length - rows.length }), "note"));
     if (!rows) { box.append(el("p", t("history.none"), "note")); return; }
     if (rows.length < 2) { box.append(el("p", t("history.single"), "note")); return; }
     const pts = rows.map((r) => ({ x: Date.parse(r.generated_at), y: r.tco2_y.central, ok: true }));
@@ -1285,10 +1304,14 @@ import * as territory from "./territory.js";
     main.append(el("span", siteName(p), "sr-name"), el("span", operatorText(p), "sr-op"));
     const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
     const rel = el("span", undefined, "sr-rel");
-    rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) })));
-    main.append(rel);
-    const num = el("span", undefined, "sr-num");
-    num.append(el("span", n0.format(p.tco2_y.central) + " t", "sr-value"), el("span", range(p.tco2_y, n0), "sr-range"));
+    const num = el("span", undefined, "sr-num"), out = outOfEstimate(p);
+    if (out) {
+      num.append(el("span", t("list.out"), "sr-range"));
+    } else {
+      rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) })));
+      main.append(rel);
+      num.append(el("span", n0.format(p.tco2_y.central) + " t", "sr-value"), el("span", range(p.tco2_y, n0), "sr-range"));
+    }
     b.append(main, num);
     b.addEventListener("click", () => openSite(p.id, { zoom: true }));
     li.append(b);
@@ -1374,8 +1397,11 @@ import * as territory from "./territory.js";
     const k = s.sites_by_kind || {};
     $("mt-range").textContent = t("headline.range", spanOf(mt, small ? n0 : n2));
     $("mt-measured").textContent = t("headline.measured", { n: n0.format(s.sites) });
-    // un riquadro senza siti non è una stima di zero emissioni
-    const none = !!s.zone && !s.sites;
+    const idle = ((s.service || {}).not_in_service || []).length;
+    $("mt-idle").hidden = !idle;
+    $("mt-idle").textContent = idle ? t("headline.idle", { n: n0.format(idle), date: day(s.service.reference_date) }) : "";
+    // un riquadro senza siti, o con i soli siti fuori dal calcolo, non è una stima di zero emissioni
+    const none = !!part && (!s.sites || !(s.total_mtco2_y.high > 0));
     if (none) $("mt").textContent = "–";
     ["mt-estimate", "mt-measured", "mt-basis"].forEach((id) => { $(id).hidden = none; });
     title(s.country, part);
@@ -1426,7 +1452,7 @@ import * as territory from "./territory.js";
     $("method").textContent = pick(s, "method_note");
     $("calibration").textContent = s.national_it_mw_reference
       ? t(part ? "calibration.zone" : "calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })
-        + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length }) : "")
+        + (s.unattributed_it_mw ? " " + t("calibration.unattributed", { mw: n1.format(s.unattributed_it_mw), n: (s.sites_capped || []).length, m: idle }) : "")
       : t("calibration.none");
     const v = s.verification || { performed: false };
     const crit = s.criticality && s.criticality.performed;

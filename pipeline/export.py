@@ -18,6 +18,7 @@ COLUMNS = [
     # in coda, per chi legge già le colonne precedenti (issue #103)
     "potenza_dichiarata_mw", "potenza_dichiarata_tipo", "potenza_dichiarata_limite", "potenza_dichiarata_uso",
     "consumo_dichiarato_mwh", "consumo_dichiarato_uso",      # issue #126
+    "in_funzione_alla_data",      # issue #140: «no» vuol dire fuori dalla stima, non zero emissioni
 ]
 # Un valore che inizia con uno di questi caratteri un foglio di calcolo lo esegue come formula.
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
@@ -70,6 +71,7 @@ def sites_csv(collection: dict) -> str:
             p["mwh_y"]["low"], p["mwh_y"]["central"], p["mwh_y"]["high"],
             p["tco2_y"]["low"], p["tco2_y"]["central"], p["tco2_y"]["high"],
             p["confidence"], v.get("status", "non eseguita"), _onsite(p), p["osm_url"], *_declared(p), *_declared_energy(p),
+            "no" if p.get("service") else "",
         ]
         w.writerow([safe_cell(x) for x in row])
     return out.getvalue()

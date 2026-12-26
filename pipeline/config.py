@@ -388,6 +388,13 @@ SOURCES = {
         "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
         "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/calibration_sites.csv",
     },
+    "service_status": {
+        "name": "Siti non ancora in funzione alla data della stima, una fonte pubblica per sito (data_reference/service_status.csv)",
+        "name_en": "Sites not yet in service at the date of the estimate, one public source per site (data_reference/service_status.csv)",
+        "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
+        "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
+        "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/service_status.csv",
+    },
     "declared_power": {
         "name": "Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv)",
         "name_en": "IT power declared by operators, one public source per site (data_reference/declared_power.csv)",

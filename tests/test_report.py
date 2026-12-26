@@ -24,6 +24,7 @@ def data(tmp_path_factory):
     mp.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     mp.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
     d = tmp_path_factory.mktemp("dati")
+    mp.setattr(run_mod, "SERVICE_FILE", d / "assente.csv")     # siti non in funzione: li prova test_service.py
     run_mod.run("IT", 609, d, overpass_json=FIXTURES / "overpass_IT_2026-12-13.json",
                 generic_json=FIXTURES / "overpass_generici_IT_2026-12-16.json")
     mp.undo()

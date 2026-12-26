@@ -19,7 +19,7 @@ Serve a **calibrare** la stima, cioè a riportarla a un totale noto. Da [OpenStr
 
 OpenStreetMap decide quindi solo come il totale si divide fra i siti. Un fattore così alto dice che qualcosa manca: siti non mappati, densità ipotizzate troppo basse, o entrambe le cose. Con i dati di oggi non si possono separare.
 
-Le [potenze dichiarate](potenze-dichiarate.md) idonee si tolgono dal totale prima di ripartire il resto. Un massimo documentato ferma un sito, e la parte in eccesso resta «non attribuita»: oggi {{s:unattributed_it_mw|1}} MW. Con l'intensità della rete ([Ember](ember.md) e [ISPRA](ispra.md)) si arriva a una stima di {{s:total_mtco2_y.central|2}} milioni di tonnellate di CO₂ all'anno, con forbice da {{s:total_mtco2_y.low|2}} a {{s:total_mtco2_y.high|2}}. Vedi [come funziona](../come-funziona.md).
+Le [potenze dichiarate](potenze-dichiarate.md) idonee si tolgono dal totale prima di ripartire il resto. Un massimo documentato ferma un sito, e la parte in eccesso resta «non attribuita», come quella dei siti non ancora in funzione: oggi {{s:unattributed_it_mw|1}} MW. Con l'intensità della rete ([Ember](ember.md) e [ISPRA](ispra.md)) si arriva a una stima di {{s:total_mtco2_y.central|2}} milioni di tonnellate di CO₂ all'anno, con forbice da {{s:total_mtco2_y.low|2}} a {{s:total_mtco2_y.high|2}}. Vedi [come funziona](../come-funziona.md).
 
 ## Come si ottiene
 

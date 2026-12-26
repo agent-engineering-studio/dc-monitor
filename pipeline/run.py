@@ -32,6 +32,7 @@ from . import (
     places,
     s5p,
     searches,
+    service,
     store,
     verify,
     zonal,
@@ -63,6 +64,8 @@ ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
 SEARCHES_FILE = ROOT / "data_reference" / "source_searches.csv"
 # Date di entrata in esercizio documentate (issue #4): nel controllo NO2 sostituiscono la data ricavata da Sentinel-2.
 OPENINGS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
+# Siti non ancora in funzione alla data dello scenario (issue #140): valgono zero, con una fonte e il sì di una persona.
+SERVICE_FILE = ROOT / "data_reference" / "service_status.csv"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
 
@@ -192,6 +195,13 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     energy_site, energy_unmatched = declared.attach_energy({s.osm_id: s.kind for s in sites}, energy_rows, DECLARED["reference_date"])
     energy = {i: d["energy_mwh"] for i, d in energy_site.items() if d["status"] == "used"}
 
+    # Siti non ancora in funzione alla data dello scenario (issue #140): la loro potenza resta non attribuita.
+    idle_site, service_unused = service.attach([s.osm_id for s in sites], service.parse(
+        SERVICE_FILE.read_text(encoding="utf-8")) if SERVICE_FILE.is_file() else [], DECLARED["reference_date"])
+    idle = frozenset(idle_site)
+    energy_site = declared.refute_energy(energy_site, idle, declared.IDLE)
+    energy = {i: d["energy_mwh"] for i, d in energy_site.items() if d["status"] == "used"}
+
     verification, refuted = {"performed": False}, set()
     criticality_summary = {"performed": False}
     if with_verify:
@@ -216,10 +226,13 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         per_site = refute(per_site, refuted)
         energy_site = declared.refute_energy(energy_site, refuted)
         features, summary = estimate(sites, ci, a, national_mw, excluded=refuted, declared=per_site, site_ci=site_ci,
-                                     energy=energy)
+                                     energy=energy, idle=idle)
         # 2. Sentinel-5P dopo la stima: serve la potenza per sapere dove il segnale è misurabile.
         openings = calibration.declared_openings(OPENINGS_FILE.read_text(encoding="utf-8")) if OPENINGS_FILE.is_file() else {}
-        no2 = verify.check_no2(token, [f for f in features if f["properties"]["id"] not in refuted],
+        # Un sito aperto dopo la data dello scenario emette comunque da quando ha aperto: qui conta la potenza che la
+        # ripartizione gli dava, non lo zero della stima.
+        no2 = verify.check_no2(token, service.with_power([f for f in features if f["properties"]["id"] not in refuted],
+                                                         summary["not_in_service_it_mw"]),
                                buildings, verify_from, verify_to, rules, top=no2_top, cache=cache, offline=offline,
                                opened_dates=openings)
         for f in features:
@@ -255,7 +268,10 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             {"country": country, "period": {"from": verify_from, "to": verify_to}, "last_month": verification["last_month"],
              "sites": verify.site_charts(cache, features, rules, verify_from, verify_to)}, ensure_ascii=False), encoding="utf-8")
     else:
-        features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci, energy=energy)
+        features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci, energy=energy, idle=idle)
+    # un sito smentito vale già zero per un altro motivo, e la scheda dice quello
+    idle_site = {i: d for i, d in idle_site.items() if i not in refuted}
+    service.write(features, idle_site, summary["not_in_service_it_mw"] if national_mw else {})
 
     # media annua della zona di ogni sito (issue #81): informazione in più, la stima resta quella regionale
     for f in features:
@@ -272,7 +288,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     # Scenari di sensibilità (issue #103): ipotesi separate, la stima principale resta quella calcolata sopra.
     scenario_rows = analysis.scenarios(SCENARIOS.get(country, ()), sites, features, summary, ci, a, national_mw,
                                        frozenset(refuted), per_site, site_ci, rules.no2_min_it_mw, rules.min_footprint_m2,
-                                       energy=energy)
+                                       energy=energy, idle=idle)
 
     # Livello visivo NO2 sulla mappa (issue #7): immagini mensili, solo con le credenziali CDSE. Non tocca la stima.
     no2_summary = {"performed": False}
@@ -308,8 +324,10 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "verification": verification,
         "no2_layer": no2_summary,
         "criticality": criticality_summary,
-        "declared_power": {**summary["declared_power"], **cited.declared_summary(per_site, unmatched, len(rows))},
+        "declared_power": {**summary["declared_power"],
+                           **cited.declared_summary(refute(per_site, frozenset(idle_site), declared.IDLE), unmatched, len(rows))},
         "cited": cited_summary,
+        "service": service.summary(idle_site, service_unused, DECLARED["reference_date"]),
         **open_facts,
         "assumptions": a.to_dict(),
         "sources": sources_used(meta.get("osm_timestamp"), carbon.dataset_read_at(out_dir / "cache"),
@@ -319,7 +337,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                                 # la scheda mostra ogni dato abbinato a un sito, anche quando non cambia la stima
                                 declared_read_at=dec_read_at if per_site else None,
                                 known=coverage.sources_of(known), no2=no2_summary,
-                                cited_read_at=cited_summary["read_at"]) + open_sources,
+                                cited_read_at=cited_summary["read_at"]) + open_sources
+        + service.sources(idle_site),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
@@ -343,7 +362,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     summary["changes"] = analysis.changes(previous, features, previous_at)
     report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),
                               declared=per_site, regions=regions, previous=previous, site_ci=site_ci,
-                              scenario_rows=scenario_rows, energy=energy)
+                              scenario_rows=scenario_rows, energy=energy, idle=idle)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
     (out_dir / f"analysis_{country}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     if candidates is not None:
