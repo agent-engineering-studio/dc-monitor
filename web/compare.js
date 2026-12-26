@@ -22,3 +22,7 @@ const distance = (rows) => Math.max(...rows.map((r) => Math.abs(Math.log(r.chang
 
 export const compared = (features) => features.map((f) => ({ p: f.properties, rows: comparisons(f.properties) }))
   .filter((x) => x.rows.length).sort((a, b) => distance(b.rows) - distance(a.rows));
+
+// Che cosa mostra la sezione: null se i dati pubblicati non hanno il confronto, altrimenti i siti del territorio scelto.
+export const section = (summary, features) => (summary.declared_comparison && summary.declared_comparison.performed
+  ? { total: features.length, sites: compared(features) } : null);

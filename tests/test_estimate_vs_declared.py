@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from pipeline import analysis, carbon, osm, run
+from pipeline import analysis, carbon, osm, run, zone
 from pipeline.config import Assumptions
 from pipeline.estimate import estimate
 from pipeline.publish import content_errors
@@ -86,7 +86,8 @@ def node(expr, *args):
     exe = shutil.which("node")
     if not exe:
         pytest.skip("serve Node")
-    script = f"import(process.argv[1]).then((m) => {{ const a = JSON.parse(process.argv[2]); console.log(JSON.stringify({expr})); }})"
+    script = (f"import(process.argv[1]).then((m) => {{ const a = JSON.parse(process.argv[2]); "
+              f"Promise.resolve({expr}).then((v) => console.log(JSON.stringify(v))); }})")
     r = subprocess.run([exe, "-e", script, (ROOT / "web" / "compare.js").as_uri(), json.dumps(args)],  # noqa: S603
                        capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, r.stderr
@@ -117,6 +118,35 @@ def test_sites_without_usable_data_are_left_out_and_the_farthest_comes_first():
     got = node("m.compared(a[0]).map((x) => [x.p.id, x.rows.map((r) => r.what)])", feats)
     assert got == [["half", ["power"]], ["far", ["power"]], ["near", ["energy", "power"]]]
     assert node("m.compared(a[0])", []) == []
+
+
+def test_the_section_follows_the_territory_and_the_age_of_the_data():
+    def feat(p, region):
+        return {"properties": {**p, "place": {"region": {"name": region, "code": region}}}}
+
+    feats = [feat(props("w1", 2.0, 2, 5, 10), "IT-52"), feat(props("w2", 3.0, 4, 10, 20), "IT-62"), feat({"id": "w3"}, "IT-25")]
+    done = {"declared_comparison": {"performed": True}}
+    at = """(async () => { const T = await import(process.argv[1].replace("compare.js", "territory.js"));
+        const s = m.section(a[0], T.inside(a[1], { ...T.NOWHERE, regione: a[2] }));
+        return s && [s.total, s.sites.map((x) => x.p.id)]; })()"""
+    assert node(at, done, feats, "") == [3, ["w2", "w1"]]
+    assert node(at, done, feats, "IT-52") == [1, ["w1"]]
+    assert node(at, done, feats, "IT-25") == [1, []]                  # la pagina scrive «non abbiamo trovato»
+    assert node(at, {}, feats, "") is None                            # dati pubblicati prima: niente sezione
+
+
+def test_the_page_filters_by_territory_and_hides_the_section_in_the_world_view():
+    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert "section(s, scope())" in app
+    panel = app[app.index("function setPanel("):]
+    assert '"compare-box"' in panel[:panel.index("\n  }\n")]
+
+
+def test_a_zone_keeps_the_section():
+    feats, summary = estimate(SITES, 300, A, 20, declared=DECLARED, energy=ENERGY)
+    s = {**summary, "country": "IT", "carbon_intensity_g_kwh": 300, "assumptions": A.to_dict(), "declared_comparison": {"performed": True}}
+    z = zone.from_env({"DC_MONITOR_COUNTRY": "IT", "DC_MONITOR_BBOX": "8.5,44.7,11.4,46.6"})
+    assert zone.summary(s, feats, z)["declared_comparison"] == {"performed": True}
 
 
 @pytest.mark.parametrize("lang, says", [

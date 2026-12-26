@@ -35,7 +35,7 @@ At the top of the box you choose a Region, a Province or a Municipality (issue #
 
 ### Estimates and declared data
 
-In the panel, above "More figures, sources and data", a section lists the Italian sites with a declared value used in the estimate (issue #167). For each one it shows the value, the estimate the model would give without it, the difference and whether the value falls inside the range; the farthest come first. With a territory chosen it covers only that one. The site card shows the same. The rules are in `web/compare.js`: inside or outside is decided on the figures shown. The section does not appear with data published before this feature.
+In the panel, above "More figures, sources and data", a section lists the Italian sites with a declared value used in the estimate (issue #167). For each one it shows the value, the estimate the model would give without it, the difference and whether the value falls inside the range; the farthest come first, measured on the ratio between the two values: double and half count the same. With a territory chosen it covers only that one. The site card shows the same. The rules are in `web/compare.js`: inside or outside is decided on the figures shown. The section does not appear with data published before this feature.
 
 ### Site card
 

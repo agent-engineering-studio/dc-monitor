@@ -35,7 +35,7 @@ In cima al riquadro si sceglie una Regione, una Provincia o un Comune (issue #11
 
 ### Stime e dati dichiarati
 
-Nel riquadro, sopra «Altri numeri, fonti e dati», una sezione elenca i siti italiani con un dato dichiarato usato nella stima (issue #167). Per ciascuno mostra il dato, la stima che il modello darebbe senza, la differenza e se il dato cade nella forbice; per primi vengono i più lontani. Con un territorio scelto riguarda solo quello. La stessa cosa si legge nella scheda del sito. Le regole stanno in `web/compare.js`: dentro o fuori si decide sulle cifre mostrate. La sezione non compare con dati pubblicati prima di questa funzione.
+Nel riquadro, sopra «Altri numeri, fonti e dati», una sezione elenca i siti italiani con un dato dichiarato usato nella stima (issue #167). Per ciascuno mostra il dato, la stima che il modello darebbe senza, la differenza e se il dato cade nella forbice; per primi vengono i più lontani, misurati sul rapporto fra i due valori: il doppio e la metà contano uguale. Con un territorio scelto riguarda solo quello. La stessa cosa si legge nella scheda del sito. Le regole stanno in `web/compare.js`: dentro o fuori si decide sulle cifre mostrate. La sezione non compare con dati pubblicati prima di questa funzione.
 
 ### Scheda del sito
 

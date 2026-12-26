@@ -6,7 +6,7 @@
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
-import { compared, comparisons } from "./compare.js";
+import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
 import { airSpan, airZone, basis, declaredRole, historyKey, operatorOf, outOfEstimate, satellite, siteFacts } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
@@ -416,7 +416,8 @@ import * as territory from "./territory.js";
     if (w) methodologyLink(null);
     if (w) { fillPlaces(); $("mt-gaps").hidden = true; }
     if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
-    if (w) { $("f-coverage-row").hidden = true; $("f-changes-row").hidden = true; }
+    // voci di un solo paese: `describe` le riaccende quando si torna a un paese
+    if (w) ["f-coverage-row", "f-changes-row", "f-official-row", "compare-box"].forEach((id) => { $(id).hidden = true; });
   }
   async function loadWorld() {
     setState("loading", "state.loadingData", "");
@@ -649,32 +650,28 @@ import * as territory from "./territory.js";
       const box = el("div", undefined, "compare"), size = Math.round(Math.abs(r.change) * 100) / 100;
       box.append(el("p", t("compare." + r.what), "compare-what"), facts([
         [t("compare.declared"), r.declared.toLocaleString(locale(), { maximumFractionDigits: 3 }) + " " + unit],
-        [t("compare.estimate"), f.format(r.estimate.central) + " " + unit, t("range.prefix", { range: range(r.estimate, f), unit }) + ". "
+        [t("compare.estimate"), f.format(r.estimate.central) + " " + unit, t("range.prefix", { range: range(r.estimate, f), unit }) + " · "
           + t("card.confidence", { value: label("confidence", p.estimate_without_declared.confidence) })],
       ]), el("p", t(size === 0 ? "compare.same" : r.change > 0 ? "compare.above" : "compare.below", { pct: pct.format(size) })
         + " " + t(r.inside ? "compare.inside" : "compare.outside"), r.inside ? "note" : "note strong"));
       return box;
     });
   }
+  const saidOf = (p, rows) => pick(rows[0].what === "energy" ? p.declared_energy : p.declared, "scope_note");
   // Riquadro: i siti del territorio scelto che hanno un confronto. I dati pubblicati prima della #167 non lo hanno.
   function showComparison(s) {
-    const box = $("compare-box"), done = !!(s.declared_comparison && s.declared_comparison.performed);
-    box.hidden = !done;
-    if (!done) return;
-    const all = scope(), found = compared(all);
-    $("compare-count").textContent = found.length ? t("compare.count", { n: n0.format(found.length), total: n0.format(all.length) }) : t("compare.none");
+    const got = section(s, scope()), found = got ? got.sites : [];
+    $("compare-box").hidden = !got;
+    if (!got) return;
+    $("compare-count").textContent = found.length ? t("compare.count", { n: n0.format(found.length), total: n0.format(got.total) }) : t("compare.none");
     $("compare-notes").hidden = !found.length;
     $("compare-list").replaceChildren(...found.map(({ p, rows }) => {
       const li = el("li"), b = el("button", siteName(p), "compare-site");
       b.type = "button";
       b.addEventListener("click", () => openSite(p.id, { zoom: true }));
       li.append(b, el("p", operatorText(p), "note"), ...compareRows(p, rows));
-      const said = pick((rows[0].what === "energy" ? p.declared_energy : p.declared) || {}, "scope_note");
-      if (said) {
-        const more = el("details", undefined, "disclosure small");
-        more.append(el("summary", t("compare.source")), el("p", said));
-        li.append(more);
-      }
+      const said = saidOf(p, rows);
+      if (said) li.append(el("p", said, "note"));      // l'avvertenza della fonte resta in vista
       return li;
     }));
   }
@@ -780,6 +777,7 @@ import * as territory from "./territory.js";
     const versus = comparisons(p);
     if (versus.length) {
       body.append(say("compare.title", null, el("p", t("compare.how"), "say"), ...compareRows(p, versus),
+        ...(saidOf(p, versus) ? [el("p", saidOf(p, versus), "note")] : []),
         el("p", t("compare.notMeasured"), "note")));
     }
     body.append(say("card.unknown", null, el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say"),

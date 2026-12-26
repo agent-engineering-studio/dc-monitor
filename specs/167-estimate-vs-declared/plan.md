@@ -4,7 +4,7 @@
 
 - `pipeline/analysis.py`: `without_declared(sites, features, ci, a, national_mw, excluded, declared, site_ci, energy, idle) -> None`. For each site whose declared power or consumption is used, it repeats the estimate without that site's own data and writes `estimate_without_declared` in its properties: `{it_mw: {low, central, high}}` when the power is declared, `{mwh_y: {low, central, high}}` when the consumption is, always with its `confidence` (P2). Never read by the engine.
 - `pipeline/run.py`: calls it for Italy only and writes `declared_comparison: {"performed": true}` in the summary. Data published before this change have no such field: the page then hides the section.
-- `web/compare.js`: pure functions. `comparisons(p) -> [{what: "power" | "energy", declared, estimate, change, inside}]`; `compared(features) -> [{p, rows}]`, largest relative difference first. `inside` uses the figures shown: declared MW as the source gives it, range with one decimal; whole MWh.
+- `web/compare.js`: pure functions. `comparisons(p) -> [{what: "power" | "energy", declared, estimate, change, inside}]`; `compared(features) -> [{p, rows}]`, largest ratio first, so double and half count the same. `section(summary, features) -> null | {total, sites}`. `inside` uses the figures shown: declared MW as the source gives it, range with one decimal; whole MWh.
 - `pipeline/publish.py` rejects a comparison without a valid range or reliability.
 
 ## Tasks
