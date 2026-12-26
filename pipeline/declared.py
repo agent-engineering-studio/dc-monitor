@@ -218,6 +218,14 @@ def refute(per_site: dict, refuted: set[str] | frozenset[str]) -> dict:
     return {i: {**d, **off} if i in refuted else d for i, d in per_site.items()}
 
 
+def stand_by(per_site: dict, idle: set[str] | frozenset[str], reason: str) -> dict:
+    """Un sito non ancora in funzione resta a zero (issue #140): un dato, potenza o consumo, che la stima avrebbe usato non
+    vale più. Un dato già escluso tiene il suo motivo, che dice di più."""
+    off = {"status": "excluded", "reason": reason}
+    return {i: {**d, **off, **({"cap": False, "cap_reason": None} if "cap" in d else {})}
+            if i in idle and (d["status"] == "used" or d.get("cap")) else d for i, d in per_site.items()}
+
+
 def refute_energy(per_site: dict, refuted: set[str] | frozenset[str]) -> dict:
     """Come `refute`, per i consumi: un sito smentito resta a zero."""
     return {i: {**d, "status": "excluded", "reason": "sito_smentito"} if i in refuted else d for i, d in per_site.items()}

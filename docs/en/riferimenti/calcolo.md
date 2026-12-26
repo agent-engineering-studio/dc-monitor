@@ -87,6 +87,17 @@ On the same input, the 71 OSM sites of 13 December 2026 with 609 MW nationally, 
 
 **Sensitivity scenario.** What would change if Noviglio were worth exactly 48 MW? It is a dc-monitor assumption, not an operator maximum: it is in `SCENARIOS` in `pipeline/config.py`, with an identifier and a version, and the main estimate never reads it. The analysis repeats the calculation with the same data and assumptions and writes the comparison in `scenarios`: 70.5 MW would move to the unattributed share, which would rise to 93.4. The site card shows the scenario in a separate box.
 
+**Sites not yet in service** (issue #140). `data_reference/service_status.csv` lists the sites that were not in service at the scenario date, 31 December 2025. The rule is in `pipeline/service.py`:
+
+- with `aperto_dopo` (opened later) the opening month counts, and it must be after that of the scenario;
+- with `in_costruzione` (under construction) the source must describe the site at that date or later: works seen earlier may have finished in time;
+- an https source, the exact sentence and the day a person approved the row (`checked_at`) are required. Without them the row has no effect, and the summary says why;
+- with `partial=si`, that is, a part already active, the site stays in the estimate. With `non_noto` (not known) it goes out, and the card says so.
+
+The site is worth zero, but its floor area stays in the calculation of factor k: the power it would have received goes to the unattributed share, with the reason `not_in_service`, and the other sites do not change. It is a choice: giving it to the others would raise them by up to 27% with no new data about them. The scenario on a site that is out of the estimate is not computed.
+
+There are two rows. On the data published on 25 December 2026 they take 118.2 MW from **Noviglio** (opened in September 2026) and 10.4 MW from the second **Aruba building in Rome** (way 1269297685, under construction according to the ministry's opinion of 8 June 2026; that it is Data Center B is our own deduction). The unattributed share goes from 22.8 to 151.4 MW, a quarter of the national total. The total goes from 1.36 to 1.37 Mt, because that share uses the national average intensity.
+
 A second limit stays off: the maximum calibration factor per site (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). With k = 3.42, a limit of 1.5 would leave about half of the national power unattributed to mapped sites. There is no data yet to justify a value, because the factor k mixes two causes that today's data cannot separate: assumed densities that are too low and sites missing from OSM. The value must be chosen and documented before switching it on.
 
 ### Proposals read by a model
@@ -144,7 +155,7 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Personal mode: ISPRA 2024 factors per source (coal 862.4, gas 370.6, petroleum and syngas 497.2, biomass 188.8, waste 1592.5 g CO2/kWh; other sources zero), simple mean of the hours, exchanges between zones excluded.
 - Public snapshot: beyond a 10% change in the number of sites or 15% in total emissions, compared with the published data, a person has to read it.
 - NO2 layer on the map: scale from 0 to 200 µmol/m², 0.05° pixels (about 5 km), minimum quality 75, at least 3 valid orbits in the month to colour a pixel, transparent up to 30 µmol/m² and fully opaque from 120 µmol/m², twelve months per run.
-- Declared value types that can limit a site's estimate, if the source gives them as a maximum and a person has verified that they apply: full build-out, permitted. Sensitivity scenario: Noviglio at 48 MW, outside the main estimate. Maximum calibration factor per site: none, until a value is chosen.
+- Declared value types that can limit a site's estimate, if the source gives them as a maximum and a person has verified that they apply: full build-out, permitted. Sensitivity scenario: Noviglio at 48 MW, outside the main estimate. Maximum calibration factor per site: none, until a value is chosen. A site not yet in service on 31 December 2025 is worth zero, and its power stays unattributed.
 - Recent months to re-read at every update of the check, if read in an earlier month: 3, the current one included. Maximum size of a downloaded results package: 50 MB. Start of the observed period in scheduled runs: July 2018.
 - Output above which a plant is a grid power station and not on-site generation: 100 MW.
 - Maximum age of OpenStreetMap data read from an Overpass server (`OVERPASS_MAX_AGE_DAYS`): 2 days.

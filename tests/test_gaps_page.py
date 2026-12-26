@@ -224,9 +224,12 @@ def test_estimate_says_what_it_includes_and_never_reads_as_zero():
     s = {"total_mtco2_y": {"low": 1, "central": 2, "high": 3}, "unattributed_it_mw": 5}
     whole, one, denied = node("[m.estimate(a[0], a[0], a[1], false), m.estimate([a[0][0]], a[0], a[1], true),"
                               " m.estimate([a[0][1]], a[0], a[1], true)]", [ok, no], s)
-    assert whole == {"low": 1e6, "central": 2e6, "high": 3e6, "excluded": 1, "none": False, "extra": True}
-    assert one == {"low": 10, "central": 20, "high": 30, "excluded": 0, "none": False, "extra": False}
+    assert whole == {"low": 1e6, "central": 2e6, "high": 3e6, "excluded": 1, "idle": 0, "none": False, "extra": True}
+    assert one == {"low": 10, "central": 20, "high": 30, "excluded": 0, "idle": 0, "none": False, "extra": False}
     assert denied["none"] and denied["excluded"] == 1
+    later = {"properties": {"it_mw": zero, "tco2_y": zero, "service": {"state": "aperto_dopo"}}}
+    e = node("m.estimate(a[0], a[0], a[1], true)", [later], s)
+    assert e["none"] and (e["idle"], e["excluded"]) == (1, 0)
 
 
 def test_address_round_trip_and_bad_values():

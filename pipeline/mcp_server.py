@@ -119,6 +119,8 @@ def compact(f: dict) -> dict:
     return {"id": p["id"], "name": p.get("name") or "", "operator": p.get("operator") or "", "kind": p.get("kind"),
             "lat": lat, "lon": lon, "it_mw": p["it_mw"], "tco2_y": p["tco2_y"], "confidence": p["confidence"],
             "status": (p.get("verification") or {}).get("status"),
+            # fuori dalla stima perché non ancora in funzione: lo zero non è la sua stima (issue #140)
+            "not_in_service": bool(p.get("service")),
             "criticality": (p.get("criticality") or {}).get("main")}
 
 

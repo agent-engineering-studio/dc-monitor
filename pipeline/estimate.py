@@ -144,7 +144,8 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
              excluded: frozenset[str] | set[str] = frozenset(), declared: dict | None = None,
              max_factor: float | None = CALIBRATION["max_site_factor"],
              site_ci: dict[str, float] | None = None, assumed: dict[str, float] | None = None,
-             energy: dict[str, float] | None = None) -> tuple[list[dict], dict]:
+             energy: dict[str, float] | None = None,
+             idle: frozenset[str] | set[str] = frozenset()) -> tuple[list[dict], dict]:
     """Stima per sito e totale nazionale.
 
     I siti con una potenza dichiarata idonea (issue #5) usano quel valore, con una forbice stretta.
@@ -155,6 +156,9 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
 
     I siti in `excluded` (smentiti dal satellite) restano in elenco a zero e non partecipano né alla
     somma né alla ripartizione.
+
+    I siti in `idle` (non ancora in funzione alla data dello scenario, issue #140) restano in elenco a zero, ma
+    partecipano alla ripartizione: la loro parte diventa quota non attribuita, così gli altri siti non cambiano.
 
     `assumed` serve solo agli scenari di sensibilità (vedi `allocate`).
     `site_ci` dà l'intensità della rete per sito (regionale, issue #14); un sito che non c'è usa `ci_g_kwh`.
@@ -175,10 +179,13 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     residual = national_it_mw - declared_mw if national_it_mw else None
     k = residual / raw_others if national_it_mw and not incoherent and raw_others > 0 else 1.0
     powers, breakdown, left = allocate(raw, fixed, k, declared, max_factor, assumed)
+    removed = {i: powers.pop(i).central for i in sorted(idle) if i in powers}
+    breakdown = {i: b for i, b in breakdown.items() if i not in removed}
+    left["not_in_service"] = sum(removed.values())
     if not national_it_mw:      # nessun totale da ripartire: ciò che un limite toglie era solo una stima troppo alta
         left = dict.fromkeys(left, 0.0)
     unattributed = sum(left.values())
-    # un sito smentito non ha potenza e resta a zero anche con un consumo dichiarato
+    # un sito smentito o non ancora in funzione non ha potenza e resta a zero anche con un consumo dichiarato
     known = {i: declared_energy_range(mwh) for i, mwh in (energy or {}).items() if i in powers}
     features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, declared.get(s.osm_id), breakdown.get(s.osm_id),
                         known.get(s.osm_id)) for s in sites]
@@ -201,6 +208,8 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
         # «mancante» nota: è la parte della ripartizione che nessun dato permette di assegnare.
         "unattributed_it_mw": round(unattributed, 1),
         "unattributed_by_reason": {why: round(mw, 1) for why, mw in left.items() if mw},
+        # siti non ancora in funzione alla data dello scenario, con la potenza che la ripartizione dava loro
+        "not_in_service_it_mw": {i: round(mw, 1) for i, mw in removed.items()},
         "sites_capped": sorted(i for i, b in breakdown.items() if b["capped_at_mw"] is not None),
         "max_site_factor": max_factor,
         "declared_power": {"sites_used": len(fixed), "it_mw": round(declared_mw, 1),

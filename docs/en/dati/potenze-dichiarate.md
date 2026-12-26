@@ -59,7 +59,7 @@ A figure **caps** the estimate only if:
 - it applies to the site or to a perimeter that contains it;
 - a person has checked it (`scope_check`), with a note in two languages and a source.
 
-Two different maxima for the same site cap nothing. What the cap takes away does not go to other sites: it stays «unattributed». A site refuted by the satellite stays at zero, whatever figure it has.
+Two different maxima for the same site cap nothing. What the cap takes away does not go to other sites: it stays «unattributed». A site refuted by the satellite, or [not yet in service](../algoritmi/calibrazione.md#sites-not-yet-in-service) at the date of the estimate, stays at zero, whatever figure it has.
 
 ## If it is missing
 
@@ -70,4 +70,4 @@ Without the file, or without a row for a site, the calibrated geometry estimate 
 - Today four figures are installed IT powers with perimeter and date, all for 2025: CINECA in Casalecchio di Reno (1.85 MW), Aruba IT1 and IT2 in Arezzo (2 and 1.2 MW) and Aruba Data Center A in Rome (3 MW). Aruba computes its figure as the maximum IT power that can be delivered: the power in use may be lower.
 - For CINECA, for 2024 the source left one room out; for 2025 it does not say whether it is included.
 - For Eni the configuration changed in 2024, with the announcement of an upgrade. The press release gives no new maximum: the absence of contrary evidence is not the operator's agreement. Whoever finds it insufficient removes `verificato` from the row.
-- A separate scenario asks what would change if Noviglio were exactly {{es:noviglio.declared_it_mw|0}} MW. It is an assumption of the project, outside the main estimate.
+- A separate scenario asks what would change if Noviglio were exactly {{es:noviglio.declared_it_mw|0}} MW. It is an assumption of the project, outside the main estimate, and it is not computed when the site itself is out of the estimate.

@@ -184,6 +184,9 @@ def summary(s: dict, features: list[dict], zone: Zone, regions: dict | None = No
     }
     if "cited" in s:
         out["cited"] = cited.count(inside)
+    if s.get("service"):
+        out["service"] = {**s["service"], "not_in_service": [i for i in s["service"]["not_in_service"] if i in ids], "unused": []}
+        out["not_in_service_it_mw"] = {i: mw for i, mw in (s.get("not_in_service_it_mw") or {}).items() if i in ids}
     if (s.get("verification") or {}).get("performed"):
         st = [(p.get("verification") or {}).get("status", "non verificabile") for p in props]
         out["verification"] = {**s["verification"], "by_status": {k: st.count(k) for k in s["verification"]["by_status"]},

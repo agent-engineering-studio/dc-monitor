@@ -26,7 +26,7 @@ Le parole che tornano nel sito, spiegate in breve. Ogni voce dice anche che cosa
 - **Impronta.** La superficie del contorno disegnato sulla mappa, in metri quadrati.
 - **Densità di potenza.** I kW di potenza IT supposti per ogni metro quadrato. È l'ipotesi che trasforma una superficie in una potenza.
 - **Calibrazione e fattore k.** Il passaggio che porta la somma dei siti al totale nazionale noto. Il fattore k è il numero per cui si moltiplica: oggi {{s:calibration_factor_k|2}}.
-- **Potenza non attribuita.** La parte del totale nazionale che non si assegna ad alcun sito, perché un massimo documentato lo impedisce. Oggi sono {{s:unattributed_it_mw|1}} MW.
+- **Potenza non attribuita.** La parte del totale nazionale che non si assegna ad alcun sito, perché un massimo documentato lo impedisce o perché il sito non era ancora in funzione. Oggi sono {{s:unattributed_it_mw|1}} MW.
 - **Potenza dichiarata.** Un valore pubblicato dall'operatore o in un documento ufficiale, con la fonte citata. Un obiettivo o un minimo annunciato non limita la stima.
 - **Scenario.** Una prova del tipo «e se fosse così?» su un solo sito. Non cambia la stima.
 

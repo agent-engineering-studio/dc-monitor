@@ -89,6 +89,7 @@ export function summaryOf(s, all, v) {
   return {
     ...s, zone: undefined, sites: feats.length, sites_by_kind: kinds, total_mtco2_y: mt, total_it_mw: t.mw,
     total_twh_y: scale(t.mwh, 1e-6), coverage: null, changes: null, unattributed_it_mw: 0,
+    ...(s.service ? { service: { ...s.service, not_in_service: feats.filter((f) => f.properties.service).map((f) => f.properties.id) } } : {}),
     territory: { name: nameOf(all, v), level: NAMES.filter((k) => v[k]).pop(), boxed: !!s.zone, share: whole > 0 ? mt.central / whole : null },
   };
 }

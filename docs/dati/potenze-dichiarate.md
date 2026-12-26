@@ -59,7 +59,7 @@ Un dato **limita** la stima solo se:
 - vale per il sito o per un perimetro che lo contiene;
 - una persona lo ha verificato (`scope_check`), con una nota in due lingue e una fonte.
 
-Due massimi diversi per lo stesso sito non limitano nulla. Ciò che il limite toglie non va agli altri siti: resta «non attribuito». Un sito smentito dal satellite resta a zero, qualunque dato abbia.
+Due massimi diversi per lo stesso sito non limitano nulla. Ciò che il limite toglie non va agli altri siti: resta «non attribuito». Un sito smentito dal satellite, o [non ancora in funzione](../algoritmi/calibrazione.md#i-siti-non-ancora-in-funzione) alla data della stima, resta a zero, qualunque dato abbia.
 
 ## Se manca
 
@@ -70,4 +70,4 @@ Senza il file, o senza una riga per un sito, vale la stima dalla geometria calib
 - Oggi quattro dati sono potenze IT installate con perimetro e data, tutti del 2025: CINECA a Casalecchio di Reno (1,85 MW), Aruba IT1 e IT2 ad Arezzo (2 e 1,2 MW) e Aruba Data Center A a Roma (3 MW). Aruba calcola il suo dato come la massima potenza IT erogabile: quella usata può essere più bassa.
 - Per il CINECA, nel 2024 la fonte escludeva una sala; per il 2025 non dice se è compresa.
 - Per Eni la configurazione è cambiata nel 2024, con l'annuncio di un potenziamento. Il comunicato non dà un nuovo massimo: l'assenza di prove contrarie non è un consenso dell'operatore. Chi non la ritiene sufficiente toglie `verificato` dalla riga.
-- Uno scenario a parte chiede che cosa cambierebbe se Noviglio valesse proprio {{es:noviglio.declared_it_mw|0}} MW. È un'ipotesi del progetto, fuori dalla stima principale.
+- Uno scenario a parte chiede che cosa cambierebbe se Noviglio valesse proprio {{es:noviglio.declared_it_mw|0}} MW. È un'ipotesi del progetto, fuori dalla stima principale, e non si calcola quando il sito stesso è fuori dalla stima.
