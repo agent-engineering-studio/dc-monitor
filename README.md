@@ -44,6 +44,36 @@ Serve Docker. In pochi minuti hai la mappa con i dati calcolati da te:
 
 La [guida](https://agentengineering.it/dc-monitor/guida/) accompagna passo per passo, comprese le chiavi gratuite e il collegamento a Claude.
 
+### Su un Mac, con Colima e Claude
+
+È la stessa applicazione che gira su un server: mappa, base di dati, worker e server MCP. Sta in una macchina virtuale sul disco esterno e si accende solo quando serve. La prima volta segui [Mac con Colima e disco esterno](https://agentengineering.it/dc-monitor/guida/#mac-con-colima-e-disco-esterno-facoltativo): si installa Colima e si scrivono `DATA_ROOT` e `DC_MONITOR_COLIMA=1` in `.env`.
+
+1. **Accendi**, con il disco collegato, dalla cartella del progetto. L'immagine si costruisce dal codice che hai nella cartella:
+
+        make mac-start
+        make mac-status    # web, db, proxy, worker e mcp devono essere «Up»
+        make smoke         # pagina e API rispondono
+
+2. **Apri la mappa** su http://127.0.0.1:8000. Su https://localhost passi dal proxy, come su un server: il certificato è locale e il browser avvisa.
+
+3. **Rifai il calcolo**, se vuoi dati nuovi o hai cambiato il codice della stima. Con la verifica Copernicus può richiedere venti minuti o più. Un report già approvato torna in bozza:
+
+        make job KIND=paese COUNTRY=IT
+        make site-status COUNTRY=IT    # «pronto» quando ha finito; poi ricarica la pagina
+
+4. **Collega Claude Code**, una volta sola, con l'applicazione accesa:
+
+        claude mcp add --transport http --scope user dc-monitor http://127.0.0.1:8765/mcp
+        claude mcp get dc-monitor
+
+    Poi apri una nuova sessione con `claude` e scrivi `/mcp` per vedere se `dc-monitor` è collegato. Prova con «Quanto emettono i data center italiani, e con quale forbice?» oppure «Quali siti hanno una potenza dichiarata, e da quale fonte?». Claude legge e propone, ma non approva nulla. Per Claude Desktop vedi la [guida](https://agentengineering.it/dc-monitor/guida/#claude-desktop).
+
+5. **Spegni**, sempre prima di espellere il disco. Dati e base di dati restano:
+
+        make mac-stop
+
+Se qualcosa non parte, `make logs` mostra i registri. Se dc-monitor è su un server, Claude si collega nello stesso modo attraverso un [tunnel SSH](https://agentengineering.it/dc-monitor/guida/#5-se-dc-monitor-e-su-un-server).
+
 ## Documentazione
 
 - [Il calcolo nei dettagli](https://agentengineering.it/dc-monitor/riferimenti/calcolo/): fonti, formule, ipotesi, limiti.
