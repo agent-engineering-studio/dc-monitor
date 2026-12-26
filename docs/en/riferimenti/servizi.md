@@ -111,7 +111,7 @@ The report is a per-country document to read, print and cite (issue #23):
     python -m pipeline.report --country IT                      # writes data/report_IT.json, .md and .en.md
     python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN      # after a person has read it
 
-The structure is fixed: summary, key figures with range, breakdown, sensitivity to the assumptions, satellite check, limits, sources with licence and read date. Prose and lists, no tables. Every number comes from the fixed texts, built from `summary_XX.json` and `analysis_XX.json`.
+The structure is fixed: summary, key figures with range, breakdown, sensitivity to the assumptions, satellite check, limits, sources with licence and read date. Prose and lists, no tables. Every number comes from the fixed texts, built from `summary_XX.json` and `analysis_XX.json`. The percentages in the breakdown all have the same basis as the map: the estimated emissions of the whole country, including the part not attributed to any site, which has its own line.
 
 The pipeline and the worker write the draft with the fixed texts only. You can ask Claude for the commentary, through the MCP server: `get_report` passes it the sections and `comment_report` receives a paragraph for summary, breakdown, sensitivity and limits. The server applies three checks to each paragraph, pure functions in `pipeline/report.py`, and refuses formatting, addresses and sentences that imitate an approval:
 

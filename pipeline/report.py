@@ -138,21 +138,35 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
     out["numeri"] = numeri
     rip: list[str] = []
     if an:
+        # Una base sola per tutte le quote, la stessa della mappa: le emissioni stimate di tutto il paese, compresa la
+        # parte non attribuita ad alcun sito. Sui soli siti mappati la quota di una regione sembrerebbe più alta.
+        whole = an["total"]["tco2_y"]["central"] or 1.0
+        mapped = sum(g["tco2_y"]["central"] for g in an["by_operator"]) / whole
+
+        def part(g):
+            return pct(g["tco2_y"]["central"] / whole, lang)
+
+        base = "in quota sulle emissioni stimate di tutto il paese" if it else "as a share of the whole country's estimated emissions"
         regions = [g for g in (an.get("by_region") or []) if g["key"] != "non attribuito"][:3]
         if regions:
-            rip.append(f"- {'Regioni con la quota maggiore' if it else 'Regions with the largest share'}: "
-                       + "; ".join(f"{g['key']} {pct(g['share'], lang)} ({num(g['sites'], 0, lang)} "
+            rip.append(f"- {'Regioni principali' if it else 'Main regions'}, {base}: "
+                       + "; ".join(f"{g['key']} {part(g)} ({num(g['sites'], 0, lang)} "
                                    f"{'siti' if it else 'sites'})" for g in regions) + ".")
         ops = [g for g in an["by_operator"] if g["key"] != "non attribuito"][:3]
         unatt = next((g for g in an["by_operator"] if g["key"] == "non attribuito"), None)
-        rip.append(f"- {'Operatori con la quota maggiore' if it else 'Operators with the largest share'}: "
-                   + "; ".join(f"{g['label']} {pct(g['share'], lang)}" for g in ops) + ".")
+        if ops:
+            rip.append(f"- {'Operatori principali' if it else 'Main operators'}, {base}: "
+                       + "; ".join(f"{g['label']} {part(g)}" for g in ops) + ".")
+        of = "delle emissioni stimate di tutto il paese" if it else "of the whole country's estimated emissions"
         if unatt:
             rip.append(f"- {'Siti senza operatore in OSM' if it else 'Sites without an operator in OSM'}: "
-                       f"{num(unatt['sites'], 0, lang)}, {pct(unatt['share'], lang)} {'della potenza' if it else 'of the power'}.")
+                       f"{num(unatt['sites'], 0, lang)}, {part(unatt)} {of}.")
         c = an["concentration"]
         rip.append(f"- {'I primi' if it else 'The top'} {c['top']} {'siti fanno il' if it else 'sites make up'} "
-                   f"{pct(c['share'], lang)} {'del totale dei siti mappati' if it else 'of the mapped sites total'}.")
+                   f"{pct(c['share'] * mapped, lang)} {of}.")
+        if mapped < 0.995:
+            rip.append(f"- {'Non attribuito ad alcun sito mappato' if it else 'Not attributed to any mapped site'}: "
+                       f"{pct(1 - mapped, lang)} {of}.")
     out["ripartizione"] = rip
     sens: list[str] = []
     if an:
