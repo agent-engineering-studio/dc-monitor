@@ -45,7 +45,7 @@ A secondary point remains to be checked: OSM polygon w1115952168 in Bologna lose
 
 ## Critical issues on the map (issue #82)
 
-The map's «Critical issues» view shows where the estimate or the environment needs attention. The signals are computed in `pipeline/criticality.py` with pure functions, after the verification, and they do not change the estimate. None measures a site's emissions: each points to a missing piece of data, and the [criticality page](../algoritmi/criticita.md) explains for each who has it and what can be done.
+The critical-issue signals, in the site card and in the list filters, show where the estimate or the environment needs attention. The signals are computed in `pipeline/criticality.py` with pure functions, after the verification, and they do not change the estimate. None measures a site's emissions: each points to a missing piece of data, and the [criticality page](../algoritmi/criticita.md) explains for each who has it and what can be done.
 
 - **Underestimated**: the verification status of the same name, i.e. NO2 rising after opening.
 - **Refuted**: the verification status of the same name, i.e. a footprint still vegetated.
@@ -53,7 +53,7 @@ The map's «Critical issues» view shows where the estimate or the environment n
 - **Air already loaded**: the mean of the last twelve months of Sentinel-5P tropospheric NO2 in the 0.1° cell containing the site (about 11 × 8 km), above 100 µmol/m². It is environmental context: it says how loaded the local air is, not how much NO2 the data centre produces.
 - **Blind spot**: a site Sentinel-2 cannot check. A point always is, because its size is unknown and it gets the same assumed power as every other point, except where a source states the installed one; a footprint below 1000 m², when the estimated power reaches 5 MW. A large site without an outcome, because of clouds, mixed surface or an unavailable service, is not a blind spot: the card gives the reason.
 
-The first signal in the order above colours the site; the site card lists them all, each linking to its paragraph on that page. Air NO2 is read only with CDSE credentials, with one request per cell (sites in the same cell share it, several cells in parallel) and the observation registry as for the verification; later runs ask only for new months. With only the results package, the «air already loaded» signal is missing.
+«Air already loaded» colours the circles on the map; the site card lists all signals in the order above, each linking to its paragraph on that page. Air NO2 is read only with CDSE credentials, with one request per cell (sites in the same cell share it, several cells in parallel) and the observation registry as for the verification; later runs ask only for new months. With only the results package, the «air already loaded» signal is missing.
 
 The 100 µmol/m² threshold is an assumption to be calibrated. In the first run over Italy (23 December 2026, 67 sites) the means range from 18 to 116 µmol/m², median 77: with 70 half the sites lit up, with 100 the most loaded third remains, the core of the Milan area. In that run: 4 sites with combustion without a check (between 22 and 48 MW, Noviglio included), none underestimated or refuted. Reading the air cost about twenty requests and less than one processing unit, out of 10,000 free per month, because some cells were already in the registry.
 

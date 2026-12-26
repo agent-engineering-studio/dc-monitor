@@ -43,7 +43,7 @@ I moduli sono [sentinel2.py](https://github.com/agent-engineering-studio/dc-moni
 - **Unità di elaborazione**: la verifica pubblicata ha fatto {{s:verification.cdse_usage.requests|0}} richieste e speso {{s:verification.cdse_usage.processing_units|0}} unità. Il livello NO₂ ne ha spese {{s:no2_layer.cdse_usage.processing_units|0}}.
 - **Registro dei mesi**: si conserva quali mesi sono già stati chiesti, su file o in PostGIS. Si chiedono solo quelli mancanti, e si rileggono i recenti (finestra di {{c:VERIFY_UPDATE.refresh_months|0}} mesi) se letti in un mese precedente.
 - **Pacchetto**: porta osservazioni, non verdetti. Ha un'impronta SHA-256 che rileva un file rovinato, non una falsificazione.
-- **Aria**: la media di NO₂ attorno al sito alimenta la lettura «Criticità» della mappa.
+- **Aria**: la media di NO₂ attorno al sito dà il colore ai cerchi della mappa e si legge nella scheda di ogni sito.
 
 ## Se manca
 

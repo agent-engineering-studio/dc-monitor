@@ -43,7 +43,7 @@ The modules are [sentinel2.py](https://github.com/agent-engineering-studio/dc-mo
 - **Processing units**: the published verification made {{s:verification.cdse_usage.requests|0}} requests and spent {{s:verification.cdse_usage.processing_units|0}} units. The NO₂ layer spent {{s:no2_layer.cdse_usage.processing_units|0}}.
 - **Register of months**: the months already requested are kept, in files or in PostGIS. Only missing ones are requested, and recent ones (a window of {{c:VERIFY_UPDATE.refresh_months|0}} months) are read again if read in an earlier month.
 - **Bundle**: it carries observations, not verdicts. It has a SHA-256 fingerprint that detects a damaged file, not a forgery.
-- **Air**: the mean NO₂ around a site feeds the «Criticality» view of the map.
+- **Air**: the mean NO₂ around a site gives the circles on the map their colour and is shown in the card of every site.
 
 ## If it is missing
 

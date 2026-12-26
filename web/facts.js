@@ -43,10 +43,22 @@ export function sureOperators(p) {
   const c = (p.cited || {}).operator;
   return (c ? [c, ...(c.others || [])] : []).filter((x) => x.site_link === "certo").map((x) => x.value);
 }
+// NO2 misurato da Sentinel-5P nella zona del sito, media degli ultimi mesi: è l'aria di tutti, non l'emissione del sito.
+// `high` è il segnale «aria» della pipeline, così la soglia sta in un posto solo (CRITICALITY in config.py).
+export function airZone(p) {
+  const c = p.criticality;
+  return c && c.air_umol_m2 != null ? { umol: c.air_umol_m2, high: c.signals.some((x) => x.code === "aria") } : null;
+}
+// Il valore più basso e il più alto fra i siti: danno un termine di paragone a quello di un sito.
+export function airSpan(list) {
+  const v = list.map(airZone).filter(Boolean).map((a) => a.umol);
+  return v.length > 1 ? { low: Math.min(...v), high: Math.max(...v) } : null;
+}
 // Che cosa ha misurato il satellite su questo sito: tutti e due, solo il terreno, solo l'aria o nulla di utile.
 export function satellite(p) {
   const v = p.verification, ok = (x) => !!v && v[x].result !== "non_verificabile";
-  return ok("building") ? (ok("no2") ? "meas" : "ground") : ok("no2") ? "air" : "nomeas";
+  const air = ok("no2") || !!airZone(p);
+  return ok("building") ? (air ? "meas" : "ground") : air ? "air" : "nomeas";
 }
 // Lo storico è «rimasto uguale» solo se in tutte le esecuzioni lo sono valore centrale e forbice.
 export function historyKey(rows) {
