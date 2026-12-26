@@ -76,6 +76,12 @@ export function available(feats, s) {
     .filter((x) => x.n > 0);
 }
 
+// A che punto siamo (pagina Manifesto): siti con un valore dichiarato, sul totale.
+export function declaredCounts(feats, s) {
+  const have = available(feats, s), n = (k) => (have.find((x) => x.datum === k) || { n: 0 }).n;
+  return { power: n("power"), energy: n("energy"), total: feats.length };
+}
+
 const townOf = (p) => ((p.place || {}).municipality || {}).name || "";
 /* Chi riceve una lettera propria, come coppie chiave e nome: «S.p.A» e «S.p.A.» sono lo stesso gestore, due gestori
    certi dello stesso sito ne ricevono una ciascuno, due Comuni omonimi restano distinti. */

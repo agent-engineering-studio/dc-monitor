@@ -60,6 +60,10 @@ Il modulo è [pipeline/zonal.py](https://github.com/agent-engineering-studio/dc-
 - Nella modalità personale, una zona che non si legge finisce fra gli errori; le altre restano.
 - Con `python -m pipeline.zonal`, se anche una sola zona fallisce il file di riferimento non si scrive.
 
+## Che cosa chiediamo
+
+A Terna: pubblicare la produzione per fonte e per zona con una licenza aperta. A ENTSO-E: aggiungere la produzione per fonte ai dati riutilizzabili liberamente. Così chiunque potrebbe rifare il calcolo ora per ora.
+
 ## Limiti
 
 - È l'intensità di ciò che la zona **produce**, non di ciò che consuma: scambi fra zone e import non contano.

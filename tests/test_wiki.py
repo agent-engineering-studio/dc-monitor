@@ -97,7 +97,7 @@ def test_every_page_is_in_the_menu():
     import tomllib
     nav = tomllib.loads((bp.ROOT / "zensical.toml").read_text(encoding="utf-8"))["project"]["nav"]
     listed = re.findall(r"'([^']+\.md)'", str(nav))
-    expected = set(PAGES) | {f"en/{p}" for p in PAGES} | set(bp.DOCS.values())
+    expected = set(PAGES) | {f"en/{p}" for p in PAGES} | set(bp.DOCS.values()) - {"manifesto.md", "en/manifesto.md"}  # rimandi (#128)
     assert set(listed) == expected
     assert len(listed) == len(set(listed))
 

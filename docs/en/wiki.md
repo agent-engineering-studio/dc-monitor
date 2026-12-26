@@ -54,9 +54,9 @@ The satellite data come from Copernicus, the European Union's Earth observation 
 - **Want to compute everything yourself?** The [guide](guida.md) walks you through installation. The [keys](dati/chiavi.md) you need are free.
 - **Want to see only your area?** On the [map](https://agentengineering.it/dc-monitor/?lang=en) choose Region, Province or Municipality: total and list change, and the address can be shared.
 - **Want to know what is missing in your area?** The [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page says whom to ask for the data and prepares the text of the request.
-- **Want to help?** The [Open data](https://agentengineering.it/dc-monitor/mappa/open-data.html) page says which data are missing and whom to ask.
+- **Want to help?** The [Contributing](contribuire.md) page explains how to add a data center or report a source.
 - **Want every detail?** See the [technical documentation](riferimenti/calcolo.md) and the [methodology](https://agentengineering.it/dc-monitor/mappa/methodology.html) page.
 
-The code is open source under the MIT licence, [on GitHub](https://github.com/agent-engineering-studio/dc-monitor). The data it produces are under [ODbL 1.0](licenza-dati.md). The project's commitments are in the [manifesto](manifesto.md).
+The code is open source under the MIT licence, [on GitHub](https://github.com/agent-engineering-studio/dc-monitor). The data it produces are under [ODbL 1.0](licenza-dati.md). The project's commitments are in the [manifesto](https://agentengineering.it/dc-monitor/mappa/manifesto-en.html).
 
 *Contains modified Copernicus Sentinel data. Sites: © OpenStreetMap contributors, ODbL. Grid intensity: Ember, CC BY 4.0, via Our World in Data.*

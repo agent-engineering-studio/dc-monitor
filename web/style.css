@@ -163,13 +163,14 @@ select:disabled { opacity: 0.6; }
 
 /* selettore di lingua: due pulsanti con aria-pressed */
 .lang-switch { display: inline-flex; flex: none; border: 1px solid var(--control); border-radius: var(--r-2); overflow: hidden; }
-.lang-switch button {
+.lang-switch button, .lang-switch a {
   font: inherit; font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.04em; padding: 4px 9px;
   border: 0; background: var(--surface); color: var(--muted); cursor: pointer;
 }
-.lang-switch button + button { border-left: 1px solid var(--control); }
-.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.lang-switch button:focus-visible { outline-offset: -3px; }
+.lang-switch a { text-decoration: none; }
+.lang-switch button + button, .lang-switch a + a { border-left: 1px solid var(--control); }
+.lang-switch button[aria-pressed="true"], .lang-switch a[aria-current] { background: var(--ink); color: var(--bg); }
+.lang-switch button:focus-visible, .lang-switch a:focus-visible { outline-offset: -3px; }
 .doc-langs { display: flex; justify-content: space-between; gap: var(--s-3); }
 
 /* numero principale, con la forbice e la riga che dice che nessuno lo ha misurato */
@@ -539,6 +540,17 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .gaps-status b { color: var(--ink); }
 .gaps-request { white-space: pre-line; margin: var(--s-3) 0; padding: var(--s-4); border-radius: var(--r-2); background: var(--bg); line-height: 1.55; overflow-wrap: anywhere; }
 .gaps-letter .button { min-height: 44px; }
+/* Pagina Manifesto (issue #128): poco testo, una colonna */
+.manifesto { max-width: 808px; }
+.manifesto section { margin-top: 40px; }
+.manifesto h2 { font-size: 22px; }
+.manifesto section > p, .manifesto section > ul, .manifesto section > ol { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.55; }
+.manifesto ul, .manifesto ol { padding-left: 24px; }
+.manifesto li + li { margin-top: 6px; }
+.manifesto .manifesto-goal { font-size: 22px; font-weight: 600; color: var(--accent); }
+.manifesto .gaps-n { margin: 0; font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+.manifesto section > .gaps-says { margin-top: var(--s-3); }
+.manifesto section > .gaps-note { font-size: 14px; }
 .gaps-done { margin-left: var(--s-3); font-size: 14px; }
 @media (max-width: 760px) {
   .gaps { padding: var(--s-5) var(--s-4) 56px; }

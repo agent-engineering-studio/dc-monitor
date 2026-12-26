@@ -11,7 +11,7 @@ sito letta da Sentinel-5P (unica funzione con la rete, `air_levels`):
   piccola con molta potenza stimata.
 
 Nessun segnale dice quanto emette un sito: il satellite non lo misura. I segnali dicono dove guardare, e la pagina
-«Dati aperti» spiega per ognuno quale dato manca e chi lo ha.
+docs/algoritmi/criticita.md spiega per ognuno quale dato manca e chi lo ha.
 """
 from __future__ import annotations
 

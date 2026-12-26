@@ -58,6 +58,6 @@ It is a scenario, kept out of the estimate. If the site had {{es:noviglio.sensit
 
 ## What it teaches
 
-The missing figure is the installed power, with its date. With that number, published by the operator, the range of the power would shrink to ±{{c:DECLARED.range|%}}. That of the emissions would stay wide until the PUE and the load, or the energy used, are known too. The [Open data](https://agentengineering.it/dc-monitor/mappa/open-data.html) page explains that the law already requires its publication.
+The missing figure is the installed power, with its date. With that number, published by the operator, the range of the power would shrink to ±{{c:DECLARED.range|%}}. That of the emissions would stay wide until the PUE and the load, or the energy used, are known too. The [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page explains that the law already requires its publication.
 
 You can open [the Noviglio card on the map](https://agentengineering.it/dc-monitor/?lang=en#paese=IT&sito=way/945724439) and compare the figures.

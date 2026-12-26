@@ -58,6 +58,6 @@ Lo stato è **coerente**, «edificio visto» sulla mappa: il satellite non ha tr
 
 ## Che cosa insegna
 
-Il dato mancante è la potenza installata, con la sua data. Con quel numero, pubblicato dall'operatore, la forbice della potenza scenderebbe a ±{{c:DECLARED.range|%}}. Quella delle emissioni resterebbe larga finché non si conoscono anche il PUE e il carico, o direttamente l'energia consumata. La pagina [Dati aperti](https://agentengineering.it/dc-monitor/mappa/dati-aperti.html) spiega che la legge ne prevede già la pubblicazione.
+Il dato mancante è la potenza installata, con la sua data. Con quel numero, pubblicato dall'operatore, la forbice della potenza scenderebbe a ±{{c:DECLARED.range|%}}. Quella delle emissioni resterebbe larga finché non si conoscono anche il PUE e il carico, o direttamente l'energia consumata. La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) spiega che la legge ne prevede già la pubblicazione.
 
 Puoi aprire [la scheda di Noviglio sulla mappa](https://agentengineering.it/dc-monitor/#paese=IT&sito=way/945724439) e confrontare i numeri.

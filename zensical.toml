@@ -44,6 +44,7 @@ nav = [
     ] },
     { "Usarlo" = [
       { "Guida" = "guida.md" },
+      { "Contribuire" = "contribuire.md" },
     ] },
     { "Riferimenti tecnici" = [
       { "Il calcolo nei dettagli" = "riferimenti/calcolo.md" },
@@ -55,7 +56,7 @@ nav = [
     ] },
     { "Progetto" = [
       { "In breve" = "readme.md" },
-      { "Manifesto" = "manifesto.md" },
+      { "Manifesto" = "https://agentengineering.it/dc-monitor/mappa/manifesto.html" },
       { "Licenza dei dati" = "licenza-dati.md" },
     ] },
   ] },
@@ -92,6 +93,7 @@ nav = [
     ] },
     { "Use it" = [
       { "Guide" = "en/guida.md" },
+      { "Contributing" = "en/contribuire.md" },
     ] },
     { "Technical reference" = [
       { "The calculation in detail" = "en/riferimenti/calcolo.md" },
@@ -103,7 +105,7 @@ nav = [
     ] },
     { "Project" = [
       { "In short" = "en/readme.md" },
-      { "Manifesto" = "en/manifesto.md" },
+      { "Manifesto" = "https://agentengineering.it/dc-monitor/mappa/manifesto-en.html" },
       { "Data licence" = "en/licenza-dati.md" },
     ] },
   ] },

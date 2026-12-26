@@ -60,6 +60,10 @@ The module is [pipeline/zonal.py](https://github.com/agent-engineering-studio/dc
 - In personal mode, a zone that cannot be read ends up among the errors; the others stay.
 - With `python -m pipeline.zonal`, if even one zone fails the reference file is not written.
 
+## What we ask
+
+Of Terna: publish generation by source and by zone under an open licence. Of ENTSO-E: add generation by source to the freely reusable data. Then anyone could redo the calculation hour by hour.
+
 ## Limits
 
 - It is the intensity of what the zone **produces**, not of what it consumes: exchanges between zones and imports do not count.

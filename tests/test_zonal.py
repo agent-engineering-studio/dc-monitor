@@ -197,7 +197,8 @@ def test_aggregates_keep_only_means_never_hourly_series():
     d = zonal.compute({}, 2025, "t", zones, fetch_fn=lambda eic, y: XML)
     agg = zonal.aggregates(d)
     text = json.dumps(agg)
-    assert "hourly" not in text and "T00" not in text                       # nessuna serie oraria
+    series = {k: v for k, v in agg.items() if k != "generated_at"}         # l'ora del calcolo, da sola, può essere T00
+    assert "hourly" not in text and "T00" not in json.dumps(series)         # nessuna serie oraria
     assert agg["zones"]["NORD"] == {"eic": "10Y1001A1001A73I", "mean_g_kwh": 185.3, "hours": 2, "monthly": {"2025-01": 185.3}}
     assert "ENTSO-E" in agg["attribution"] and "ISPRA" in agg["attribution"]
 

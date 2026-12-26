@@ -577,7 +577,7 @@ import * as territory from "./territory.js";
       box.append(el("p", t("card.critNone"), "note"));
       return box;
     }
-    const page = t("links.openDataHref");
+    const page = t("legend.critHref");
     c.signals.forEach((x) => {
       const [, cssVar, mark] = SCHEMES.criticality.items.find((i) => i[0] === x.code);
       const vars = { mw: n1.format(x.it_mw || 0), umol: n0.format(x.umol_m2 || 0), months: x.months || 0 };

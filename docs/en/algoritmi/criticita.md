@@ -24,9 +24,63 @@ That threshold is not a legal limit: it is a choice made by looking at the Itali
 
 A point always is. A footprint below {{s:verification.rules.min_footprint_m2|0}} m² is one only if the estimated power reaches {{s:criticality.thresholds.blind_min_mw|0}} MW. If instead the check is missing because of clouds or a service that is down, it is not a blind spot: the card gives the reason.
 
-## What to do with them
+## How to close each signal
 
-Each signal points to the [Open data](https://agentengineering.it/dc-monitor/mappa/open-data.html#criticita) page, which says who holds the missing data and how to ask for them. The signals do not change the estimate.
+The [Gaps page](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) prepares the requests. The [Contributing](../contribuire.md) guide explains how to correct the map and report a source.
+
+<a id="gap-sottostimato"></a>
+
+### Underestimated
+
+A data center powered by the grid produces no NO₂ on site; backup generators and cogeneration do, and the estimate does not count them. For that site it is therefore probably too low, but the signal does not say by how much.
+
+- **What is missing:** thermal input, fuel and operating hours of the plants.
+- **Who has it:** the authority that authorises emissions into the air ([Legislative Decree 152/2006, art. 269](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art269)). For plants from 1 to 50 MW thermal ([Directive (EU) 2015/2193](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32015L2193)) the law provides for a public register ([Legislative Decree 152/2006, art. 273-bis](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art273bis)).
+- **What you can do:** ask for the register, or draw the generators you see.
+
+<a id="gap-smentito"></a>
+
+### Refuted
+
+It can be an error on the map, a project not yet built or a building drawn in the wrong place. The site gets no power in the estimate.
+
+- **What is missing:** knowing whether the site exists, is under construction or is only a project.
+- **Who has it:** the municipality, with the building permits. For the largest projects, the State or the Region with the environmental assessment.
+- **What you can do:** if you know the place, correct OpenStreetMap.
+
+<a id="gap-combustione"></a>
+
+### Unchecked combustion
+
+Usually the opening date is missing: without it there is no before and after to compare. Or the site opened too recently.
+
+- **What is missing:** the date of entry into operation and the generators' data.
+- **Who has it:** the operator, which must already publish the date if the site has at least 500 kW of IT power, with the exceptions below ([Decree-Law 131/2024, art. 16](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16)). For the generators, the authority that authorises them.
+- **What you can do:** report a public document with the opening date.
+
+<a id="gap-aria"></a>
+
+### Air already loaded
+
+It is about the area: traffic, industry and heating weigh far more. It matters because a generator that starts there adds to air with less headroom.
+
+- **What is missing:** ground-level NO₂, which the satellite does not see on its own, and how much comes from each source.
+- **Who has it:** the regional or provincial environment agency, with its stations ([Legislative Decree 229/2026](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-11-11;229), in force from 29 December 2026). The sources are in the inventories of ISPRA and the Regions.
+- **What you can do:** compare the card with the nearest station.
+
+<a id="gap-cieco"></a>
+
+### Blind spot
+
+It is the easiest gap to close.
+
+- **What is missing:** the outline of the building and the installed IT power.
+- **Who has it:** the outline is visible on aerial imagery. Power and floor area must be published by the operator, from 500 kW up, with the same exceptions.
+- **What you can do:** draw the building on OpenStreetMap. At the next calculation the satellite checks it, if it is large enough.
+
+The operators' duty to publish comes from [Directive (EU) 2023/1791](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L1791). Data covered by trade secrets and centres for defence and civil protection are excluded. According to the [Ministry's guidance](https://mase.gov.it/sites/default/files/Archivio_Energia/Efficienza_Energetica/faq_datacenter.pdf), the data go on the operator's website.
+
+The signals do not change the estimate. Laws read on 23 and 25 December 2026.
 
 ## In the code
 

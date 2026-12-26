@@ -56,7 +56,7 @@ I testi stanno in `docs/`, le ipotesi numeriche in `pipeline/config.py`.
 
 ## Partecipare
 
-Il modo più utile è aggiungere o correggere un data center su OpenStreetMap: la pagina [Dati aperti](https://agentengineering.it/dc-monitor/mappa/dati-aperti.html) spiega come. Un errore nei dati si segnala con [questo modulo](https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml). Lo stato dei lavori è nella [Roadmap](https://github.com/agent-engineering-studio/dc-monitor/issues/15), gli impegni del progetto nel [manifesto](MANIFESTO.md).
+Il modo più utile è aggiungere o correggere un data center su OpenStreetMap: la guida [Contribuire](https://agentengineering.it/dc-monitor/contribuire/) spiega come. Un errore nei dati si segnala con [questo modulo](https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml). Lo stato dei lavori è nella [Roadmap](https://github.com/agent-engineering-studio/dc-monitor/issues/15), gli impegni del progetto nel [manifesto](https://agentengineering.it/dc-monitor/mappa/manifesto.html).
 
 ## Licenze
 
