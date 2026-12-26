@@ -1,7 +1,7 @@
 /* Che cosa manca in un territorio e a chi chiederlo (issue #113 e #127). Funzioni pure, provate con Node in tests/test_gaps_page.py.
    Vale per ogni paese: le lacune si ricavano dai siti. Norme, enti e testi della richiesta stanno invece nel
    pacchetto del paese, web/countries/XX.json. */
-import { datumState, EU, operatorOf, outOfEstimate, searchBehind, SEARCHED, sureOperators } from "./facts.js";
+import { DATA, datumState, EU, operatorOf, outOfEstimate, searchBehind, SEARCHED, shown, sureOperators } from "./facts.js";
 import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
@@ -33,10 +33,7 @@ export function coverage(s, n, region, town) {
 }
 export const unplaced = (feats) => feats.filter((f) => !keyOf(areaOf(f.properties)));
 
-// Dati di ogni sito, dal più pesante per la stima. L'elenco ufficiale dei siti («list») riguarda invece tutto il paese.
-export const DATA = ["power", "energy", "generators", "ground_air", "size", "opening", "operator"];
-// Ciò che l'istantanea non ha mai letto non si chiama mancante: la pagina non ne parla.
-export const shown = (s) => DATA.filter((k) => (k !== "opening" || !!s.cited) && (k !== "ground_air" || !!(s.air_stations || {}).performed));
+export { DATA, shown };
 
 /* Quanti siti non hanno ciascun dato e a che punto è la ricerca. `checked` dice quanti siti il satellite ha
    controllato: «non controllato» non è «non controllabile». */
@@ -109,15 +106,15 @@ export function ruleFor(r, feats) {
    tipo di destinatario, e chiede solo ciò che manca. Con un territorio scelto (`place`) il testo elenca i siti, e
    gestori e Comuni hanno una lettera ciascuno con i soli siti propri: `skipped` conta quelli di cui non si sa il
    gestore. I siti sono numerati: accanto a un dato che manca solo ad alcuni ci sono i loro numeri. Ogni lettera porta
-   i propri dati (`data`). Senza territorio il testo è generale. Nessun segnaposto da riempire. `area` porta le chiavi del
+   i propri dati (`data`). Senza territorio il testo è generale. Nessun segnaposto da riempire. Con `one` la lettera riguarda un sito solo. `area` porta le chiavi del
    territorio scelto: se il riquadro dell'installazione lo taglia, sotto l'elenco si dice che non è completo. */
-export function letters({ pack, summary, feats, chosen, place, country, lang, area = {} }) {
+export function letters({ pack, summary, feats, chosen, place, country, lang, area = {}, one = false }) {
   const own = (v) => (typeof v === "string" ? v : v[lang]), txt = pack.request;
   const lacks = (f, k) => k === "list" || datumState(f.properties, k, summary) !== "known";
   const put = (v, vars) => own(v).replace(/\{(place|country|where)\}/g, (m, k) => vars[k]);
   const cut = !!coverage(summary, feats.length, area.region, area.municipality);
   const write = (r, asked, sites) => {
-    const where = put(place ? txt.where : r.everywhere, { place, country });
+    const where = put(one ? txt.whereSite : place ? txt.where : r.everywhere, { place, country });
     const basis = [r.basis, ...asked.map((k) => pack.data[k].basis)].filter(Boolean).map(own);
     const list = !place || asked.every((k) => k === "list") ? [] : ["", own(txt.sites), ...sites.map(({ properties: p }, i) =>
       (i + 1) + ". " + (p.name || own(txt.unnamed)) + (townOf(p) ? " (" + townOf(p) + ")" : "") + (p.osm_url ? ": " + p.osm_url : "")), ...(cut ? [own(txt.part)] : [])];
@@ -155,15 +152,19 @@ export const ready = (list) => list.filter((x) => x.letters.length).map((x) => x
 // Lettera da mostrare: quella già scelta, se c'è ancora, altrimenti la prima.
 export const pickLetter = (list, key) => Math.max(0, list.findIndex((y) => y.key === key));
 
-// Territorio dall'indirizzo: #IT, #IT/IT-25, #IT/IT-25/015146. Un valore sconosciuto si ignora.
+// Territorio dall'indirizzo: #IT, #IT/IT-25, #IT/IT-25/015146, oppure un sito solo: #IT/sito/w123. Un valore sconosciuto si ignora.
+const SITE = "sito";
 export function parseHash(hash) {
   let parts;
   try { parts = hash.replace(/^#/, "").split("/").map(decodeURIComponent); } catch (e) { parts = []; }
-  return { country: /^[A-Z]{2}$/.test(parts[0] || "") ? parts[0] : null, region: parts[1] || "", municipality: parts[2] || "" };
+  const country = /^[A-Z]{2}$/.test(parts[0] || "") ? parts[0] : null;
+  if (parts[1] === SITE) return { country, region: "", municipality: "", site: parts[2] || "" };
+  return { country, region: parts[1] || "", municipality: parts[2] || "" };
 }
 export const makeHash = (country, region, municipality) =>
   "#" + [country, region, region && municipality].filter(Boolean).map(encodeURIComponent).join("/");
-export const siteHash = (p, country) =>
+export const siteHash = (p, country) => (p.id ? makeHash(country, SITE, p.id) : makeHash(country));
+export const placeHash = (p, country) =>
   makeHash(country, keyOf(areaOf(p)), keyOf((p.place || {}).municipality));
 
 /* Stima delle emissioni di un territorio in t/anno. Per il paese intero vale il totale pubblicato, che può comprendere
@@ -173,4 +174,16 @@ export function estimate(feats, all, s, picked) {
   const excluded = out.filter((x) => x === "refuted").length, idle = out.filter((x) => x === "idle").length;
   const sum = picked ? subtotal(feats, s, outsideOf(feats, all, s)) : { low: mt.low * 1e6, central: mt.central * 1e6, high: mt.high * 1e6 };
   return { ...sum, excluded, idle, none: !(sum.high > 0), extra: !picked && s.unattributed_it_mw > 0 };
+}
+// Sito aperto dall'indirizzo: `null` se non c'è, e la pagina resta sul paese.
+export const siteOf = (features, id) => (id && features.find((f) => f.properties.id === id)) || null;
+// Quale dato dichiarato stringerebbe ancora la forbice di un sito: `null` se potenza e consumo ci sono già.
+export function narrowing(p) {
+  const need = ["power", "energy"].filter((k) => datumState(p, k, {}) !== "known");
+  return need.length ? "gaps.narrow." + (need.length === 2 ? "both" : need[0]) : null;
+}
+/* La stima di un sito solo è quella della sua scheda: sommarla con la regola dei territori darebbe un'altra forbice. */
+export function siteEstimate(p) {
+  const out = outOfEstimate(p);
+  return { ...p.tco2_y, excluded: out === "refuted" ? 1 : 0, idle: out === "idle" ? 1 : 0, none: !!out || !(p.tco2_y.high > 0), extra: false };
 }

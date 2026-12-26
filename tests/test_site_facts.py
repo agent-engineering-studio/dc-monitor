@@ -16,47 +16,63 @@ def check(building, air):
 
 
 FULL = {"kind": "building", "operator": "X", "onsite_generation": {"by_class": {"combustione": 1}}, "declared": {"status": "used"}}
-CASES = [
-    ({**FULL, "verification": check("compatibile", "nessuna_anomalia")},
-     ["say.building.compatibile", "say.air.nessuna_anomalia", "say.notProof"], ["say.unknown.energy", "say.unknown.generatorsUse"]),
-    # un punto senza gestore, con una potenza dichiarata che non è usata nella stima
-    ({"kind": "point", "operator": None, "onsite_generation": None, "declared": {"status": "excluded"},
-      "verification": check("non_verificabile", "non_verificabile")},
-     ["say.building.non_verificabile", "say.air.non_verificabile", "say.notProof"],
-     ["say.unknown.power", "say.unknown.energy", "say.unknown.size", "say.unknown.operator", "say.unknown.generators"]),
-    ({**FULL, "verification": check("non_costruito", "anomalia")},
-     ["say.building.non_costruito", "say.air.anomalia", "say.notProof"], ["say.unknown.energy", "say.unknown.generatorsUse"]),
-    # accanto c'è solo una centrale di rete: dei generatori del sito non si sa nulla
-    ({**FULL, "onsite_generation": {"by_class": {}, "nearby_grid_plants": [{}]}, "verification": None},
-     ["say.notRun"], ["say.unknown.energy", "say.unknown.generators"]),
-    ({**FULL, "verification": None}, ["say.notRun"], ["say.unknown.energy", "say.unknown.generatorsUse"]),
-]
 
 
 def test_card_sentences():
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("serve Node")
-    script = ("import(process.argv[1]).then((m) => console.log(JSON.stringify("
-              "JSON.parse(process.argv[2]).map((p) => m.siteFacts(p, 'IT')).concat([m.siteFacts({}, 'GB')]))))")
-    r = subprocess.run([node, "-e", script, (WEB / "facts.js").as_uri(), json.dumps([c[0] for c in CASES])],  # noqa: S603
-                       capture_output=True, text=True, timeout=30)
-    assert r.returncode == 0, r.stderr
-    *site, abroad = json.loads(r.stdout)
-    assert abroad["who"] == "say.whoElsewhere" and "say.whoElsewhere" in IT      # fuori dall'UE l'obbligo non vale
-    for got, (_, seen, unknown) in zip(site, CASES, strict=True):
-        assert got == {"seen": seen, "unknown": unknown, "who": "say.who", "states": []}      # istantanea senza ricerche
-        assert set(seen + unknown) <= set(IT) & set(EN)
+    """Il confronto prima e dopo l'apertura si dice solo dove è riuscito (issue #172)."""
+    cases = [(check("compatibile", "nessuna_anomalia"), {"building": "seen.building.compatibile", "air": "seen.air.nessuna_anomalia"}),
+             (check("non_verificabile", "non_verificabile"), {"building": "seen.building.non_verificabile", "air": None}),
+             (check("non_costruito", "anomalia"), {"building": "seen.building.non_costruito", "air": "seen.air.anomalia"}), (None, None)]
+    got = run("a.map(m.seenBy)", *[{"verification": v} for v, _ in cases])
+    assert got == [want for _, want in cases]
+    for want in filter(None, got):
+        assert {k for k in want.values() if k} <= set(IT) & set(EN)
+    assert "seen.air.non_verificabile" not in IT
+    # Excel e registro open data hanno le loro frasi, che la scheda non cambia
+    assert IT["say.air.non_verificabile"] and IT["say.building.compatibile"].startswith("Terreno")
+
+
+def test_missing_data_of_a_site():
+    """Il numero sulla scheda: solo ciò che l'istantanea ha cercato, e un dato non usato resta mancante."""
+    def lacks(p, s):
+        return run("m.missingOf(a[0], a[1])", p, s)
+    assert lacks(FULL, {}) == ["energy", "generators"]
+    assert lacks({"kind": "point", "declared": {"status": "excluded"}}, {}) == ["power", "energy", "generators", "size", "operator"]
+    assert lacks(FULL, SEARCHES) == ["energy", "generators", "ground_air", "opening"]
+
+
+def test_answers_about_the_satellite():
+    """Le due domande di chi guarda la mappa: l'NO₂ non si attribuisce al sito e la CO₂ non si misura."""
+    assert "non può dirlo" in IT["say.zone.cause"] and "cannot tell" in EN["say.zone.cause"]
+    assert "non la CO₂" in IT["say.notProof"] and "not CO₂" in EN["say.notProof"]
+    assert "centrali elettriche" in IT["say.notProof"] and "power plants" in EN["say.notProof"]
+    for page in ("metodologia.html", "methodology.html"):
+        assert 'id="co2"' in (WEB / page).read_text(encoding="utf-8")
+
+
+def test_cell_on_the_map_is_the_one_the_pipeline_read():
+    from pipeline.config import CRITICALITY
+    from pipeline.criticality import cell_of
+    step = CRITICALITY["air_cell_deg"]
+    assert run("m.AIR_CELL_DEG") == step
+    for lon, lat in ((9.1184, 45.4461), (11.8412, 43.4629), (12.65, 37.501), (7.6499, 45.0501), (14.2501, 40.8499)):
+        w, s, e, n = run("m.airCell(a[0])", [lon, lat])
+        y, x = cell_of(lat, lon, step)
+        assert (w, s, e, n) == pytest.approx((x - step / 2, y - step / 2, x + step / 2, y + step / 2), abs=1e-4)
+        assert w <= lon <= e and s <= lat <= n
+    # la larghezza scritta nei testi dipende dalla latitudine: Milano, Parigi, Helsinki
+    assert run("a.map((y) => m.airCellKm(y))", 45.45, 48.86, 60.17) == [{"h": 11, "w": 8}, {"h": 11, "w": 7}, {"h": 11, "w": 6}]
+    assert all("{h} × {w} km" in d[k] for d in (IT, EN) for k in ("air.cell", "say.zone.cause"))
 
 
 def test_every_check_result_has_a_sentence_and_none_confirms_the_estimate():
     src = (WEB.parent / "pipeline" / "verify.py").read_text(encoding="utf-8")
-    for prefix, values in (("say.building.", ("compatibile", "non_costruito", "non_verificabile")),
-                           ("say.air.", ("nessuna_anomalia", "anomalia", "non_verificabile"))):
+    for prefix, values in (("seen.building.", ("compatibile", "non_costruito", "non_verificabile")),
+                           ("seen.air.", ("nessuna_anomalia", "anomalia"))):
         for v in values:
             assert f'"{v}"' in src and prefix + v in IT and prefix + v in EN
     # NDVI basso vuol dire costruito o suolo nudo: la frase non può promettere un edificio finito
-    assert "cantiere" in IT["say.building.compatibile"] and "construction site" in EN["say.building.compatibile"]
+    assert "cantiere" in IT["seen.building.compatibile"] and "construction site" in EN["seen.building.compatibile"]
     assert "non conferma la stima" in IT["say.notProof"] and "does not confirm the estimate" in EN["say.notProof"]
 
 
@@ -107,8 +123,7 @@ def test_estimate_says_where_the_power_comes_from():
     assert run("a.map((p) => m.basis(p).key)", {"kind": "point"}, {"kind": "campus"}, FULL) == [
         "say.how.point", "say.how.campus", "say.how.declared"]
     # la fonte di una potenza non dice da sola chi gestisce il sito: serve il campo citato (issue #126)
-    unknown = run("m.siteFacts(a[0], 'IT').unknown", ENI)
-    assert "say.unknown.operator" in unknown and "say.unknown.power" in unknown
+    assert {"operator", "power"} <= set(run("m.missingOf(a[0], {})", ENI))
     # la superficie di Eni dà meno di 30 MW: a superarli è il calcolo riportato al totale nazionale
     assert "totale nazionale" in IT["say.how.capped"] and "national total" in EN["say.how.capped"]
     assert run("a.map((p) => m.basis(p).scaled)", {"calibration": {"factor": 3.3}}, {"calibration": {"factor": 1}}, {}) == [
@@ -149,8 +164,8 @@ def test_every_origin_has_a_label_and_the_page_says_its_purpose():
 
 def test_a_used_consumption_is_no_longer_unknown():
     known = {**ENI, "declared_energy": {"status": "used"}}
-    assert "say.unknown.energy" not in run("m.siteFacts(a[0], 'IT').unknown", known)
-    assert "say.unknown.energy" in run("m.siteFacts(a[0], 'IT').unknown", {**ENI, "declared_energy": {"status": "excluded"}})
+    assert "energy" not in run("m.missingOf(a[0], {})", known)
+    assert "energy" in run("m.missingOf(a[0], {})", {**ENI, "declared_energy": {"status": "excluded"}})
 
 
 SEARCHES = {"cited": {}, "air_stations": {"performed": True}, "source_searches": [
@@ -186,16 +201,6 @@ def test_state_of_each_datum(site, datum, state):
     assert old == (state if state in ("known", "partial") else None)
 
 
-def test_the_card_uses_the_same_states_and_the_cited_operator():
-    p = {"kind": "building", "cited": {"operator": CITED}, "declared": {"status": "excluded", **SRC}}
-    got = run("m.siteFacts(a[0], 'IT', a[1])", p, SEARCHES)
-    assert got["states"] == [["say.unknown.power", "partial"], ["say.unknown.energy", "closed"], ["say.unknown.generators", "notfound"],
-                             ["say.unknown.opening", "unsearched"]]
-    assert got["unknown"] == [k for k, _ in got["states"]]
-    for texts in (IT, EN):
-        assert {"state.datum." + x for x in ("partial", "closed", "notfound", "unsearched")} | set(got["unknown"]) <= set(texts)
-
-
 def test_operator_from_a_source_never_replaces_the_one_on_osm():
     def cited(link):
         return {"cited": {"operator": {"value": "Eni", "site_link": link}}}
@@ -208,7 +213,7 @@ def test_operator_from_a_source_never_replaces_the_one_on_osm():
     assert run("a.map(m.operatorOf)", two("certo", "probabile"), two("probabile", "certo"), two("probabile", "probabile")) == [
         {"name": "A", "from": "cited"}, {"name": "B", "from": "cited"}, {"name": "A, B", "from": "probable"}]
     # un legame solo probabile non fa sparire la lacuna
-    unknown = run("a.map((p) => m.siteFacts(p, 'IT').unknown.includes('say.unknown.operator'))", cited("certo"), cited("probabile"))
+    unknown = run("a.map((p) => m.missingOf(p, {}).includes('operator'))", cited("certo"), cited("probabile"))
     assert unknown == [False, True]
     keys = ["site.operator." + k for k in ("osm", "cited", "probable")] + ["cited.operator", "cited.probable"]
     keys += ["cited.in_service" + k for k in ("", ".entro", ".prevista")]

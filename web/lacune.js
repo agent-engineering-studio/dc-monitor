@@ -4,7 +4,9 @@ import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
 import { choose, clean, excelFile, NOWHERE } from "./territory.js";
 import { STATES } from "./facts.js";
-import { available, coverage, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, pickLetter, ready, regions, ruleFor, searchesFor, unplaced } from "./gaps.js";
+import { declaredView } from "./declared.js";
+import { unused } from "./steps.js";
+import { available, coverage, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, pickLetter, placeHash, ready, regions, ruleFor, searchesFor, siteEstimate, siteOf, narrowing, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -24,7 +26,7 @@ const own = (v) => (typeof v === "string" ? v : v[currentLang()]);   // testo de
 
 const chosen = new Set(["power", "energy"]);      // dati spuntati: restano cambiando territorio e lingua
 const picked = new Map();                          // destinatario scelto per ciascun tipo: resta anche se il testo si ricompone
-let countries = [], data = null, place = { region: "", municipality: "" };
+let countries = [], data = null, place = { region: "", municipality: "" }, siteId = "";
 
 async function getJson(url) {
   const r = await fetch(url);
@@ -65,13 +67,13 @@ const laws = (list) => {
 const count = (n, of) => { const p = el("p", String(n), "gaps-n"); p.append(el("span", " " + t("gaps.of", { n: of }))); return p; };
 
 function drawHave(feats, s) {
-  $("have").replaceChildren(...available(feats, s).map((x) => {
+  $("have").replaceChildren(...available(feats, s).map((x) => {        // per un sito solo «1 su 1» non dice nulla
     const li = el("li"), src = el("p", undefined, "gaps-status");
     x.sources.forEach((o, i) => {
       if (i) src.append(" · ");
       src.append(link(inLang(o, "name").replace(/ \(data_reference\/[^)]*\)/, ""), o.url), " (" + inLang(o, "license") + (o.read_at ? ", " + t("gaps.read", { date: date(o.read_at) }) : "") + ")");
     });
-    li.append(count(x.n, feats.length), el("p", t("datum." + x.datum)), src);
+    li.append(...(siteId ? [] : [count(x.n, feats.length)]), el("p", t("datum." + x.datum)), src);
     return li;
   }));
 }
@@ -90,23 +92,37 @@ function register(region) {
   return p;
 }
 
+// Valore di una fonte che la stima di questo sito non usa, con il motivo e il collegamento (issue #172).
+function unusedValue(p, k) {
+  const d = k === "power" ? p.declared : k === "energy" ? p.declared_energy : null, box = el("div", undefined, "gaps-unused");
+  const amount = d && (k === "power" ? d.it_mw : d.energy_mwh);
+  if (!amount || d.status === "used") return [];
+  const view = k === "power" ? declaredView(d, p.calibration) : null, n = new Intl.NumberFormat(locale(), { maximumFractionDigits: 3 }).format(amount);
+  const cap = k === "power" && (unused(p) || {}).limits;         // un massimo entra nel calcolo: non si può dire «non usato»
+  box.append(el("p", t(cap ? "gaps.cap" : "gaps.unused", { v: view ? t(view.value, { mw: n }) : n + " " + t("unit.mwhYear") })),
+    ...(view ? view.notes : d.reason ? ["declaredReason." + d.reason] : []).map((key) => el("p", t(key), "gaps-status")));
+  if (inLang(d, "scope_note")) box.append(el("p", inLang(d, "scope_note"), "gaps-status"));
+  if (d.source_url) { const src = el("p", undefined, "gaps-status"); src.append(link(d.source_title || t("declared.source"), d.source_url)); box.append(src); }
+  return [box];
+}
+
 function drawMissing(g, feats, region) {
   const { pack, summary: s } = data;
-  $("missing").replaceChildren(...Object.entries(g.data).filter(([, d]) => d.missing).map(([k, d]) => {
+  $("missing").replaceChildren(...Object.entries(g.data).filter(([k, d]) => d.missing && !(siteId && k === "list")).map(([k, d]) => {
     const box = el("article", undefined, "gaps-box"), info = pack.data[k], states = STATES.filter((x) => d.states[x]).map((x) => [x, d.states[x]]);
     box.append(el("h4", t("datum." + k)));
-    if (k !== "list") box.append(count(d.missing, g.sites));
-    box.append(el("p", t("gaps.weight." + k)));
+    if (k !== "list" && !siteId) box.append(count(d.missing, g.sites));
+    box.append(...(siteId ? unusedValue(feats[0].properties, k) : []), el("p", t("gaps.weight." + k)));
     if (states.length) {
       const ul = el("ul", undefined, "gaps-states");
-      ul.append(...states.map(([x, n]) => el("li", (k === "list" ? "" : n + " ") + t("state.datum." + x))));
+      ul.append(...states.map(([x, n]) => el("li", (k === "list" || siteId ? "" : n + " ") + t("state.datum." + x))));
       box.append(ul);
     }
     const looked = searchesFor(s, k, feats);
     if (looked.length) {
       const more = el("details"), ul = el("ul");
       ul.append(...looked.map((r) => {
-        const li = el("li", inLang(r, "note") + " " + (r.names.length ? t("gaps.lookedSites", { list: r.names.join(", ") }) + " " : r.n && r.n < feats.length ? t("gaps.lookedN", { n: r.n, of: feats.length }) + " " : ""));
+        const li = el("li", inLang(r, "note") + " " + (r.names.length ? (siteId ? "" : t("gaps.lookedSites", { list: r.names.join(", ") }) + " ") : r.n && r.n < feats.length ? t("gaps.lookedN", { n: r.n, of: feats.length }) + " " : ""));
         li.append(link(t("gaps.lookedAt", { date: date(r.checked_at) }), r.url));
         return li;
       }));
@@ -130,7 +146,7 @@ function drawMissing(g, feats, region) {
 
 function drawChoice(g, feats, name) {
   const { pack } = data, legend = $("choose").querySelector("legend");
-  const open = Object.keys(g.data).filter((k) => pack.data[k] && g.data[k].missing);
+  const open = Object.keys(g.data).filter((k) => pack.data[k] && g.data[k].missing && !(siteId && k === "list"));
   $("choose").replaceChildren(legend, ...open.map((k) => {
     const l = el("label"), c = el("input");
     c.type = "checkbox"; c.checked = chosen.has(k); c.value = k;
@@ -143,7 +159,7 @@ function drawChoice(g, feats, name) {
 
 function drawLetters(feats, name) {
   const { pack, summary, country } = data;
-  const list = letters({ pack, summary, feats, chosen: [...chosen], place: name, country: countryName(country), lang: currentLang(), area: place });
+  const list = letters({ pack, summary, feats, chosen: [...chosen].filter((k) => !(siteId && k === "list")), place: name, country: countryName(country), lang: currentLang(), area: siteId ? {} : place, one: !!siteId });
   const done = ready(list);
   $("letters-state").textContent = done.length ? t("gaps.ready", { list: done.map((id) => own(pack.recipients[id].title)).join(", ") })
     : list.length ? t("gaps.nobody") : "";
@@ -198,10 +214,15 @@ function letter(x, r, rule) {
 
 function draw() {
   const { summary: s, country, pack } = data, all = data.sites.features;
+  const one = siteOf(all, siteId), own1 = one && one.properties;
+  siteId = one ? siteId : "";                                 // un sito che non c'è si ignora: resta il paese
+  if (one) { const h = parseHash(placeHash(own1, country)); place = { region: h.region, municipality: h.municipality }; }
   const list = regions(all), region = list.find((r) => r.key === place.region);
   const towns = region ? municipalities(region.feats) : [], town = towns.find((m) => m.key === place.municipality);
   place = { region: region ? region.key : "", municipality: town ? town.key : "" };
-  const feats = (town || region || { feats: all }).feats, name = (town || region || { name: wholeName() }).name;
+  const spotName = (town || region || { name: wholeName() }).name;
+  const feats = one ? [one] : (town || region || { feats: all }).feats;
+  const name = one ? own1.name || (town ? t("site.noNameIn", { place: town.name }) : t("site.noName")) : spotName;
   // «4» se il territorio c'è tutto, «4 di 10» se il riquadro dell'installazione lo taglia
   const seen = (m, r, k) => { const c = coverage(s, m.feats.length, r, k); return c ? t("gaps.partOf", c) : String(m.feats.length); };
   const options = (sel, first, items, r) => {
@@ -218,8 +239,13 @@ function draw() {
   const spot = place.municipality ? choose(all, { ...NOWHERE, [first]: place.region }, "comune", place.municipality)
     : clean(all, { ...NOWHERE, [first]: place.region });
   const q = new URLSearchParams([["paese", country], ...Object.entries(spot).filter(([, v]) => v)]);
+  if (one) q.set("sito", siteId.replace(/^([nwr])(\d+)$/, (m, k, n) => ({ n: "node", w: "way", r: "relation" })[k] + "/" + n));
   $("to-map").href = "./#" + q;
-  $("gaps-box").hidden = !s.zone || !!region;
+  $("site-back").hidden = !one;
+  $("site-back-link").textContent = t("gaps.siteBack", { name: spotName });
+  $("site-back-link").href = makeHash(country, place.region, place.municipality);
+  $("filter").hidden = !!one;
+  $("gaps-box").hidden = !s.zone || !!region || !!one;
   if (s.zone && !region) {
     $("gaps-box").replaceChildren(t(list.length ? "gaps.boxAreas" : "zone.box"), ...list.flatMap((r, i) => {
       const a = el("a", r.name + " (" + seen(r, r.key) + ")");
@@ -227,10 +253,10 @@ function draw() {
       return [i ? ", " : " ", a];
     }), list.length ? "." : "");
   }
-  $("place").textContent = name;
+  $("place").textContent = one ? t("gaps.site", { name }) : name;
   document.title = t("gaps.title") + " · " + name;
   const lost = region ? 0 : unplaced(all).length;
-  $("gaps-lost").hidden = !!region;
+  $("gaps-lost").hidden = !!region || !!one;
   $("gaps-lost").textContent = !list.length ? t("gaps.noPlaces") : t(s.zone ? "gaps.othersZone" : "gaps.others") + (lost ? " " + t("gaps.unplaced", { n: lost }) : "");
 
   const xl = region && excelFile(country, { code: region.code, name: region.name }, currentLang());
@@ -241,26 +267,34 @@ function draw() {
     $("excel").textContent = t("links.excel", { region: region.name });
   }
 
-  const sum = estimate(feats, all, s, !!region);
-  const g = gaps(feats, s), vars = { ...amount(sum), n: g.sites };
-  $("gaps-estimate").textContent = [t(sum.none ? "gaps.estimateNone" : "gaps.estimate", vars),
-    sum.extra ? t("gaps.extra") : "", sum.excluded ? t("gaps.excluded", { n: sum.excluded }) : "",
+  const sum = one ? siteEstimate(own1) : estimate(feats, all, s, !!region);
+  const g = gaps(feats, s), n0 = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 });
+  // un sito solo porta le stesse cifre della sua scheda
+  const vars = { ...(one ? { v: n0.format(sum.central), low: n0.format(sum.low), high: n0.format(sum.high), unit: t("gaps.unitT") } : amount(sum)), n: g.sites };
+  $("gaps-estimate").textContent = [t((one ? "gaps.estimateSite" : "gaps.estimate") + (sum.none ? "None" : ""), vars),
+    one && !sum.none && narrowing(own1) ? t(narrowing(own1)) : "", sum.extra ? t("gaps.extra") : "", sum.excluded ? t("gaps.excluded", { n: sum.excluded }) : "",
     sum.idle ? t("gaps.idle", { n: sum.idle }) : ""].filter(Boolean).join(" ");
-  const part = region && coverage(s, feats.length, place.region, place.municipality);
-  const away = (s.zone || {}).unplaced_outside;             // senza luogo: potrebbero stare anche in questo territorio
+  const part = !one && region && coverage(s, feats.length, place.region, place.municipality);
+  const away = !one && (s.zone || {}).unplaced_outside;             // senza luogo: potrebbero stare anche in questo territorio
   $("gaps-part").textContent = [part ? t("gaps.part", part) : "", away ? t("gaps.partMore", { n: away }) : ""].filter(Boolean).join(" ");
   $("gaps-part").hidden = !$("gaps-part").textContent;
   $("gaps-reliability").hidden = sum.none;
-  $("gaps-reliability").textContent = t(!s.national_it_mw_reference ? "reliability.uncalibrated"
+  $("gaps-reliability").textContent = one ? t("card.confidence", { value: t("confidence." + own1.confidence) }) + ". " + t("confidenceHelp." + own1.confidence) + " " + t("say.calculated") : t(!s.national_it_mw_reference ? "reliability.uncalibrated"
     : !region && !s.zone ? "reliability.calibrated" : "reliability.zone");
-  $("can").textContent = t(sum.none ? "gaps.canNone" : "gaps.canText", vars);
+  $("can").textContent = t(one ? (sum.none ? "gaps.canSiteNone" : "gaps.canSite") : sum.none ? "gaps.canNone" : "gaps.canText", vars);
 
   drawHave(feats, s);
   drawMissing(g, feats, region);
-  drawChoice(g, feats, region ? (town ? town.name + " (" + region.name + ")" : region.name) : null);
-  $("satellite").hidden = !g.checked;
-  $("blind").replaceChildren(...["building", "air"].map((k) => {
+  drawChoice(g, feats, one ? name + (own1.name && town ? " (" + town.name + ")" : "") : region ? (town ? town.name + " (" + region.name + ")" : region.name) : null);
+  const blind = ["building", "air"].filter((k) => !one || g[k]);     // di un sito solo si dice ciò che non si è potuto controllare
+  $("satellite").hidden = !g.checked || !blind.length;
+  $("blind").replaceChildren(...blind.map((k) => {
     const d = el("div", undefined, "gaps-box");
+    if (one) {
+      const why = inLang(own1.verification[k === "air" ? "no2" : k], "reason");
+      d.append(el("p", t("gaps.blind." + k)), ...(why ? [el("p", why, "gaps-status")] : []));
+      return d;
+    }
     d.append(count(g[k], g.checked), el("p", t("gaps.count." + k)), el("p", t("gaps.weight." + k), "gaps-status"));
     return d;
   }));
@@ -303,6 +337,7 @@ async function follow() {
   const moved = !data || data.country !== country;
   if (moved && !(await load(country))) return;
   place = { region: h.region, municipality: h.municipality };
+  siteId = h.site || "";
   if (!sites0()) return;
   draw();
 }

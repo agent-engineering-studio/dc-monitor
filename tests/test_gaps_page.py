@@ -253,7 +253,7 @@ def test_a_letter_about_a_cut_territory_says_the_list_is_partial(pack, lang):
 def test_the_page_never_says_not_mapped_of_what_is_outside_the_box():
     js, html = ((WEB / f).read_text(encoding="utf-8") for f in ("lacune.js", "lacune.html"))
     assert 't(s.zone ? "gaps.othersZone" : "gaps.others")' in js and all(f'id="{i}"' in html for i in ("gaps-box", "gaps-part"))
-    assert "area: place" in js and "gaps.partMore" in js
+    assert "area: siteId ? {} : place" in js and "gaps.partMore" in js
     for lang, hint in {"it": "possono averne fuori", "en": "some outside it"}.items():
         assert hint in json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["gaps.othersZone"]
 
@@ -278,7 +278,7 @@ def test_areas_are_grouped_by_code_or_name():
 def test_without_a_region_the_province_is_the_area():
     f = {"properties": {"place": {"region": None, "province": {"name": "County Dublin", "code": "IE-D"},
                                   "municipality": {"name": "South Dublin"}}}}
-    assert node("[m.regions([a[0]])[0].key, m.unplaced([a[0]]).length, m.siteHash(a[0].properties, 'IE')]", f) == [
+    assert node("[m.regions([a[0]])[0].key, m.unplaced([a[0]]).length, m.placeHash(a[0].properties, 'IE')]", f) == [
         "IE-D", 0, "#IE/IE-D/South%20Dublin"]
 
 
@@ -304,6 +304,54 @@ def test_address_round_trip_and_bad_values():
     assert node("[m.makeHash('IT', '', 'x'), m.siteHash({}, 'FR')]") == ["#IT", "#FR"]
     assert node("m.parseHash('#%E0%A4%A')") == {"country": None, "region": "", "municipality": ""}
     assert node("m.parseHash('#constructor')")["country"] is None
+
+
+def test_page_can_open_on_one_site():
+    """Issue #172: stesso numero della scheda, stessa stima della scheda, una richiesta che nomina solo quel sito."""
+    assert node("m.parseHash(m.siteHash({id: 'w12'}, 'IT'))") == {"country": "IT", "region": "", "municipality": "", "site": "w12"}
+    p = site("Lombardia", "Milano", id="w12", name="Uno", operator="Rete", osm_url="https://www.openstreetmap.org/way/12",
+             tco2_y={"low": 1, "central": 2, "high": 9}, declared={"status": "excluded", "source_url": "https://e.org/p"})
+    g = node("m.gaps([a[0]], a[1]).data", p, SUMMARY)
+    script = "import(process.argv[1]).then((m) => console.log(JSON.stringify(m.missingOf(...JSON.parse(process.argv[2])))))"
+    args = [shutil.which("node"), "-e", script, (WEB / "facts.js").as_uri(), json.dumps([p["properties"], SUMMARY])]
+    card = json.loads(subprocess.run(args, capture_output=True, text=True, check=True).stdout)  # noqa: S603
+    assert [k for k, v in g.items() if v["missing"] and k != "list"] == card and "power" in card
+    assert node("m.siteEstimate(a[0])", p["properties"]) == {
+        "low": 1, "central": 2, "high": 9, "excluded": 0, "idle": 0, "none": False, "extra": False}
+    idle = {**p["properties"], "service": {"state": "aperto_dopo"}, "tco2_y": {"low": 0, "central": 0, "high": 0}}
+    assert node("m.siteEstimate(a[0])", idle)["none"]
+    got = node("m.letters({pack: a[0], summary: a[1], feats: [a[2]], chosen: ['power'], place: 'Uno (Milano)', "
+               "country: 'Italia', lang: 'it', one: true})",
+               PACKS["IT"], SUMMARY, p)
+    text = got[0]["letters"][0]["text"]
+    assert "centri dati elencati qui sotto chiedo" in text and "way/12" in text and "{" not in text
+
+
+def test_published_sites_have_the_same_count_on_card_and_page():
+    data = WEB.parent / "pages" / "data"
+    feats, summary = (json.loads((data / f).read_text(encoding="utf-8")) for f in ("sites_IT.geojson", "summary_IT.json"))
+    # gaps.js riesporta `shown`: qui serve missingOf, la funzione della scheda, sugli stessi siti
+    script = ("Promise.all(process.argv.slice(1, 3).map((x) => import(x))).then(([G, F]) => { let raw = '';"
+              " process.stdin.on('data', (d) => raw += d)"
+              ".on('end', () => { const [f, s] = JSON.parse(raw); console.log(JSON.stringify(f.map((x) => [F.missingOf(x.properties, s),"
+              " Object.entries(G.gaps([x], s).data).filter(([k, d]) => d.missing && k !== 'list').map(([k]) => k)]))); }); })")
+    exe = shutil.which("node")
+    if not exe:
+        pytest.skip("serve Node")
+    out = subprocess.run([exe, "-e", script, (WEB / "gaps.js").as_uri(), (WEB / "facts.js").as_uri()],  # noqa: S603
+                         input=json.dumps([feats["features"], summary]), capture_output=True, text=True, check=True, timeout=30)
+    pairs = json.loads(out.stdout)
+    assert len(pairs) == len(feats["features"]) > 0 and all(card == page for card, page in pairs)
+
+
+def test_unknown_site_and_what_would_narrow_the_range():
+    f = [site("Lombardia", "Milano", id="w12")]
+    assert node("[m.siteOf(a[0], 'w999'), m.siteOf(a[0], ''), m.siteOf(a[0], 'w12').properties.id]", f) == [None, None, "w12"]
+    used = {"status": "used"}
+    assert node("a.map(m.narrowing)", {}, {"declared": used}, {"declared_energy": used}, {"declared": used, "declared_energy": used}) == [
+        "gaps.narrow.both", "gaps.narrow.energy", "gaps.narrow.power", None]
+    js = (WEB / "lacune.js").read_text(encoding="utf-8")
+    assert '(unused(p) || {}).limits' in js and '"gaps.cap" : "gaps.unused"' in js      # un massimo usato non è «non usato»
 
 
 def test_french_letters_are_in_french_and_go_to_each_department():

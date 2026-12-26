@@ -8,8 +8,9 @@ import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
 import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
-import { airSpan, airZone, basis, declaredRole, historyKey, operatorOf, outOfEstimate, satellite, siteFacts } from "./facts.js";
+import { airCell, airCellKm, airSpan, airZone, declaredRole, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
+import { airScale, megawattScale, steps, unused } from "./steps.js";
 import { subtotal, outsideOf } from "./sums.js";
 import * as territory from "./territory.js";
 
@@ -142,6 +143,24 @@ import * as territory from "./territory.js";
     const [w, s, e, n] = z.bbox;
     return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[w, s], [e, s], [e, n], [w, n], [w, s]] } };
   }
+  const cellOf = () => (mode === "country" && selected && airZone(byId.get(selected) || {}) && coords.has(selected) ? airCell(coords.get(selected)) : null);
+  function cellShape() {
+    const c = cellOf();
+    if (!c) return EMPTY;
+    const [w, s, e, n] = c;
+    return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[w, s], [e, s], [e, n], [w, n], [w, s]] } };
+  }
+  let cellLabel = null;
+  // Riquadro dell'NO2 e la sua scritta, che dice a che cosa si riferisce: non è l'area inquinata dal sito.
+  function drawCell() {
+    if (cellLabel) { cellLabel.remove(); cellLabel = null; }
+    if (!map || !map.getSource("air-cell")) return;
+    map.getSource("air-cell").setData(cellShape());
+    const c = cellOf();
+    if (!c) return;
+    cellLabel = new maplibregl.Marker({ element: el("div", t("air.cell", airCellKm(coords.get(selected)[1])), "cell-label"), anchor: "bottom" })
+      .setLngLat([(c[0] + c[2]) / 2, c[3]]).addTo(map);
+  }
   // Sorgente e strati dei siti. Vanno rimessi a ogni cambio di stile (cambio di tema).
   function addSiteLayers() {
     // contorno della zona dell'installazione (issue #115), sotto i siti
@@ -149,6 +168,10 @@ import * as territory from "./territory.js";
     // due tratti, chiaro e scuro: si legge su ogni sfondo
     map.addLayer({ id: "zone-under", type: "line", source: "zone", paint: { "line-color": css("--bg"), "line-width": 5, "line-opacity": 0.85 } });
     map.addLayer({ id: "zone", type: "line", source: "zone", paint: { "line-color": css("--ink"), "line-width": 2, "line-dasharray": [3, 2] } });
+    // area a cui si riferisce l'NO2 della scheda aperta (issue #172): stessi due tratti, tratteggio più fitto
+    map.addSource("air-cell", { type: "geojson", data: cellShape() });
+    map.addLayer({ id: "air-cell-under", type: "line", source: "air-cell", paint: { "line-color": css("--bg"), "line-width": 5, "line-opacity": 0.85 } });
+    map.addLayer({ id: "air-cell", type: "line", source: "air-cell", paint: { "line-color": css("--ink"), "line-width": 2, "line-dasharray": [1, 1.5] } });
     map.addSource("sites", { type: "geojson", data: EMPTY });
     map.addLayer({
       id: "sites-halo", type: "circle", source: "sites", filter: ["==", ["get", "_halo"], true],
@@ -189,6 +212,7 @@ import * as territory from "./territory.js";
     document.querySelectorAll(".site-row").forEach((b) => {
       if (b.dataset.id === selected) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
+    drawCell();
     if (!map || !map.getLayer("sites-sel")) return;
     map.setFilter("sites-sel-under", selFilter());
     map.setFilter("sites-sel", selFilter());
@@ -619,17 +643,11 @@ import * as territory from "./territory.js";
     return box;
   }
   // Ogni blocco dice da dove viene il dato: stimato da noi, misurato dal satellite, dichiarato da una fonte, pubblico.
+  const originTag = (origin) => el("span", t("origin." + origin), "origin o-" + origin);
   function heading(key, origin) {
     const h = el("h3", t(key));
-    if (origin) h.append(" ", el("span", t("origin." + origin), "origin o-" + origin));
+    if (origin) h.append(" ", originTag(origin));
     return h;
-  }
-  // A che punto è la ricerca di ciascun dato, con le stesse parole della pagina «Lacune» (issue #127).
-  function searchedLines(states) {
-    const ul = el("ul", undefined, "card-states");
-    ul.append(...states.map(([k, state]) => el("li", t("say.searched", {
-      datum: t("datum." + k.slice("say.unknown.".length).replace("Use", "")), state: t("state.datum." + state) }))));
-    return states.length ? [ul] : [];
   }
   function say(key, origin, ...nodes) {
     const box = el("section", undefined, "card-say");
@@ -710,16 +728,103 @@ import * as territory from "./territory.js";
     return box;
   }
 
-  // L'aria misurata nella zona, prima di tutto il resto: dal satellite e, dove c'è, dalla centralina a terra più vicina.
-  function airLines(p) {
-    const a = airZone(p), g = p.air_station, out = [];
+  // Potenze piccole come quella di una cabina: con un decimale solo diventerebbero zero.
+  const mwText = (v) => (v > 0 && v < 1 ? new Intl.NumberFormat(locale(), { maximumSignificantDigits: 2 }) : n1).format(v);
+  const saidText = (v) => v.toLocaleString(locale(), { maximumFractionDigits: 3 });     // un dato dichiarato tiene le sue cifre
+  const spanText = (r, f) => t("steps.range", { low: f(r.low), high: f(r.high) });
+  // Barra di un passo in MW su una scala che parte da zero, uguale per tutti: il rombo è il valore di una fonte non usata.
+  function stepBar(r, max, other) {
+    const bar = el("div", undefined, "step-bar"), put = (cls, left, width) => {
+      const e = el("span", undefined, cls);
+      e.style.left = left + "%";
+      if (width !== undefined) e.style.width = width + "%";
+      bar.append(e);
+    };
+    bar.setAttribute("aria-hidden", "true");     // i numeri sono scritti accanto
+    put("sb-range", (100 * r.low) / max, (100 * (r.high - r.low)) / max);
+    put("sb-mid", (100 * r.central) / max);
+    if (other) put("sb-other", (100 * other.mw) / max);
+    return bar;
+  }
+  // Potenza di una fonte che la stima non usa: valore e collegamento in vista, il motivo a richiesta (issue #172).
+  function unusedPower(p, other) {
+    const d = p.declared, box = el("div", undefined, "step-other"), line = el("p", undefined, "say");
+    const value = t(other.value, { mw: saidText(other.mw) }), src = safeLink(d.source_url, d.source_title || t("declared.source"));
+    line.append(el("span", undefined, "sb-key"), el("strong", value), " " + t(other.limits ? "steps.limit" : "steps.unused") + " ");
+    if (src) line.append(src);
+    const why = el("details", undefined, "step-why");
+    why.dataset.k = "unused";
+    why.append(el("summary", t("steps.why")),
+      phrase("say.declared", value, { kind: label("declaredKind", d.power_kind), type: label("declaredType", d.value_type), perimeter: label("declaredPerimeter", d.perimeter) }),
+      ...declaredView(d, p.calibration).notes.map((k) => el("p", t(k), "note")));
+    const role = declaredRole(p);
+    box.append(line, ...(role === "say.declared.other" ? [] : [el("p", t(role), "note")]), why);
+    return box;
+  }
+  // Come si arriva al numero, un passo alla volta. Vuoto se il sito è fuori dalla stima.
+  function stepsBlock(p) {
+    const list = steps(p, current && current.summary), other = unused(p), max = megawattScale(list, other);
+    if (!list.length) return other ? say("card.declared", "decl", unusedPower(p, other)) : null;
+    const ol = el("ol", undefined, "steps");
+    list.forEach((s) => {
+      const li = el("li"), head = el("p", undefined, "step-name");
+      head.append(el("span", t("steps." + s.key)));
+      if (s.origin) head.append(" ", originTag(s.origin));
+      li.append(head);
+      if (s.value) {
+        const f = s.unit === "MW" ? (s.origin === "decl" ? saidText : mwText) : (v) => n0.format(v), unit = s.unit === "MW" ? "MW" : t(s.unit === "t" ? "unit.tYear" : "unit.mwhYear");
+        const v = el("p", undefined, "step-value");
+        v.append(el("strong", f(s.value.central) + " " + unit), " ", el("span", spanText(s.value, f), "sub"));
+        li.append(v);
+        if (s.unit === "MW") li.append(stepBar(s.value, max, s.key === "power" ? other : null));
+      } else if (s.m2) li.append(el("p", n0.format(s.m2) + " m²", "step-value strong"));
+      if (s.how) li.append(el("p", t(s.how, { mw: n1.format(s.mw || 0) }), "note"));
+      if (s.key === "power" && other) li.append(unusedPower(p, other));
+      if (s.key === "power" && p.declared && p.declared.status === "used") {
+        const src = safeLink(p.declared.source_url, p.declared.source_title || t("declared.source"));
+        if (src) { const l = el("p", undefined, "note"); l.append(src); li.append(l); }
+      }
+      ol.append(li);
+    });
+    return say("steps.title", null, ol);
+  }
+
+  // NO2 della zona fra il valore più basso e il più alto dei siti. La frase sotto dice la stessa cosa del disegno.
+  function airChart(a, span, limit, caption) {
+    const s = airScale(a.umol, span, limit), fig = el("figure", undefined, "chart air-chart");
+    if (s) {
+      const W = 250, L = 8, X = (at) => L + (at / 100) * (W - 2 * L), svg = svgEl("svg", { viewBox: `0 0 ${W} 74`, "aria-hidden": "true" });
+      const text = (x, y, words, cls) => {
+        const e = svgEl("text", { x, y, "text-anchor": x < 60 ? "start" : x > W - 60 ? "end" : "middle" }, cls);
+        e.textContent = words;
+        return e;
+      };
+      svg.append(svgEl("rect", { x: L, y: 30, width: W - 2 * L, height: 10, rx: 5 }, "ch-frame"),
+        svgEl("line", { x1: X(s.limit), x2: X(s.limit), y1: 24, y2: 48 }, "ch-event"),
+        svgEl("circle", { cx: X(s.site), cy: 35, r: 7 }, "air-site"),
+        text(X(s.site), 16, t("air.here", { v: n0.format(a.umol) }), "ch-label strong"),
+        text(X(s.limit), 60, t("air.limit", { v: n0.format(limit) }), "ch-label"),
+        text(L, 72, n0.format(s.low), "ch-axis"), text(W - L, 72, n0.format(s.high) + " µmol/m²", "ch-axis"));
+      fig.append(svg);
+    }
+    const cap = el("figcaption");
+    cap.append(caption);
+    fig.append(cap);
+    return fig;
+  }
+  // Terreno e aria: domande e risposte. Il valore dell'NO2 è della zona, e la scheda lo dice prima che lo si attribuisca al sito.
+  function satelliteBlock(p) {
+    const seen = seenBy(p), a = airZone(p), g = p.air_station, out = [], ask = (key) => el("h4", t(key), "card-q");
+    if (seen) out.push(ask("ask.building"), el("p", t(seen.building), "say"));
+    else out.push(el("p", t("say.notRun"), "say"));
+    if (a || (g && g.no2_ug_m3 != null)) out.push(ask("ask.air"));
     if (a) {
       const span = airSpan(current ? current.sites.features.map((f) => f.properties) : []);
       const lim = current.summary.criticality.thresholds;
       const line = phrase("say.zone", n0.format(a.umol) + " µmol/m²", { months: lim.air_months });
       line.append(" " + t(a.high ? "say.zone.high" : "say.zone.other", { limit: n0.format(lim.air_loaded_umol_m2) })
         + (span ? " " + t("say.zone.span", { low: n0.format(span.low), high: n0.format(span.high) }) : ""));
-      out.push(line);
+      out.push(airChart(a, span, lim.air_loaded_umol_m2, line));
     }
     if (g && g.no2_ug_m3 != null) {
       const line = phrase("say.station", n1.format(g.no2_ug_m3) + " µg/m³", { name: g.name, km: n1.format(g.distance_km), year: g.year });
@@ -727,8 +832,24 @@ import * as territory from "./territory.js";
       if (link) line.append(" ", link);
       out.push(line);
     }
-    if (a) out.push(el("p", t("say.zone.cause"), "say"));
-    return out;
+    if (a) {
+      out.push(ask("ask.cause"), el("p", t("say.zone.cause", airCellKm(coords.get(p.id)[1])), "say"));
+      const b = el("button", t("air.show"), "button card-ask");
+      b.type = "button";
+      b.addEventListener("click", () => {
+        const c = airCell(coords.get(p.id));
+        map.fitBounds([[c[0], c[1]], [c[2], c[3]]], { padding: room(), duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350 });
+      });
+      out.push(b);
+    }
+    if (seen && seen.air) out.push(el("p", t(seen.air), "say"));
+    const how = el("a", t("ask.co2More"));
+    how.href = t("links.methodologyHref") + "#co2";
+    const last = el("p", undefined, "note");
+    last.append(how);
+    out.push(ask("ask.co2"), el("p", t("say.notProof"), "say"), last);
+    if (satellite(p) !== "nomeas") out.push(el("p", t("say.copernicus." + satellite(p)), "note"));
+    return say("card.seen", satellite(p), ...out);
   }
 
   // La scheda separa ciò che è stimato, misurato, dichiarato e mancante (issue #113); numeri, grafici e fonti si aprono a richiesta.
@@ -738,51 +859,37 @@ import * as territory from "./territory.js";
     const body = $("card-body"), v = p.verification;
     const opened = new Set([...body.querySelectorAll("details[open]")].map((d) => d.dataset.k));   // resta aperto ciò che si leggeva
     body.replaceChildren();
-    const facts0 = siteFacts(p, current && current.summary.country, current && current.summary);
     const cf = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
 
     // un sito smentito vale zero perché escluso dal calcolo: non è una stima di zero emissioni
     // o perché alla data della stima non era ancora in funzione (issue #140)
     const zeroed = outOfEstimate(p);
     const est = say("card.estimated", zeroed ? null : "est", zeroed === "refuted" ? el("p", t("say.zeroed"), "say") : zeroed ? idleText(p.service)
-      : phrase("say.estimate", n0.format(p.tco2_y.central) + " " + t("unit.tYear"), spanOf(p.tco2_y, n0)));
+      : rangeBar(p.tco2_y, n0, t("unit.tYear")));
     const rel = el("p", undefined, "card-rel");
     rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t("confidenceHelp." + p.confidence)));
-    if (!zeroed) {
-      const how = basis(p);
-      est.append(el("p", t("say.calculated") + " " + t(how.key, { mw: n1.format(how.mw || 0) })
-        + (how.scaled ? " " + t("say.how.scaled") : "")
-        + (p.declared_energy && p.declared_energy.status === "used" ? " " + t("say.how.energy") : ""), "say"), rel);
-    }
+    if (!zeroed) est.append(el("p", t("say.calculated"), "say"), rel);
     if (p.change) {
       est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
         : t("changes.cardStatus", { before: label("status", p.change.status_before) }), "note strong"));
     }
-    const list = new Intl.ListFormat(locale(), { type: "conjunction" });
-    const why = el("a", t("card.ask"), "button card-ask");
-    why.href = "lacune.html" + siteHash(p, current ? current.summary.country : "");   // si apre sul territorio del sito
-    body.append(est,
-      say("card.seen", satellite(p), ...airLines(p), ...facts0.seen.map((k) => el("p", t(k), "say")),
-        ...(satellite(p) !== "nomeas" ? [el("p", t("say.copernicus." + satellite(p)), "note")] : [])));
+    const path = stepsBlock(p);
+    body.append(est, ...(path ? [path] : []), satelliteBlock(p));
     if (p.cited) body.append(citedBlock(p.cited));
-    if (p.declared) {
-      const d0 = p.declared, line = el("p", undefined, "card-link");
-      const src0 = safeLink(d0.source_url, d0.source_title || t("declared.source"));
-      if (src0) { line.append(src0); if (d0.published_date) line.append(el("span", " · " + t("declared.published", { date: day(d0.published_date) }))); }
-      body.append(say("card.declared", "decl",
-        phrase("say.declared", t(declaredView(d0, p.calibration).value, { mw: n1.format(d0.it_mw) }),
-          { kind: label("declaredKind", d0.power_kind), type: label("declaredType", d0.value_type), perimeter: label("declaredPerimeter", d0.perimeter) }),
-        el("p", t(declaredRole(p)), "say"), line));
-    }
     const versus = comparisons(p);
     if (versus.length) {
       body.append(say("compare.title", null, el("p", t("compare.how"), "say"), ...compareRows(p, versus),
         ...(saidOf(p, versus) ? [el("p", saidOf(p, versus), "note")] : []),
         el("p", t("compare.notMeasured"), "note")));
     }
-    body.append(say("card.unknown", null, el("p", t("say.unknown", { list: list.format(facts0.unknown.map((k) => t(k))) }), "say"),
-      ...searchedLines(facts0.states),
-      el("p", t(facts0.who), "say"), why));
+    // I dati che mancano stanno nella pagina «Lacune», aperta su questo sito: qui resta il numero (issue #172).
+    const lacks = missingOf(p, current && current.summary).length, gone = el("p", undefined, "card-gaps");
+    if (lacks) {
+      const a = el("a", t("card.gaps", { n: lacks }));
+      a.href = "lacune.html" + siteHash(p, current ? current.summary.country : "");
+      gone.append(a);
+      body.append(gone);
+    }
 
     // --- numeri della stima
     const em = el("section", undefined, "card-block");
