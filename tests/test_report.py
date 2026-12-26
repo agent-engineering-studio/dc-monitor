@@ -45,7 +45,7 @@ def load(d):
 
 GOOD = {
     "sintesi": "La stima centrale è 1,36 Mt CO₂ l'anno, con una forbice da 0,73 a 2,17 Mt CO₂.",
-    "ripartizione": "La Lombardia pesa per il 70% dei siti mappati, e i primi 10 siti per il 62%.",
+    "ripartizione": "La Lombardia pesa per il 66% delle emissioni stimate del paese, e i primi 10 siti per il 60%.",
     "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,91 a 1,81 Mt CO₂.",
     "limiti": "Solo 1 dei 2 siti noti risulta mappato: l'elenco di riferimento è parziale.",
 }
@@ -400,3 +400,23 @@ def test_the_report_says_that_a_declared_consumption_is_in_the_total(data, lang,
     old = {k: v for k, v in s.items() if k != "declared_energy"}                     # dati di versioni precedenti
     assert not any("onsumi dichiarati" in x or "electricity use figures" in x
                    for x in next(x for x in report.build(old, an, lang)["sections"] if x["id"] == "numeri")["fixed"])
+
+
+def test_every_share_in_the_breakdown_is_of_the_whole_country(data):
+    """La stessa base della mappa: la quota di una regione comprende al denominatore anche la potenza non attribuita."""
+    s, an = load(data)
+    whole = an["total"]["tco2_y"]["central"]
+    lom = next(g for g in an["by_region"] if g["key"] == "Lombardia")
+    want, mapped = lom["tco2_y"]["central"] / whole, sum(g["tco2_y"]["central"] for g in an["by_operator"]) / whole
+    assert s["unattributed_it_mw"] > 0 and mapped < 0.99
+    for lang, base in (("it", "di tutto il paese"), ("en", "the whole country's")):
+        lines = report.fixed_sections(s, an, lang)["ripartizione"]
+        assert f"Lombardia {report.pct(want, lang)} (" in lines[0]
+        assert lines[-1].startswith(("- Non attribuito", "- Not attributed")) and report.pct(1 - mapped, lang) in lines[-1]
+        assert all(base in x for x in lines)          # nessuna percentuale senza dire di che cosa
+
+
+def test_a_country_without_unattributed_power_has_no_such_line(data):
+    s, an = load(data)
+    an["total"]["tco2_y"]["central"] = sum(g["tco2_y"]["central"] for g in an["by_operator"])
+    assert not any("Non attribuito" in x for x in report.fixed_sections(s, an, "it")["ripartizione"])

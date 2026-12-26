@@ -111,7 +111,7 @@ Il report è un documento per paese da leggere, stampare e citare (issue #23):
     python -m pipeline.report --country IT                      # scrive data/report_IT.json, .md e .en.md
     python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN      # dopo la lettura di una persona
 
-La struttura è fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica satellitare, limiti, fonti con licenza e data di lettura. Prosa ed elenchi, niente tabelle. Ogni numero entra dai testi fissi, costruiti da `summary_XX.json` e `analysis_XX.json`.
+La struttura è fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica satellitare, limiti, fonti con licenza e data di lettura. Prosa ed elenchi, niente tabelle. Ogni numero entra dai testi fissi, costruiti da `summary_XX.json` e `analysis_XX.json`. Le percentuali della ripartizione hanno tutte la stessa base della mappa: le emissioni stimate di tutto il paese, compresa la parte non attribuita ad alcun sito, che ha una riga propria.
 
 La pipeline e il worker scrivono la bozza con i soli testi fissi. Il commento si può chiedere a Claude, tramite il server MCP: `get_report` gli passa le sezioni e `comment_report` riceve un paragrafo per sintesi, ripartizione, sensibilità e limiti. Il server applica a ogni paragrafo tre controlli, funzioni pure in `pipeline/report.py`, e rifiuta formattazione, indirizzi e frasi che imitano un'approvazione:
 
