@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-25T23:22:52+00:00",
+  "generated_at": "2026-12-26T07:47:13+00:00",
   "calibrated": true,
   "total": {
     "it_mw": {
@@ -9,26 +9,27 @@
       "high": 609.0
     },
     "tco2_y": {
-      "low": 727209.0,
-      "central": 1359573.0,
-      "high": 2172448.0
+      "low": 733118.0,
+      "central": 1370653.0,
+      "high": 2190176.0
     }
   },
   "mapped": {
     "it_mw": {
-      "low": 586.2,
-      "central": 586.2,
-      "high": 586.2
+      "low": 457.6,
+      "central": 457.6,
+      "high": 457.6
     },
     "tco2_y": {
-      "low": 699907.0,
-      "central": 1308382.0,
-      "high": 2090543.0
+      "low": 551825.0,
+      "central": 1030729.0,
+      "high": 1646298.0
     }
   },
-  "unattributed_it_mw": 22.8,
+  "unattributed_it_mw": 151.4,
   "unattributed_by_reason": {
-    "documented_limits": 22.8
+    "documented_limits": 22.8,
+    "not_in_service": 128.6
   },
   "by_operator": [
     {
@@ -45,7 +46,7 @@
         "central": 239869.0,
         "high": 719600.0
       },
-      "share": 0.1886
+      "share": 0.2416
     },
     {
       "key": "data4 italia",
@@ -61,7 +62,7 @@
         "central": 146701.0,
         "high": 440101.0
       },
-      "share": 0.1153
+      "share": 0.1478
     },
     {
       "key": "noovle",
@@ -77,7 +78,7 @@
         "central": 70138.0,
         "high": 210411.0
       },
-      "share": 0.0494
+      "share": 0.0633
     },
     {
       "key": "equinix",
@@ -93,7 +94,7 @@
         "central": 59688.0,
         "high": 190192.0
       },
-      "share": 0.0473
+      "share": 0.0605
     },
     {
       "key": "quadrivium digital",
@@ -109,23 +110,7 @@
         "central": 41442.0,
         "high": 124323.0
       },
-      "share": 0.0367
-    },
-    {
-      "key": "aruba",
-      "label": "Aruba s.p.a.",
-      "sites": 4,
-      "it_mw": {
-        "low": 9.5,
-        "central": 16.6,
-        "high": 26.4
-      },
-      "tco2_y": {
-        "low": 10034.0,
-        "central": 33279.0,
-        "high": 84881.0
-      },
-      "share": 0.0284
+      "share": 0.0471
     },
     {
       "key": "retelit",
@@ -141,7 +126,23 @@
         "central": 22543.0,
         "high": 67628.0
       },
-      "share": 0.0177
+      "share": 0.0227
+    },
+    {
+      "key": "aruba",
+      "label": "Aruba s.p.a.",
+      "sites": 4,
+      "it_mw": {
+        "low": 5.6,
+        "central": 6.2,
+        "high": 6.8
+      },
+      "tco2_y": {
+        "low": 5791.0,
+        "central": 12064.0,
+        "high": 21233.0
+      },
+      "share": 0.0135
     },
     {
       "key": "unipol",
@@ -157,7 +158,7 @@
         "central": 11248.0,
         "high": 33749.0
       },
-      "share": 0.0067
+      "share": 0.0085
     },
     {
       "key": "tim",
@@ -173,7 +174,7 @@
         "central": 9179.0,
         "high": 56735.0
       },
-      "share": 0.0087
+      "share": 0.0111
     },
     {
       "key": "lepida",
@@ -189,7 +190,7 @@
         "central": 8464.0,
         "high": 25397.0
       },
-      "share": 0.005
+      "share": 0.0064
     },
     {
       "key": "cineca",
@@ -205,7 +206,7 @@
         "central": 5736.0,
         "high": 6310.0
       },
-      "share": 0.0032
+      "share": 0.004
     },
     {
       "key": "universita di pisa",
@@ -221,7 +222,7 @@
         "central": 4553.0,
         "high": 13657.0
       },
-      "share": 0.0042
+      "share": 0.0053
     },
     {
       "key": "andrea",
@@ -237,7 +238,7 @@
         "central": 4467.0,
         "high": 28580.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "arpac",
@@ -253,7 +254,7 @@
         "central": 4467.0,
         "high": 28580.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "ministero dei beni e delle attivita culturali",
@@ -269,7 +270,7 @@
         "central": 4467.0,
         "high": 28580.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "irideos",
@@ -285,7 +286,7 @@
         "central": 3695.0,
         "high": 23641.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "roma capitale",
@@ -301,7 +302,7 @@
         "central": 3459.0,
         "high": 22129.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "bari bianciardi vanni",
@@ -317,7 +318,7 @@
         "central": 3178.0,
         "high": 20333.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "trentino datamine",
@@ -333,23 +334,23 @@
         "central": 589.0,
         "high": 3771.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "non attribuito",
       "label": "non attribuito",
       "sites": 32,
       "it_mw": {
-        "low": 107.7,
-        "central": 274.6,
-        "high": 468.1
+        "low": 63.3,
+        "central": 156.4,
+        "high": 314.1
       },
       "tco2_y": {
-        "low": 131964.0,
-        "central": 631220.0,
-        "high": 1710162.0
+        "low": 80676.0,
+        "central": 374781.0,
+        "high": 1185330.0
       },
-      "share": 0.4685
+      "share": 0.3419
     }
   ],
   "by_kind": [
@@ -358,32 +359,16 @@
       "label": "building",
       "sites": 43,
       "it_mw": {
-        "low": 205.9,
-        "central": 427.0,
-        "high": 532.4
+        "low": 298.8,
+        "central": 416.5,
+        "high": 448.1
       },
       "tco2_y": {
-        "low": 247350.0,
-        "central": 965141.0,
-        "high": 1927387.0
+        "low": 360716.0,
+        "central": 943926.0,
+        "high": 1625259.0
       },
-      "share": 0.7283
-    },
-    {
-      "key": "campus",
-      "label": "campus",
-      "sites": 5,
-      "it_mw": {
-        "low": 44.3,
-        "central": 118.2,
-        "high": 221.7
-      },
-      "tco2_y": {
-        "low": 51308.0,
-        "central": 256545.0,
-        "high": 769632.0
-      },
-      "share": 0.2017
+      "share": 0.9103
     },
     {
       "key": "point",
@@ -399,7 +384,23 @@
         "central": 86697.0,
         "high": 524303.0
       },
-      "share": 0.07
+      "share": 0.0896
+    },
+    {
+      "key": "campus",
+      "label": "campus",
+      "sites": 5,
+      "it_mw": {
+        "low": 0.0,
+        "central": 0.0,
+        "high": 0.1
+      },
+      "tco2_y": {
+        "low": 21.0,
+        "central": 106.0,
+        "high": 314.0
+      },
+      "share": 0.0001
     }
   ],
   "by_confidence": [
@@ -408,32 +409,16 @@
       "label": "media",
       "sites": 40,
       "it_mw": {
-        "low": 199.0,
-        "central": 420.8,
-        "high": 526.8
+        "low": 292.0,
+        "central": 410.3,
+        "high": 442.5
       },
       "tco2_y": {
-        "low": 240073.0,
-        "central": 953076.0,
-        "high": 1910438.0
+        "low": 353478.0,
+        "central": 931861.0,
+        "high": 1608248.0
       },
-      "share": 0.7178
-    },
-    {
-      "key": "bassa",
-      "label": "bassa",
-      "sites": 5,
-      "it_mw": {
-        "low": 44.3,
-        "central": 118.2,
-        "high": 221.7
-      },
-      "tco2_y": {
-        "low": 51308.0,
-        "central": 256545.0,
-        "high": 769632.0
-      },
-      "share": 0.2017
+      "share": 0.8967
     },
     {
       "key": "molto bassa",
@@ -449,7 +434,7 @@
         "central": 80960.0,
         "high": 517993.0
       },
-      "share": 0.0668
+      "share": 0.0856
     },
     {
       "key": "alta",
@@ -465,7 +450,23 @@
         "central": 17801.0,
         "high": 27543.0
       },
-      "share": 0.0137
+      "share": 0.0176
+    },
+    {
+      "key": "bassa",
+      "label": "bassa",
+      "sites": 5,
+      "it_mw": {
+        "low": 0.0,
+        "central": 0.0,
+        "high": 0.1
+      },
+      "tco2_y": {
+        "low": 21.0,
+        "central": 106.0,
+        "high": 314.0
+      },
+      "share": 0.0001
     }
   ],
   "by_region": [
@@ -474,16 +475,16 @@
       "label": "Lombardia",
       "sites": 32,
       "it_mw": {
-        "low": 193.6,
-        "central": 410.1,
-        "high": 521.6
+        "low": 116.8,
+        "central": 291.9,
+        "high": 396.9
       },
       "tco2_y": {
-        "low": 224000.0,
-        "central": 889850.0,
-        "high": 1810778.0
+        "low": 135198.0,
+        "central": 633411.0,
+        "high": 1377811.0
       },
-      "share": 0.6996
+      "share": 0.638
     },
     {
       "key": "Emilia-Romagna",
@@ -499,7 +500,7 @@
         "central": 190398.0,
         "high": 643521.0
       },
-      "share": 0.1127
+      "share": 0.1444
     },
     {
       "key": "Piemonte",
@@ -515,7 +516,7 @@
         "central": 87601.0,
         "high": 262796.0
       },
-      "share": 0.0617
+      "share": 0.0791
     },
     {
       "key": "Liguria",
@@ -531,7 +532,7 @@
         "central": 44718.0,
         "high": 145284.0
       },
-      "share": 0.0397
+      "share": 0.0508
     },
     {
       "key": "Campania",
@@ -547,23 +548,7 @@
         "central": 31421.0,
         "high": 139800.0
       },
-      "share": 0.0204
-    },
-    {
-      "key": "Lazio",
-      "label": "Lazio",
-      "sites": 3,
-      "it_mw": {
-        "low": 7.0,
-        "central": 15.1,
-        "high": 29.7
-      },
-      "tco2_y": {
-        "low": 7537.0,
-        "central": 30766.0,
-        "high": 96499.0
-      },
-      "share": 0.0258
+      "share": 0.0262
     },
     {
       "key": "Toscana",
@@ -579,7 +564,23 @@
         "central": 23237.0,
         "high": 105501.0
       },
-      "share": 0.0212
+      "share": 0.0272
+    },
+    {
+      "key": "Lazio",
+      "label": "Lazio",
+      "sites": 3,
+      "it_mw": {
+        "low": 3.0,
+        "central": 4.7,
+        "high": 10.1
+      },
+      "tco2_y": {
+        "low": 3294.0,
+        "central": 9551.0,
+        "high": 32852.0
+      },
+      "share": 0.0103
     },
     {
       "key": "Veneto",
@@ -595,7 +596,7 @@
         "central": 7085.0,
         "high": 42058.0
       },
-      "share": 0.0101
+      "share": 0.0129
     },
     {
       "key": "Marche",
@@ -611,7 +612,7 @@
         "central": 2131.0,
         "high": 13633.0
       },
-      "share": 0.0029
+      "share": 0.0037
     },
     {
       "key": "Trentino-Alto Adige",
@@ -627,13 +628,13 @@
         "central": 1175.0,
         "high": 5528.0
       },
-      "share": 0.0058
+      "share": 0.0074
     }
   ],
   "concentration": {
     "top": 10,
     "sites": 72,
-    "share": 0.6183
+    "share": 0.5679
   },
   "sensitivity": [
     {
@@ -642,60 +643,60 @@
       "high": 1.5,
       "uncalibrated": {
         "low": {
-          "tco2_y": 180223,
+          "tco2_y": 149647,
           "share_by_kind": {
-            "building": 0.6795,
-            "campus": 0.1568,
-            "point": 0.1637
+            "building": 0.8028,
+            "campus": 0.0001,
+            "point": 0.1972
           },
-          "top_share": 0.546
+          "top_share": 0.4963
         },
         "central": {
-          "tco2_y": 411316,
+          "tco2_y": 329779,
           "share_by_kind": {
-            "building": 0.7451,
-            "campus": 0.1832,
-            "point": 0.0717
+            "building": 0.9104,
+            "campus": 0.0001,
+            "point": 0.0895
           },
-          "top_share": 0.6129
+          "top_share": 0.5653
         },
         "high": {
-          "tco2_y": 734844,
+          "tco2_y": 581961,
           "share_by_kind": {
-            "building": 0.7676,
-            "campus": 0.1922,
-            "point": 0.0401
+            "building": 0.9492,
+            "campus": 0.0001,
+            "point": 0.0507
           },
-          "top_share": 0.6432
+          "top_share": 0.6006
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1349418,
+          "tco2_y": 1359646,
           "share_by_kind": {
-            "building": 0.6507,
-            "campus": 0.1715,
-            "point": 0.1485
+            "building": 0.6317,
+            "campus": 0.0001,
+            "point": 0.1474
           },
-          "top_share": 0.5619
+          "top_share": 0.5044
         },
         "central": {
-          "tco2_y": 1359464,
+          "tco2_y": 1370560,
           "share_by_kind": {
-            "building": 0.7099,
-            "campus": 0.1887,
-            "point": 0.0638
+            "building": 0.6887,
+            "campus": 0.0001,
+            "point": 0.0632
           },
-          "top_share": 0.6183
+          "top_share": 0.5679
         },
         "high": {
-          "tco2_y": 1362750,
+          "tco2_y": 1374120,
           "share_by_kind": {
-            "building": 0.7286,
-            "campus": 0.1941,
-            "point": 0.0369
+            "building": 0.7067,
+            "campus": 0.0001,
+            "point": 0.0366
           },
-          "top_share": 0.6364
+          "top_share": 0.589
         }
       }
     },
@@ -705,60 +706,60 @@
       "high": 0.8,
       "uncalibrated": {
         "low": {
-          "tco2_y": 276122,
+          "tco2_y": 221763,
           "share_by_kind": {
-            "building": 0.74,
-            "campus": 0.1819,
-            "point": 0.0782
+            "building": 0.9026,
+            "campus": 0.0001,
+            "point": 0.0973
           },
-          "top_share": 0.6086
+          "top_share": 0.5604
         },
         "central": {
-          "tco2_y": 411316,
+          "tco2_y": 329779,
           "share_by_kind": {
-            "building": 0.7451,
-            "campus": 0.1832,
-            "point": 0.0717
+            "building": 0.9104,
+            "campus": 0.0001,
+            "point": 0.0895
           },
-          "top_share": 0.6129
+          "top_share": 0.5653
         },
         "high": {
-          "tco2_y": 546511,
+          "tco2_y": 437794,
           "share_by_kind": {
-            "building": 0.7477,
-            "campus": 0.1838,
-            "point": 0.0685
+            "building": 0.9144,
+            "campus": 0.0001,
+            "point": 0.0855
           },
-          "top_share": 0.615
+          "top_share": 0.5678
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 908215,
+          "tco2_y": 915612,
           "share_by_kind": {
-            "building": 0.7084,
-            "campus": 0.1883,
-            "point": 0.0657
+            "building": 0.6872,
+            "campus": 0.0001,
+            "point": 0.0652
           },
-          "top_share": 0.6169
+          "top_share": 0.5663
         },
         "central": {
-          "tco2_y": 1359464,
+          "tco2_y": 1370560,
           "share_by_kind": {
-            "building": 0.7099,
-            "campus": 0.1887,
-            "point": 0.0638
+            "building": 0.6887,
+            "campus": 0.0001,
+            "point": 0.0632
           },
-          "top_share": 0.6183
+          "top_share": 0.5679
         },
         "high": {
-          "tco2_y": 1810699,
+          "tco2_y": 1825493,
           "share_by_kind": {
-            "building": 0.7106,
-            "campus": 0.1889,
-            "point": 0.0628
+            "building": 0.6894,
+            "campus": 0.0001,
+            "point": 0.0623
           },
-          "top_share": 0.619
+          "top_share": 0.5687
         }
       }
     },
@@ -768,60 +769,60 @@
       "high": 1.8,
       "uncalibrated": {
         "low": {
-          "tco2_y": 330200,
+          "tco2_y": 264970,
           "share_by_kind": {
-            "building": 0.7425,
-            "campus": 0.1825,
-            "point": 0.075
+            "building": 0.9065,
+            "campus": 0.0001,
+            "point": 0.0934
           },
-          "top_share": 0.6107
+          "top_share": 0.5628
         },
         "central": {
-          "tco2_y": 411316,
+          "tco2_y": 329779,
           "share_by_kind": {
-            "building": 0.7451,
-            "campus": 0.1832,
-            "point": 0.0717
+            "building": 0.9104,
+            "campus": 0.0001,
+            "point": 0.0895
           },
-          "top_share": 0.6129
+          "top_share": 0.5653
         },
         "high": {
-          "tco2_y": 492435,
+          "tco2_y": 394590,
           "share_by_kind": {
-            "building": 0.7468,
-            "campus": 0.1836,
-            "point": 0.0696
+            "building": 0.9131,
+            "campus": 0.0001,
+            "point": 0.0868
           },
-          "top_share": 0.6143
+          "top_share": 0.5669
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1088717,
+          "tco2_y": 1097593,
           "share_by_kind": {
-            "building": 0.7091,
-            "campus": 0.1885,
-            "point": 0.0647
+            "building": 0.6879,
+            "campus": 0.0001,
+            "point": 0.0642
           },
-          "top_share": 0.6176
+          "top_share": 0.5671
         },
         "central": {
-          "tco2_y": 1359464,
+          "tco2_y": 1370560,
           "share_by_kind": {
-            "building": 0.7099,
-            "campus": 0.1887,
-            "point": 0.0638
+            "building": 0.6887,
+            "campus": 0.0001,
+            "point": 0.0632
           },
-          "top_share": 0.6183
+          "top_share": 0.5679
         },
         "high": {
-          "tco2_y": 1630203,
+          "tco2_y": 1643518,
           "share_by_kind": {
-            "building": 0.7104,
-            "campus": 0.1888,
-            "point": 0.0631
+            "building": 0.6891,
+            "campus": 0.0001,
+            "point": 0.0626
           },
-          "top_share": 0.6187
+          "top_share": 0.5684
         }
       }
     },
@@ -831,60 +832,60 @@
       "high": 0.5,
       "uncalibrated": {
         "low": {
-          "tco2_y": 373648,
+          "tco2_y": 329764,
           "share_by_kind": {
-            "building": 0.8202,
-            "campus": 0.1008,
-            "point": 0.079
+            "building": 0.9105,
+            "campus": 0.0,
+            "point": 0.0895
           },
-          "top_share": 0.5739
+          "top_share": 0.5653
         },
         "central": {
-          "tco2_y": 411316,
+          "tco2_y": 329779,
           "share_by_kind": {
-            "building": 0.7451,
-            "campus": 0.1832,
-            "point": 0.0717
+            "building": 0.9104,
+            "campus": 0.0001,
+            "point": 0.0895
           },
-          "top_share": 0.6129
+          "top_share": 0.5653
         },
         "high": {
-          "tco2_y": 461542,
+          "tco2_y": 329800,
           "share_by_kind": {
-            "building": 0.664,
-            "campus": 0.2721,
-            "point": 0.0639
+            "building": 0.9104,
+            "campus": 0.0002,
+            "point": 0.0895
           },
-          "top_share": 0.655
+          "top_share": 0.5653
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1363921,
+          "tco2_y": 1371297,
           "share_by_kind": {
-            "building": 0.7786,
-            "campus": 0.1043,
-            "point": 0.07
+            "building": 0.7573,
+            "campus": 0.0,
+            "point": 0.0696
           },
-          "top_share": 0.5754
+          "top_share": 0.5662
         },
         "central": {
-          "tco2_y": 1359464,
+          "tco2_y": 1370560,
           "share_by_kind": {
-            "building": 0.7099,
-            "campus": 0.1887,
-            "point": 0.0638
+            "building": 0.6887,
+            "campus": 0.0001,
+            "point": 0.0632
           },
-          "top_share": 0.6183
+          "top_share": 0.5679
         },
         "high": {
-          "tco2_y": 1354863,
+          "tco2_y": 1370064,
           "share_by_kind": {
-            "building": 0.6363,
-            "campus": 0.279,
-            "point": 0.057
+            "building": 0.6156,
+            "campus": 0.0001,
+            "point": 0.0564
           },
-          "top_share": 0.6633
+          "top_share": 0.5701
         }
       }
     },
@@ -894,141 +895,65 @@
       "high": 2.0,
       "uncalibrated": {
         "low": {
-          "tco2_y": 392306,
+          "tco2_y": 310769,
           "share_by_kind": {
-            "building": 0.7812,
-            "campus": 0.192,
-            "point": 0.0267
+            "building": 0.9661,
+            "campus": 0.0001,
+            "point": 0.0338
           },
-          "top_share": 0.6426
+          "top_share": 0.5999
         },
         "central": {
-          "tco2_y": 411316,
+          "tco2_y": 329779,
           "share_by_kind": {
-            "building": 0.7451,
-            "campus": 0.1832,
-            "point": 0.0717
+            "building": 0.9104,
+            "campus": 0.0001,
+            "point": 0.0895
           },
-          "top_share": 0.6129
+          "top_share": 0.5653
         },
         "high": {
-          "tco2_y": 482629,
+          "tco2_y": 401092,
           "share_by_kind": {
-            "building": 0.635,
-            "campus": 0.1561,
-            "point": 0.2089
+            "building": 0.7486,
+            "campus": 0.0001,
+            "point": 0.2514
           },
-          "top_share": 0.5223
+          "top_share": 0.4648
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1365047,
+          "tco2_y": 1376815,
           "share_by_kind": {
-            "building": 0.7428,
-            "campus": 0.1983,
-            "point": 0.0167
+            "building": 0.7202,
+            "campus": 0.0001,
+            "point": 0.0166
           },
-          "top_share": 0.65
+          "top_share": 0.6052
         },
         "central": {
-          "tco2_y": 1359464,
+          "tco2_y": 1370560,
           "share_by_kind": {
-            "building": 0.7099,
-            "campus": 0.1887,
-            "point": 0.0638
+            "building": 0.6887,
+            "campus": 0.0001,
+            "point": 0.0632
           },
-          "top_share": 0.6183
+          "top_share": 0.5679
         },
         "high": {
-          "tco2_y": 1342878,
+          "tco2_y": 1352223,
           "share_by_kind": {
-            "building": 0.6105,
-            "campus": 0.1598,
-            "point": 0.2059
+            "building": 0.5932,
+            "campus": 0.0001,
+            "point": 0.2045
           },
-          "top_share": 0.5242
+          "top_share": 0.4637
         }
       }
     }
   ],
-  "scenarios": [
-    {
-      "id": "noviglio-48",
-      "version": 1,
-      "osm_id": "w945724439",
-      "it_mw": 48.0,
-      "name": "Sensibilità: ipotesi di 48 MW",
-      "name_en": "Sensitivity: 48 MW assumption",
-      "reason": "Compass ha annunciato nel 2022 un obiettivo di 48 MW o più. Qui si suppone che il sito valga proprio 48 MW: è un'ipotesi di dc-monitor, non un massimo dell'operatore né una misura.",
-      "reason_en": "In 2022 Compass announced a target of 48 MW or more. Here the site is assumed to be exactly 48 MW: this is a dc-monitor assumption, not an operator maximum nor a measurement.",
-      "source_url": "https://www.compassdatacenters.com/it/news/milan/",
-      "kind": "ipotesi",
-      "moved_mw": 70.2,
-      "baseline": {
-        "it_mw": {
-          "low": 44.322,
-          "central": 118.192,
-          "high": 221.611
-        },
-        "mwh_y": {
-          "low": 186366.0,
-          "central": 931829.0,
-          "high": 2795486.0
-        },
-        "tco2_y": {
-          "low": 51285.0,
-          "central": 256423.0,
-          "high": 769270.0
-        },
-        "unattributed_it_mw": 22.8,
-        "total_it_mw": {
-          "low": 609.0,
-          "central": 609.0,
-          "high": 609.0
-        },
-        "total_mtco2_y": {
-          "low": 0.73,
-          "central": 1.36,
-          "high": 2.17
-        },
-        "signals": [
-          "combustione"
-        ]
-      },
-      "scenario": {
-        "it_mw": {
-          "low": 18.0,
-          "central": 48.0,
-          "high": 90.0
-        },
-        "mwh_y": {
-          "low": 75686.0,
-          "central": 378432.0,
-          "high": 1135296.0
-        },
-        "tco2_y": {
-          "low": 20828.0,
-          "central": 104138.0,
-          "high": 312414.0
-        },
-        "unattributed_it_mw": 93.0,
-        "total_it_mw": {
-          "low": 609.0,
-          "central": 609.0,
-          "high": 609.0
-        },
-        "total_mtco2_y": {
-          "low": 0.73,
-          "central": 1.36,
-          "high": 2.18
-        },
-        "signals": [
-          "combustione"
-        ]
-      }
-    }
-  ],
+  "scenarios": [],
   "checks": [
     {
       "id": "w945724439",
@@ -1297,22 +1222,16 @@
     "gone": [],
     "changed": [
       {
-        "id": "w1269297686",
-        "before": 20976.0,
-        "now": 6092.0,
-        "change": -0.71
+        "id": "w1269297685",
+        "before": 21214.0,
+        "now": 0.0,
+        "change": -1.0
       },
       {
-        "id": "w182828550",
-        "before": 9822.0,
-        "now": 3733.0,
-        "change": -0.62
-      },
-      {
-        "id": "w45840658",
-        "before": 4465.0,
-        "now": 2240.0,
-        "change": -0.498
+        "id": "w945724439",
+        "before": 256423.0,
+        "now": 0.0,
+        "change": -1.0
       }
     ],
     "min_change": 0.25
@@ -1336,7 +1255,7 @@
       "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright",
-      "read_at": "2026-12-25"
+      "read_at": "2026-12-26"
     },
     {
       "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
@@ -1366,7 +1285,7 @@
       "attribution": "Contiene dati Copernicus Sentinel modificati (2018-2026)",
       "attribution_en": "Contains modified Copernicus Sentinel data (2018-2026)",
       "url": "https://dataspace.copernicus.eu/",
-      "read_at": "2026-12-25"
+      "read_at": "2026-12-26"
     },
     {
       "name": "Gestori e date di entrata in esercizio documentati, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
@@ -1451,7 +1370,18 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attribution": "ARPA Lombardia, Open Data Regione Lombardia",
       "url": "https://www.dati.lombardia.it/d/ib47-atvt",
-      "read_at": "2026-12-25"
+      "read_at": "2026-12-26"
+    },
+    {
+      "name": "Siti non ancora in funzione alla data della stima, una fonte pubblica per sito (data_reference/service_status.csv)",
+      "name_en": "Sites not yet in service at the date of the estimate, one public source per site (data_reference/service_status.csv)",
+      "license": "dati citati con la loro fonte",
+      "license_en": "figures cited with their source",
+      "license_url": "",
+      "attribution": "Fonti indicate sito per sito",
+      "attribution_en": "Sources given site by site",
+      "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/service_status.csv",
+      "read_at": "2026-12-26"
     }
   ],
   "license": {

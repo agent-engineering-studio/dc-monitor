@@ -1,19 +1,19 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-25T23:22:52+00:00",
-  "code_version": "b577578a7106ccdf19552d667b962224491c467d",
+  "generated_at": "2026-12-26T07:47:13+00:00",
+  "code_version": "1639ae0a3d89ee03e78670bb3b8681be58241427",
   "files": {
     "analysis_IT.json": {
-      "sha256": "e3eac90a88c08137f2d34bf24c8763d9a66ee4c51f08f399865a20c49f33819d",
-      "bytes": 34780
+      "sha256": "10398bed5785dd0c9916be1867f884c94b3406561556d3267c6e1dfba70460a2",
+      "bytes": 33233
     },
     "candidates_IT.json": {
-      "sha256": "1d0f5f93777e9fe5dadd18d4b5b2584d4da579e7d6de4300cf2c798da2e5fc44",
+      "sha256": "53b1475c586854543ed617a511d326df069c6e94f824a3f7d2c7f25e95929105",
       "bytes": 1688
     },
     "history_IT.json": {
-      "sha256": "b6c170a660f83210b40449a47cb46f4985cc1d910ebe8c48b7b393141f8dca06",
-      "bytes": 66252
+      "sha256": "1ead7f4a996c6c4a440056df52dd8cff536c53a9e01c18e7d7698f80e3711339",
+      "bytes": 79220
     },
     "no2/IT_2025-12.png": {
       "sha256": "b0a52868288f5279218bd2707b29c51b081d8fc332468e63ee5ba37562b37a67",
@@ -64,7 +64,7 @@
       "bytes": 117810
     },
     "no2_IT.json": {
-      "sha256": "c14b529e7a45de76ea544025dcb80219c5f24bf52fde99a1bc27b0dc42dd3592",
+      "sha256": "00f3451e96db176e41315b28dfc1ed9f014e6a14027675377d7af28175223c7e",
       "bytes": 1207
     },
     "observations_IT.json": {
@@ -72,12 +72,12 @@
       "bytes": 174366
     },
     "sites_IT.geojson": {
-      "sha256": "1b7e9f6010cf6c60ad45c534d6ccf172c01e69632f3ce284288e3a86f720e04a",
-      "bytes": 148639
+      "sha256": "95df8a8c0152ee3623381977811f0b7037a3d62158b801a40e05dc47f22bfa63",
+      "bytes": 150868
     },
     "summary_IT.json": {
-      "sha256": "c5e00bf0555d15774454cdca8f297565e7fa04a8981e77ff864d8cabea95c7f7",
-      "bytes": 33794
+      "sha256": "f9bfa4592b15f0913e13db77049c6786dafbde697fd94c8463adafde41247b2e",
+      "bytes": 35114
     }
   }
 }
