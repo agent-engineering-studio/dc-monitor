@@ -135,7 +135,7 @@ def _unexplained(text: str, name: str, data: dict) -> set[str]:
                 missing.add(f"{path}.{k}")
 
     skip = {"sources", "license", "assumptions", "dropped_duplicates", "onsite_generators", "sites_by_kind",
-            "unattributed_by_reason", "limits"}                  # chiavi che sono valori, o spiegate altrove
+            "unattributed_by_reason", "not_in_service_it_mw", "limits"}                  # chiavi che sono valori, o spiegate altrove
     for row in rows:
         missing |= names(row) - set(top) - set(common) - set(own)
         for k, block in row.items():
