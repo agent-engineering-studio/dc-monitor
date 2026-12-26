@@ -27,7 +27,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import paths
+from . import opendata, paths
 from . import report as report_mod
 from .config import PUBLISH
 
@@ -67,7 +67,10 @@ def owned(name: str, country: str) -> bool:
     """Il file (percorso relativo) appartiene all'istantanea del paese: solo questi si scrivono o si tolgono."""
     fixed = {*required_files(country), *optional_files(country), *report_files(country), history_file(country),
              manifest_file(country), f"no2_{country}.json"}
-    return name in fixed or re.fullmatch(rf"no2/{country}_\d{{4}}-\d{{2}}\.png", name) is not None
+    if name in fixed or re.fullmatch(rf"no2/{country}_\d{{4}}-\d{{2}}\.png", name):
+        return True
+    m = re.fullmatch(rf"opendata/{country}/([A-Z]{{2}}-[A-Z0-9]{{1,3}})/([^/]+)", name)       # registro open data (issue #113)
+    return m is not None and m[2] in opendata.FILES
 
 
 # ---------- controlli (funzioni pure) ----------
@@ -218,6 +221,8 @@ def collect(country: str, src: Path) -> tuple[dict[str, bytes], list[str]]:
         files |= {n: (src / n).read_bytes() for n in reports}
     elif reports:
         notes.append("report escluso: bozza, modificato dopo l'approvazione o riferito ad altri dati")
+    # il registro si compone qui, dagli stessi dati: nella cartella di origine non c'è e non si legge da lì
+    files |= opendata.register(country, _json(src / f"sites_{country}.geojson"), _json(src / f"summary_{country}.json"))
     return files, notes
 
 
@@ -284,7 +289,7 @@ def write(country: str, files: dict[str, bytes], dest: Path) -> None:
             os.replace(tmp / name, dest / name)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    for p in [*dest.glob("*"), *dest.glob("no2/*")]:
+    for p in [*dest.glob("*"), *dest.glob("no2/*"), *dest.glob("opendata/*/*/*")]:
         name = p.relative_to(dest).as_posix()
         if p.is_file() and owned(name, country) and name not in files:
             p.unlink()
@@ -309,7 +314,7 @@ def check_snapshot(country: str, dest: Path, env: dict | None = None) -> list[st
     for p in sorted(dest.rglob("*")):
         name = p.relative_to(dest).as_posix()
         # i file di un altro paese hanno il loro manifesto
-        other = re.search(r"[_/]([A-Z]{2})[_.]", name)
+        other = re.search(r"[_/]([A-Z]{2})[_./]", name)
         if p.is_file() and name not in known and not (other and other[1] != country and owned(name, other[1])):
             errs.append(f"{name}: fuori dal manifesto")
     absent = [n for n in required_files(country) if n not in files]
