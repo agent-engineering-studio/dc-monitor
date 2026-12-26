@@ -341,6 +341,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         + service.sources(idle_site),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
+        # consumo nazionale di fonte ufficiale (issue #158): si mostra accanto alla stima, che non lo legge
+        **({"national_consumption": official} if (official := national.consumption(country)) else {}),
         "method_note": "Stima location-based delle emissioni da consumo elettrico (Scope 2). "
                        "Non include generatori in loco, PPA rinnovabili, acqua, emissioni incorporate.",
         "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). "

@@ -10,15 +10,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NATIONAL_FILE = ROOT / "data_reference" / "national_it_mw.csv"
+CONSUMPTION_FILE = ROOT / "data_reference" / "national_consumption.csv"
+CONSUMPTION_FIELDS = ("year", "perimeter", "perimeter_en", "source_title", "source_title_en", "source_url", "license",
+                      "license_en", "license_url", "read_at", "quote")
 KIND_EN = {"installata": "installed", "contrattualizzata": "contracted", "stimata dal consumo": "estimated from consumption",
            "non indicato": "not stated"}
 
 
-def parse(text: str) -> dict[str, dict]:
+def _rows(text: str) -> list[dict]:
     lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    return [{k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(io.StringIO("\n".join(lines)))]
+
+
+def parse(text: str) -> dict[str, dict]:
     out = {}
-    for r in csv.DictReader(io.StringIO("\n".join(lines))):
-        row = {k: (v or "").strip() for k, v in r.items()}
+    for row in _rows(text):
         try:
             row["it_mw"] = float(row["it_mw"]) if row["it_mw"] else None
         except ValueError:
@@ -45,3 +51,23 @@ def source(row: dict) -> dict:
     return {"name": f"{row['source_title']} ({kind}, {row['year']})", "name_en": f"{title_en} ({kind_en}, {row['year']})",
             "license": "dato citato, fornito a mano", "license_en": "cited figure, entered by hand", "license_url": "",
             "attribution": row["source_title"], "url": row["source_url"], "read_at": row["read_at"] or None}
+
+
+def parse_consumption(text: str) -> dict[str, dict]:
+    """Consumi nazionali ufficiali (issue #158), da mostrare accanto alla stima. Non entrano mai nel calcolo.
+    Una riga incompleta, senza fonte o con la forbice rovesciata non si mostra."""
+    out = {}
+    for row in _rows(text):
+        try:
+            low, high = float(row["twh_low"]), float(row["twh_high"])
+        except ValueError:
+            continue
+        if all(row[k] for k in CONSUMPTION_FIELDS) and row["source_url"].startswith("https://") and 0 < low <= high:
+            out[row["country"].upper()] = {"twh": {"low": low, "high": high}, **{k: row[k] for k in CONSUMPTION_FIELDS}}
+    return out
+
+
+def consumption(country: str, table: dict | None = None) -> dict | None:
+    if table is None:
+        table = parse_consumption(CONSUMPTION_FILE.read_text(encoding="utf-8")) if CONSUMPTION_FILE.is_file() else {}
+    return table.get(country.upper())

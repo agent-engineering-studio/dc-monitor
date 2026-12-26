@@ -52,6 +52,14 @@ I moduli sono [pipeline/national.py](https://github.com/agent-engineering-studio
 - Nel file solo l'Italia ha un numero. Le righe degli altri paesi elencati dicono che non è stato trovato un dato affidabile.
 - Senza calibrazione la stima di solito sottostima, perché molti siti non sono mappati.
 
+## Un consumo ufficiale accanto alla stima
+
+Per alcuni paesi non c'è un totale di potenza, ma una fonte ufficiale pubblica quanta elettricità consumano i data center. Il file [data_reference/national_consumption.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/national_consumption.csv) raccoglie questi valori. Oggi c'è solo la Francia: da 4 a 6 TWh nel 2023, senza i territori d'oltremare, secondo il servizio statistico del ministero dell'ambiente (SDES), letto il 26 dicembre 2026.
+
+La mappa lo mostra accanto alla stima di tutto il paese. Non entra nel calcolo e non conferma la stima, perché anno e perimetro sono diversi. Non lo si usa nemmeno per ricavare la potenza: il risultato dipenderebbe dalle nostre ipotesi su carico e PUE.
+
+Per la Francia non abbiamo trovato un totale nazionale di potenza. L'autorità delle comunicazioni (Arcep) indica circa 600 MW nel 2024, ma solo per 23 operatori: non è il totale del paese.
+
 ## Limiti
 
 - È un solo numero nazionale: non dice dove sia la potenza.

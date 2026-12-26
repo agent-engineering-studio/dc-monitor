@@ -4,7 +4,7 @@
 # usa la stima non calibrata, con l'avviso nel riepilogo.
 country,it_mw,year,value_kind,source_title,source_url,read_at,note,source_title_en
 IT,609,2025,installata,"Osservatorio Data Center del Politecnico di Milano (totale nazionale di potenza IT)",https://www.osservatori.net/,2026-12-12,,"Data Center Observatory of the Politecnico di Milano (national IT power total)"
-FR,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
+FR,,,,,,2026-12-26,"nessun totale nazionale trovato: stima non calibrata. Cercato in Arcep, Pour un numérique soutenable 2026 (circa 600 MW nel 2024, ma solo per 23 operatori di colocation: non è un totale nazionale) e in SDES, consumo 2018-2023 (dà il consumo e non la potenza)",
 DE,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
 ES,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,
 NL,,,,,,,nessun dato pubblico affidabile trovato: stima non calibrata,

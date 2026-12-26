@@ -1459,6 +1459,15 @@ import * as territory from "./territory.js";
     const energy = gwh ? { low: e.low * 1000, central: e.central * 1000, high: e.high * 1000 } : e;
     $("f-twh").textContent = (gwh ? n1 : n2).format(energy.central) + " " + t(gwh ? "unit.gwhYear" : "unit.twhYear");
     $("f-twh-range").textContent = spread(energy, gwh ? n1 : n2, gwh ? "GWh" : "TWh");
+    // Consumo nazionale di fonte ufficiale (issue #158): vale per tutto il paese e non entra nel calcolo.
+    const oc = part ? null : s.national_consumption;
+    $("f-official-row").hidden = !oc;
+    if (oc) {
+      $("f-official").textContent = t("facts.officialValue", { low: n1.format(oc.twh.low), high: n1.format(oc.twh.high), year: oc.year });
+      const src = safeLink(oc.source_url, pick(oc, "source_title"));
+      $("f-official-note").replaceChildren(t("facts.officialNote", { perimeter: pick(oc, "perimeter") }) + " ",
+        ...(src ? [src] : []), ", " + pick(oc, "license") + ", " + t("sources.readAt", { date: day(oc.read_at) }) + ".");
+    }
     // Cambi rispetto all'esecuzione precedente (issue #10).
     const ch = s.changes;
     $("f-changes-row").hidden = !ch;
@@ -1477,7 +1486,7 @@ import * as territory from "./territory.js";
     $("f-ci").textContent = n0.format(s.carbon_intensity_g_kwh) + " g CO₂/kWh";
     const rc = s.carbon_intensity_regional;
     $("f-ci-note").textContent = t("facts.ciNote", { year: s.carbon_intensity_year })
-      + (rc && rc.performed ? "; " + t("facts.ciRegional", { year: rc.reference_year }) : "");
+      + "; " + (rc && rc.performed ? t("facts.ciRegional", { year: rc.reference_year }) : t("facts.ciSame"));
     $("method").textContent = pick(s, "method_note");
     $("calibration").textContent = s.national_it_mw_reference
       ? t(part ? "calibration.zone" : "calibration.text", { ref: n0.format(s.national_it_mw_reference), raw: n0.format(s.raw_it_mw_from_geometry), k: n2.format(s.calibration_factor_k) })

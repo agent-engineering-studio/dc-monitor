@@ -52,6 +52,14 @@ The modules are [pipeline/national.py](https://github.com/agent-engineering-stud
 - In the file only Italy has a number. The rows of the other countries listed say that no reliable figure was found.
 - Without calibration the estimate usually falls short, because many sites are not mapped.
 
+## An official consumption figure next to the estimate
+
+For some countries there is no power total, but an official source publishes how much electricity data centres use. The file [data_reference/national_consumption.csv](https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/national_consumption.csv) collects these values. Today it holds only France: 4 to 6 TWh in 2023, without the overseas territories, according to the statistical service of the ministry of the environment (SDES), read on 26 December 2026.
+
+The map shows it next to the estimate for the whole country. It is not part of the calculation and does not confirm the estimate, because year and perimeter differ. Nor is it used to work out the power: the result would depend on our own assumptions on load and PUE.
+
+For France we found no national power total. The communications authority (Arcep) gives about 600 MW in 2024, but only for 23 operators: it is not the total of the country.
+
 ## Limits
 
 - It is a single national number: it does not say where the power is.
