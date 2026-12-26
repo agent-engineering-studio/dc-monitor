@@ -1,0 +1,325 @@
+{
+  "fields": {
+    "id": {
+      "unit": ["", ""],
+      "title": ["Codice", "Code"],
+      "meaning": [
+        "Codice del sito: n, w o r (nodo, linea o relazione) e il numero su OpenStreetMap.",
+        "Site code: n, w or r (node, way or relation) and the number on OpenStreetMap."
+      ]
+    },
+    "name": {
+      "unit": ["", ""],
+      "title": ["Nome", "Name"],
+      "meaning": ["Nome scritto su OpenStreetMap.", "Name written on OpenStreetMap."]
+    },
+    "operator": {
+      "unit": ["", ""],
+      "title": ["Gestore", "Operator"],
+      "meaning": [
+        "Chi gestisce il sito, da OpenStreetMap o da una fonte citata.",
+        "Who runs the site, from OpenStreetMap or from a cited source."
+      ]
+    },
+    "operator_source": {
+      "unit": ["", ""],
+      "title": ["Gestore: da dove viene", "Operator: where it comes from"],
+      "meaning": [
+        "«Legame probabile»: che la fonte parli di questo edificio è una nostra deduzione.",
+        "\"Probable link\": that the source is about this building is our inference."
+      ]
+    },
+    "province": {
+      "unit": ["", ""],
+      "title": ["Provincia", "Province"],
+      "meaning": ["Dai confini amministrativi di OpenStreetMap.", "From the administrative boundaries of OpenStreetMap."]
+    },
+    "municipality": {
+      "unit": ["", ""],
+      "title": ["Comune", "Municipality"],
+      "meaning": ["Dai confini amministrativi di OpenStreetMap.", "From the administrative boundaries of OpenStreetMap."]
+    },
+    "lat": {
+      "unit": ["gradi", "degrees"],
+      "title": ["Latitudine", "Latitude"],
+      "meaning": ["Punto centrale del sito, WGS 84.", "Central point of the site, WGS 84."]
+    },
+    "lon": {
+      "unit": ["gradi", "degrees"],
+      "title": ["Longitudine", "Longitude"],
+      "meaning": ["Punto centrale del sito, WGS 84.", "Central point of the site, WGS 84."]
+    },
+    "kind": {
+      "unit": ["", ""],
+      "title": ["Tipo", "Kind"],
+      "meaning": [
+        "Edificio, campus (solo il perimetro) o punto senza dimensioni.",
+        "Building, campus (perimeter only) or point without dimensions."
+      ]
+    },
+    "footprint_m2": {
+      "unit": ["m²", "m²"],
+      "title": ["Superficie a terra", "Footprint"],
+      "meaning": ["Superficie disegnata sulla mappa. Vuota per un punto.", "Area drawn on the map. Empty for a point."]
+    },
+    "levels": {
+      "unit": ["", ""],
+      "title": ["Piani", "Floors"],
+      "meaning": ["Numero di piani su OpenStreetMap.", "Number of floors on OpenStreetMap."]
+    },
+    "it_mw_low": {
+      "unit": ["MW", "MW"],
+      "title": ["Potenza IT stimata, basso", "Estimated IT power, low"],
+      "meaning": ["Potenza dei computer: valore basso della forbice.", "Power of the computers: low value of the range."]
+    },
+    "it_mw_central": {
+      "unit": ["MW", "MW"],
+      "title": ["Potenza IT stimata, centrale", "Estimated IT power, central"],
+      "meaning": ["Potenza dei computer: valore centrale della forbice.", "Power of the computers: central value of the range."]
+    },
+    "it_mw_high": {
+      "unit": ["MW", "MW"],
+      "title": ["Potenza IT stimata, alto", "Estimated IT power, high"],
+      "meaning": ["Potenza dei computer: valore alto della forbice.", "Power of the computers: high value of the range."]
+    },
+    "power_basis": {
+      "unit": ["", ""],
+      "title": ["Potenza: come si ottiene", "Power: how it is obtained"],
+      "meaning": [
+        "Da una fonte, dalla superficie oppure, per un punto, un valore standard uguale per tutti.",
+        "From a source, from the floor area or, for a point, a standard value equal for all."
+      ]
+    },
+    "mwh_y_low": {
+      "unit": ["MWh/anno", "MWh/year"],
+      "title": ["Consumo stimato, basso", "Estimated consumption, low"],
+      "meaning": ["Elettricità in un anno: valore basso della forbice.", "Electricity in a year: low value of the range."]
+    },
+    "mwh_y_central": {
+      "unit": ["MWh/anno", "MWh/year"],
+      "title": ["Consumo stimato, centrale", "Estimated consumption, central"],
+      "meaning": ["Elettricità in un anno: valore centrale della forbice.", "Electricity in a year: central value of the range."]
+    },
+    "mwh_y_high": {
+      "unit": ["MWh/anno", "MWh/year"],
+      "title": ["Consumo stimato, alto", "Estimated consumption, high"],
+      "meaning": ["Elettricità in un anno: valore alto della forbice.", "Electricity in a year: high value of the range."]
+    },
+    "tco2_y_low": {
+      "unit": ["t/anno", "t/year"],
+      "title": ["CO₂ stimata, basso", "Estimated CO₂, low"],
+      "meaning": [
+        "CO₂ dell'elettricità consumata, stimata e mai misurata: valore basso della forbice.",
+        "CO₂ from the electricity used, estimated and never measured: low value of the range."
+      ]
+    },
+    "tco2_y_central": {
+      "unit": ["t/anno", "t/year"],
+      "title": ["CO₂ stimata, centrale", "Estimated CO₂, central"],
+      "meaning": [
+        "CO₂ dell'elettricità consumata, stimata e mai misurata: valore centrale della forbice.",
+        "CO₂ from the electricity used, estimated and never measured: central value of the range."
+      ]
+    },
+    "tco2_y_high": {
+      "unit": ["t/anno", "t/year"],
+      "title": ["CO₂ stimata, alto", "Estimated CO₂, high"],
+      "meaning": [
+        "CO₂ dell'elettricità consumata, stimata e mai misurata: valore alto della forbice.",
+        "CO₂ from the electricity used, estimated and never measured: high value of the range."
+      ]
+    },
+    "confidence": {
+      "unit": ["", ""],
+      "title": ["Affidabilità della stima", "Reliability of the estimate"],
+      "meaning": [
+        "Vale per potenza, consumo e CO₂. Dipende da quanto si sa del sito.",
+        "Holds for power, consumption and CO₂. It depends on how much is known about the site."
+      ]
+    },
+    "ci_g_kwh": {
+      "unit": ["g CO₂/kWh", "g CO₂/kWh"],
+      "title": ["Intensità della rete", "Grid intensity"],
+      "meaning": ["CO₂ per ogni kWh usata nella stima.", "CO₂ per kWh used in the estimate."]
+    },
+    "declared_mw": {
+      "unit": ["MW", "MW"],
+      "title": ["Potenza dichiarata", "Declared power"],
+      "meaning": [
+        "Valore scritto in una fonte pubblica. Il testo esatto è nel foglio delle fonti.",
+        "Figure written in a public source. The exact text is in the sources sheet."
+      ]
+    },
+    "declared_type": {
+      "unit": ["", ""],
+      "title": ["Potenza dichiarata: tipo", "Declared power: type"],
+      "meaning": ["Installata, a regime, autorizzata o solo un obiettivo.", "Installed, at full build-out, permitted or only a target."]
+    },
+    "declared_bound": {
+      "unit": ["", ""],
+      "title": ["Potenza dichiarata: limite", "Declared power: bound"],
+      "meaning": [
+        "Se la fonte dà un valore preciso, un minimo o un massimo.",
+        "Whether the source gives an exact value, a minimum or a maximum."
+      ]
+    },
+    "declared_use": {
+      "unit": ["", ""],
+      "title": ["Potenza dichiarata: uso", "Declared power: use"],
+      "meaning": ["Se cambia la stima. Un obiettivo non la cambia.", "Whether it changes the estimate. A target does not."]
+    },
+    "declared_mwh": {
+      "unit": ["MWh/anno", "MWh/year"],
+      "title": ["Consumo dichiarato", "Declared consumption"],
+      "meaning": ["Consumo annuo pubblicato dal gestore.", "Annual consumption published by the operator."]
+    },
+    "declared_mwh_year": {
+      "unit": ["", ""],
+      "title": ["Consumo dichiarato: anno", "Declared consumption: year"],
+      "meaning": ["Anno a cui si riferisce.", "Year it refers to."]
+    },
+    "declared_mwh_use": {
+      "unit": ["", ""],
+      "title": ["Consumo dichiarato: uso", "Declared consumption: use"],
+      "meaning": ["Se prende il posto del consumo calcolato.", "Whether it replaces the calculated consumption."]
+    },
+    "opening": {
+      "unit": ["", ""],
+      "title": ["Data di apertura", "Opening date"],
+      "meaning": ["Anno e mese, da una fonte citata.", "Year and month, from a cited source."]
+    },
+    "opening_note": {
+      "unit": ["", ""],
+      "title": ["Data di apertura: nota", "Opening date: note"],
+      "meaning": [
+        "Se la data è un limite, una previsione o un legame probabile.",
+        "Whether the date is a limit, a forecast or a probable link."
+      ]
+    },
+    "generators": {
+      "unit": ["", ""],
+      "title": ["Generatori sulla mappa", "Generators on the map"],
+      "meaning": [
+        "Quelli disegnati su OpenStreetMap. Vuoto non vuol dire che non ce ne siano.",
+        "Those drawn on OpenStreetMap. Empty does not mean there are none."
+      ]
+    },
+    "satellite_ground": {
+      "unit": ["", ""],
+      "title": ["Satellite: terreno", "Satellite: ground"],
+      "meaning": [
+        "Che cosa vede Sentinel-2. Non misura la CO₂ e non conferma la stima.",
+        "What Sentinel-2 sees. It does not measure CO₂ and does not confirm the estimate."
+      ]
+    },
+    "satellite_air": {
+      "unit": ["", ""],
+      "title": ["Satellite: aria", "Satellite: air"],
+      "meaning": [
+        "NO₂ prima e dopo l'apertura, da Sentinel-5P. Non misura la CO₂ e non conferma la stima.",
+        "NO₂ before and after opening, from Sentinel-5P. It does not measure CO₂ and does not confirm the estimate."
+      ]
+    },
+    "signals": {
+      "unit": ["", ""],
+      "title": ["Criticità", "Critical issues"],
+      "meaning": [
+        "Segnali che indicano dove manca un dato, non quanto emette il sito.",
+        "Signals that show where a figure is missing, not how much the site emits."
+      ]
+    },
+    "air_station": {
+      "unit": ["", ""],
+      "title": ["Centralina più vicina", "Nearest air station"],
+      "meaning": ["Stazione pubblica che misura l'aria al suolo.", "Public station that measures the air at ground level."]
+    },
+    "air_station_km": {
+      "unit": ["km", "km"],
+      "title": ["Centralina: distanza", "Air station: distance"],
+      "meaning": ["Distanza dal sito.", "Distance from the site."]
+    },
+    "air_station_no2": {
+      "unit": ["µg/m³", "µg/m³"],
+      "title": ["Centralina: NO₂ media", "Air station: mean NO₂"],
+      "meaning": [
+        "Media annua misurata al suolo. È l'aria della zona, non l'emissione del sito.",
+        "Annual mean measured at ground level. It is the air of the area, not the site's emissions."
+      ]
+    },
+    "air_station_year": {
+      "unit": ["", ""],
+      "title": ["Centralina: anno", "Air station: year"],
+      "meaning": ["Anno della media.", "Year of the mean."]
+    },
+    "osm_url": {
+      "unit": ["", ""],
+      "title": ["Sito su OpenStreetMap", "Site on OpenStreetMap"],
+      "meaning": ["Dove controllare o correggere il disegno.", "Where to check or correct the drawing."]
+    }
+  },
+  "readme": {
+    "it": {
+      "title": "Data center in {name}",
+      "notice": "Emissioni stimate, mai misurate.",
+      "facts": ["Siti", "Dati calcolati il", "Licenza dei dati", "Mappa"],
+      "zone": ["Zona", "Solo i siti nel riquadro di questa installazione"],
+      "notes": [
+        ["Forbice", "Ogni stima ha tre valori: basso, centrale e alto. Citare solo il centrale nasconde quanto è incerta."],
+        ["Affidabilità", "Dice quanto si sa del sito: di solito è molto bassa se è solo un punto sulla mappa."],
+        ["Cella vuota", "Vuol dire «non noto», mai zero."],
+        [
+          "Totale",
+          "Non sommare le colonne «basso» e «alto»: la forbice verrebbe troppo larga. Il totale della regione, con la sua forbice, è sulla mappa."
+        ],
+        ["Satellite", "Può smentire una stima o dire che è incompleta. Non misura la CO₂ di un sito."],
+        [
+          "Fogli",
+          "Siti: tutti i dati noti. Fonti per dato: la frase esatta. Dati mancanti: a che punto siamo e a chi chiedere. Campi: che cosa vuol dire ogni colonna. Licenze: come citare."
+        ]
+      ]
+    },
+    "en": {
+      "title": "Data centers in {name}",
+      "notice": "Estimated emissions, never measured.",
+      "facts": ["Sites", "Data calculated on", "Data licence", "Map"],
+      "zone": ["Area", "Only the sites in this installation's box"],
+      "notes": [
+        [
+          "Range",
+          "Every estimate has three values: low, central and high. Quoting only the central one hides how uncertain it is."
+        ],
+        ["Reliability", "It says how much is known about the site: usually very low if it is only a point on the map."],
+        ["Empty cell", "It means \"not known\", never zero."],
+        [
+          "Total",
+          "Do not add up the \"low\" and \"high\" columns: the range would come out too wide. The total of the region, with its range, is on the map."
+        ],
+        ["Satellite", "It can refute an estimate or say it is incomplete. It does not measure a site's CO₂."],
+        [
+          "Sheets",
+          "Sites: all known data. Sources by figure: the exact sentence. Missing data: where we are and whom to ask. Fields: what each column means. Licences: how to cite."
+        ]
+      ]
+    }
+  },
+  "heads": {
+    "it": {
+      "fonti": ["Codice", "Nome", "Dato", "Valore", "Frase della fonte", "Titolo", "Indirizzo", "Pubblicata il", "Letta il", "Nota"],
+      "mancanti": ["Codice", "Nome", "Dato", "A che punto siamo", "A chi chiederlo", "Dove si è cercato", "Indirizzo", "Cercato il"],
+      "campi": ["Colonna", "Codice", "Unità", "Significato", "Significato in inglese"],
+      "licenze": ["Fonte", "Attribuzione", "Licenza", "Testo della licenza", "Indirizzo", "Letta il"]
+    },
+    "en": {
+      "fonti": ["Code", "Name", "Figure", "Value", "Sentence in the source", "Title", "Address", "Published on", "Read on", "Note"],
+      "mancanti": ["Code", "Name", "Figure", "Where we are", "Whom to ask", "Where we looked", "Address", "Looked on"],
+      "campi": ["Column", "Code", "Unit", "Meaning", "Meaning in Italian"],
+      "licenze": ["Source", "Attribution", "Licence", "Licence text", "Address", "Read on"]
+    }
+  },
+  "sheets": {
+    "it": ["Leggimi", "Siti", "Fonti per dato", "Dati mancanti", "Campi", "Licenze"],
+    "en": ["Read me", "Sites", "Sources by figure", "Missing data", "Fields", "Licences"]
+  },
+  "declared_power": ["Potenza IT dichiarata", "Declared IT power"],
+  "notice": ["", "dc-monitor estimates derived from OpenStreetMap. Emissions are estimated, not measured."]
+}

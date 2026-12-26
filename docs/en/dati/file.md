@@ -4,7 +4,18 @@ The numbers on the map can be downloaded and reused under the ODbL 1.0 licence, 
 
 ## Where to start
 
-For a spreadsheet or a map, the [ZIP package for Italy](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/download.zip) is enough. It contains:
+For a single region there is an Excel file. Choose the region on the [map](https://agentengineering.it/dc-monitor/?lang=en) or on the [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page and press "Download as Excel". Inside you find:
+
+- **Read me**: date, licence and how to read the numbers;
+- **Sites**: one row per site with all known data. Every estimate has its low, central and high values, and its reliability;
+- **Sources by figure**: the exact sentence each cited value comes from, with its address;
+- **Missing data**: what each site lacks, where the search stands and whom to ask;
+- **Fields**: what each column means, in English and in Italian;
+- **Licences**: how to cite each source.
+
+An empty cell means "not known", never zero. The file exists only for regions with at least one site on the map.
+
+For the whole country, the [ZIP package for Italy](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/download.zip) is enough. It contains:
 
 - `siti_IT.csv`: one row per site, to open in a spreadsheet. The columns are in Italian;
 - `siti_IT.geojson`: the same sites with every field, for mapping programs;
@@ -13,7 +24,7 @@ For a spreadsheet or a map, the [ZIP package for Italy](https://agentengineering
 
 In the CSV `tipo` (kind) is `building`, `campus` or `point`. `potenza_dichiarata_limite` says whether the operator's value is a minimum or a maximum, `potenza_dichiarata_uso` whether in the estimate it replaces (`sostituisce`), limits (`limita`) or does not count (`nessuno`). `consumo_dichiarato_uso` says the same of the yearly consumption. `stato_verifica` (check status) can also be `non eseguita` (not run).
 
-The package leaves out the averages by bidding zone, which cannot be distributed under the ODbL licence. They are in the single files below, in the fields `ci_zone` and `carbon_intensity_zones`: remove them before redistributing.
+The package and the Excel files leave out the averages by bidding zone, which cannot be distributed under the ODbL licence. They are in the single files below, in the fields `ci_zone` and `carbon_intensity_zones`: remove them before redistributing.
 
 Those who write programs can read the single files, always at the same address:
 

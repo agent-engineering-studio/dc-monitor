@@ -21,7 +21,7 @@ from fastapi import Path as PathParam
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from pipeline import export, national, paths, store
+from pipeline import export, national, paths, store, workbook
 from pipeline import report as pipeline_report
 from pipeline import run as pipeline_run
 from pipeline import zone as zone_mod
@@ -387,6 +387,22 @@ def download(country: str = Country) -> Response:
     body = export.package(c, fc, s)
     return Response(body, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="dc-monitor_{c}.zip"'})
+
+
+@app.get("/api/countries/{country}/regions/{code}/excel")
+def region_workbook(country: str = Country, code: str = PathParam(pattern=r"^[A-Z]{2}-[A-Z0-9]{1,3}$"),
+                    lang: str = Query("it", pattern="^(it|en)$")) -> Response:
+    """File Excel con i siti di una regione e tutti i dati noti (issue #129)."""
+    c = country.upper()
+    fc, s = _load(f"sites_{c}.geojson"), _load(f"summary_{c}.json")
+    if ZONE:
+        fc, s = zone_mod.collection(fc, ZONE), zone_mod.summary(s, fc["features"], ZONE, _regions(c))
+    name = workbook.areas(fc).get(code)
+    if name is None:
+        raise HTTPException(404, "Nessun sito in questa regione")
+    return Response(workbook.workbook(code, fc, s, lang),
+                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{workbook.file_name(code, name)}"'})
 
 
 @app.get("/api/countries/{country}/verification")

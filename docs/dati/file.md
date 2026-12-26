@@ -4,7 +4,18 @@ I numeri della mappa si possono scaricare e riusare con licenza ODbL 1.0 e le at
 
 ## Da dove cominciare
 
-Per un foglio di calcolo o una mappa basta il [pacchetto ZIP dell'Italia](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/download.zip). Contiene:
+Per una sola regione c'è un file Excel. Scegli la regione sulla [mappa](https://agentengineering.it/dc-monitor/) o nella pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) e premi «Scarica in Excel». Dentro trovi:
+
+- **Leggimi**: data, licenza e come leggere i numeri;
+- **Siti**: una riga per sito con tutti i dati noti. Ogni stima ha i valori basso, centrale e alto, e l'affidabilità;
+- **Fonti per dato**: la frase esatta da cui viene ogni valore citato, con l'indirizzo;
+- **Dati mancanti**: che cosa manca a ogni sito, a che punto è la ricerca e a chi chiederlo;
+- **Campi**: che cosa vuol dire ogni colonna, in italiano e in inglese;
+- **Licenze**: come citare ogni fonte.
+
+Una cella vuota vuol dire «non noto», mai zero. Il file c'è solo per le regioni con almeno un sito sulla mappa.
+
+Per tutto il paese c'è il [pacchetto ZIP dell'Italia](https://agentengineering.it/dc-monitor/mappa/api/countries/IT/download.zip). Contiene:
 
 - `siti_IT.csv`: una riga per sito, da aprire in un foglio di calcolo. Le colonne sono in italiano;
 - `siti_IT.geojson`: gli stessi siti con tutti i campi, per i programmi di cartografia;
@@ -13,7 +24,7 @@ Per un foglio di calcolo o una mappa basta il [pacchetto ZIP dell'Italia](https:
 
 Nel CSV `tipo` è `building` (edificio), `campus` o `point` (punto). `potenza_dichiarata_limite` dice se il valore dell'operatore è un minimo o un massimo, `potenza_dichiarata_uso` se nella stima `sostituisce`, `limita` o non conta (`nessuno`). `consumo_dichiarato_uso` dice lo stesso del consumo annuo. `stato_verifica` può valere anche `non eseguita`.
 
-Nel pacchetto mancano le medie per zona di mercato, che non si possono distribuire con licenza ODbL. Sono invece nei singoli file qui sotto, nei campi `ci_zone` e `carbon_intensity_zones`: toglile prima di ridistribuirli.
+Nel pacchetto e nei file Excel mancano le medie per zona di mercato, che non si possono distribuire con licenza ODbL. Sono invece nei singoli file qui sotto, nei campi `ci_zone` e `carbon_intensity_zones`: toglile prima di ridistribuirli.
 
 Chi scrive programmi può leggere i singoli file, sempre allo stesso indirizzo:
 

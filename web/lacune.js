@@ -2,7 +2,7 @@
    dell'installazione, e il pacchetto del paese. Tutto entra come testo. */
 import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
-import { choose, clean, NOWHERE } from "./territory.js";
+import { choose, clean, excelFile, NOWHERE } from "./territory.js";
 import { STATES } from "./facts.js";
 import { available, estimate, gaps, letters, makeHash, municipalities, packFor, parseHash, pickLetter, ready, regions, searchesFor, unplaced } from "./gaps.js";
 
@@ -208,6 +208,14 @@ function draw() {
   const lost = region ? 0 : unplaced(all).length;
   $("gaps-lost").hidden = !!region;
   $("gaps-lost").textContent = !list.length ? t("gaps.noPlaces") : t("gaps.others") + (lost ? " " + t("gaps.unplaced", { n: lost }) : "");
+
+  const xl = region && excelFile(country, { code: region.code, name: region.name }, currentLang());
+  $("excel-wrap").hidden = !xl;
+  if (xl) {
+    $("excel").href = api(xl.path, ".xlsx");
+    $("excel").download = xl.name;
+    $("excel").textContent = t("links.excel", { region: region.name });
+  }
 
   const sum = estimate(feats, all, s, !!region);
   const g = gaps(feats, s), vars = { ...amount(sum), n: g.sites };

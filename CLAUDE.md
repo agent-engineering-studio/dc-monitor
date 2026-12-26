@@ -37,6 +37,7 @@ Il modello propone, una persona approva. Un modello linguistico, quello del clie
 - `pipeline/zone.py`: zona dell'installazione (issue #115), un riquadro letto da `DC_MONITOR_BBOX`: il calcolo resta nazionale, l'API filtra ciò che mostra; la forbice di una parte dei siti sta in `analysis.subset_powers` e, uguale, in `web/sums.js`.
 - `pipeline/places.py`: regione, provincia e comune di ogni sito dai confini amministrativi di OpenStreetMap, in qualunque paese (issue #113); livelli in `PLACES`; non tocca la stima.
 - `pipeline/paths.py`: cartella dei dati (issue #88): `DC_MONITOR_DATA`, poi `$DATA_ROOT/dc-monitor`, poi `data/`; se il disco manca si ferma, non crea nulla.
+- `pipeline/workbook.py` e `workbook_texts.json` (issue #129): file Excel di una regione, composto dai dati già pubblicati senza altri calcoli; vuoto vuol dire «non noto», mai zero, niente medie ENTSO-E. Le regole sui dati mancanti ripetono `web/facts.js` e un test le confronta: si cambiano insieme.
 - `pipeline/run.py`: esecuzione per paese, scrive `data/sites_XX.geojson`, `data/summary_XX.json` e `data/analysis_XX.json`.
 - `pipeline/publish.py`: istantanea pubblica in `pages/data/` (issue #85), unico passaggio verso GitHub Pages: elenco chiuso di file ammessi, controlli, storico delle pubblicazioni e manifesto; mai copiare file a mano in quella cartella.
 - `api/main.py`: API FastAPI di sola lettura e file statici, con salute, cache e limite di richieste.

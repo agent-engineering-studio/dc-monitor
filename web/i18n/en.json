@@ -540,5 +540,6 @@
   "manifesto.power": "sites with a declared installed power",
   "manifesto.energy": "sites with a declared annual consumption",
   "manifesto.date": "{country}, data calculated on {date}. We count only figures with a source, checked by a person. Emissions remain an estimate for every site.",
-  "manifesto.noData": "The figures are not available right now."
+  "manifesto.noData": "The figures are not available right now.",
+  "links.excel": "Download {region} as Excel"
 }
