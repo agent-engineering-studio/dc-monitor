@@ -76,6 +76,17 @@
       <p class="hint" data-i18n="no2.note">Misurato dal satellite europeo Copernicus Sentinel-5P: dove è scuro l'aria è più inquinata. Conta tutte le cause insieme (traffico, riscaldamento, industria). Non sono le emissioni dei data center.</p>
     </section>
 
+    <!-- Stima e dati dichiarati dai gestori (issue #167). -->
+    <details id="compare-box" class="disclosure more" hidden>
+      <summary data-i18n="compare.title">Stime e dati dichiarati</summary>
+      <p id="compare-count"></p>
+      <div id="compare-notes">
+        <p class="hint" data-i18n="compare.how">Il modello rifà la stima come se il gestore non avesse dichiarato nulla.</p>
+        <p class="hint" data-i18n="compare.notMeasured">I valori sono dichiarati dai gestori, non misurati da noi.</p>
+      </div>
+      <ul id="compare-list" class="compare-list"></ul>
+    </details>
+
     <details id="more" class="disclosure more">
       <summary data-i18n="more.title">Altri numeri, fonti e dati</summary>
       <p id="mt-reliability" class="reliability"></p>

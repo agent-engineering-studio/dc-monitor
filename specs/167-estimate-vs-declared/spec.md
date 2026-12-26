@@ -1,6 +1,6 @@
 # Italy: show the difference between the estimate and declared data
 
-26 December 2026. Base commit 8e83506. Issue #167. Status: draft.
+26 December 2026. Base commit 8e83506. Issue #167. Status: approved by the maintainer on 26 December 2026.
 
 ## Why
 
@@ -41,7 +41,7 @@ Trial on 26 December 2026: the 72 published sites, 609 MW national total, load 0
 
 ## Decisions
 
-All proposed by the lead, to be approved with the spec.
+Proposed by the lead, approved with the spec.
 
 - **One site at a time.** Discarded: removing all declared data at once, which would mix the effects of different sites.
 - **Power with power, consumption with consumption.** Emissions are not compared: no site publishes measured ones.

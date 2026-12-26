@@ -73,6 +73,7 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 - `confidence`: affidabilità: `alta`, `media`, `bassa`, `molto bassa`;
 - `calibration`: i passaggi del calcolo: `geometry_mw` è la potenza prima della calibrazione, dalla superficie o, per un punto, da un valore uguale per tutti, `factor` il moltiplicatore, `calibrated_mw` il risultato prima dei limiti. `capped_at_mw` è il massimo documentato che ha ridotto il valore centrale, `cap_value_type` il suo tipo, `range_limit_mw` il massimo che ha fermato la forbice;
 - `sensitivity`: solo se per il sito c'è uno scenario: la potenza supposta (`it_mw`), il nome (`name`), il motivo (`reason`), la fonte (`source_url`) e i valori che ne verrebbero, in `scenario_it_mw` e `scenario_tco2_y`. `moved_mw` è la potenza tolta al sito, `id` e `version` indicano lo scenario. Non è la stima.
+- `estimate_without_declared`: solo se il sito ha un dato dichiarato usato nella stima: che cosa darebbe il modello senza quel dato, con la forbice. `it_mw` c'è se è dichiarata la potenza, `mwh_y` se è dichiarato il consumo, `confidence` è l'affidabilità di quella stima. Serve al confronto e non entra nel calcolo.
 
 **Che cosa ha dichiarato l'operatore: `declared`**
 
@@ -134,6 +135,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `not_in_service_it_mw`: per ciascuno di questi siti, con il suo codice, la potenza in MW che avrebbe avuto nella stima;
 - `declared_power`: quanti valori dichiarati sono stati letti (`rows`), usati (`sites_used`) ed esclusi (`excluded`), quanta potenza coprono (`it_mw`), quanta ne resta (`residual_it_mw`) e se superano il totale nazionale (`exceeds_national_total`). `unmatched` elenca quelli senza un sito sulla mappa, `reference_date` è la data a cui si valutano, `schema` la versione dei campi.
 - `cited`: quanti siti hanno dati da fonti citate (`sites`), quanti un gestore (`operator`), quanti una data di apertura (`in_service`), e la data dell'ultima lettura (`read_at`).
+- `declared_comparison`: solo per l'Italia, `performed` dice che il confronto fra stima e dati dichiarati è stato calcolato;
 
 **L'elettricità**
 

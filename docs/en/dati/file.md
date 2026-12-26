@@ -73,6 +73,7 @@ One element per site, with the position of its central point or of its mark on t
 - `confidence`: reliability: `alta` (high), `media` (medium), `bassa` (low), `molto bassa` (very low);
 - `calibration`: the steps of the calculation: `geometry_mw` is the power before calibration, from the area or, for a point, from a value equal for all, `factor` the multiplier, `calibrated_mw` the result before limits. `capped_at_mw` is the documented maximum that reduced the central value, `cap_value_type` its kind, `range_limit_mw` the maximum that stopped the range;
 - `sensitivity`: only if there is a scenario for the site: the assumed power (`it_mw`), the name (`name`), the reason (`reason`), the source (`source_url`) and the values that would follow, in `scenario_it_mw` and `scenario_tco2_y`. `moved_mw` is the power taken away from the site, `id` and `version` identify the scenario. It is not the estimate.
+- `estimate_without_declared`: only if the site has a declared value used in the estimate: what the model would give without that value, with its range. `it_mw` is there when the power is declared, `mwh_y` when the consumption is, `confidence` is the reliability of that estimate. It is for comparison and is not part of the calculation.
 
 **What the operator declared: `declared`**
 
@@ -134,6 +135,7 @@ The country totals and everything needed to redo the calculation.
 - `not_in_service_it_mw`: for each of these sites, by its code, the power in MW it would have had in the estimate;
 - `declared_power`: how many declared values were read (`rows`), used (`sites_used`) and excluded (`excluded`), how much power they cover (`it_mw`), how much is left (`residual_it_mw`) and whether they exceed the national total (`exceeds_national_total`). `unmatched` lists those without a site on the map, `reference_date` is the date at which they are assessed, `schema` the version of the fields.
 - `cited`: how many sites have data from cited sources (`sites`), how many an operator (`operator`), how many an opening date (`in_service`), and the date of the last reading (`read_at`).
+- `declared_comparison`: only for Italy, `performed` says that the comparison between estimates and declared data was calculated;
 
 **The electricity**
 

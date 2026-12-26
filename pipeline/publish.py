@@ -99,6 +99,12 @@ def content_errors(country: str, sites: dict, summary: dict, analysis: dict) -> 
     for f in sites["features"]:
         p = f["properties"]
         errs += [e for k in RANGES if (e := _range_error(p.get(k), f"sito {p['id']}, {k}"))]
+        without = p.get("estimate_without_declared")
+        if without is not None:
+            where = f"sito {p['id']}, stima senza il dato dichiarato"
+            errs += [e for k in without.keys() - {"confidence"} if (e := _range_error(without[k], f"{where}, {k}"))]
+            if not without.get("confidence"):
+                errs.append(f"{where}: manca l'affidabilità")
         if not p.get("confidence"):
             errs.append(f"sito {p['id']}: manca l'affidabilità")
     return errs
