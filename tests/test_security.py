@@ -49,7 +49,8 @@ def test_page_never_writes_html_from_data(name):
     assert not re.search(r"\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(", js)
 
 
-@pytest.mark.parametrize("name", ["index.html", "metodologia.html", "methodology.html", "report.html", "lacune.html", "manifesto.html", "manifesto-en.html"])
+@pytest.mark.parametrize("name", ["index.html", "metodologia.html", "methodology.html",
+                                  "report.html", "lacune.html", "manifesto.html", "manifesto-en.html"])
 def test_page_loads_no_external_scripts_or_styles(name):
     html = (WEB / name).read_text(encoding="utf-8")
     for src in re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^"]+)"', html):

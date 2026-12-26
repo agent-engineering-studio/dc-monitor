@@ -60,7 +60,8 @@ def test_links_to_the_wiki_name_real_pages(lang):
 def test_old_addresses_lead_to_the_right_page(anchor, to):
     js = ("const document={documentElement:{dataset:{manifesto:'M',signals:'S'}}};"
           f"const location={{hash:{json.dumps(anchor)},replace:(u)=>console.log(u)}};" + html("dati-aperti.js"))
-    assert subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip() == to
+    r = subprocess.run([shutil.which("node"), "-e", js], capture_output=True, text=True, check=True)  # noqa: S603 — comando fisso
+    assert r.stdout.strip() == to
 
 
 @pytest.mark.parametrize(("name", "lang"), MOVED.items())
@@ -94,7 +95,8 @@ def test_counts_come_from_the_published_data():
     js = (f'import {{ declaredCounts }} from {json.dumps((WEB / "gaps.js").as_uri())}; import fs from "node:fs";'
           f'const r = (f) => JSON.parse(fs.readFileSync({json.dumps(str(data))} + "/" + f));'
           'console.log(JSON.stringify([declaredCounts(r("sites_IT.geojson").features, r("summary_IT.json")), declaredCounts([], {})]))')
-    r = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True)
+    r = subprocess.run([shutil.which("node"), "--input-type=module", "-e", js],  # noqa: S603 — comando fisso
+                       capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     used = {k: sum((f["properties"].get(b) or {}).get("status") == "used" for f in feats)
             for k, b in (("power", "declared"), ("energy", "declared_energy"))}
