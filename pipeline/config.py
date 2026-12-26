@@ -31,8 +31,10 @@ class Assumptions:
     campus_coverage: float = 0.30
     # Potenza IT (MW) per i siti mappati come semplice punto, senza geometria.
     point_mw: Range = field(default_factory=lambda: Range(0.1, 0.5, 2.0))
-    # Carico IT medio / potenza IT nominale installata.
-    load_factor: Range = field(default_factory=lambda: Range(0.4, 0.6, 0.8))
+    # Carico IT medio / potenza IT nominale installata. Fino a dicembre 2026 era 0,4 / 0,6 / 0,8 (issue #163). Valori scelti
+    # vicino ai rapporti che calcoliamo da dati dichiarati: 0,36 colocation francese (Arcep), 0,52 Italia nel periodo 2025
+    # (cruscotto della Commissione europea), 0,72 CINECA. Fonti, conti e limiti in docs/riferimenti/calcolo.md.
+    load_factor: Range = field(default_factory=lambda: Range(0.35, 0.5, 0.7))
     # Power Usage Effectiveness: energia totale del sito / energia IT.
     pue: Range = field(default_factory=lambda: Range(1.2, 1.5, 1.8))
 

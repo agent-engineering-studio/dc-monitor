@@ -7,7 +7,7 @@ Nota la potenza dei computer, mancano tre passaggi: quanto lavorano, quanta ener
     energia (MWh/anno)   = potenza IT (MW) × fattore di carico × PUE × 8760 ore
     emissioni (t/anno)   = energia (MWh) × intensità della rete (g/kWh) / 1000
 
-- **Fattore di carico:** un data center non lavora sempre al massimo. Si suppone in media il {{s:assumptions.load_factor.central|%}} della potenza installata, con una forbice da {{s:assumptions.load_factor.low|%}} a {{s:assumptions.load_factor.high|%}}.
+- **Fattore di carico:** un data center non lavora sempre al massimo. Si suppone in media il {{s:assumptions.load_factor.central|%}} della potenza installata, con una forbice da {{s:assumptions.load_factor.low|%}} a {{s:assumptions.load_factor.high|%}}. I confronti con i dati pubblici sono nei [dettagli del calcolo](../riferimenti/calcolo.md#da-dove-viene-il-fattore-di-carico).
 - **PUE:** tutta l'energia del sito divisa per quella dei soli computer. Si suppone {{s:assumptions.pue.central}}. Per esempio, un PUE di 1,5 vuol dire mezzo kilowattora in più, per raffreddamento e impianti, per ogni kilowattora dei computer. La forbice va da {{s:assumptions.pue.low}} a {{s:assumptions.pue.high}}. Se un operatore ha un dato idoneo con il suo PUE, si usa quello.
 - **8760** sono le ore di un anno.
 

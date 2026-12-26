@@ -133,9 +133,9 @@ def test_sensitivity_one_assumption_at_a_time():
     # con la calibrazione la densità sposta solo la ripartizione, non il totale
     assert cal["low"]["tco2_y"] == pytest.approx(cal["high"]["tco2_y"], rel=1e-4)
     assert cal["low"]["share_by_kind"]["point"] > cal["high"]["share_by_kind"]["point"]
-    # il carico sposta il totale in proporzione: 0,4 / 0,6
+    # il carico sposta il totale in proporzione al suo valore
     lf = rows["load_factor"]["calibrated"]
-    assert lf["low"]["tco2_y"] / lf["central"]["tco2_y"] == pytest.approx(0.4 / 0.6, rel=1e-4)
+    assert lf["low"]["tco2_y"] / lf["central"]["tco2_y"] == pytest.approx(A.load_factor.low / A.load_factor.central, rel=1e-4)
     # senza calibrazione la densità sposta il totale; la copertura del campus usa la forbice di config.py
     unc = rows["density_kw_m2"]["uncalibrated"]
     assert unc["low"]["tco2_y"] < unc["central"]["tco2_y"] < unc["high"]["tco2_y"]

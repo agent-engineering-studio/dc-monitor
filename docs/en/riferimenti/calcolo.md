@@ -151,7 +151,7 @@ Published means (issue #81). The site is public and non-commercial: on 23 Decemb
 They are in `pipeline/config.py` and are declared choices, not measured data. They should be replaced with real values where operators publish them.
 
 - IT power density: 0.3 / 0.8 / 1.5 kW per m² of gross floor area (low / central / high).
-- Load factor, that is average load over nameplate power: 0.4 / 0.6 / 0.8.
+- Load factor, that is average load over nameplate power: 0.35 / 0.5 / 0.7. The sources are [below](#where-the-load-factor-comes-from).
 - PUE: 1.2 / 1.5 / 1.8.
 - Power of a site mapped as a point: 0.1 / 0.5 / 2 MW.
 - Built coverage of a campus: 30%.
@@ -171,14 +171,34 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Ground-level air (`AIR_STATIONS`, issue #126): the nearest NO2 station within 10 km is attached; the yearly mean is published only with at least 75% of the hours of the year valid.
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
+### Where the load factor comes from
+
+Until December 2026 it was 0.4 / 0.6 / 0.8, without a source. The maintainer chose 0.35 / 0.5 / 0.7 on 26 December 2026 (issue #163), after a comparison with the figures below, read on the same day. It is still an assumption. Unless stated otherwise, the ratio is our own calculation: total energy / PUE / (IT power × hours in the year).
+
+- **Italy, 2025 period: 0.52.** 42 centres, 131,900 kW of IT power, 863,562,045 kWh, PUE 1.43. In the 2024 period it was 0.42, with 33 centres, 113,348 kW, 634,857,393 kWh and PUE 1.52. Source: [European Commission dashboard](https://link.europa.eu/q7x39t) on data centres, updated on 26 November 2026, © European Union, CC BY 4.0.
+- **Fifteen countries of the Union, 2025 period: 0.42.** 1,053 centres, 5,568,841 kW of IT power, 27,021,740,983 kWh, PUE 1.31. France alone gives 0.45. Same source.
+- **French colocation, 2024: 0.36.** About 600 MW and 1.9 TWh of IT equipment alone, for 23 operators. Source: [Arcep, Pour un numérique soutenable 2026](https://www.arcep.fr/fileadmin/user_upload/observatoire/enquete-pns/edition-2026/enquete-annuelle-pour-un-numerique-soutenable_edition2026_mai2026.pdf), cited figures.
+- **Germany, 2026: 0.52.** 3,300 MW and 15 billion kWh of IT equipment alone: these are Borderstep estimates, not declarations. Source: [Bitkom study 2026](https://www.bitkom.org/sites/main/files/2026-12/bitkom-studie-rechenzentren-in-deutschland-2026.pdf), cited figures.
+- **CINECA, Casalecchio di Reno, 2025: 0.72.** 1,850 kW of IT power, 15,724,746 kWh, PUE 1.3502. Source: [CINECA's report](https://cineca.amministrazionetrasparente.cineca.it/archiviofile/cineca/Informazioni%20ambientali/2026_CINECA_Direttiva%20Efficienza%20Energetica%202023-1791.pdf), cited figures.
+- **Another assumption, for comparison: 0.5-0.6** for commercial centres, in the [report by the University of Padua and WWF](https://www.wwf.it/uploads/WWF-Report-Data-Center-2026.pdf).
+
+The central value is close to the most recent Italian figure, the low one to French colocation, the high one to CINECA. Four cautions apply:
+
+- the 42 Italian centres are about 22% of the 609 MW and may not represent the others;
+- the figures are declared by the operators: in its [first report](https://op.europa.eu/o/opportal-service/download-handler?identifier=83be4c3e-5c79-11f0-a9d0-01aa75ed71a1&format=PDF&language=en&productionSystem=cellar) the Commission considered 70.1% of the centres reliable;
+- the [European regulation](https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj) counts the nominal power of the installed equipment or, where it cannot be determined, the maximum the centre can handle. We have not found the exact definition of the Politecnico total: the two kinds of power may not coincide;
+- 609 MW is the power at the end of 2025. Newly opened centres fill up gradually, and a full year at that load may be an overestimate.
+
+The PUE stays at 1.5, although the Italian centres in the dashboard declare 1.43.
+
 ## First result: the Italian total
 
 With 609 MW of IT capacity, the central assumptions and the 2025 intensity of the Italian grid:
 
-    609 MW × 0.6 × 1.5 × 8760 h = 4.80 TWh/year
-    4.80 TWh × 284.78 g/kWh    = 1.37 Mt CO2/year   (range 0.73 – 2.19)
+    609 MW × 0.5 × 1.5 × 8760 h = 4.00 TWh/year
+    4.00 TWh × 284.78 g/kWh    = 1.14 Mt CO2/year   (range 0.64 – 1.91)
 
-This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 it is 1.36 Mt CO2/year (range 0.73 – 2.17), CINECA's declared consumption included, with the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
+This number, with the national average alone, does not depend on OSM. With the regional intensity the total depends on where the sites are: with the 71 OSM sites of 13 December 2026 and the load factor of the time (0.4 / 0.6 / 0.8) it was 1.36 Mt CO2/year (range 0.73 – 2.17), CINECA's declared consumption included, with the unattributed share at the national average. About two thirds of the mapped sites' power is in Lombardy, where the factor is slightly below the average.
 
 ## Region, province and municipality of each site
 
@@ -249,7 +269,7 @@ The thresholds are in `ANALYSIS` in `pipeline/config.py`:
 - `change_min` = 25%: change in a site's central emissions above which the comparison reports it;
 - `campus_coverage_bounds` = 15% and 50%: range of campus coverage used only in the sensitivity, because the estimate uses a single value, 30%.
 
-On the Overpass data of 13 December 2026, calibrated on 609 MW:
+On the Overpass data of 13 December 2026, calibrated on 609 MW and with the load factor of the time (0.4 / 0.6 / 0.8):
 
 - Lombardy holds 32 of the 71 sites and 70% of the estimated emissions, followed by Emilia-Romagna (11%) and Piedmont (6%); no site falls outside the regions;
 - the top ten sites make up 62% of the total;
