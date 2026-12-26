@@ -39,7 +39,7 @@ Eligible [declared powers](potenze-dichiarate.md) are taken out of the total bef
 
 The modules are [pipeline/national.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/national.py) and [pipeline/estimate.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/estimate.py).
 
-- Fields of the file: `country`, `it_mw`, `year`, `value_kind`, `source_title`, `source_url`, `read_at`, `note`.
+- Fields of the file: `country`, `it_mw`, `year`, `value_kind`, `source_title`, `source_url`, `read_at`, `note`, `source_title_en`.
 - `value_kind` says what the number stands for, for example installed power.
 - A value without a source starting with `https://` is not used.
 - With calibration the total power is treated as a given: the range of total energy and emissions comes from the load factor and the PUE (total energy of the site divided by that of the computers).

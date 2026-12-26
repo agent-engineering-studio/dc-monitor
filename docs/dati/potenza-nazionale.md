@@ -39,7 +39,7 @@ Le [potenze dichiarate](potenze-dichiarate.md) idonee si tolgono dal totale prim
 
 I moduli sono [pipeline/national.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/national.py) e [pipeline/estimate.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/estimate.py).
 
-- Campi del file: `country`, `it_mw`, `year`, `value_kind`, `source_title`, `source_url`, `read_at`, `note`.
+- Campi del file: `country`, `it_mw`, `year`, `value_kind`, `source_title`, `source_url`, `read_at`, `note`, `source_title_en`.
 - `value_kind` dice che cosa rappresenta il numero, per esempio potenza installata.
 - Un valore senza una fonte che inizia con `https://` non si usa.
 - Con la calibrazione la potenza totale è trattata come un dato: la forbice di energia ed emissioni totali viene dal fattore di carico e dal PUE (energia totale del sito divisa per quella dei computer).

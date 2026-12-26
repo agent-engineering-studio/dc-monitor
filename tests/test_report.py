@@ -203,7 +203,7 @@ def test_same_numbers_with_and_without_comments(data):
     assert all(c["by"] is None for c in comments_of(plain).values())
     # i numeri dei testi fissi vengono dal riepilogo
     sintesi = plain["sections"][0]["fixed"][0]
-    assert "1,36 Mt CO₂ (forbice 0,73–2,17 Mt)" in sintesi and "71 data center" in sintesi
+    assert "1,36 Mt CO₂ (forbice 0,73–2,17 Mt)" in sintesi and "71 siti mappati" in sintesi
     assert "1.36 Mt CO₂ (range 0.73–2.17 Mt)" in report.build(s, an, "en")["sections"][0]["fixed"][0]
 
 
@@ -420,3 +420,38 @@ def test_a_country_without_unattributed_power_has_no_such_line(data):
     s, an = load(data)
     an["total"]["tco2_y"]["central"] = sum(g["tco2_y"]["central"] for g in an["by_operator"])
     assert not any("Non attribuito" in x for x in report.fixed_sections(s, an, "it")["ripartizione"])
+
+
+def test_the_first_sentence_is_about_the_country_and_says_how_much_is_on_the_map(data):
+    """Il totale viene dalla potenza nazionale: attribuirlo ai soli siti mappati sarebbe falso."""
+    s, an = load(data)
+    rest = round(100 * (1 - report.mapped_part(an)))
+    first = report.build(s, an, "it")["sections"][0]["fixed"][0]
+    assert "dai data center in Italia sono" in first and f"Il {100 - rest}% è ripartito fra i 71 siti" in first
+    assert f"il {rest}% non è attribuito ad alcun sito" in first and "consumata dai 71" not in first
+    idle = {**s, "service": {"not_in_service": ["w1", "w2"]}}
+    assert "69 dei 71 siti" in report.build(idle, an, "it")["sections"][0]["fixed"][0]
+    assert "69 of the 71 sites" in report.build(idle, an, "en")["sections"][0]["fixed"][0]
+    both = {**idle, "verification": {"performed": True, "by_status": {"smentito": 1}}}      # forse lo stesso sito
+    assert "una parte dei 71 siti" in report.build(both, an, "it")["sections"][0]["fixed"][0]
+    plain = {**s, "national_it_mw_reference": None}                                       # qui il totale è dei siti
+    assert "consumata dai 71 data center mappati" in report.build(plain, an, "it")["sections"][0]["fixed"][0]
+
+
+def test_the_satellite_outcomes_use_the_words_of_the_map(data):
+    s, an = load(data)
+    done = {**s, "verification": {"performed": True, "by_status": dict.fromkeys(report.STATUS["it"], 3)}}
+    for lang in report.LANGS:
+        texts = json.loads((Path("web/i18n") / f"{lang}.json").read_text(encoding="utf-8"))
+        assert report.STATUS[lang] == {k: texts[f"legend.status.{k}"] for k in report.STATUS[lang]}
+        lines = next(x for x in report.build(done, an, lang)["sections"] if x["id"] == "verifica")["fixed"]
+        assert not any(w in " ".join(lines) for w in ("coerente", "smentito", "non verificabile"))
+
+
+def test_titles_name_the_country_in_both_languages(data):
+    s, an = load(data)
+    assert report.build(s, an, "it")["title"].endswith(": Italia") and report.build(s, an, "en")["title"].endswith(": Italy")
+    assert report.build({**s, "country": "XX"}, an, "it")["title"].endswith(": XX")
+    from pipeline import national
+    row = national.load()["IT"]
+    assert "installed, 2025" in national.source(row)["name_en"] and "installata, 2025" in national.source(row)["name"]
