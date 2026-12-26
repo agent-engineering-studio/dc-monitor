@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-26T09:56:07+00:00",
+  "generated_at": "2026-12-26T15:10:30+00:00",
   "calibrated": true,
   "total": {
     "it_mw": {
@@ -9,9 +9,9 @@
       "high": 609.0
     },
     "tco2_y": {
-      "low": 733118.0,
-      "central": 1370653.0,
-      "high": 2190176.0
+      "low": 642124.0,
+      "central": 1143167.0,
+      "high": 1917193.0
     }
   },
   "mapped": {
@@ -21,9 +21,9 @@
       "high": 457.6
     },
     "tco2_y": {
-      "low": 551825.0,
-      "central": 1030729.0,
-      "high": 1646298.0
+      "low": 483492.0,
+      "central": 859897.0,
+      "high": 1441299.0
     }
   },
   "unattributed_it_mw": 151.4,
@@ -42,9 +42,9 @@
         "high": 207.3
       },
       "tco2_y": {
-        "low": 47972.0,
-        "central": 239869.0,
-        "high": 719600.0
+        "low": 41976.0,
+        "central": 199891.0,
+        "high": 629650.0
       },
       "share": 0.2416
     },
@@ -58,9 +58,9 @@
         "high": 126.8
       },
       "tco2_y": {
-        "low": 29341.0,
-        "central": 146701.0,
-        "high": 440101.0
+        "low": 25673.0,
+        "central": 122250.0,
+        "high": 385088.0
       },
       "share": 0.1478
     },
@@ -74,9 +74,9 @@
         "high": 54.3
       },
       "tco2_y": {
-        "low": 14027.0,
-        "central": 70138.0,
-        "high": 210411.0
+        "low": 12273.0,
+        "central": 58448.0,
+        "high": 184110.0
       },
       "share": 0.0633
     },
@@ -90,9 +90,9 @@
         "high": 55.6
       },
       "tco2_y": {
-        "low": 11631.0,
-        "central": 59688.0,
-        "high": 190192.0
+        "low": 10177.0,
+        "central": 49740.0,
+        "high": 166418.0
       },
       "share": 0.0605
     },
@@ -106,9 +106,9 @@
         "high": 40.4
       },
       "tco2_y": {
-        "low": 8288.0,
-        "central": 41442.0,
-        "high": 124323.0
+        "low": 7252.0,
+        "central": 34535.0,
+        "high": 108783.0
       },
       "share": 0.0471
     },
@@ -122,9 +122,9 @@
         "high": 19.5
       },
       "tco2_y": {
-        "low": 4508.0,
-        "central": 22543.0,
-        "high": 67628.0
+        "low": 3945.0,
+        "central": 18786.0,
+        "high": 59174.0
       },
       "share": 0.0227
     },
@@ -138,9 +138,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 5791.0,
-        "central": 12064.0,
-        "high": 21233.0
+        "low": 5067.0,
+        "central": 10054.0,
+        "high": 18579.0
       },
       "share": 0.0135
     },
@@ -154,9 +154,9 @@
         "high": 7.3
       },
       "tco2_y": {
-        "low": 2250.0,
-        "central": 11248.0,
-        "high": 33749.0
+        "low": 1969.0,
+        "central": 9374.0,
+        "high": 29530.0
       },
       "share": 0.0085
     },
@@ -170,9 +170,9 @@
         "high": 16.8
       },
       "tco2_y": {
-        "low": 1035.0,
-        "central": 9179.0,
-        "high": 56735.0
+        "low": 905.0,
+        "central": 7649.0,
+        "high": 49643.0
       },
       "share": 0.0111
     },
@@ -186,9 +186,9 @@
         "high": 5.5
       },
       "tco2_y": {
-        "low": 1693.0,
-        "central": 8464.0,
-        "high": 25397.0
+        "low": 1482.0,
+        "central": 7054.0,
+        "high": 22222.0
       },
       "share": 0.0064
     },
@@ -218,9 +218,9 @@
         "high": 4.6
       },
       "tco2_y": {
-        "low": 911.0,
-        "central": 4553.0,
-        "high": 13657.0
+        "low": 797.0,
+        "central": 3794.0,
+        "high": 11950.0
       },
       "share": 0.0053
     },
@@ -234,9 +234,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 477.0,
-        "central": 4467.0,
-        "high": 28580.0
+        "low": 417.0,
+        "central": 3722.0,
+        "high": 25008.0
       },
       "share": 0.0037
     },
@@ -250,9 +250,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 477.0,
-        "central": 4467.0,
-        "high": 28580.0
+        "low": 417.0,
+        "central": 3722.0,
+        "high": 25008.0
       },
       "share": 0.0037
     },
@@ -266,9 +266,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 477.0,
-        "central": 4467.0,
-        "high": 28580.0
+        "low": 417.0,
+        "central": 3722.0,
+        "high": 25008.0
       },
       "share": 0.0037
     },
@@ -282,9 +282,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 395.0,
-        "central": 3695.0,
-        "high": 23641.0
+        "low": 345.0,
+        "central": 3079.0,
+        "high": 20686.0
       },
       "share": 0.0037
     },
@@ -298,9 +298,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 369.0,
-        "central": 3459.0,
-        "high": 22129.0
+        "low": 323.0,
+        "central": 2882.0,
+        "high": 19363.0
       },
       "share": 0.0037
     },
@@ -314,9 +314,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 339.0,
-        "central": 3178.0,
-        "high": 20333.0
+        "low": 297.0,
+        "central": 2648.0,
+        "high": 17792.0
       },
       "share": 0.0037
     },
@@ -330,9 +330,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 63.0,
-        "central": 589.0,
-        "high": 3771.0
+        "low": 55.0,
+        "central": 491.0,
+        "high": 3300.0
       },
       "share": 0.0037
     },
@@ -346,9 +346,9 @@
         "high": 314.1
       },
       "tco2_y": {
-        "low": 80676.0,
-        "central": 374781.0,
-        "high": 1185330.0
+        "low": 70592.0,
+        "central": 312318.0,
+        "high": 1037164.0
       },
       "share": 0.3419
     }
@@ -364,9 +364,9 @@
         "high": 448.1
       },
       "tco2_y": {
-        "low": 360716.0,
-        "central": 943926.0,
-        "high": 1625259.0
+        "low": 315626.0,
+        "central": 786605.0,
+        "high": 1422102.0
       },
       "share": 0.9103
     },
@@ -380,9 +380,9 @@
         "high": 158.7
       },
       "tco2_y": {
-        "low": 13809.0,
-        "central": 86697.0,
-        "high": 524303.0
+        "low": 12728.0,
+        "central": 73203.0,
+        "high": 459554.0
       },
       "share": 0.0896
     },
@@ -396,9 +396,9 @@
         "high": 0.1
       },
       "tco2_y": {
-        "low": 21.0,
-        "central": 106.0,
-        "high": 314.0
+        "low": 18.0,
+        "central": 89.0,
+        "high": 274.0
       },
       "share": 0.0001
     }
@@ -414,9 +414,9 @@
         "high": 442.5
       },
       "tco2_y": {
-        "low": 353478.0,
-        "central": 931861.0,
-        "high": 1608248.0
+        "low": 309293.0,
+        "central": 776551.0,
+        "high": 1407217.0
       },
       "share": 0.8967
     },
@@ -430,9 +430,9 @@
         "high": 156.6
       },
       "tco2_y": {
-        "low": 8646.0,
-        "central": 80960.0,
-        "high": 517993.0
+        "low": 7565.0,
+        "central": 67467.0,
+        "high": 453244.0
       },
       "share": 0.0856
     },
@@ -446,9 +446,9 @@
         "high": 8.9
       },
       "tco2_y": {
-        "low": 10954.0,
-        "central": 17801.0,
-        "high": 27543.0
+        "low": 10230.0,
+        "central": 15790.0,
+        "high": 24889.0
       },
       "share": 0.0176
     },
@@ -462,9 +462,9 @@
         "high": 0.1
       },
       "tco2_y": {
-        "low": 21.0,
-        "central": 106.0,
-        "high": 314.0
+        "low": 18.0,
+        "central": 89.0,
+        "high": 274.0
       },
       "share": 0.0001
     }
@@ -480,9 +480,9 @@
         "high": 396.9
       },
       "tco2_y": {
-        "low": 135198.0,
-        "central": 633411.0,
-        "high": 1377811.0
+        "low": 118298.0,
+        "central": 527843.0,
+        "high": 1205584.0
       },
       "share": 0.638
     },
@@ -496,9 +496,9 @@
         "high": 140.5
       },
       "tco2_y": {
-        "low": 39812.0,
-        "central": 190398.0,
-        "high": 643521.0
+        "low": 35481.0,
+        "central": 159621.0,
+        "high": 563870.0
       },
       "share": 0.1444
     },
@@ -512,9 +512,9 @@
         "high": 67.9
       },
       "tco2_y": {
-        "low": 17518.0,
-        "central": 87601.0,
-        "high": 262796.0
+        "low": 15329.0,
+        "central": 73001.0,
+        "high": 229947.0
       },
       "share": 0.0791
     },
@@ -528,9 +528,9 @@
         "high": 47.2
       },
       "tco2_y": {
-        "low": 8638.0,
-        "central": 44718.0,
-        "high": 145284.0
+        "low": 7558.0,
+        "central": 37265.0,
+        "high": 127123.0
       },
       "share": 0.0508
     },
@@ -544,9 +544,9 @@
         "high": 33.3
       },
       "tco2_y": {
-        "low": 5035.0,
-        "central": 31421.0,
-        "high": 139800.0
+        "low": 4405.0,
+        "central": 26184.0,
+        "high": 122325.0
       },
       "share": 0.0262
     },
@@ -560,9 +560,9 @@
         "high": 35.3
       },
       "tco2_y": {
-        "low": 5135.0,
-        "central": 23237.0,
-        "high": 105501.0
+        "low": 4493.0,
+        "central": 19364.0,
+        "high": 92314.0
       },
       "share": 0.0272
     },
@@ -576,9 +576,9 @@
         "high": 10.1
       },
       "tco2_y": {
-        "low": 3294.0,
-        "central": 9551.0,
-        "high": 32852.0
+        "low": 2882.0,
+        "central": 7960.0,
+        "high": 28746.0
       },
       "share": 0.0103
     },
@@ -592,9 +592,9 @@
         "high": 21.9
       },
       "tco2_y": {
-        "low": 846.0,
-        "central": 7085.0,
-        "high": 42058.0
+        "low": 740.0,
+        "central": 5904.0,
+        "high": 36801.0
       },
       "share": 0.0129
     },
@@ -608,9 +608,9 @@
         "high": 6.8
       },
       "tco2_y": {
-        "low": 228.0,
-        "central": 2131.0,
-        "high": 13633.0
+        "low": 199.0,
+        "central": 1776.0,
+        "high": 11929.0
       },
       "share": 0.0037
     },
@@ -624,9 +624,9 @@
         "high": 10.0
       },
       "tco2_y": {
-        "low": 180.0,
-        "central": 1175.0,
-        "high": 5528.0
+        "low": 157.0,
+        "central": 979.0,
+        "high": 4837.0
       },
       "share": 0.0074
     }
@@ -634,7 +634,7 @@
   "concentration": {
     "top": 10,
     "sites": 72,
-    "share": 0.5679
+    "share": 0.5673
   },
   "sensitivity": [
     {
@@ -643,67 +643,130 @@
       "high": 1.5,
       "uncalibrated": {
         "low": {
-          "tco2_y": 149647,
+          "tco2_y": 125660,
           "share_by_kind": {
-            "building": 0.8028,
+            "building": 0.7967,
             "campus": 0.0001,
-            "point": 0.1972
+            "point": 0.2033
           },
-          "top_share": 0.4963
+          "top_share": 0.5002
         },
         "central": {
-          "tco2_y": 329779,
+          "tco2_y": 275771,
           "share_by_kind": {
-            "building": 0.9104,
+            "building": 0.9073,
             "campus": 0.0001,
-            "point": 0.0895
+            "point": 0.0926
           },
-          "top_share": 0.5653
+          "top_share": 0.5633
         },
         "high": {
-          "tco2_y": 581961,
+          "tco2_y": 485926,
           "share_by_kind": {
-            "building": 0.9492,
+            "building": 0.9473,
             "campus": 0.0001,
-            "point": 0.0507
+            "point": 0.0526
           },
-          "top_share": 0.6006
+          "top_share": 0.5994
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1359646,
+          "tco2_y": 1134001,
           "share_by_kind": {
-            "building": 0.6317,
+            "building": 0.6312,
             "campus": 0.0001,
-            "point": 0.1474
+            "point": 0.1481
           },
-          "top_share": 0.5044
+          "top_share": 0.5038
         },
         "central": {
-          "tco2_y": 1370560,
+          "tco2_y": 1143084,
           "share_by_kind": {
-            "building": 0.6887,
+            "building": 0.6881,
             "campus": 0.0001,
-            "point": 0.0632
+            "point": 0.064
           },
-          "top_share": 0.5679
+          "top_share": 0.5673
         },
         "high": {
-          "tco2_y": 1374120,
+          "tco2_y": 1146058,
           "share_by_kind": {
-            "building": 0.7067,
+            "building": 0.7061,
             "campus": 0.0001,
-            "point": 0.0366
+            "point": 0.0374
           },
-          "top_share": 0.589
+          "top_share": 0.5884
         }
       }
     },
     {
       "param": "load_factor",
-      "low": 0.4,
-      "high": 0.8,
+      "low": 0.35,
+      "high": 0.7,
+      "uncalibrated": {
+        "low": {
+          "tco2_y": 194762,
+          "share_by_kind": {
+            "building": 0.8993,
+            "campus": 0.0001,
+            "point": 0.1006
+          },
+          "top_share": 0.5589
+        },
+        "central": {
+          "tco2_y": 275771,
+          "share_by_kind": {
+            "building": 0.9073,
+            "campus": 0.0001,
+            "point": 0.0926
+          },
+          "top_share": 0.5633
+        },
+        "high": {
+          "tco2_y": 383791,
+          "share_by_kind": {
+            "building": 0.9127,
+            "campus": 0.0001,
+            "point": 0.0872
+          },
+          "top_share": 0.5667
+        }
+      },
+      "calibrated": {
+        "low": {
+          "tco2_y": 801883,
+          "share_by_kind": {
+            "building": 0.6866,
+            "campus": 0.0001,
+            "point": 0.066
+          },
+          "top_share": 0.5657
+        },
+        "central": {
+          "tco2_y": 1143084,
+          "share_by_kind": {
+            "building": 0.6881,
+            "campus": 0.0001,
+            "point": 0.064
+          },
+          "top_share": 0.5673
+        },
+        "high": {
+          "tco2_y": 1598023,
+          "share_by_kind": {
+            "building": 0.6891,
+            "campus": 0.0001,
+            "point": 0.0627
+          },
+          "top_share": 0.5684
+        }
+      }
+    },
+    {
+      "param": "pue",
+      "low": 1.2,
+      "high": 1.8,
       "uncalibrated": {
         "low": {
           "tco2_y": 221763,
@@ -715,6 +778,15 @@
           "top_share": 0.5604
         },
         "central": {
+          "tco2_y": 275771,
+          "share_by_kind": {
+            "building": 0.9073,
+            "campus": 0.0001,
+            "point": 0.0926
+          },
+          "top_share": 0.5633
+        },
+        "high": {
           "tco2_y": 329779,
           "share_by_kind": {
             "building": 0.9104,
@@ -722,15 +794,6 @@
             "point": 0.0895
           },
           "top_share": 0.5653
-        },
-        "high": {
-          "tco2_y": 437794,
-          "share_by_kind": {
-            "building": 0.9144,
-            "campus": 0.0001,
-            "point": 0.0855
-          },
-          "top_share": 0.5678
         }
       },
       "calibrated": {
@@ -744,6 +807,15 @@
           "top_share": 0.5663
         },
         "central": {
+          "tco2_y": 1143084,
+          "share_by_kind": {
+            "building": 0.6881,
+            "campus": 0.0001,
+            "point": 0.064
+          },
+          "top_share": 0.5673
+        },
+        "high": {
           "tco2_y": 1370560,
           "share_by_kind": {
             "building": 0.6887,
@@ -751,78 +823,6 @@
             "point": 0.0632
           },
           "top_share": 0.5679
-        },
-        "high": {
-          "tco2_y": 1825493,
-          "share_by_kind": {
-            "building": 0.6894,
-            "campus": 0.0001,
-            "point": 0.0623
-          },
-          "top_share": 0.5687
-        }
-      }
-    },
-    {
-      "param": "pue",
-      "low": 1.2,
-      "high": 1.8,
-      "uncalibrated": {
-        "low": {
-          "tco2_y": 264970,
-          "share_by_kind": {
-            "building": 0.9065,
-            "campus": 0.0001,
-            "point": 0.0934
-          },
-          "top_share": 0.5628
-        },
-        "central": {
-          "tco2_y": 329779,
-          "share_by_kind": {
-            "building": 0.9104,
-            "campus": 0.0001,
-            "point": 0.0895
-          },
-          "top_share": 0.5653
-        },
-        "high": {
-          "tco2_y": 394590,
-          "share_by_kind": {
-            "building": 0.9131,
-            "campus": 0.0001,
-            "point": 0.0868
-          },
-          "top_share": 0.5669
-        }
-      },
-      "calibrated": {
-        "low": {
-          "tco2_y": 1097593,
-          "share_by_kind": {
-            "building": 0.6879,
-            "campus": 0.0001,
-            "point": 0.0642
-          },
-          "top_share": 0.5671
-        },
-        "central": {
-          "tco2_y": 1370560,
-          "share_by_kind": {
-            "building": 0.6887,
-            "campus": 0.0001,
-            "point": 0.0632
-          },
-          "top_share": 0.5679
-        },
-        "high": {
-          "tco2_y": 1643518,
-          "share_by_kind": {
-            "building": 0.6891,
-            "campus": 0.0001,
-            "point": 0.0626
-          },
-          "top_share": 0.5684
         }
       }
     },
@@ -832,60 +832,60 @@
       "high": 0.5,
       "uncalibrated": {
         "low": {
-          "tco2_y": 329764,
+          "tco2_y": 275758,
           "share_by_kind": {
-            "building": 0.9105,
+            "building": 0.9073,
             "campus": 0.0,
-            "point": 0.0895
+            "point": 0.0926
           },
-          "top_share": 0.5653
+          "top_share": 0.5634
         },
         "central": {
-          "tco2_y": 329779,
+          "tco2_y": 275771,
           "share_by_kind": {
-            "building": 0.9104,
+            "building": 0.9073,
             "campus": 0.0001,
-            "point": 0.0895
+            "point": 0.0926
           },
-          "top_share": 0.5653
+          "top_share": 0.5633
         },
         "high": {
-          "tco2_y": 329800,
+          "tco2_y": 275789,
           "share_by_kind": {
-            "building": 0.9104,
+            "building": 0.9072,
             "campus": 0.0002,
-            "point": 0.0895
+            "point": 0.0926
           },
-          "top_share": 0.5653
+          "top_share": 0.5633
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1371297,
+          "tco2_y": 1143706,
           "share_by_kind": {
-            "building": 0.7573,
+            "building": 0.7566,
             "campus": 0.0,
-            "point": 0.0696
+            "point": 0.0704
           },
-          "top_share": 0.5662
+          "top_share": 0.5656
         },
         "central": {
-          "tco2_y": 1370560,
+          "tco2_y": 1143084,
           "share_by_kind": {
-            "building": 0.6887,
+            "building": 0.6881,
             "campus": 0.0001,
-            "point": 0.0632
+            "point": 0.064
           },
-          "top_share": 0.5679
+          "top_share": 0.5673
         },
         "high": {
-          "tco2_y": 1370064,
+          "tco2_y": 1142673,
           "share_by_kind": {
-            "building": 0.6156,
+            "building": 0.615,
             "campus": 0.0001,
-            "point": 0.0564
+            "point": 0.0572
           },
-          "top_share": 0.5701
+          "top_share": 0.5694
         }
       }
     },
@@ -895,60 +895,60 @@
       "high": 2.0,
       "uncalibrated": {
         "low": {
-          "tco2_y": 310769,
+          "tco2_y": 259932,
           "share_by_kind": {
-            "building": 0.9661,
+            "building": 0.9626,
             "campus": 0.0001,
-            "point": 0.0338
+            "point": 0.0373
           },
-          "top_share": 0.5999
+          "top_share": 0.5977
         },
         "central": {
-          "tco2_y": 329779,
+          "tco2_y": 275771,
           "share_by_kind": {
-            "building": 0.9104,
+            "building": 0.9073,
             "campus": 0.0001,
-            "point": 0.0895
+            "point": 0.0926
           },
-          "top_share": 0.5653
+          "top_share": 0.5633
         },
         "high": {
-          "tco2_y": 401092,
+          "tco2_y": 335195,
           "share_by_kind": {
-            "building": 0.7486,
+            "building": 0.7464,
             "campus": 0.0001,
-            "point": 0.2514
+            "point": 0.2535
           },
-          "top_share": 0.4648
+          "top_share": 0.4635
         }
       },
       "calibrated": {
         "low": {
-          "tco2_y": 1376815,
+          "tco2_y": 1148304,
           "share_by_kind": {
-            "building": 0.7202,
+            "building": 0.7196,
             "campus": 0.0001,
-            "point": 0.0166
+            "point": 0.0174
           },
-          "top_share": 0.6052
+          "top_share": 0.6045
         },
         "central": {
-          "tco2_y": 1370560,
+          "tco2_y": 1143084,
           "share_by_kind": {
-            "building": 0.6887,
+            "building": 0.6881,
             "campus": 0.0001,
-            "point": 0.0632
+            "point": 0.064
           },
-          "top_share": 0.5679
+          "top_share": 0.5673
         },
         "high": {
-          "tco2_y": 1352223,
+          "tco2_y": 1127808,
           "share_by_kind": {
-            "building": 0.5932,
+            "building": 0.5927,
             "campus": 0.0001,
-            "point": 0.2045
+            "point": 0.2052
           },
-          "top_share": 0.4637
+          "top_share": 0.4632
         }
       }
     }
