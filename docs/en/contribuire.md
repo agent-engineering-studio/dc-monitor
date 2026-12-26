@@ -28,7 +28,7 @@ Look for a public document in which the operator declares a site's installed IT 
 
 ## Asking for a figure
 
-The [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page prepares the text, with the right recipient and law for your area. If you send a request, tell us how it went: even a refusal is useful information.
+The [Gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) page offers a [Word template](https://agentengineering.it/dc-monitor/mappa/templates/data-request.docx) to complete, with the data sheet and how to publish the data. It also prepares a text already filled in, with the right recipient and law for your area. If you send a request, tell us how it went: even a refusal is useful information.
 
 The page does not write to the European Commission. You can do so under [Regulation (EC) 1049/2001](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32001R1049), without giving a reason. The data of single sites in the European database are however confidential under [Delegated Regulation (EU) 2024/1364](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1364): today only the [totals per State](https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en) are public.
 

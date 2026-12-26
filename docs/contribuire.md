@@ -28,7 +28,7 @@ Cerca un documento pubblico in cui il gestore dichiara la potenza IT installata,
 
 ## Chiedere un dato
 
-La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) prepara il testo, con il destinatario e la norma giusti per il tuo territorio. Se mandi una richiesta, racconta com'è andata: anche un rifiuto è un'informazione utile.
+La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) offre un [modello Word](https://agentengineering.it/dc-monitor/mappa/templates/richiesta-dati.docx) da completare, con la scheda dei dati e come pubblicarli. Prepara anche un testo già compilato, con il destinatario e la norma giusti per il tuo territorio. Se mandi una richiesta, racconta com'è andata: anche un rifiuto è un'informazione utile.
 
 La pagina non scrive alla Commissione europea. Si può farlo con il [regolamento (CE) 1049/2001](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32001R1049), senza spiegare il motivo. I dati dei singoli siti nella banca dati europea sono però riservati per il [regolamento delegato (UE) 2024/1364](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32024R1364): oggi sono pubblici solo i [totali per Stato](https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en).
 
