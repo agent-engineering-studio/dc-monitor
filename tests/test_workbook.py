@@ -53,8 +53,10 @@ def test_every_site_of_the_region_with_the_same_values_as_the_map(code):
     for k, f in sites.items():
         for field in ("it_mw", "mwh_y", "tco2_y"):
             value = f["properties"][field]
-            assert [rows[k][col[f"{field}_{x}"]] for x in ("low", "central", "high")] == [value["low"], value["central"], value["high"]]
-        assert rows[k][col["confidence"]] and [rows[k][col["lon"]], rows[k][col["lat"]]] == f["geometry"]["coordinates"]
+            shown = [None] * 3 if wb.no_estimate(f["properties"]) else [value["low"], value["central"], value["high"]]     # vuoto, mai zero
+            assert [rows[k][col[f"{field}_{x}"]] for x in ("low", "central", "high")] == shown
+        assert (rows[k][col["confidence"]] is None) == wb.no_estimate(f["properties"])
+        assert [rows[k][col["lon"]], rows[k][col["lat"]]] == f["geometry"]["coordinates"]
 
 
 def test_a_refuted_site_has_no_estimate_not_a_zero():
