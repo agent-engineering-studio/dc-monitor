@@ -314,7 +314,7 @@ import * as territory from "./territory.js";
     const bounds = new maplibregl.LngLatBounds();
     const flat = feats.map((f) => {
       const p = f.properties;
-      const [, cssVar, mark] = SCHEMES.confidence.items.find((i) => i[0] === p.confidence) || FALLBACK;
+      const [, cssVar, mark] = (!p.service && SCHEMES.confidence.items.find((i) => i[0] === p.confidence)) || FALLBACK;
       const m = MARKS[mark];
       bounds.extend(f.geometry.coordinates);
       return { type: "Feature", geometry: f.geometry, properties: {
@@ -576,7 +576,7 @@ import * as territory from "./territory.js";
   function criticalityBlock(c, p) {
     const box = el("div", undefined, "crit-block");
     if (!c.signals.length) {
-      box.append(el("p", t("card.critNone"), "note"));
+      if (!p.service) box.append(el("p", t("card.critNone"), "note"));     // fuori dalla stima non è «nessuna criticità»
       return box;
     }
     const page = t("legend.critHref");
@@ -993,6 +993,10 @@ import * as territory from "./territory.js";
     }
     if (selected !== id) return;
     box.replaceChildren(el("h3", t("history.title")));
+    // un'esecuzione a zero è quella in cui il sito era fuori dal calcolo: non è una stima e non entra nel grafico
+    const all = rows || [];
+    rows = rows && all.filter((r) => r.tco2_y.high > 0);
+    if (rows && rows.length < all.length) box.append(el("p", t("history.out", { n: all.length - rows.length }), "note"));
     if (!rows) { box.append(el("p", t("history.none"), "note")); return; }
     if (rows.length < 2) { box.append(el("p", t("history.single"), "note")); return; }
     const pts = rows.map((r) => ({ x: Date.parse(r.generated_at), y: r.tco2_y.central, ok: true }));

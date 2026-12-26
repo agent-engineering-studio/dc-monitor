@@ -114,9 +114,10 @@ def update_files(country: str, folder: Path, facts_text: str, declared_text: str
         energy, _ = declared.attach_energy({p["id"]: p["kind"] for p in props}, declared.parse_energy(energy_text),
                                            DECLARED["reference_date"])
         energy = declared.refute_energy(energy, refuted)
-        idle, _ = service.attach([p["id"] for p in props], service.parse(service_text), DECLARED["reference_date"])
-        idle = set(idle) - refuted
-        per_site, energy = (declared.stand_by(d, idle, service.REASON) for d in (per_site, energy))
+        idle, unused = service.attach([p["id"] for p in props], service.parse(service_text), DECLARED["reference_date"])
+        idle = {i: d for i, d in idle.items() if i not in refuted}
+        per_site = declared.refute(per_site, idle.keys(), declared.IDLE)
+        energy = declared.refute_energy(energy, idle.keys(), declared.IDLE)
         changed = [p["id"] for p in props if _in_estimate(p.get("declared")) != _in_estimate(per_site.get(p["id"]))
                    or _energy_used(p.get("declared_energy")) != _energy_used(energy.get(p["id"]))]
         changed += [p["id"] for p in props if bool(p.get("service")) != (p["id"] in idle)]
@@ -125,6 +126,10 @@ def update_files(country: str, folder: Path, facts_text: str, declared_text: str
                              "I file restano com'erano.")
         for p in props:
             p["declared"] = per_site.get(p["id"])
+        if "service" in summary:            # fonte e note di una riga già attiva possono cambiare, la potenza tolta no
+            service.write(sites["features"], idle, {p["id"]: p["service"]["removed_mw"] for p in props
+                                                    if p.get("service") and p["service"]["removed_mw"] is not None})
+            summary["service"] = service.summary(idle, unused, DECLARED["reference_date"])
         result = attach(sites["features"], facts_text)
         summary["cited"] = result
         summary["declared_power"] = {**summary["declared_power"], **declared_summary(per_site, unmatched, len(rows))}
@@ -134,6 +139,7 @@ def update_files(country: str, folder: Path, facts_text: str, declared_text: str
         facts_read = max(filter(None, (openings, result["read_at"])), default=None)
         for d in (sites, summary, analysis):
             d["sources"] = with_source(with_source(d["sources"], "calibration_sites", facts_read), "declared_power", read)
+            d["sources"] = with_source(d["sources"], "service_status", max((x["read_at"] for x in idle.values()), default=None))
         for n, d, indent in zip(names, (sites, summary, analysis), (None, 2, 2), strict=True):
             paths.replace_text(folder / n, json.dumps(d, ensure_ascii=False, indent=indent))
     return result

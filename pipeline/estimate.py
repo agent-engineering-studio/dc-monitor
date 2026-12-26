@@ -5,6 +5,7 @@ emissioni (tCO2/anno) = potenza IT (MW) × fattore di carico × PUE × 8760 h ×
 from __future__ import annotations
 
 from .config import CALIBRATION, DECLARED, HOURS_PER_YEAR, Assumptions, Range
+from .declared import IDLE, refute
 from .osm import Site
 
 CONFIDENCE = {"building": "media", "campus": "bassa", "point": "molto bassa"}
@@ -187,7 +188,9 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
     unattributed = sum(left.values())
     # un sito smentito o non ancora in funzione non ha potenza e resta a zero anche con un consumo dichiarato
     known = {i: declared_energy_range(mwh) for i, mwh in (energy or {}).items() if i in powers}
-    features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, declared.get(s.osm_id), breakdown.get(s.osm_id),
+    # il dato dichiarato di un sito non in funzione serve a sapere quanta potenza togliere, ma il sito non lo usa
+    shown = refute(declared, removed.keys(), IDLE)
+    features = [feature(s, powers.get(s.osm_id, ZERO), ci[s.osm_id], a, shown.get(s.osm_id), breakdown.get(s.osm_id),
                         known.get(s.osm_id)) for s in sites]
 
     # Totale: con calibrazione la potenza è un dato, l'incertezza resta su carico e PUE.
@@ -212,7 +215,8 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
         "not_in_service_it_mw": {i: round(mw, 1) for i, mw in removed.items()},
         "sites_capped": sorted(i for i, b in breakdown.items() if b["capped_at_mw"] is not None),
         "max_site_factor": max_factor,
-        "declared_power": {"sites_used": len(fixed), "it_mw": round(declared_mw, 1),
+        "declared_power": {"sites_used": len(fixed.keys() - removed.keys()),
+                           "it_mw": round(sum(p.central for i, p in fixed.items() if i not in removed), 1),
                            "residual_it_mw": None if residual is None else round(residual, 1),
                            "exceeds_national_total": incoherent},
         "total_it_mw": total_p.round(1),

@@ -1,7 +1,8 @@
 # Siti non ancora in funzione alla data dello scenario (issue #140; DECLARED["reference_date"] in pipeline/config.py).
 # Una riga per sito, compilata a mano. Un sito vale zero solo se la riga supera tutti i controlli di pipeline/service.py:
 #   state=aperto_dopo: opened (AAAA-MM) è un mese successivo a quello dello scenario;
-#   state=in_costruzione: a state_date (AAAA-MM-GG), non prima della data dello scenario, la fonte lo dice in costruzione;
+#   state=in_costruzione: una fonte del giorno state_date (AAAA-MM-GG), non prima della data dello scenario, lo dice in
+#   costruzione. Se la fonte riprende documenti più vecchi, la nota lo dice e chi approva ne tiene conto;
 #   partial: una parte era già attiva alla data dello scenario? si, no, non_noto. Con «si» il sito resta nella stima;
 #   site_link: certo o probabile, come in calibration_sites.csv: la fonte parla di questo edificio?
 #   checked_at: giorno in cui una persona ha approvato la riga. Vuoto: la riga non ha alcun effetto.

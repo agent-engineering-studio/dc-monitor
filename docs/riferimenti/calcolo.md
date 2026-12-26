@@ -90,13 +90,13 @@ Sullo stesso input, i 71 siti OSM del 13 dicembre 2026 con 609 MW nazionali, la 
 **Siti non ancora in funzione** (issue #140). `data_reference/service_status.csv` elenca i siti che alla data dello scenario, il 31 dicembre 2025, non erano in funzione. La regola è in `pipeline/service.py`:
 
 - con `aperto_dopo` conta il mese di apertura, che deve essere successivo a quello dello scenario;
-- con `in_costruzione` la fonte deve descrivere il sito a quella data o dopo: un cantiere visto prima può essere finito in tempo;
+- con `in_costruzione` la fonte deve essere di quella data o dopo: un cantiere visto prima può essere finito in tempo. Se riprende documenti più vecchi, la nota lo dice e chi approva ne tiene conto;
 - servono fonte https, frase alla lettera e il giorno in cui una persona ha approvato la riga (`checked_at`). Senza, la riga non ha effetto e il riepilogo dice perché;
 - con `partial=si`, cioè una parte già attiva, il sito resta nella stima. Con `non_noto` esce, e la scheda lo dice.
 
 Il sito vale zero, ma la sua superficie resta nel calcolo del fattore k: la potenza che avrebbe ricevuto va nella quota non attribuita, con il motivo `not_in_service`, e gli altri siti non cambiano. È una scelta: darla agli altri li alzerebbe fino al 27% senza alcun dato nuovo su di loro. Lo scenario su un sito fuori dalla stima non si calcola.
 
-Le righe sono due. Sui dati pubblicati il 25 dicembre 2026 tolgono 118,2 MW a **Noviglio** (aperto a settembre 2026) e 10,4 MW al secondo edificio di **Aruba a Roma** (way 1269297685, in costruzione secondo il parere del ministero dell'8 giugno 2026; che sia il Data Center B è una nostra deduzione). La quota non attribuita passa da 22,8 a 151,4 MW, un quarto del totale nazionale. Il totale passa da 1,36 a 1,37 Mt, perché quella quota usa l'intensità media nazionale.
+Le righe sono due e hanno effetto dal primo calcolo dopo l'approvazione. In una simulazione sui dati pubblicati il 25 dicembre 2026 tolgono 118,2 MW a **Noviglio** (aperto a settembre 2026) e 10,4 MW al secondo edificio di **Aruba a Roma** (way 1269297685, in costruzione secondo il parere del ministero dell'8 giugno 2026, che riprende documenti di Aruba del maggio 2025; che sia il Data Center B è una nostra deduzione). La quota non attribuita passa da 22,8 a 151,4 MW, un quarto del totale nazionale. Il totale passa da 1,36 a 1,37 Mt, perché quella quota usa l'intensità media nazionale.
 
 Resta spento un secondo limite, il fattore massimo di calibrazione per sito (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). Con k = 3,42, un limite a 1,5 lascerebbe circa metà della potenza nazionale non attribuita a siti mappati. Non c'è ancora un dato che giustifichi un valore, perché il fattore k mescola due cause che non si possono separare con i dati di oggi: densità ipotizzate troppo basse e siti mancanti in OSM. Il valore va scelto e documentato prima di accenderlo.
 

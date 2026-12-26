@@ -212,24 +212,17 @@ def attach_energy(site_kinds: dict[str, str], rows: list[dict], scenario_date: s
     return per_site, unmatched
 
 
-def refute(per_site: dict, refuted: set[str] | frozenset[str]) -> dict:
-    """Un sito smentito dal satellite resta a zero: la sua potenza dichiarata non è usata e non limita nulla."""
-    off = {"status": "excluded", "reason": "sito_smentito", "cap": False, "cap_reason": None}
-    return {i: {**d, **off} if i in refuted else d for i, d in per_site.items()}
+# motivo scritto accanto al dato di un sito che alla data dello scenario non era ancora in funzione (issue #140)
+IDLE = "sito_non_in_funzione"
 
 
-def stand_by(per_site: dict, idle: set[str] | frozenset[str], reason: str) -> dict:
-    """Un sito non ancora in funzione resta a zero (issue #140): un dato, potenza o consumo, che la stima avrebbe usato non
-    vale più. Un dato già escluso tiene il suo motivo, che dice di più."""
-    off = {"status": "excluded", "reason": reason}
-    return {i: {**d, **off, **({"cap": False, "cap_reason": None} if "cap" in d else {})}
-            if i in idle and (d["status"] == "used" or d.get("cap")) else d for i, d in per_site.items()}
+def refute(per_site: dict, out: set[str] | frozenset[str], reason: str = "sito_smentito") -> dict:
+    """Un sito fuori dal calcolo resta a zero: la sua potenza dichiarata non è usata e non limita nulla. Lo è se smentito
+    dal satellite o, con `reason=IDLE`, se non ancora in funzione."""
+    off = {"status": "excluded", "reason": reason, "cap": False, "cap_reason": None}
+    return {i: {**d, **off} if i in out else d for i, d in per_site.items()}
 
 
-def refute_energy(per_site: dict, refuted: set[str] | frozenset[str]) -> dict:
-    """Come `refute`, per i consumi: un sito smentito resta a zero."""
-    return {i: {**d, "status": "excluded", "reason": "sito_smentito"} if i in refuted else d for i, d in per_site.items()}
-
-
-def used(per_site: dict) -> dict:
-    return {i: d for i, d in per_site.items() if d["status"] == "used"}
+def refute_energy(per_site: dict, out: set[str] | frozenset[str], reason: str = "sito_smentito") -> dict:
+    """Come `refute`, per i consumi."""
+    return {i: {**d, "status": "excluded", "reason": reason} if i in out else d for i, d in per_site.items()}

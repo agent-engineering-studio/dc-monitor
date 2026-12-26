@@ -82,6 +82,8 @@ def world_sites(collections: dict[str, dict]) -> dict:
             p = f["properties"]
             props = {k: p.get(k) for k in SLIM}
             props["country"] = country
+            if p.get("service"):        # la mappa mondiale non gli dà un colore di affidabilità (issue #140)
+                props["service"] = True
             props["status"] = (p.get("verification") or {}).get("status", "non verificabile")
             feats.append({"type": "Feature", "geometry": f["geometry"], "properties": props})
     return {"type": "FeatureCollection", "features": feats}

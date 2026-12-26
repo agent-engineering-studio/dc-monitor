@@ -17,8 +17,6 @@ COLUMNS = ("osm_id", "state", "opened", "state_date", "partial", "site_link", "s
            "quote", "read_at", "checked_at", "note", "note_en")
 MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 PARTIAL = ("si", "no", "non_noto")
-# motivo scritto accanto a un dato dichiarato che il sito non può usare, perché alla data dello scenario non era attivo
-REASON = "sito_non_in_funzione"
 
 
 def parse(text: str) -> list[dict]:

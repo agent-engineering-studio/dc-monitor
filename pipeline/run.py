@@ -199,8 +199,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
     idle_site, service_unused = service.attach([s.osm_id for s in sites], service.parse(
         SERVICE_FILE.read_text(encoding="utf-8")) if SERVICE_FILE.is_file() else [], DECLARED["reference_date"])
     idle = frozenset(idle_site)
-    per_site = declared.stand_by(per_site, idle, service.REASON)
-    energy_site = declared.stand_by(energy_site, idle, service.REASON)
+    energy_site = declared.refute_energy(energy_site, idle, declared.IDLE)
     energy = {i: d["energy_mwh"] for i, d in energy_site.items() if d["status"] == "used"}
 
     verification, refuted = {"performed": False}, set()
@@ -325,7 +324,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         "verification": verification,
         "no2_layer": no2_summary,
         "criticality": criticality_summary,
-        "declared_power": {**summary["declared_power"], **cited.declared_summary(per_site, unmatched, len(rows))},
+        "declared_power": {**summary["declared_power"],
+                           **cited.declared_summary(refute(per_site, frozenset(idle_site), declared.IDLE), unmatched, len(rows))},
         "cited": cited_summary,
         "service": service.summary(idle_site, service_unused, DECLARED["reference_date"]),
         **open_facts,

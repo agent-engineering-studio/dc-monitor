@@ -90,13 +90,13 @@ On the same input, the 71 OSM sites of 13 December 2026 with 609 MW nationally, 
 **Sites not yet in service** (issue #140). `data_reference/service_status.csv` lists the sites that were not in service at the scenario date, 31 December 2025. The rule is in `pipeline/service.py`:
 
 - with `aperto_dopo` (opened later) the opening month counts, and it must be after that of the scenario;
-- with `in_costruzione` (under construction) the source must describe the site at that date or later: works seen earlier may have finished in time;
+- with `in_costruzione` (under construction) the source must be of that date or later: works seen earlier may have finished in time. If it draws on older documents, the note says so and whoever approves takes it into account;
 - an https source, the exact sentence and the day a person approved the row (`checked_at`) are required. Without them the row has no effect, and the summary says why;
 - with `partial=si`, that is, a part already active, the site stays in the estimate. With `non_noto` (not known) it goes out, and the card says so.
 
 The site is worth zero, but its floor area stays in the calculation of factor k: the power it would have received goes to the unattributed share, with the reason `not_in_service`, and the other sites do not change. It is a choice: giving it to the others would raise them by up to 27% with no new data about them. The scenario on a site that is out of the estimate is not computed.
 
-There are two rows. On the data published on 25 December 2026 they take 118.2 MW from **Noviglio** (opened in September 2026) and 10.4 MW from the second **Aruba building in Rome** (way 1269297685, under construction according to the ministry's opinion of 8 June 2026; that it is Data Center B is our own deduction). The unattributed share goes from 22.8 to 151.4 MW, a quarter of the national total. The total goes from 1.36 to 1.37 Mt, because that share uses the national average intensity.
+There are two rows, and they take effect from the first calculation after approval. In a simulation on the data published on 25 December 2026 they take 118.2 MW from **Noviglio** (opened in September 2026) and 10.4 MW from the second **Aruba building in Rome** (way 1269297685, under construction according to the ministry's opinion of 8 June 2026, which draws on Aruba documents from May 2025; that it is Data Center B is our own deduction). The unattributed share goes from 22.8 to 151.4 MW, a quarter of the national total. The total goes from 1.36 to 1.37 Mt, because that share uses the national average intensity.
 
 A second limit stays off: the maximum calibration factor per site (`CALIBRATION["max_site_factor"]` in `pipeline/config.py`). With k = 3.42, a limit of 1.5 would leave about half of the national power unattributed to mapped sites. There is no data yet to justify a value, because the factor k mixes two causes that today's data cannot separate: assumed densities that are too low and sites missing from OSM. The value must be chosen and documented before switching it on.
 

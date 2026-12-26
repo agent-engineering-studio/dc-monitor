@@ -43,7 +43,7 @@ Con densità, carico e PUE tutti bassi o tutti alti si ottiene:
 - **Potenza:** da {{es:noviglio.it_mw.low|1}} a {{es:noviglio.it_mw.high|1}} MW.
 - **Emissioni stimate:** da {{es:noviglio.tco2_y.low|0}} a {{es:noviglio.tco2_y.high|0}} tonnellate all'anno.
 
-È una forbice enorme, e non comprende tutto: la quota di terreno costruita resta ferma al {{es:s.assumptions.campus_coverage|%}}. Per questo l'affidabilità è **bassa**. C'è anche uno sfasamento: il sito ha aperto nel 2026, mentre il totale nazionale da dividere è di fine 2025. Per questo la regola sui [siti non ancora in funzione](calibrazione.md#i-siti-non-ancora-in-funzione) lo toglie dalla stima: il conto qui sopra mostra il metodo, con i dati di prima di quella regola. Il valore centrale non va letto come «Noviglio emette questa quantità»: è la quota che gli spetta con queste ipotesi.
+È una forbice enorme, e non comprende tutto: la quota di terreno costruita resta ferma al {{es:s.assumptions.campus_coverage|%}}. Per questo l'affidabilità è **bassa**. C'è anche uno sfasamento: il sito ha aperto nel 2026, mentre il totale nazionale da dividere è di fine 2025. È il caso previsto dalla regola sui [siti non ancora in funzione](calibrazione.md#i-siti-non-ancora-in-funzione), che toglie un sito dalla stima quando una persona approva la fonte. Il conto qui sopra mostra il metodo, senza quella regola. Il valore centrale non va letto come «Noviglio emette questa quantità»: è la quota che gli spetta con queste ipotesi.
 
 ## 7. Il satellite
 

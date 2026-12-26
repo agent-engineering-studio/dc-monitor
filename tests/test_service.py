@@ -94,17 +94,39 @@ def test_the_analysis_uses_the_same_exclusion():
     _, s = estimate(sites, 200, a, 100, **kw)
     pue = next(r for r in rows if r["param"] == "pue")
     assert pue["calibrated"]["central"]["tco2_y"] / 1e6 == pytest.approx(s["total_mtco2_y"]["central"], abs=0.006)
+    # il sito fuori dal calcolo non pesa sulla quota degli altri: senza `idle` resterebbe il più grande
+    ref = analysis.concentration(estimate(sites, 200, a, 100, **kw)[0], analysis.ANALYSIS["top_n"])["share"]
+    assert all(r["calibrated"]["central"]["top_share"] == ref for r in rows)
+    assert rows != analysis.sensitivity(sites, 200, a, 100)
     feats, _ = estimate(sites, 200, a, 100, **kw)
     assert analysis.scenarios([{"osm_id": "a", "it_mw": 1.0}], sites, feats, s, 200, a, 100, **kw) == []
 
 
-def test_a_declared_figure_of_an_idle_site_is_not_used_but_keeps_an_older_reason():
-    per = {"a": {"status": "used", "cap": False, "reason": None}, "b": {"status": "excluded", "cap": True, "reason": "x"},
-           "c": {"status": "excluded", "cap": False, "reason": "obiettivo_di_progetto"}, "d": {"status": "used", "cap": False}}
-    got = declared.stand_by(per, {"a", "b", "c"}, service.REASON)
-    assert [got[i]["reason"] for i in "abc"] == [service.REASON, service.REASON, "obiettivo_di_progetto"]
-    assert not got["b"]["cap"] and got["d"] == per["d"]
-    assert declared.stand_by({"a": {"status": "used"}}, {"a"}, "r") == {"a": {"status": "excluded", "reason": "r"}}
+def test_a_declared_power_leaves_with_its_site_and_the_others_do_not_move():
+    dec = {"a": {"it_mw": 20.0, "status": "used", "cap": False, "cap_reason": None, "reason": None, "pue": None,
+                 "value_type": "installata"}}
+    sites, a = [site("a"), site("b"), site("c")], Assumptions()
+    was, _ = estimate(sites, 200, a, 100, declared=dec)
+    now, s = estimate(sites, 200, a, 100, declared=dec, idle={"a"})
+    assert [f["properties"]["it_mw"]["central"] for f in was] == [20, 40, 40]
+    assert [f["properties"]["it_mw"]["central"] for f in now] == [0, 40, 40] and s["unattributed_it_mw"] == 20
+    assert s["declared_power"]["sites_used"] == 0 and s["declared_power"]["it_mw"] == 0
+    p = now[0]["properties"]
+    assert (p["declared"]["status"], p["declared"]["reason"], p["confidence"]) == ("excluded", declared.IDLE, "media")
+
+
+def test_a_documented_maximum_and_a_declared_consumption_of_an_idle_site():
+    dec = {"a": {"it_mw": 10.0, "status": "excluded", "cap": True, "cap_reason": None, "reason": "x", "pue": None,
+                 "value_type": "a_regime"}}
+    sites, a = [site("a"), site("b")], Assumptions()
+    now, s = estimate(sites, 200, a, 100, declared=dec, idle={"a"}, energy={"a": 5000.0})
+    assert s["unattributed_by_reason"] == {"documented_limits": 40.0, "not_in_service": 10.0} and s["sites_capped"] == []
+    assert now[0]["properties"]["mwh_y"]["high"] == 0 and now[1]["properties"]["it_mw"]["central"] == 50
+
+
+def test_a_refuted_site_is_not_counted_twice():
+    _, s = estimate([site("a"), site("b")], 200, Assumptions(), 100, excluded={"a"}, idle={"a"})
+    assert s["not_in_service_it_mw"] == {} and s["unattributed_it_mw"] == 0
 
 
 def test_the_no2_comparison_keeps_the_power_taken_out_of_the_estimate():
@@ -147,7 +169,7 @@ def test_a_whole_run_with_the_real_rows(runs, tmp_path):
     p = b[NOVIGLIO]
     assert p["service"]["opened"] == "2026-09" and p["service"]["removed_mw"] == round(a[NOVIGLIO]["it_mw"]["central"], 1)
     assert "sensitivity" not in p and an["scenarios"] == []            # nessuna ipotesi su un sito fuori dal calcolo
-    assert p["declared"]["reason"] == "obiettivo_di_progetto"
+    assert p["declared"]["reason"] == declared.IDLE and p["declared"]["value_type"] == "obiettivo"
     assert any("service_status.csv" in x["url"] and x["read_at"] for x in s1["sources"])
     assert not any("service_status.csv" in x["url"] for x in s0["sources"])
 
@@ -178,7 +200,11 @@ def test_an_update_without_a_calculation_stops_if_the_list_of_idle_sites_changes
     with pytest.raises(SystemExit, match=NOVIGLIO):
         cited.update_files("IT", folder, *texts, approved())
     cited.update_files("IT", folder, *texts, "")
-    cited.update_files("IT", tmp_path / "con", *texts, approved())
+    # una nota corretta si aggiorna senza ricalcolo, e la potenza tolta resta quella
+    before = by_id(runs["con"][0])[NOVIGLIO]["service"]
+    cited.update_files("IT", tmp_path / "con", *texts, approved().replace("Non sappiamo se una parte", "Non si sa se una parte"))
+    after = by_id(json.loads((tmp_path / "con" / "sites_IT.geojson").read_text(encoding="utf-8")))[NOVIGLIO]["service"]
+    assert after["note"].startswith("Non si sa") and after["removed_mw"] == before["removed_mw"] > 100
 
 
 def test_the_real_rows_are_complete_and_only_wait_for_a_person():
@@ -187,3 +213,40 @@ def test_the_real_rows_are_complete_and_only_wait_for_a_person():
     for r in rows:
         assert service.why_counted(r, True, DECLARED["reference_date"]) in ("", "non_verificato")
         assert r["note"] and r["note_en"] and r["source_title"]
+
+
+def test_the_text_of_the_data_pull_request_names_the_sites_that_leave_the_estimate(runs):
+    from scripts import site_update
+
+    old, new = ({"sites_IT.geojson": json.dumps(c), "summary_IT.json": json.dumps(s)} for c, s, _ in (runs["senza"], runs["con"]))
+    lines = site_update.difference_lines(site_update.differences(old, new, "IT", []))
+    out = next(x for x in lines if x.startswith("Siti usciti dalla stima"))
+    before = by_id(runs["senza"][0])[NOVIGLIO]["tco2_y"]["central"]
+    assert NOVIGLIO in out and ROMA_B in out and f"prima {before}" in out
+    assert any(x.startswith("Potenza non attribuita") for x in lines)
+    back = site_update.difference_lines(site_update.differences(new, old, "IT", []))
+    assert any(x.startswith("Siti rientrati nella stima (2)") for x in back)
+
+
+def test_the_satellite_check_still_sees_the_power_of_an_idle_site(tmp_path, monkeypatch):
+    """Dentro il calcolo intero: il confronto NO2 riceve la potenza tolta alla stima, non lo zero."""
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+    monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
+    (tmp_path / "s.csv").write_text(approved(), encoding="utf-8")
+    monkeypatch.setattr(run_mod, "SERVICE_FILE", tmp_path / "s.csv")
+    monkeypatch.setattr(run_mod, "cdse_credentials_present", lambda env=None: True)
+    monkeypatch.setattr(run_mod.s5p, "TokenSource", lambda: None)
+    seen = {}
+
+    class Reached(Exception):
+        pass
+
+    def no2(token, features, *a, **k):
+        seen.update({f["properties"]["id"]: f["properties"]["it_mw"]["central"] for f in features})
+        raise Reached
+
+    monkeypatch.setattr(run_mod.verify, "check_buildings", lambda token, sites, *a, **k: {s.osm_id: {"result": "costruito"} for s in sites})
+    monkeypatch.setattr(run_mod.verify, "check_no2", no2)
+    with pytest.raises(Reached):
+        run_mod.run("IT", 609, tmp_path / "o", overpass_json=DUMP, with_verify=True, verify_from="2025-01-01", verify_to="2026-12-01")
+    assert seen[NOVIGLIO] > 100 and seen[ROMA_B] > 5

@@ -168,7 +168,8 @@ def run_diff(before: list[dict], after: list[dict], min_change: float, limit: in
     new = {f["properties"]["id"]: f["properties"] for f in after}
 
     def value(p):
-        return {"tco2_y": p["tco2_y"], "confidence": p["confidence"]}
+        # un sito fuori dalla stima vale zero, e zero non è la sua stima (issue #140)
+        return {"tco2_y": p["tco2_y"], "confidence": p["confidence"], **({"not_in_service": True} if p.get("service") else {})}
 
     def site(p):
         return {"id": p["id"], "name": p.get("name") or "", "operator": p.get("operator") or ""}

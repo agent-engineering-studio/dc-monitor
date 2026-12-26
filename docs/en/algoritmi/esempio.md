@@ -43,7 +43,7 @@ With density, load and PUE all low or all high the result is:
 - **Power:** from {{es:noviglio.it_mw.low|1}} to {{es:noviglio.it_mw.high|1}} MW.
 - **Estimated emissions:** from {{es:noviglio.tco2_y.low|0}} to {{es:noviglio.tco2_y.high|0}} tonnes a year.
 
-The range is huge, and it does not cover everything: the built share of the land stays fixed at {{es:s.assumptions.campus_coverage|%}}. That is why the reliability is **low**. There is also a mismatch in time: the site opened in 2026, while the national total being split is from the end of 2025. That is why the rule on [sites not yet in service](calibrazione.md#sites-not-yet-in-service) takes it out of the estimate: the calculation above shows the method, with the data from before that rule. The central value should not be read as "Noviglio emits this much": it is the share it gets under these assumptions.
+The range is huge, and it does not cover everything: the built share of the land stays fixed at {{es:s.assumptions.campus_coverage|%}}. That is why the reliability is **low**. There is also a mismatch in time: the site opened in 2026, while the national total being split is from the end of 2025. This is the case covered by the rule on [sites not yet in service](calibrazione.md#sites-not-yet-in-service), which takes a site out of the estimate once a person approves the source. The calculation above shows the method, without that rule. The central value should not be read as "Noviglio emits this much": it is the share it gets under these assumptions.
 
 ## 7. The satellite
 
