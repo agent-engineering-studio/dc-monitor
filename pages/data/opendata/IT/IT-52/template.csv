@@ -1,0 +1,8 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+w182828550,https://www.openstreetmap.org/way/182828550,051002,Arezzo,Data Center Aruba IT1,,,,,,,,,,,,,
+w45840658,https://www.openstreetmap.org/way/45840658,051002,Arezzo,Data Center Aruba IT2,,,,,,,,,,,,,
+n13604079390,https://www.openstreetmap.org/node/13604079390,045001,Aulla,Wi-Fi Communication Aulla,,,,,,,,,,,,,
+w448297409,https://www.openstreetmap.org/way/448297409,050026,Pisa,Green Data Center Università di Pisa - Edificio Server,,,,,,,,,,,,,
+n11977700812,https://www.openstreetmap.org/node/11977700812,051034,Sansepolcro,WinEuropa,,,,,,,,,,,,,
+n11822939313,https://www.openstreetmap.org/node/11822939313,052032,Siena,E. D. Accounting Siena,,,,,,,,,,,,,
+n11985791319,https://www.openstreetmap.org/node/11985791319,052032,Siena,Centro Elab. Dati Catocci Bianciardi,,,,,,,,,,,,,

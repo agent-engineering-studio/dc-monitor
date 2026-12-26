@@ -1,0 +1,8 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+w1419931331,https://www.openstreetmap.org/way/1419931331,001219,Rivoli,Noovle DC Rivoli,,,,,,,,,,,,,
+w1433345058,https://www.openstreetmap.org/way/1433345058,001265,Settimo Torinese,DC Noovle Cebrosa,,,,,,,,,,,,,
+w1125063250,https://www.openstreetmap.org/way/1125063250,001272,Torino,,,,,,,,,,,,,,
+w1125063251,https://www.openstreetmap.org/way/1125063251,001272,Torino,,,,,,,,,,,,,,
+w1125369577,https://www.openstreetmap.org/way/1125369577,001272,Torino,,,,,,,,,,,,,,
+w1125369579,https://www.openstreetmap.org/way/1125369579,001272,Torino,,,,,,,,,,,,,,
+w847959022,https://www.openstreetmap.org/way/847959022,001272,Torino,,,,,,,,,,,,,,

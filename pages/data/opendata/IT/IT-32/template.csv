@@ -1,0 +1,3 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+n13977247791,https://www.openstreetmap.org/node/13977247791,022230,Predaia,Intacture,,,,,,,,,,,,,
+w53189075,https://www.openstreetmap.org/way/53189075,022205,Trento,Centrale TIM Trento Nord,,,,,,,,,,,,,

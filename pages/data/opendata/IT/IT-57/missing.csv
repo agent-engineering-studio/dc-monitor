@@ -1,0 +1,8 @@
+site_id,name,datum,search_state,ask,search_note,search_url,checked_at
+n10852549720,Studio BETA SRLS,Potenza IT installata,non ancora cercato,Al gestore,,,
+n10852549720,Studio BETA SRLS,Consumo annuo di elettricità,"pubblico, ma non riusabile per il singolo sito",Al gestore,La banca dati europea pubblica solo valori aggregati: per il regolamento (UE) 2024/1364 quelli dei singoli centri sono riservati.,https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj,2026-12-25
+n10852549720,Studio BETA SRLS,"Generatori (potenza termica, combustibile, ore)",cercato e non trovato,All'autorità che autorizza le emissioni in aria,"Nel catalogo nazionale dei dati aperti la ricerca «medi impianti di combustione» non dà risultati. Alcune pagine locali ci sono, come quella della Provincia di Ancona.",https://www.dati.gov.it/,2026-12-25
+n10852549720,Studio BETA SRLS,Aria al suolo (NO₂),non ancora cercato,All'agenzia ambientale regionale o provinciale,,,
+n10852549720,Studio BETA SRLS,Superficie dell'edificio,non ancora cercato,Al Comune,,,
+n10852549720,Studio BETA SRLS,Data di apertura,non ancora cercato,Al Comune,,,
+n10852549720,Studio BETA SRLS,Nome del gestore,non ancora cercato,"a nessun ente. Il nome si può aggiungere su OpenStreetMap, oppure segnalando a noi una pagina pubblica che lo dice.",,,

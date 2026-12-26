@@ -1,0 +1,5 @@
+site_id,osm_url,municipality_code,municipality,name,operator,address,reference_year,installed_it_power_kw,electricity_kwh,pue,water_m3,generators_thermal_mw,generators_fuel,generators_hours,floor_area_m2,opening_date,source
+n11005419206,https://www.openstreetmap.org/node/11005419206,062008,Benevento,Arpac,,,,,,,,,,,,,
+n11936920287,https://www.openstreetmap.org/node/11936920287,065021,Camerota,InfreschiLab,,,,,,,,,,,,,
+n5516773584,https://www.openstreetmap.org/node/5516773584,061022,Caserta,Archivio di Stato di Caserta,,,,,,,,,,,,,
+w1274052719,https://www.openstreetmap.org/way/1274052719,061022,Caserta,Data Felix DF01,,,,,,,,,,,,,
