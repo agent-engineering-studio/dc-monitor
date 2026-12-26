@@ -374,6 +374,8 @@ Il report entra nell'istantanea solo se è approvato. Altrimenti resta fuori, e 
 
     docker compose exec worker python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN
 
+Oppure, dal computer che ha i dati, `make report-approve`: apre le due bozze e chiede codici e nome, uno alla volta.
+
 ### Se la preparazione si ferma
 
 Lo strumento non scrive nulla e dice il motivo. Succede, per esempio, se i siti cambiano di oltre il 10% o il totale di oltre il 15%. Succede anche se mancano la verifica satellitare o il livello NO2 presenti nell'istantanea pubblicata.

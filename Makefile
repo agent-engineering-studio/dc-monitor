@@ -23,6 +23,7 @@
 #   make site-status  lavori del worker e data dei dati, es. make site-status WAIT=540
 #   make site-prepare prepara l'istantanea e mostra le differenze da origin/main (ACCEPT=1 se già lette)
 #   make site-pr    apre la pull request di soli dati (NOTE=file per una nota, DRY=1 per provare senza inviare)
+#   make report-approve  apre le due bozze del report e chiede nome e codici; solo per la persona che le ha lette
 #   make site-weekly  il controllo settimanale con Claude; finisce subito se non c'è nulla da aggiornare
 #   make site-weekly-plist  stampa l'attività pianificata per macOS (lunedì alle 9)
 
@@ -189,6 +190,10 @@ site-prepare:
 
 site-pr:
 	@$(SITE_UPDATE) open-pr --country $(COUNTRY) $(if $(NOTE),--note-file "$(NOTE)") $(if $(filter 1,$(DRY)),--dry-run)
+
+# Domande a una persona nel terminale: né la skill né il controllo settimanale lo usano.
+report-approve: check-data
+	@python3 -m pipeline.report --country $(COUNTRY) --data "$(DATA_DIR)" --guided
 
 site-weekly:
 	@scripts/weekly.sh run $(COUNTRY)

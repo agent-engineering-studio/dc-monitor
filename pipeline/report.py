@@ -2,6 +2,7 @@
 
     python -m pipeline.report --country IT                     # scrive data/report_IT.json, .md e .en.md
     python -m pipeline.report --country IT --approve "Nome Cognome" --read CODICE_IT CODICE_EN
+    make report-approve                                       # lo stesso, con le domande una alla volta
 
 La seconda riga segna il report come letto e approvato da una persona, che così diventa pubblicabile. I codici sono
 scritti nelle due bozze e legano l'approvazione al testo letto: se il testo è cambiato, l'approvazione non passa.
@@ -24,6 +25,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import unicodedata
 from datetime import UTC, datetime
@@ -210,17 +212,23 @@ def fixed_sections(s: dict, an: dict | None, lang: str) -> dict[str, list[str]]:
         def part(g):
             return pct(g["tco2_y"]["central"] / whole, lang)
 
+        def with_range(g):
+            """Quota e valore con la sua forbice: un gestore con nome non compare mai con un numero solo."""
+            t = {k: v / 1e6 for k, v in g["tco2_y"].items()}
+            one, many = ("sito", "siti") if it else ("site", "sites")
+            return (f"{part(g)}, {num(t['central'], 2, lang)} Mt CO₂ ({'forbice' if it else 'range'} {rng(t, 2, lang)} Mt), "
+                    f"{num(g['sites'], 0, lang)} {one if g['sites'] == 1 else many}")
+
         base = "in quota sulle emissioni stimate di tutto il paese" if it else "as a share of the whole country's estimated emissions"
         regions = [g for g in (an.get("by_region") or []) if g["key"] != "non attribuito"][:3]
         if regions:
             rip.append(f"- {'Regioni principali' if it else 'Main regions'}, {base}: "
-                       + "; ".join(f"{g['key']} {part(g)} ({num(g['sites'], 0, lang)} "
-                                   f"{'siti' if it else 'sites'})" for g in regions) + ".")
+                       + "; ".join(f"{g['key']} {with_range(g)}" for g in regions) + ".")
         ops = [g for g in an["by_operator"] if g["key"] != "non attribuito"][:3]
         unatt = next((g for g in an["by_operator"] if g["key"] == "non attribuito"), None)
         if ops:
             rip.append(f"- {'Operatori principali' if it else 'Main operators'}, {base}: "
-                       + "; ".join(f"{g['label']} {part(g)}" for g in ops) + ".")
+                       + "; ".join(f"{g['label']} {with_range(g)}" for g in ops) + ".")
         of = "delle emissioni stimate di tutto il paese" if it else "of the whole country's estimated emissions"
         if unatt:
             rip.append(f"- {'Siti senza operatore in OSM' if it else 'Sites without an operator in OSM'}: "
@@ -507,6 +515,48 @@ def approve_read(country: str, data_dir: Path, who: str, codes: list[str]) -> No
             save(rep, data_dir)
 
 
+def open_drafts(files: list[Path]) -> None:
+    """Mostra le bozze nell'editor di testo sul Mac; altrove dice dove sono."""
+    if sys.platform == "darwin":
+        subprocess.run(["/usr/bin/open", "-t", *map(str, files)], check=False)  # noqa: S603  percorsi nostri, senza shell
+    for f in files:
+        print(f"  {f}")
+
+
+def approve_guided(country: str, data_dir: Path, ask=input, show=open_drafts) -> bool:
+    """Le stesse regole di approve_read, con le domande una alla volta. I codici non si mostrano qui: stanno nelle bozze,
+    e copiarli è il segno che una persona le ha aperte."""
+    reps = {}
+    for lang in LANGS:
+        f = data_dir / file_name(country, lang)
+        if not f.is_file():
+            raise SystemExit(f"Manca la bozza {f.name}: prima va fatto un calcolo.")
+        reps[lang] = json.loads(f.read_text(encoding="utf-8"))
+    if all(is_public(r) for r in reps.values()):
+        print(f"Il report {country} è già approvato: non c'è altro da fare.")
+        return True
+    print("Leggi le due bozze, in italiano e in inglese:")
+    show([data_dir / file_name(country, lang, "md") for lang in LANGS])
+    codes = []
+    for lang, name in (("it", "italiana"), ("en", "inglese")):
+        for _ in range(3):
+            code = ask(f"\nCodice scritto in alto nella bozza {name}: ").strip().rstrip(".").lower()
+            if code == read_code(reps[lang]["sections"]):
+                codes.append(code)
+                break
+            print("Non corrisponde. È di 12 caratteri, dopo «da indicare per approvarlo» o «to be given to approve it».")
+        else:
+            raise SystemExit("Report non approvato, nessun file modificato.")
+    who = ask("\nNome di chi ha letto (comparirà in pubblico nel report): ").strip()
+    if not who:
+        raise SystemExit("Serve un nome. Report non approvato, nessun file modificato.")
+    if ask(f"\n{who}, hai letto le due bozze e le approvi? Scrivi sì: ").strip().lower() not in ("sì", "si", "si'"):
+        raise SystemExit("Report non approvato, nessun file modificato.")
+    approve_read(country, data_dir, who, codes)
+    print(f"\nReport {country} approvato da {who}. Non è ancora pubblico: serve una pull request dei dati.")
+    return True
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Report per paese, in bozza fino alla lettura di una persona.")
     ap.add_argument("--country", required=True)
@@ -514,11 +564,17 @@ def main(argv=None) -> int:
     ap.add_argument("--approve", metavar="NOME", help="segna come letto e approvato il report già scritto")
     ap.add_argument("--read", nargs="*", default=[], metavar="CODICE",
                     help="con --approve: i codici scritti nella bozza italiana e in quella inglese, in quest'ordine")
+    ap.add_argument("--guided", action="store_true", help="approva rispondendo alle domande, in un terminale")
     args = ap.parse_args(argv)
     country = args.country.upper()
     if not re.match(r"^[A-Z]{2}$", country):
         raise SystemExit("--country richiede un codice ISO a due lettere")
     data = args.data or paths.data_dir()
+    if args.guided:
+        if not sys.stdin.isatty():      # risponde una persona, non uno script né un modello
+            raise SystemExit("Questo comando fa delle domande: aprilo in una finestra del Terminale.")
+        approve_guided(country, data)
+        return 0
     if args.approve:
         approve_read(country, data, args.approve, args.read)
         print(f"Report {country} approvato da {args.approve}.")
