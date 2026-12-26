@@ -339,6 +339,7 @@ def computed(tmp_path_factory):
         for name in ("DC_MONITOR_DATABASE_URL", "DC_MONITOR_PERSONAL_DATA"):
             m.delenv(name, raising=False)
         m.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
+        m.setattr(run_mod, "SERVICE_FILE", data / "assente.csv")     # siti non in funzione: li prova test_service.py
         run_mod.run("IT", 609, data, overpass_json=FIXTURES / "overpass_IT_2026-12-13.json")
     return data
 

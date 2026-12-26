@@ -129,6 +129,7 @@ def run(tmp_path, monkeypatch, declared_file):
     from pipeline import run as run_mod
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
     monkeypatch.setattr(carbon, "dataset_read_at", lambda cache: "2026-12-13")
+    monkeypatch.setattr(run_mod, "SERVICE_FILE", tmp_path / "assente.csv")     # siti non in funzione: li prova test_service.py
     s = run_mod.run("IT", 609, tmp_path, overpass_json=FIXTURES / "overpass_IT_2026-12-13.json", declared_file=declared_file)
     sites_fc = json.loads((tmp_path / "sites_IT.geojson").read_text(encoding="utf-8"))
     return s, by_id(sites_fc["features"])
