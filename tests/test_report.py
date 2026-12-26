@@ -411,7 +411,7 @@ def test_every_share_in_the_breakdown_is_of_the_whole_country(data):
     assert s["unattributed_it_mw"] > 0 and mapped < 0.99
     for lang, base in (("it", "di tutto il paese"), ("en", "the whole country's")):
         lines = report.fixed_sections(s, an, lang)["ripartizione"]
-        assert f"Lombardia {report.pct(want, lang)} (" in lines[0]
+        assert f"Lombardia {report.pct(want, lang)}, " in lines[0]
         assert lines[-1].startswith(("- Non attribuito", "- Not attributed")) and report.pct(1 - mapped, lang) in lines[-1]
         assert all(base in x for x in lines)          # nessuna percentuale senza dire di che cosa
 
@@ -455,3 +455,39 @@ def test_titles_name_the_country_in_both_languages(data):
     from pipeline import national
     row = national.load()["IT"]
     assert "installed, 2025" in national.source(row)["name_en"] and "installata, 2025" in national.source(row)["name"]
+
+
+def test_named_operators_and_regions_carry_their_range(data):
+    s, an = load(data)
+    for lang, word in (("it", "forbice"), ("en", "range")):
+        regions, operators = report.fixed_sections(s, an, lang)["ripartizione"][:2]
+        assert regions.count(word) == 3 and operators.count(word) == 3
+        assert report.check_ranges(regions) == [] and report.check_ranges(operators) == []
+
+
+def answers(*given):
+    it = iter(given)
+    return lambda _question: next(it)
+
+
+def test_the_guided_approval_asks_for_codes_name_and_consent(drafts, capsys):
+    d, (it, en) = drafts, codes(drafts)
+    before = (d / "report_IT.json").read_bytes()
+    shown = []
+    for given in (("x", "x", "x"), (it, "x", "x", "x"), (it, en, " "), (it, en, "Persona di prova", "no")):
+        with pytest.raises(SystemExit, match="non approvato"):
+            report.approve_guided("IT", d, answers(*given), shown.append)
+    assert (d / "report_IT.json").read_bytes() == before
+    assert [f.name for f in shown[0]] == ["report_IT.md", "report_IT.en.md"]
+    assert it not in capsys.readouterr().out                       # il codice si legge solo nella bozza
+    report.approve_guided("IT", d, answers("sbagliato", it + ".", en.upper(), "Persona di prova", "Sì"), shown.append)
+    for lang in report.LANGS:
+        rep = json.loads((d / report.file_name("IT", lang)).read_text(encoding="utf-8"))
+        assert report.is_public(rep) and rep["approval"]["who"] == "Persona di prova"
+    assert report.approve_guided("IT", d, answers(), shown.append)      # già approvato: nessuna domanda
+
+
+def test_the_guided_approval_needs_a_person_at_a_terminal(drafts, monkeypatch):
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    with pytest.raises(SystemExit, match="Terminale"):
+        report.main(["--country", "IT", "--data", str(drafts), "--guided"])

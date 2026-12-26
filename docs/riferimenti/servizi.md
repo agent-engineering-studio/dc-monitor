@@ -110,6 +110,7 @@ Il report è un documento per paese da leggere, stampare e citare (issue #23):
 
     python -m pipeline.report --country IT                      # scrive data/report_IT.json, .md e .en.md
     python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN      # dopo la lettura di una persona
+    make report-approve                                         # lo stesso, con le domande una alla volta
 
 La struttura è fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica satellitare, limiti, fonti con licenza e data di lettura. Prosa ed elenchi, niente tabelle. Ogni numero entra dai testi fissi, costruiti da `summary_XX.json` e `analysis_XX.json`. Le percentuali della ripartizione hanno tutte la stessa base della mappa: le emissioni stimate di tutto il paese, compresa la parte non attribuita ad alcun sito, che ha una riga propria.
 

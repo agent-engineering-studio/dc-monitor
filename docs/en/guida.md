@@ -376,6 +376,8 @@ The report enters the snapshot only if it is approved. Otherwise it stays out, a
 
     docker compose exec worker python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN
 
+Or, on the computer that holds the data, `make report-approve`: it opens the two drafts and asks for codes and name, one at a time (questions in Italian).
+
 ### If the preparation stops
 
 The tool writes nothing and says why. It happens, for example, if the number of sites changes by more than 10% or the total by more than 15%. It also happens if the satellite check or the NO2 layer present in the published snapshot is missing.
