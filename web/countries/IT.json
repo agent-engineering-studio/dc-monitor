@@ -53,7 +53,35 @@
           },
           "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-08-19;195~art3"
         }
-      ]
+      ],
+      "regions": {
+        "IT-21": {
+          "by": "province",
+          "who": {
+            "it": "In Piemonte autorizza la Provincia, per Torino la Città metropolitana.",
+            "en": "In Piedmont the Province issues the permits; for Turin, the Metropolitan City."
+          },
+          "url": "https://servizi.regione.piemonte.it/catalogo/valutazioni-adempimenti-ambientali",
+          "checked_at": "2026-12-26"
+        },
+        "IT-25": {
+          "by": "province",
+          "who": {
+            "it": "In Lombardia autorizza la Provincia, per Milano la Città metropolitana, in base alla legge regionale 24/2006.",
+            "en": "In Lombardy the Province issues the permits; for Milan, the Metropolitan City, under Regional Law 24/2006."
+          },
+          "url": "https://www.provincia.mb.it/export/sites/monza-brianza/Temi/ambiente/doc/aria/attivita_impianti_deroga/DDS_23_11_2019_n_17322.pdf",
+          "checked_at": "2026-12-26"
+        },
+        "IT-45": {
+          "who": {
+            "it": "In Emilia-Romagna autorizza Arpae, con i suoi uffici provinciali: una sola lettera basta per tutta la Regione.",
+            "en": "In Emilia-Romagna Arpae issues the permits through its provincial offices: one letter is enough for the whole Region."
+          },
+          "url": "https://ambiente.regione.emilia-romagna.it/it/aria/emissioni-atmosfera",
+          "checked_at": "2026-12-26"
+        }
+      }
     },
     "agency": {
       "title": {
@@ -241,6 +269,33 @@
     }
   },
   "registers": {
+    "IT-21": {
+      "status": "unverified",
+      "url": "https://www.cittametropolitana.torino.it/ambiente/autorizzazioni-ambientali/emissioni-atmosfera/discipline-specifiche/medi-impianti-di",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "La Città metropolitana di Torino spiega regole e scadenze per questi impianti e dà il modulo con i dati da comunicare. In quella pagina non c'è un registro da consultare. Le altre Province non sono verificate.",
+        "en": "The Metropolitan City of Turin explains rules and deadlines for these plants and gives the form with the data to report. That page has no register to consult. The other Provinces are not verified."
+      }
+    },
+    "IT-25": {
+      "status": "unverified",
+      "url": "https://www.regione.lombardia.it/ambiente-e-territorio/autorizzazione-ambientali/autorizzazione-alle-emissioni-in-atmosfera-da-attivita-produttive",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nelle pagine della Regione sulle emissioni in aria e nel catalogo dati.lombardia.it, senza trovare un registro da consultare. I siti delle singole Province non sono verificati.",
+        "en": "We looked in the Region's pages on emissions into the air and in the dati.lombardia.it catalogue, and found no register to consult. The websites of the single Provinces are not verified."
+      }
+    },
+    "IT-45": {
+      "status": "unverified",
+      "url": "https://ambiente.regione.emilia-romagna.it/it/aria/emissioni-atmosfera",
+      "checked_at": "2026-12-26",
+      "note": {
+        "it": "Abbiamo cercato nella pagina della Regione sulle emissioni in aria e nel catalogo dati.emilia-romagna.it, senza trovare un registro da consultare. Un atto di Arpae del 27 giugno 2025 chiede però a un gestore i dati per registrare un impianto: il registro si può chiedere citando quell'atto, DET-AMB-2025-3726.",
+        "en": "We looked in the Region's page on emissions into the air and in the dati.emilia-romagna.it catalogue, and found no register to consult. However, an Arpae act of 27 June 2025 asks an operator for the data to register a plant: the register can be requested by citing that act, DET-AMB-2025-3726."
+      }
+    },
     "IT-57": {
       "status": "public",
       "url": "https://www.provincia.ancona.it/ecologia/Home-Page/Emissioni-in-atmosfera/Registro-Documentale-MEDI-Impianti",
