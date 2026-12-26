@@ -20,6 +20,9 @@ STUBS = {
               '[ "$1" != stop ] || [ -n "${FAKE_STUCK:-}" ] || rm -f "$LOG.vm"\n'
               'case "$1" in status) [ -e "$LOG.vm" ] && [ -z "${FAKE_HALF:-}" ];; ssh) [ -z "${FAKE_OTHER_COPY:-}" ];;\n'
               'list) echo "PROFILE STATUS"; if [ -e "$LOG.vm" ]; then echo "dc-monitor Running"; else echo "dc-monitor Stopped"; fi;; esac',
+    # quelli veri parlerebbero con i servizi accesi su questa macchina
+    "curl": 'echo "curl $*" >> "$LOG"; [ -z "${FAKE_NO_ANSWER:-}" ]',
+    "python3": 'echo "python3 $*" >> "$LOG"',
     "docker": 'echo "docker $* @$DOCKER_HOST" >> "$LOG"; [ -z "${FAKE_NO_DOCKER:-}" ] || exit 1'
               '; echo "image $DC_MONITOR_DB_IMAGE" >> "$LOG"; [ "$1" != ps ] || echo abc123',
 }
@@ -96,6 +99,17 @@ def test_start_shares_only_data_and_snapshot(mac):
     assert args[-6:] == ["--cpus", "4", "--memory", "6", "--disk", "60"]
     assert "docker compose up -d" in log and f"@unix://{mac.disk}/dc-monitor-colima/" in log
     assert "image imresamu/postgis:17-3.5" in log
+
+
+def test_start_alone_checks_the_services_and_refreshes_the_data(mac):
+    code, out, log = mac("mac-start", WEB_PORT="18000", MCP_PORT="18765")
+    assert code == 0, out
+    steps = ["docker compose up -d", "https://localhost:443/api/health", "http://127.0.0.1:18000/", "http://127.0.0.1:18765/health",
+             "python3 scripts/site_update.py refresh --country IT"]
+    order = [log.index(s) for s in steps]
+    assert order == sorted(order) and "apri http://127.0.0.1:18000" in out
+    code, out, log = mac("mac-start", FAKE_NO_ANSWER="1")
+    assert code != 0 and "python3" not in log and "pronto" not in out
 
 
 def test_missing_disk_creates_nothing(mac):

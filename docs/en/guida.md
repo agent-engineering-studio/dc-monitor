@@ -98,7 +98,7 @@ The other `make` commands work as before and talk to this machine. To use `docke
 
     eval "$(make -s mac-env)"
 
-The monthly calculations start only while the machine is on: at startup the worker catches up with those due.
+`make mac-start` checks that everything responds. The monthly calculations start only while the machine is on: at startup the worker catches up with those due. Italy is also recalculated if the last calculation failed or if the estimate code or the sources have changed. The report then goes back to draft.
 
 **Do you already have a database in Docker Desktop?** Colima starts with an empty database. To bring the history over, before step 2 make a copy with `make backup` and stop everything with `make down`. After step 4 restore it with `make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump`, with the date of your copy. If you already had `DATA_ROOT`, the copy is in `$DATA_ROOT/dc-monitor/backup/`: write the full path. The Docker Desktop volume stays where it is.
 

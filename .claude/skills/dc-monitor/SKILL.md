@@ -31,7 +31,7 @@ Before starting, look at `git status`: if the project is not on an up-to-date `m
    - `accesa, ma Docker non risponde`: `make mac-stop`, then `make mac-start`.
    - A message asking for `DC_MONITOR_COLIMA=1` is not a fault: this machine uses the Docker already running. Run `make run`. If Docker is off, ask the user to start it.
    - Data folder not found: ask the user to connect the disk, and stop.
-3. **Calculate.** On start the worker queues the month's overdue jobs by itself. Check with `make site-status COUNTRY=IT`.
+3. **Calculate.** On start the worker queues the month's overdue jobs by itself. `make mac-start` also checks the services and queues a calculation if the last one failed or the estimate code or sources changed: the report then goes back to draft, so tell the user. Check with `make site-status COUNTRY=IT`.
    - `pronto`: continue. If the user asked for a recalculation and the data are already from this month, queue the job first, as below.
    - `in-corso`: repeat with `make site-status COUNTRY=IT WAIT=540`. With Copernicus verification it can take twenty minutes or more: tell the user. After an hour ask whether to keep waiting.
    - `non-pronto` with «lavoro paese di questo mese: no»: wait a minute and check again; if it is still so, `make job KIND=paese COUNTRY=IT`, once only. First warn that the draft report will be rewritten and that an approved report will need approval again.

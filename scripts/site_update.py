@@ -3,6 +3,7 @@
 
     python3 scripts/site_update.py due       --country IT    # c'è un aggiornamento da fare? Non serve Docker
     python3 scripts/site_update.py status    --country IT [--wait SECONDI]
+    python3 scripts/site_update.py refresh   --country IT    # accoda il calcolo solo se serve; lo usa make mac-start
     python3 scripts/site_update.py prepare   --country IT [--accept-changes]
     python3 scripts/site_update.py open-pr   --country IT [--note-file FILE] [--dry-run]
 
@@ -42,6 +43,9 @@ STAGING = "site_update"            # sottocartella dei dati per la preparazione
 SNAPSHOT = "pages-data"            # l'istantanea preparata, dentro STAGING
 STATE = "stato.json"               # accanto all'istantanea, mai dentro
 BODY = "pr-body.md"                # corpo della pull request da completare a mano
+CALC_CODE = ".calc_code.json"      # impronta del codice e delle fonti dell'ultimo calcolo accodato, per paese
+# file di pipeline/ che non cambiano il risultato di un calcolo
+NOT_CALC = ("jobs.py", "mcp_server.py", "opendata.py", "propose_power.py", "publish.py", "scheduler.py", "workbook.py")
 LOCK = ".site_update.lock"         # accanto a STAGING, che prepare cancella e ricrea
 # variabili con cui chi chiama potrebbe spostare git su un altro repository o indice
 GIT_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR",
@@ -62,7 +66,7 @@ COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
 JOB_RE = re.compile(r"^\s*(\d+)  (in coda|in corso|ok|parziale|errore|annullato)\s+(\S+)(?: ([A-Z]{2}))?(?: (\S+))?"
                     r"  \(tentativi (\d+), chiesto ([^)]*)\)(?:  (.*))?$")
 
-EXIT = {"dovuto": 0, "pronto": 0, "aperta": 0, "errore": 1, "niente-da-fare": 3, "in-corso": 4, "non-pronto": 5,
+EXIT = {"dovuto": 0, "pronto": 0, "aperta": 0, "calcolo": 0, "errore": 1, "niente-da-fare": 3, "in-corso": 4, "non-pronto": 5,
         "fermo": 6}
 
 
@@ -146,6 +150,21 @@ def job_status(jobs: list, generated_at: str | None, country: str, now: datetime
             "current_month": current,
             # un lavoro annullato non è mai partito
             "job_this_month": any(j["state"] != "annullato" and job_month(j) == month for j in mine)}
+
+
+def decide_refresh(status: dict, country: str, same_code: bool) -> tuple[str, str]:
+    """All'avvio: «calcolo» da accodare, «attesa» se c'è già o lo accoda il worker, «niente» se i dati vanno bene."""
+    if any(is_country_job(j, country) for j in [*status["active"], *status["waiting_retry"]]):
+        return "attesa", "un calcolo è già in coda o in corso"
+    if not status["current_month"] and not status["job_this_month"]:
+        return "attesa", "il calcolo del mese lo accoda il worker"      # accodarlo anche qui lo farebbe due volte
+    if (status["last_job"] or {}).get("state") == "errore":
+        return "calcolo", "l'ultimo calcolo non è riuscito"
+    if status["generated_at"] is None:
+        return "calcolo", "mancano i dati"
+    if not same_code:
+        return "calcolo", "il codice della stima o le fonti sono cambiati"
+    return "niente", "i dati sono aggiornati"
 
 
 def clean_text(value, limit: int = NAME_MAX) -> str:
@@ -413,6 +432,24 @@ def summary_date(folder: Path, country: str) -> str | None:
     return json.loads(path.read_text(encoding="utf-8"))["generated_at"] if path.is_file() else None
 
 
+def calc_fingerprint(repo: Path = REPO) -> str:
+    """Impronta di ciò che decide i numeri: codice della pipeline e fonti."""
+    files = [p for folder in ("pipeline", "data_reference") for p in sorted((repo / folder).rglob("*"))
+             if p.is_file() and "__pycache__" not in p.parts and p.name not in (*NOT_CALC, ".DS_Store")]
+    h = hashlib.sha256()
+    for p in files:
+        h.update(f"{p.relative_to(repo).as_posix()} {hashlib.sha256(p.read_bytes()).hexdigest()}\n".encode())
+    return h.hexdigest()
+
+
+def read_calc_code(folder: Path) -> dict:
+    try:
+        known = json.loads((folder / CALC_CODE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):           # manca o è illeggibile: non si sa con quale codice sono fatti i dati
+        return {}
+    return known if isinstance(known, dict) else {}
+
+
 def write_state(staging: Path, state: dict) -> None:
     paths.replace_text(staging / STATE, json.dumps(state, ensure_ascii=False, indent=2))
 
@@ -482,6 +519,24 @@ def cmd_status(a, say) -> tuple[str, dict]:
         + ("" if status["current_month"] else " (non del mese corrente)"))
     outcome = "in-corso" if status["active"] else "pronto" if status["ready"] else "non-pronto"
     return outcome, status
+
+
+def cmd_refresh(a, say) -> tuple[str, dict]:
+    folder = data_dir()
+    status = job_status(list_jobs(), summary_date(folder, a.country), a.country, now_utc())
+    code, known = calc_fingerprint(), read_calc_code(folder)
+    action, reason = decide_refresh(status, a.country, known.get(a.country) == code)
+    if action == "calcolo":
+        checked(["docker", "exec", WORKER, "python", "-m", "pipeline.jobs", "add", "--kind", "paese",
+                 "--country", a.country])
+    if action != "niente":
+        (folder / CALC_CODE).write_text(json.dumps({**known, a.country: code}), encoding="utf-8")
+    say(f"dati {a.country}: {reason}")
+    if action == "niente":
+        return "pronto", {"motivo": reason}
+    say("il calcolo prosegue da solo e può richiedere venti minuti o più: intanto la mappa mostra i dati che ci sono, "
+        "poi ricarica la pagina. Il report torna in bozza")
+    return "calcolo", {"motivo": reason}
 
 
 def cmd_prepare(a, say) -> tuple[str, dict]:
@@ -667,6 +722,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("due", parents=[common], help="c'è un aggiornamento da fare?")
     status = sub.add_parser("status", parents=[common], help="lavori del worker e data dei dati")
     status.add_argument("--wait", type=int, default=0, help=f"secondi di attesa, al massimo {MAX_WAIT}")
+    sub.add_parser("refresh", parents=[common], help="accoda il calcolo solo se serve")
     prepare = sub.add_parser("prepare", parents=[common], help="prepara l'istantanea e mostra le differenze")
     prepare.add_argument("--accept-changes", action="store_true", help="differenze oltre soglia già lette")
     pr = sub.add_parser("open-pr", parents=[common], help="apre la pull request dei dati preparati")
@@ -675,7 +731,7 @@ def parser() -> argparse.ArgumentParser:
     return ap
 
 
-COMMANDS = {"due": cmd_due, "status": cmd_status, "prepare": cmd_prepare, "open-pr": cmd_open_pr}
+COMMANDS = {"due": cmd_due, "status": cmd_status, "refresh": cmd_refresh, "prepare": cmd_prepare, "open-pr": cmd_open_pr}
 
 
 class Interrupted(BaseException):
