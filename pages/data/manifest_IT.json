@@ -1,19 +1,19 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-26T09:56:07+00:00",
-  "code_version": "262c6535b0d964cfd20860def51e1bd9c2d787de",
+  "generated_at": "2026-12-26T15:10:30+00:00",
+  "code_version": "e7fad0244149beb87eb7916f65ea9beac5299729",
   "files": {
     "analysis_IT.json": {
-      "sha256": "4fd544b9d14486be1ea6e554b13b13775400292e31429d16b59b161693de3f20",
-      "bytes": 32991
+      "sha256": "3fc5e0381af3e44fc0934f17308f4452d7b32068f7c9a725fe8c5ec2ea47d122",
+      "bytes": 32978
     },
     "candidates_IT.json": {
-      "sha256": "927a46760834cb217225083964dc14b0d4a51666c8396f6eb1276c81373e21ff",
+      "sha256": "ccc7eec76009fd1473eea3b2e7061072c15d97200835426495285ad0ee27c5dd",
       "bytes": 1688
     },
     "history_IT.json": {
-      "sha256": "b2b4b620e68cad19aa91bd0980f60cba110984da6172e6ccca25138f1a9229e3",
-      "bytes": 92188
+      "sha256": "979d161a4467c321ded47a077bdd8a922bc8a154e2bbcb3342ed8637f7bf4a2a",
+      "bytes": 105142
     },
     "no2/IT_2025-12.png": {
       "sha256": "b0a52868288f5279218bd2707b29c51b081d8fc332468e63ee5ba37562b37a67",
@@ -64,7 +64,7 @@
       "bytes": 117810
     },
     "no2_IT.json": {
-      "sha256": "8b1eabc3bc5624619ef02c9b2a0bf52f2568ea73953a5774e7381fb8990871d8",
+      "sha256": "e7618c5e3ea387e7415095a5a4c960103b227d719a06243a72e7e92f5172901b",
       "bytes": 1207
     },
     "observations_IT.json": {
@@ -88,12 +88,12 @@
       "bytes": 7450
     },
     "opendata/IT/IT-21/sites.csv": {
-      "sha256": "102a2bf00dca1be3a90680804e315a534c4eea83ab8a97ec6c949ee5ba663720",
-      "bytes": 3417
+      "sha256": "dedc9eb25ba01404666fa5e830b4fc4472ea48b969978450646b6611dd37635e",
+      "bytes": 3414
     },
     "opendata/IT/IT-21/sites.geojson": {
-      "sha256": "86ef2d4bc58fb7ce157707123eae8293558bd448dfb241450d802eb30b9d885d",
-      "bytes": 15429
+      "sha256": "f63f440973e00e4bd17d63f7d0504f96cc2fb8507cc384fbb3dd5ea7cbae4887",
+      "bytes": 15426
     },
     "opendata/IT/IT-21/sources.csv": {
       "sha256": "22e2c47d977f8f0bd4d7e7da5c2c99254a55a1e6f31395b09c2afa0e190f3d29",
@@ -120,12 +120,12 @@
       "bytes": 29518
     },
     "opendata/IT/IT-25/sites.csv": {
-      "sha256": "249fb6ae30a506d4cab078d06e543adfebadb6ecb417099f208f6c2ba0ce7c62",
-      "bytes": 17541
+      "sha256": "84fed8155beb4c18c38208f8339ed561284db7c207f9deaa40e02e5f0ff1d82e",
+      "bytes": 17529
     },
     "opendata/IT/IT-25/sites.geojson": {
-      "sha256": "0bc0dbe2a6ae8b9a6c6fb1f2c015bddde06daaf210c18e7b763b4d1cec41c571",
-      "bytes": 68580
+      "sha256": "9dff17762fbb5866ac0caeaa5ea6212fe914918e55774f0a406243cc8494a945",
+      "bytes": 68568
     },
     "opendata/IT/IT-25/sources.csv": {
       "sha256": "83e8f2966b240f2dcf8d552b09a5395c5de10f0eaabb95c2e1d063ff4197ec57",
@@ -152,11 +152,11 @@
       "bytes": 2054
     },
     "opendata/IT/IT-32/sites.csv": {
-      "sha256": "9f324729f9f2c9ce41192c59a94fbcd6d065f56cf8aa46362546086637c1b8b8",
+      "sha256": "ef6cbf4ff37db1d4c959c022210ebdfe573bf89cb955d6b5addeedfc8cdabc9f",
       "bytes": 1360
     },
     "opendata/IT/IT-32/sites.geojson": {
-      "sha256": "3841b4e77bc6fb4893fd36ea371f2c2417c6ceb3ce80939f930021febcc509fc",
+      "sha256": "e461d412930b48919534aba3472e6381a3ce507355c1c6d7bbec848c8d54adc7",
       "bytes": 8945
     },
     "opendata/IT/IT-32/sources.csv": {
@@ -184,11 +184,11 @@
       "bytes": 5003
     },
     "opendata/IT/IT-34/sites.csv": {
-      "sha256": "2676dc37cbeaf25c32f6258b8c11d3cd82d7bca58c135deb2b451207edf2f097",
+      "sha256": "34d9807093623c1a65fe9300219e064e99a79ed849712d7d708f4bb8d29d3f81",
       "bytes": 2160
     },
     "opendata/IT/IT-34/sites.geojson": {
-      "sha256": "1af113e9945dab5065a0eca91192cedfd786ffb5d22ed7274bdf0b19b28d132a",
+      "sha256": "7aad81611670b40b67e2b058ed5255dcb2420223ed10d348d9d3cd6a3f884078",
       "bytes": 11600
     },
     "opendata/IT/IT-34/sources.csv": {
@@ -216,11 +216,11 @@
       "bytes": 1995
     },
     "opendata/IT/IT-42/sites.csv": {
-      "sha256": "62b0093f65b14a8d2b9b58d64bf359e0631e141619db44a1492e49998cf6fca6",
+      "sha256": "8d2a1425f0e2aa0331f89f600ce15526088c1adf33c5309651c926e7546da78b",
       "bytes": 1516
     },
     "opendata/IT/IT-42/sites.geojson": {
-      "sha256": "f22dc099e125b98dac07ba438d46d01ae97fea68ee6af6040a468a2b59ae3dfd",
+      "sha256": "d3ceb506cbc75eed45731a5d0201bd82b597d1e8443381f672f031654119cbb1",
       "bytes": 10176
     },
     "opendata/IT/IT-42/sources.csv": {
@@ -248,12 +248,12 @@
       "bytes": 10368
     },
     "opendata/IT/IT-45/sites.csv": {
-      "sha256": "0addb6dfe35bcd2b85b07e12ddd903d10363e17bc7ecc616df05b822e5d9b419",
-      "bytes": 5103
+      "sha256": "dc8164fbb785514516df077dec8e9f29956f3d06eda322ed0f0c6222191cc8bb",
+      "bytes": 5100
     },
     "opendata/IT/IT-45/sites.geojson": {
-      "sha256": "5072dfd22c386e1273a99f74685c91f1bcf995605e0f87d9038ad950c12e86cd",
-      "bytes": 23677
+      "sha256": "4817e158fd20e8abb0aa1ce50f5d760d3d9eddfe009c4aaa00fa1ce63c4a8a82",
+      "bytes": 23674
     },
     "opendata/IT/IT-45/sources.csv": {
       "sha256": "67c7617aefbb8ab1baa20ea7656cc9e76aa392f5f1a5b3442ef7928bf57d4b7d",
@@ -280,12 +280,12 @@
       "bytes": 7675
     },
     "opendata/IT/IT-52/sites.csv": {
-      "sha256": "99709891b9d4a6681d5d2b85235dc7ba3d1a9dfc7407d2c04e38569b2981399b",
-      "bytes": 3647
+      "sha256": "af423c923987df57d183536e2668856dac71c9b5b5ccb48bf474ebd4078a2045",
+      "bytes": 3646
     },
     "opendata/IT/IT-52/sites.geojson": {
-      "sha256": "0bb4f1c1a21e1ff2d686160d9a2f151d1e80aee91599585e8e1579e538ab0f00",
-      "bytes": 18443
+      "sha256": "73e5a2da68a62a1face07effe818a7ec9da976a13db54b3a88a4f8ce33094fb1",
+      "bytes": 18442
     },
     "opendata/IT/IT-52/sources.csv": {
       "sha256": "1db76ecda00957ba3d7a94493108c4fb12a70e079f6426eaf46b00f0312d24c9",
@@ -312,11 +312,11 @@
       "bytes": 1302
     },
     "opendata/IT/IT-57/sites.csv": {
-      "sha256": "e509e28ded4a8282a942e3e9c8eceeca97638616e931d2e9633a02d4bf290e81",
+      "sha256": "c997169208a46780798103f6911814f3a48a70858782056a63ede0bc9045056d",
       "bytes": 912
     },
     "opendata/IT/IT-57/sites.geojson": {
-      "sha256": "16013e3d82668bdda0d5a306d97f8644be2b8c7893c465f62cb75949661cfa9f",
+      "sha256": "5ffc86b41b0606802d393399f41499964934726432ad96c0d81d920406c3653f",
       "bytes": 7628
     },
     "opendata/IT/IT-57/sources.csv": {
@@ -344,12 +344,12 @@
       "bytes": 2824
     },
     "opendata/IT/IT-62/sites.csv": {
-      "sha256": "98966d018d36c1490517c9a5a13cb816c55ef0578240e0e930324e7f4c5dd1e2",
-      "bytes": 1991
+      "sha256": "5ef7cd8a89fbcb5e8ed836b5fcb8171f7c880a344cc3d78080699be5e17ae8c6",
+      "bytes": 1989
     },
     "opendata/IT/IT-62/sites.geojson": {
-      "sha256": "645403d9d69f4344381792c467232d6e5efa8037a488a0720b5edf6f62a5ac64",
-      "bytes": 14600
+      "sha256": "145ddf9eefbcf159b06ec54cc597f5c1bcb773d29fce79dfd7962f52de1dc076",
+      "bytes": 14598
     },
     "opendata/IT/IT-62/sources.csv": {
       "sha256": "64217ec5989e82bc17918d63c560c7ad9f66abf859948e4dd5d8dc188679d9ea",
@@ -376,12 +376,12 @@
       "bytes": 4133
     },
     "opendata/IT/IT-72/sites.csv": {
-      "sha256": "11a092cc4addd5ca6ba44ee1c1421218f7d595768c13f08c4ddf1d615c10ba09",
-      "bytes": 2398
+      "sha256": "a2a446bc276d38febfc6783e9f2e9c79c0549dec1890154c4eb20ef48a39883f",
+      "bytes": 2397
     },
     "opendata/IT/IT-72/sites.geojson": {
-      "sha256": "29297cda5d1943fdd8018fb84d82003e4cf348aab96c2b4feab4fb319be42b62",
-      "bytes": 12619
+      "sha256": "543ae257eab744ae29127ebab2d96be040ba080b1afd79dd9f410eb61e5d4840",
+      "bytes": 12618
     },
     "opendata/IT/IT-72/sources.csv": {
       "sha256": "2238da9dcec8f0d265ba3372a9d6bb165d879adb176ed65632de107f5b2833d8",
@@ -392,20 +392,20 @@
       "bytes": 638
     },
     "report_IT.en.json": {
-      "sha256": "9f3d8e00a1a86a2982981ce3596c0dc8fb7cd568dc1618355c468505d39a84be",
+      "sha256": "0b26989910db050ff39941dc941123fc982cc6e37da3637e370b98d0a8ea8def",
       "bytes": 7437
     },
     "report_IT.json": {
-      "sha256": "93fdbcf5838c67cc434fe4643c47f8e36e2705592ccee972dfec3f95e529c43c",
+      "sha256": "f83594b10ae51f76c7a5afd2fec55df87baab5d964335a782f1bbde97c4c5916",
       "bytes": 7472
     },
     "sites_IT.geojson": {
-      "sha256": "5c029ed180868a42eedb8ef0b0681253bedd6cb3e810f85222311ba63684271e",
-      "bytes": 150862
+      "sha256": "c0b5133a434ff7eac6c7f7778d4fbb2bd68f500ec8bd8382f8b39271ca1fc43a",
+      "bytes": 150840
     },
     "summary_IT.json": {
-      "sha256": "0a889d0a663fd967a13e0e453d79aeb38664dd1d5a1602102ee2f8ffe18ae356",
-      "bytes": 35108
+      "sha256": "e7d6721972f70b1e769ccea41bea6740a84f41bb37c3c985263fd74213fd39c5",
+      "bytes": 35109
     }
   }
 }

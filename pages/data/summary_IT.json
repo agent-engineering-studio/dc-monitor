@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-26T09:56:07+00:00",
+  "generated_at": "2026-12-26T15:10:30+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -172,7 +172,7 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-26T09:51:07Z",
+  "osm_timestamp": "2026-12-26T15:04:28Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 9,
@@ -283,14 +283,14 @@
     "high": 609.0
   },
   "total_twh_y": {
-    "low": 2.57,
-    "central": 4.8,
-    "high": 7.68
+    "low": 2.25,
+    "central": 4.0,
+    "high": 6.72
   },
   "total_mtco2_y": {
-    "low": 0.73,
-    "central": 1.37,
-    "high": 2.19
+    "low": 0.64,
+    "central": 1.14,
+    "high": 1.92
   },
   "verification": {
     "performed": true,
@@ -332,7 +332,7 @@
       "requests": 0,
       "processing_units": 0.0
     },
-    "published_sha256": "b208758297d4b43af725b526e7fee038c15a60558ff4cdba96e245b7f9445e7e"
+    "published_sha256": "5f55d07a16c17aca353c8ea42ee4bd848bb1a6588d93ba9c3788d5ca2e22b6f6"
   },
   "no2_layer": {
     "performed": true,
@@ -646,9 +646,9 @@
       "high": 2.0
     },
     "load_factor": {
-      "low": 0.4,
-      "central": 0.6,
-      "high": 0.8
+      "low": 0.35,
+      "central": 0.5,
+      "high": 0.7
     },
     "pue": {
       "low": 1.2,
@@ -830,10 +830,10 @@
     "missing": 0
   },
   "changes": {
-    "previous_generated_at": "2026-12-26T07:47:13+00:00",
+    "previous_generated_at": "2026-12-26T09:56:07+00:00",
     "new": 0,
     "gone": [],
     "status_changed": 0
   },
-  "run_id": 6
+  "run_id": 7
 }

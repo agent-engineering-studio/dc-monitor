@@ -2,13 +2,13 @@
   "country": "IT",
   "lang": "it",
   "title": "Data center e emissioni: Italia",
-  "data_generated_at": "2026-12-26T09:56:07+00:00",
+  "data_generated_at": "2026-12-26T15:10:30+00:00",
   "sections": [
     {
       "id": "sintesi",
       "title": "Sintesi",
       "fixed": [
-        "Le emissioni annue stimate legate all'elettricità consumata dai data center in Italia sono 1,37 Mt CO₂ (forbice 0,73–2,19 Mt). Il 75% è ripartito fra 70 dei 72 siti mappati in OpenStreetMap; il 25% non è attribuito ad alcun sito. È una stima, non una misura: deriva dalla potenza nazionale nota, da ipotesi dichiarate e dall'intensità media della rete nazionale, corretta per regione."
+        "Le emissioni annue stimate legate all'elettricità consumata dai data center in Italia sono 1,14 Mt CO₂ (forbice 0,64–1,92 Mt). Il 75% è ripartito fra 70 dei 72 siti mappati in OpenStreetMap; il 25% non è attribuito ad alcun sito. È una stima, non una misura: deriva dalla potenza nazionale nota, da ipotesi dichiarate e dall'intensità media della rete nazionale, corretta per regione."
       ],
       "comment": {
         "text": "Il numero va letto con la sua forbice: la stima dipende da ipotesi dichiarate che si possono cambiare.",
@@ -20,9 +20,9 @@
       "id": "numeri",
       "title": "Numeri principali",
       "fixed": [
-        "- Emissioni stimate: 1,37 Mt CO₂ / anno (forbice 0,73–2,19 Mt).",
+        "- Emissioni stimate: 1,14 Mt CO₂ / anno (forbice 0,64–1,92 Mt).",
         "- Potenza IT: 609 MW (valore nazionale di riferimento).",
-        "- Consumo elettrico stimato: 4,80 TWh (forbice 2,57–7,68 TWh).",
+        "- Consumo elettrico stimato: 4,00 TWh (forbice 2,25–6,72 TWh).",
         "- Intensità della rete: 285 g CO₂/kWh, media annua nazionale 2025.",
         "- Siti: 43 edifici, 5 campus, 24 punti.",
         "- Calibrazione: la geometria OSM dà 182,4 MW; fattore k = 3,40.",
@@ -37,8 +37,8 @@
       "id": "ripartizione",
       "title": "Ripartizione",
       "fixed": [
-        "- Regioni principali, in quota sulle emissioni stimate di tutto il paese: Lombardia 46%, 0,63 Mt CO₂ (forbice 0,14–1,38 Mt), 32 siti; Emilia-Romagna 14%, 0,19 Mt CO₂ (forbice 0,04–0,64 Mt), 10 siti; Piemonte 6%, 0,09 Mt CO₂ (forbice 0,02–0,26 Mt), 7 siti.",
-        "- Operatori principali, in quota sulle emissioni stimate di tutto il paese: Stack Infrastructure 18%, 0,24 Mt CO₂ (forbice 0,05–0,72 Mt), 5 siti; Data4 Italia 11%, 0,15 Mt CO₂ (forbice 0,03–0,44 Mt), 9 siti; Noovle S.p.A 5%, 0,07 Mt CO₂ (forbice 0,01–0,21 Mt), 2 siti.",
+        "- Regioni principali, in quota sulle emissioni stimate di tutto il paese: Lombardia 46%, 0,53 Mt CO₂ (forbice 0,12–1,21 Mt), 32 siti; Emilia-Romagna 14%, 0,16 Mt CO₂ (forbice 0,04–0,56 Mt), 10 siti; Piemonte 6%, 0,07 Mt CO₂ (forbice 0,02–0,23 Mt), 7 siti.",
+        "- Operatori principali, in quota sulle emissioni stimate di tutto il paese: Stack Infrastructure 17%, 0,20 Mt CO₂ (forbice 0,04–0,63 Mt), 5 siti; Data4 Italia 11%, 0,12 Mt CO₂ (forbice 0,03–0,39 Mt), 9 siti; Noovle S.p.A 5%, 0,06 Mt CO₂ (forbice 0,01–0,18 Mt), 2 siti.",
         "- Siti senza operatore in OSM: 32, 27% delle emissioni stimate di tutto il paese.",
         "- I primi 10 siti fanno il 43% delle emissioni stimate di tutto il paese.",
         "- Non attribuito ad alcun sito mappato: 25% delle emissioni stimate di tutto il paese."
@@ -53,12 +53,12 @@
       "id": "sensibilita",
       "title": "Sensibilità alle ipotesi",
       "fixed": [
-        "- Fattore di carico, con calibrazione: il totale va da 0,92 a 1,83 Mt CO₂.",
-        "- Fattore di carico, senza calibrazione: il totale va da 0,22 a 0,44 Mt CO₂.",
-        "- PUE, con calibrazione: il totale va da 1,10 a 1,64 Mt CO₂.",
-        "- PUE, senza calibrazione: il totale va da 0,26 a 0,39 Mt CO₂.",
-        "- Densità di potenza, con calibrazione: il totale va da 1,36 a 1,37 Mt CO₂.",
-        "- Densità di potenza, senza calibrazione: il totale va da 0,15 a 0,58 Mt CO₂."
+        "- Fattore di carico, con calibrazione: il totale va da 0,80 a 1,60 Mt CO₂.",
+        "- Fattore di carico, senza calibrazione: il totale va da 0,19 a 0,38 Mt CO₂.",
+        "- PUE, con calibrazione: il totale va da 0,92 a 1,37 Mt CO₂.",
+        "- PUE, senza calibrazione: il totale va da 0,22 a 0,33 Mt CO₂.",
+        "- Densità di potenza, con calibrazione: il totale va da 1,13 a 1,15 Mt CO₂.",
+        "- Densità di potenza, senza calibrazione: il totale va da 0,13 a 0,49 Mt CO₂."
       ],
       "comment": {
         "text": "Le ipotesi che spostano di più il totale sono quelle elencate sopra; con la calibrazione le altre cambiano solo la ripartizione fra i siti.",
@@ -114,11 +114,11 @@
       "comment": null
     }
   ],
-  "content_hash": "cee9d9d771f40a3cb2448864cd38a3969bf033fd3973ea7c5a16c1f1cc2fd561",
+  "content_hash": "7015d1a23d9ab0c1eccb3ab4c09d563a4ef22c4dda3e3795d41be0538f64d479",
   "status": "approvato",
   "approval": {
     "who": "Giuseppe Zileni",
     "date": "2026-12-26",
-    "content_hash": "cee9d9d771f40a3cb2448864cd38a3969bf033fd3973ea7c5a16c1f1cc2fd561"
+    "content_hash": "7015d1a23d9ab0c1eccb3ab4c09d563a4ef22c4dda3e3795d41be0538f64d479"
   }
 }
