@@ -132,8 +132,14 @@ def test_token_source_requires_credentials(monkeypatch):
         s5p.TokenSource()
 
 
+def test_retry_after_is_in_milliseconds():
+    """Valore osservato il 27/12/2026 (issue #187): in secondi sarebbero 32 minuti."""
+    assert [s5p.retry_wait_s({"Retry-After": "1913"}, a) for a in range(3)] == [6.913, 11.913, 21.913]
+    assert s5p.retry_wait_s({}, 1) == 20 and s5p.retry_wait_s({"Retry-After": "Sun, 27 Dec 2026 15:00:00 GMT"}, 0) == 10
+
+
 def test_post_statistics_retries_on_429_and_records_processing_units():
-    answers = [Resp(429, headers={"Retry-After": "1"}), Resp(503), Resp(200, {"data": []}, {"x-processingunits-spent": "2.4"})]
+    answers = [Resp(429, headers={"Retry-After": "1913"}), Resp(503), Resp(200, {"data": []}, {"x-processingunits-spent": "2.4"})]
     slept, recorded = [], []
 
     class Tok:
@@ -144,7 +150,7 @@ def test_post_statistics_retries_on_429_and_records_processing_units():
             recorded.append(pu)
 
     out = s5p.post_statistics(Tok(), {}, post=lambda *a, **k: answers.pop(0), sleep=slept.append)
-    assert out == {"data": []} and slept == [1.0, 20] and recorded == [2.4]
+    assert out == {"data": []} and slept == [6.913, 20] and recorded == [2.4]
 
 
 def test_post_statistics_gives_up_after_retries():
