@@ -29,6 +29,7 @@ from pathlib import Path
 
 import requests
 
+from . import s5p
 from .config import NO2_LAYER
 
 PROCESS_URL = "https://sh.dataspace.copernicus.eu/api/v1/process"
@@ -142,7 +143,7 @@ def post_process(token, body: dict, timeout: float = 300, retries: int = 3, post
                  headers={"Authorization": f"Bearer {bearer}", "Content-Type": "application/json", "Accept": "image/png"})
         if r.status_code == 429 or r.status_code >= 500:
             if attempt < retries:
-                sleep(float(r.headers.get("Retry-After") or 10 * (attempt + 1)))
+                sleep(s5p.retry_wait_s(r.headers, attempt))
                 continue
         r.raise_for_status()
         if not r.content.startswith(b"\x89PNG"):
