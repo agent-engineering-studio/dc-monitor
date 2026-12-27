@@ -94,11 +94,11 @@ The disk must be in APFS format. About 5 GB of free space are needed.
 
         make mac-stop
 
-The other `make` commands work as before and talk to this machine. To use `docker compose` by hand, for example to approve a report, first run in the same window:
+The other `make` commands work as before and talk to this machine. To use `docker compose` by hand, for example to read the worker logs, first run in the same window:
 
     eval "$(make -s mac-env)"
 
-`make mac-start` checks that everything responds. The monthly calculations start only while the machine is on: at startup the worker catches up with those due. Italy is also recalculated if the last calculation failed or if the estimate code or the sources have changed. The report then goes back to draft.
+`make mac-start` checks that everything responds. The monthly calculations start only while the machine is on: at startup the worker catches up with those due. Italy is also recalculated if the last calculation failed or if the estimate code or the sources have changed. The report draft is then rewritten too.
 
 **Do you already have a database in Docker Desktop?** Colima starts with an empty database. To bring the history over, before step 2 make a copy with `make backup` and stop everything with `make down`. After step 4 restore it with `make restore FILE=backup/dcmonitor-YYYYMMDD-HHMM.dump`, with the date of your copy. If you already had `DATA_ROOT`, the copy is in `$DATA_ROOT/dc-monitor/backup/`: write the full path. The Docker Desktop volume stays where it is.
 
@@ -267,7 +267,7 @@ Tools that write:
 
 No tool approves anything. Power proposals, reports and differences above threshold stay with a person. No tool changes the assumptions or cancels a job.
 
-A `paese` job rewrites the report draft: an already approved report must be read and approved again. The worker keeps a copy in `reports_approved/`, in the data folder.
+A `paese` job rewrites the report draft, without the comments.
 
 ## 7. Propose data and comment on the report
 
@@ -314,11 +314,9 @@ Claude compares the record from the public list with the one from OpenStreetMap.
 1. Ask: "Write the comments for the report on Italy, in Italian and in English." The draft is written by the `paese` job.
 2. The server checks every paragraph: numbers present in the data, no confirmation or measurement attributed to the satellite, a range next to every emission figure. A rejected paragraph comes back with the reason.
 3. Read the draft, in both languages: http://127.0.0.1:8000/report.html?paese=IT
-4. If it is fine, approve it. At the top of each draft there is a 12-character code: copy the Italian one and the English one. If the text changes after you read it, the code is no longer valid:
+4. If it is fine, publish it with the data (step 8). Whoever merges the data pull request also approves the report.
 
-        docker compose exec worker python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN
-
-An approved report cannot be commented any more. A new `paese` job rewrites the draft without the comments.
+A new `paese` job rewrites the draft without the comments.
 
 ## 8. Publish a snapshot
 
@@ -357,7 +355,8 @@ The snapshot is the set of files the public site is built from. It lives in `pag
         git status
         git diff pages/data
 
-4. If it is fine, commit, push and open the pull request:
+4. Read the report too, in both languages, as in step 7: whoever merges the pull request approves it together with the data. Say so in the text of the request, which in this case does not include it.
+5. If it is fine, commit, push and open the pull request:
 
         git add pages/data
         git commit -m "Snapshot IT"
@@ -372,11 +371,7 @@ The checks compare the new data with what is in the folder at that moment. Befor
 
 Otherwise many small differences can add up without ever crossing the threshold.
 
-The report enters the snapshot only if it is approved. Otherwise it stays out, and a previously published report is removed from the folder. To approve it, after reading it:
-
-    docker compose exec worker python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN
-
-Or, on the computer that holds the data, `make report-approve`: it opens the two drafts and asks for codes and name, one at a time (questions in Italian).
+The report enters the snapshot with the data, in Italian and English. The person who merges the pull request approves it: with `make site-pr` the request shows its full text. To publish the data without the report use `make site-prepare REPORT=0`, or `--no-report` with `pipeline.publish`: the report already published is removed. A draft edited by hand, or about other data, also stays out.
 
 ### If the preparation stops
 

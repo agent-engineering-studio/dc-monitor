@@ -685,11 +685,6 @@ def comment(rep, **changes):
                               "data_generated_at": rep["data_generated_at"], **changes}
 
 
-def approve(data):
-    read_codes = [report.read_code(read(data, report.file_name("IT", x))["sections"]) for x in report.LANGS]
-    report.main(["--country", "IT", "--data", str(data), "--approve", "Revisore di prova", "--read", *read_codes])
-
-
 def report_bytes(data):
     return {p.name: p.read_bytes() for p in data.glob("report_IT*")}
 
@@ -702,9 +697,7 @@ def test_get_report_and_comment(drafted):
     assert got["status"] == "bozza" and got["data_generated_at"] == rep["data_generated_at"] and got["schema"] == report.SCHEMA
     assert "forbice" in got["instructions"] and en["lang"] == "en"
     assert done["accepted"] == list(GOOD) and done["rejected"] == {} and done["status"] == "bozza"
-    assert "--approve" in done["next"] and "--read CODICE_IT CODICE_EN" in done["next"]
-    # il codice si prende dalla bozza, non dallo strumento
-    assert report.read_code(read(data, "report_IT.json")["sections"]) not in json.dumps(done)
+    assert "pull request dei dati" in done["next"]
     new = read(data, "report_IT.json")
     assert new["content_hash"] != rep["content_hash"] and new["status"] == "bozza"
     assert "non verificato" in (data / "report_IT.md").read_text(encoding="utf-8")
@@ -745,23 +738,6 @@ def test_comment_report_refusals(drafted, change, reason):
     assert error and reason in text and report_bytes(data) == before
 
 
-def test_approved_report_is_not_touched(drafted):
-    server, data, rep = drafted
-    approve(data)
-    before = report_bytes(data)
-    r = calls(server, comment(rep), comment(rep, lang="en"))
-    assert all(error and "approvato" in text for error, text in r) and report_bytes(data) == before
-
-
-def test_a_report_approved_in_the_other_language_is_not_touched(drafted):
-    server, data, rep = drafted
-    path = data / "report_IT.en.json"
-    report.save(report.approve(read(data, path.name), "Revisore di prova"), data)
-    before = report_bytes(data)
-    [(error, text)] = calls(server, comment(rep))
-    assert error and "approvato" in text and report_bytes(data) == before
-
-
 def test_comments_are_written_under_the_lock(drafted, monkeypatch):
     server, data, rep = drafted
     held, seen = [], []
@@ -784,7 +760,7 @@ def test_comments_are_written_under_the_lock(drafted, monkeypatch):
     assert not error and {s[0] for s in drafts_seen} == {"r", "w"} and all(s[2] == [data] for s in drafts_seen)
 
 
-def test_no_tool_approves(drafted):
+def test_no_tool_publishes_or_approves_the_report(drafted):
     server, data, rep = drafted
     calls(server, comment(rep))
     new = read(data, "report_IT.json")
@@ -851,7 +827,7 @@ def test_the_last_two_runs_and_the_report_warning(base, dirs):
     r = calls(server_for(base, dirs), ("compare_runs", {"country": "IT"}), ("start_job", {"kind": "paese", "country": "IT"}),
               ("start_job", {"kind": "ember"}))
     assert [r[0][1][k]["run"]["id"] for k in ("before", "after")] == [2, 3]
-    assert "riapprovato" in r[1][1]["note"] and "riapprovato" not in r[2][1]["note"]
+    assert "senza i commenti" in r[1][1]["note"] and "senza i commenti" not in r[2][1]["note"]
 
 
 # ---------- Compose ----------

@@ -224,22 +224,37 @@ def test_history_grows_with_each_snapshot_and_reaches_the_static_map(data, tmp_p
         assert c.get("/api/countries/FR/history").status_code == 404
 
 
-def test_report_leaves_only_when_approved_and_untouched(data, tmp_path, monkeypatch):
-    report_mod.main(["--country", "IT", "--data", str(data)])
+def test_report_goes_out_with_the_data_unless_altered(data, tmp_path, monkeypatch):
+    names_ = ("report_IT.json", "report_IT.en.json")
     dest = tmp_path / "pub"
-    res = pub.publish("IT", data, dest, env={})
-    assert res["notes"] and not (dest / "report_IT.json").exists()
-
-    report_mod.main(["--country", "IT", "--data", str(data), "--approve", "Persona di prova", "--read",
-                     *[report_mod.read_code(json.loads((data / report_mod.file_name("IT", x)).read_text(encoding="utf-8"))
-                                            ["sections"]) for x in report_mod.LANGS]])
-    assert "report_IT.en.json" in pub.publish("IT", data, dest, env={})["files"]
+    report_mod.main(["--country", "IT", "--data", str(data)])
+    drafts = {n: (data / n).read_bytes() for n in names_}
+    assert set(names_) <= set(pub.publish("IT", data, dest, env={})["files"])
+    for n in names_:
+        rep = json.loads((dest / n).read_text(encoding="utf-8"))
+        assert rep["status"] == "pubblicato" and rep["approval"] is None and report_mod.is_public(rep)
+        assert (data / n).read_bytes() == drafts[n]                 # nella cartella dei dati resta una bozza
     bp.build_map(dest, tmp_path / "mappa")
     assert (tmp_path / "mappa/api/countries/IT/report.en.json").is_file()
 
-    edit(data / "report_IT.json", lambda d: d["sections"][0].update(title="cambiato dopo l'approvazione"))
-    res = pub.publish("IT", data, dest, env={})
-    assert res["notes"] and not (dest / "report_IT.json").exists() and not (dest / "report_IT.en.json").exists()
+    def excluded(reason, **kw):
+        res = pub.publish("IT", data, dest, env={}, **kw)
+        assert any(reason in n for n in res["notes"]) and not any((dest / n).exists() for n in names_)
+        for n, body in drafts.items():
+            (data / n).write_bytes(body)
+        pub.publish("IT", data, dest, env={})
+        assert all((dest / n).exists() for n in names_)
+
+    excluded("su richiesta", with_report=False)
+    edit(data / "report_IT.json", lambda d: d["sections"][0].update(title="cambiato a mano"))
+    excluded("modificato a mano")
+    edit(data / "report_IT.en.json", lambda d: d.update(data_generated_at="2000-01-01T00:00:00+00:00"))
+    excluded("altri dati")
+    for change in ({"title": "Emissioni misurate"}, {"country": "FR"}, {"lang": "it"}):
+        edit(data / "report_IT.en.json", lambda d, change=change: d.update(change))
+        excluded("modificato a mano")
+    (data / "report_IT.en.json").unlink()
+    excluded("manca in una lingua")
 
 
 def test_preparations_wait_for_each_other(data, tmp_path):

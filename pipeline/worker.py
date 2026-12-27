@@ -27,7 +27,6 @@ from .config import REGIONAL_CI, SCHEDULE, WORKER
 
 LOCK_KEY = 890_089          # chiave del blocco consultivo: la stessa per tutti i worker di una base di dati
 PROPOSALS_DIR = "proposals"
-APPROVED_DIR = "reports_approved"
 
 
 # ---------- che cosa è dovuto (funzioni pure) ----------
@@ -75,57 +74,6 @@ def stale_references(today: datetime, regional_year: int, zonal_year: int | None
 
 # ---------- esecuzione di un lavoro (sincrona, gira in un thread) ----------
 
-def _keep(target: Path, body: bytes, mark: str) -> Path:
-    """Scrive l'archivio senza mai sovrascriverne uno diverso: in quel caso aggiunge l'impronta, poi un numero."""
-    n = 0
-    while True:
-        extra = "" if n == 0 else f"_{mark}" if n == 1 else f"_{mark}_{n}"
-        stem, dot, suffixes = target.name.partition(".")
-        path = target.with_name(f"{stem}{extra}{dot}{suffixes}")
-        if not path.exists():
-            new = path.with_name(path.name + ".nuovo")
-            new.write_bytes(body)
-            os.replace(new, path)
-            return path
-        if path.read_bytes() == body:
-            return path
-        n += 1
-
-
-def archive_approved(country: str, out_dir: Path) -> list[Path]:
-    """Se il report corrente è approvato ne conserva json e md in reports_approved/, con la data dei dati nel nome.
-
-    Solleva un'eccezione se non riesce a leggerlo o a copiarlo: in quel caso la bozza non va scritta.
-    """
-    current = {}
-    for suffix in ("", ".en"):
-        path = out_dir / f"report_{country}{suffix}.json"
-        if path.is_file():
-            current[suffix] = json.loads(path.read_text(encoding="utf-8"))
-    if not any(report.is_public(r) for r in current.values()):
-        return []
-    archive = out_dir / APPROVED_DIR
-    archive.mkdir(parents=True, exist_ok=True)
-    saved = []
-    for suffix, rep in current.items():
-        date = str(rep["data_generated_at"]).replace(":", "")        # i due punti non stanno in tutti i file system
-        if not set(date) <= set("0123456789-+.TZ"):
-            raise ValueError("data dei dati del report non valida")
-        for ext in ("json", "md"):
-            source = out_dir / f"report_{country}{suffix}.{ext}"
-            if source.is_file():
-                saved.append(_keep(archive / f"report_{country}_{date}{suffix}.{ext}", source.read_bytes(),
-                                   rep["content_hash"][:8]))
-    return saved
-
-
-def write_draft(country: str, out_dir: Path) -> list[Path]:
-    """Bozza del report con i testi fissi. Un report approvato viene prima archiviato."""
-    with paths.exclusive(out_dir):          # un solo blocco: nessuna approvazione fra la copia e la riscrittura
-        archive_approved(country, out_dir)
-        return report.write_unlocked(country, out_dir)
-
-
 def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=scheduler.once,
                 runner=run_all.run_all, write_osm: bool = False) -> tuple[str, str, dict]:
     seen: dict = {}
@@ -143,7 +91,7 @@ def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=schedule
     if entry["outcome"] == "errore":
         return "errore", entry["message"], result
     try:
-        result["report"] = [p.name for p in write_draft(country, out_dir)]
+        result["report"] = [p.name for p in report.write(country, out_dir)]
     except Exception as e:                 # i dati ci sono: non si rifà tutto il giro per il report
         return "parziale", f"dati aggiornati, bozza del report non scritta: {type(e).__name__}: {e}", result
     # Solo i giri pianificati, mai quelli chiesti da MCP o a mano; spento senza token e discussione (PR #186).

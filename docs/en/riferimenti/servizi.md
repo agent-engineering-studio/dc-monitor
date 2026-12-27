@@ -42,7 +42,7 @@ The kinds of job (names as in the code):
 - `riferimenti`, every year from 1 October: checks whether `data_reference/regional_ci_IT.csv` (ISPRA factors) and the ENTSO-E means by zone cover the last full year, and says what to update. It changes nothing;
 - `entsoe`, every year from 1 October and only in personal mode: computes the means of the last full year and writes them as a proposal in `<data>/proposals/zonal_IT_<year>.json`. If a zone cannot be read, it proposes nothing.
 
-The worker never approves a report and never writes to `data_reference/`: a person checks the proposed means and takes them there, and the ISPRA factors are updated by hand, together with `REGIONAL_CI` in `pipeline/config.py`. Every `paese` job that gets as far as writing the draft replaces the report on the previous data, which must be read and approved again. If it had been approved, the worker first keeps a copy in `<data>/reports_approved/`; the `python -m pipeline.report` command run by hand does not.
+The worker never approves a report and never writes to `data_reference/`: a person checks the proposed means and takes them there, and the ISPRA factors are updated by hand, together with `REGIONAL_CI` in `pipeline/config.py`. Every `paese` job that gets as far as writing the draft replaces the report on the previous data. Published reports stay in the repository's history.
 
 If the machine is off on the planned day, the job starts when it is switched on again, as long as the period lasts: the month for `paese`, the year for the yearly jobs. Periods already closed are not recovered. The same period is not scheduled twice, whatever the outcome was.
 
@@ -109,8 +109,6 @@ Tests use no network. On 24 December 2026 reading and proposing were tried on a 
 The report is a per-country document to read, print and cite (issue #23):
 
     python -m pipeline.report --country IT                      # writes data/report_IT.json, .md and .en.md
-    python -m pipeline.report --country IT --approve "Name" --read CODE_IT CODE_EN      # after a person has read it
-    make report-approve                                         # the same, one question at a time (in Italian)
 
 The structure is fixed: summary, key figures with range, breakdown, sensitivity to the assumptions, satellite check, limits, sources with licence and read date. Prose and lists, no tables. Every number comes from the fixed texts, built from `summary_XX.json` and `analysis_XX.json`. The percentages in the breakdown all have the same basis as the map: the estimated emissions of the whole country, including the part not attributed to any site, which has its own line.
 
@@ -120,9 +118,9 @@ The pipeline and the worker write the draft with the fixed texts only. You can a
 - no sentence attributes to the satellite a confirmation or a measurement of emissions: the forbidden expressions are in `REPORT` in `pipeline/config.py`;
 - every emission value has its range in the same sentence.
 
-A paragraph that fails comes back with the reason, and the report keeps the previous text. The model's paragraphs are marked with the model name, declared by the client and not verified, and with the date. `comment_report` refuses an already approved report, or data different from those read. Without comments the report is complete with the fixed texts only, and the numbers are the same. A new `paese` job rewrites the draft, without the comments.
+A paragraph that fails comes back with the reason, and the report keeps the previous text. The model's paragraphs are marked with the model name, declared by the client and not verified, and with the date. `comment_report` refuses data different from those read. Without comments the report is complete with the fixed texts only, and the numbers are the same. A new `paese` job rewrites the draft, without the comments.
 
-The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It becomes publishable only with `--approve` and the two codes written in the drafts, Italian and English: if the text has changed since it was read, the codes are no longer valid and the approval is refused. The command records who read it and when. The approval holds for that content: a regenerated report goes back to draft. The map links to it in the footer only once approved. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
+The report starts as a draft. The page `report.html?paese=IT` shows it with the "DRAFT" notice and the API serves it with `X-Robots-Tag: noindex`. It goes out with the data, in the same pull request, which shows its text in Italian and English: whoever merges it approves both data and report (issue #203). The exit check leaves it out if one language is missing, if the text was edited by hand or if it is about other data. `make site-prepare REPORT=0` publishes the data without the report. The copy on the site says that a person approved its publication, without the name. Reports approved with the previous procedure keep it. The map links to it in the footer only once published. The PDF comes from the browser's print, with no new dependencies, and the page loads nothing from other domains. Before publishing a report that names operators, the precautions of issue #8 apply.
 
 ## Site on GitHub Pages
 
@@ -136,7 +134,7 @@ The map data is the snapshot in `pages/data/`: sites, summary, analysis, NO2 lay
     python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to YYYY-MM-01 --no2-layer
     python -m pipeline.publish --country IT --from /tmp/dc --to pages/data
 
-**Exit check (issue #85).** `pipeline/publish.py` is the only passage between whoever computes the data and the site. It copies only from a closed list: sites, summary, analysis, chart series, candidates, the NO2 layer with the images its index cites, and the report approved in both languages. Everything else stays out, including `data/personal/` and the check results package. If a check fails it writes nothing:
+**Exit check (issue #85).** `pipeline/publish.py` is the only passage between whoever computes the data and the site. It copies only from a closed list: sites, summary, analysis, chart series, candidates, the NO2 layer with the images its index cites, and the report in both languages. Everything else stays out, including `data/personal/` and the check results package. If a check fails it writes nothing:
 
 - every site and every total has its ordered range, and every site its reliability label;
 - summary, analysis and sites come from the same run, and are not older than the published data, including the date of the OpenStreetMap data;
@@ -149,4 +147,4 @@ The background is an extract of Italy up to zoom 10 (about 116 MB), cut from the
 
 **No computation in the workflow (issue #86).** The workflow builds the site from the snapshot only: it calls neither Copernicus nor OpenStreetMap, has no secrets and no scheduled run. Before building it checks the snapshot with `--check` and stops if it is not in order: the previous site stays online. The data are updated when a person merges a pull request with a new snapshot. The results package is not published (#72): the site carries the outcomes, the chart series and the NO2 images, with the attribution "Contains modified Copernicus Sentinel data".
 
-The static version has the history of publications, which the card draws from two entries on. The report appears only if a person has approved it, linked from the map footer. A box, in the static version only (issue #87), gives the data date and points to the instructions for installing the full version. The page treats whatever is missing as absent.
+The static version has the history of publications, which the card draws from two entries on. The report appears only if published with the data, linked from the map footer. A box, in the static version only (issue #87), gives the data date and points to the instructions for installing the full version. The page treats whatever is missing as absent.

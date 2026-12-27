@@ -4,10 +4,11 @@
     python -m pipeline.publish --country IT --from data --to pages/data --accept-changes   # dopo averli letti
     python -m pipeline.publish --country IT --check pages/data                              # solo controllo
 
-Escono solo i file di un elenco chiuso: ciò che non è previsto resta fuori, compresi i dati personali ENTSO-E, il
-pacchetto della verifica Copernicus e i report non approvati da una persona. Prima di scrivere si controllano
-forbici, etichette, coerenza fra i file e differenze rispetto all'istantanea già pubblicata. Se un controllo non
-passa non si scrive nulla. Un manifesto riporta data dei dati, versione del codice e impronta di ogni file.
+Escono solo i file di un elenco chiuso: ciò che non è previsto resta fuori, compresi i dati personali ENTSO-E e il
+pacchetto della verifica Copernicus. Il report esce con i dati a cui si riferisce: lo approva la persona che unisce la
+pull request (issue #203). Prima di scrivere si controllano forbici, etichette, coerenza fra i file e differenze
+rispetto all'istantanea già pubblicata. Se un controllo non passa non si scrive nulla. Un manifesto riporta data dei
+dati, versione del codice e impronta di ogni file.
 
 Lo storico pubblico (history_XX.json) ha una voce per ogni istantanea pubblicata, non per ogni esecuzione locale:
 le prove fatte sul proprio computer non finiscono sul sito.
@@ -212,7 +213,7 @@ def code_version(env: dict | None = None) -> str | None:
         return None
 
 
-def collect(country: str, src: Path) -> tuple[dict[str, bytes], list[str]]:
+def collect(country: str, src: Path, with_report: bool = True) -> tuple[dict[str, bytes], list[str]]:
     """File ammessi presenti nella cartella dei dati, e note su ciò che resta fuori."""
     missing = [n for n in required_files(country) if not (src / n).is_file()]
     if missing:
@@ -237,11 +238,14 @@ def collect(country: str, src: Path) -> tuple[dict[str, bytes], list[str]]:
         files[f"no2_{country}.json"] = (src / f"no2_{country}.json").read_bytes()
     reports = {n: _json(src / n) for n in report_files(country) if (src / n).is_file()}
     generated_at = _json(src / f"summary_{country}.json")["generated_at"]
-    if reports and len(reports) == 2 and all(report_mod.is_public(r) and report_mod.content_hash(r["sections"]) == r["content_hash"]
-                                             and r["data_generated_at"] == generated_at for r in reports.values()):
-        files |= {n: (src / n).read_bytes() for n in reports}
-    elif reports:
-        notes.append("report escluso: bozza, modificato dopo l'approvazione o riferito ad altri dati")
+    # lo approva la persona che unisce la pull request di questi dati (issue #203)
+    if not with_report:
+        notes.append("report escluso su richiesta")
+    elif all(r and report_mod.ready(r, country, lang, generated_at) for lang in report_mod.LANGS
+             for r in [reports.get(report_mod.file_name(country, lang))]):
+        files |= {n: json.dumps(report_mod.published(r), ensure_ascii=False, indent=2).encode("utf-8") for n, r in reports.items()}
+    else:
+        notes.append("report escluso: manca in una lingua, è stato modificato a mano o si riferisce ad altri dati")
     # il registro si compone qui, dagli stessi dati: nella cartella di origine non c'è e non si legge da lì
     files |= opendata.register(country, _json(src / f"sites_{country}.geojson"), _json(src / f"summary_{country}.json"))
     return files, notes
@@ -259,19 +263,20 @@ def check_files(country: str, files: dict[str, bytes], env: dict) -> list[str]:
     return errs + secret_errors(files, env)
 
 
-def publish(country: str, src: Path, dest: Path, accept_changes: bool = False, env: dict | None = None) -> dict:
+def publish(country: str, src: Path, dest: Path, accept_changes: bool = False, env: dict | None = None,
+            with_report: bool = True) -> dict:
     """Prepara l'istantanea. Solleva SystemExit, senza scrivere nulla, se un controllo non passa."""
     with paths.exclusive(dest):
-        return _publish(country, src, dest, accept_changes, env)
+        return _publish(country, src, dest, accept_changes, env, with_report)
 
 
-def _publish(country, src, dest, accept_changes, env) -> dict:
+def _publish(country, src, dest, accept_changes, env, with_report) -> dict:
     env = dict(os.environ) if env is None else env
     if not COUNTRY_RE.match(country):
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
     if src.resolve() == dest.resolve():
         raise SystemExit("la cartella dei dati e quella dell'istantanea devono essere diverse")
-    files, notes = collect(country, src)
+    files, notes = collect(country, src, with_report)
     errs = check_files(country, files, env)
     summary = json.loads(files[f"summary_{country}.json"])
     old = _json(dest / f"summary_{country}.json")
@@ -350,6 +355,7 @@ def main(argv=None) -> int:
     ap.add_argument("--from", dest="src", type=Path, help="cartella dei dati calcolati")
     ap.add_argument("--to", dest="dest", type=Path, default=ROOT / "pages" / "data", help="cartella dell'istantanea")
     ap.add_argument("--accept-changes", action="store_true", help="fa uscire differenze oltre soglia, già lette da una persona")
+    ap.add_argument("--no-report", action="store_true", help="prepara i dati senza il report")
     ap.add_argument("--check", type=Path, metavar="CARTELLA", help="controlla un'istantanea senza scrivere")
     a = ap.parse_args(argv)
     country = a.country.upper()
@@ -359,7 +365,7 @@ def main(argv=None) -> int:
         errs = check_snapshot(country, a.check)
         print("Istantanea in ordine." if not errs else "Istantanea da correggere:\n- " + "\n- ".join(errs[:20]))
         return 1 if errs else 0
-    res = publish(country, a.src or paths.data_dir(), a.dest, a.accept_changes)
+    res = publish(country, a.src or paths.data_dir(), a.dest, a.accept_changes, with_report=not a.no_report)
     for line in [*res["notes"], *(f"differenza accettata: {c}" for c in res["changes"])]:
         print(line)
     print(f"{len(res['files'])} file in {a.dest}, dati del {res['manifest']['generated_at']}")

@@ -52,7 +52,7 @@ It is the same application that runs on a server: map, database, worker and MCP 
 
         make mac-start
 
-    It builds the application from the code you have in the folder, starts it and checks that the map, the API and the server for Claude respond. It recalculates Italy only when needed: data missing or from last month, last calculation failed, estimate code or sources changed. The calculation goes on by itself, can take twenty minutes or more and sends the report back to draft.
+    It builds the application from the code you have in the folder, starts it and checks that the map, the API and the server for Claude respond. It recalculates Italy only when needed: data missing or from last month, last calculation failed, estimate code or sources changed. The calculation goes on by itself, can take twenty minutes or more and rewrites the report draft.
 
 2. **Open the map** on http://127.0.0.1:8000. While a calculation is running it shows the existing data: reload the page when it ends. On https://localhost you go through the proxy, as on a server: the certificate is local and the browser warns you.
 

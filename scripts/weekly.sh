@@ -6,11 +6,11 @@
 #   make site-weekly-plist    stampa l'attività pianificata per macOS
 #
 # Ambiente, attese e spegnimento li gestisce questo script. Claude riceve solo i tre comandi elencati sotto: non può
-# accettare differenze oltre soglia, approvare report o unire pull request. Si lavora solo da un checkout di main
+# accettare differenze oltre soglia né unire pull request, cioè approvare dati e report. Si lavora solo da un checkout di main
 # senza modifiche né commit propri, che prima si aggiorna con «git pull --ff-only».
 set -euo pipefail
 # make passa ai figli le variabili della riga di comando: un ACCEPT=1 non deve arrivare fin qui
-unset MAKEFLAGS MFLAGS MAKEOVERRIDES GNUMAKEFLAGS ACCEPT DRY NOTE WAIT KIND
+unset MAKEFLAGS MFLAGS MAKEOVERRIDES GNUMAKEFLAGS ACCEPT DRY NOTE WAIT KIND REPORT
 cd "$(dirname "$0")/.."
 REPO=$(pwd -P)
 COUNTRY=${2:-IT}

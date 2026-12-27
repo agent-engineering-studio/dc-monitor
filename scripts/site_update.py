@@ -42,6 +42,7 @@ from pipeline import paths  # noqa: E402  (solo libreria standard)
 STAGING = "site_update"            # sottocartella dei dati per la preparazione
 SNAPSHOT = "pages-data"            # l'istantanea preparata, dentro STAGING
 STATE = "stato.json"               # accanto all'istantanea, mai dentro
+REPORT_LINE_MAX = 4000            # una riga del report nella pull request
 BODY = "pr-body.md"                # corpo della pull request da completare a mano
 CALC_CODE = ".calc_code.json"      # impronta del codice e delle fonti dell'ultimo calcolo accodato, per paese
 # file di pipeline/ che non cambiano il risultato di un calcolo
@@ -311,13 +312,44 @@ def difference_lines(d: dict, quote=lambda s: f"«{s}»") -> list:
     return out
 
 
-def pr_text(country: str, d: dict, note: str | None) -> tuple[str, str]:
+def safe_text(text: str) -> str:
+    """Una riga di testo che GitHub mostra com'è: niente formattazione, HTML o menzioni."""
+    text = re.sub(r"([\\`*_\[\]<>#&|~$])", r"\\\1", clean_text(text, REPORT_LINE_MAX))
+    text = re.sub(r"^([-+]|\d+(?=[.)]))", lambda m: f"\u200b{m[1]}", text)                     # non diventa un elenco
+    # uno spazio di larghezza nulla spezza menzioni, riferimenti a issue e indirizzi, che GitHub collega da solo
+    return re.sub(r"(?i)(@|#|\bgh(?=-\d)|\bwww(?=\.)|:(?=//))", "\\1\u200b", text)
+
+
+def report_lines(files: dict, country: str) -> list:
+    """Il report dell'istantanea, nelle due lingue: chi unisce la pull request approva questo testo (issue #203)."""
+    out = []
+    for suffix, language in (("", "italiano"), (".en", "inglese")):
+        rep = json.loads(files[f"report_{country}{suffix}.json"])
+        out += ["", f"### Report in {language}", "", f"**{safe_text(rep['title'])}**"]
+        for s in rep["sections"]:
+            out += ["", f"#### {safe_text(s['title'])}", ""]
+            for line in s["fixed"]:
+                out += [f"- {safe_text(line[2:])}"] if line.startswith("- ") else ["", safe_text(line), ""]
+            c = s.get("comment")
+            if c:
+                out += ["", safe_text(c["text"])]
+                if c.get("by"):
+                    out += ["", f"Paragrafo scritto da un modello ({md_code(c['by']['model'])}, nome dichiarato e non verificato)."]
+    return out
+
+
+def pr_text(country: str, d: dict, note: str | None, files: dict | None = None) -> tuple[str, str]:
     day = parse_time(d["data_dei_dati"]["dopo"]).date().isoformat()
     title = f"Dati {country} aggiornati al {day}"
     lines = [f"Istantanea pubblica di {country}: cambiano solo file in `{TARGET}/` (issue #92).", "",
              *(f"- {line}" for line in difference_lines(d, lambda s: md_code(s, 300))), "",
              "Le emissioni sono stimate, non misurate. Il merge spetta a una persona."]
-    if note and safe_note(note):
+    shown = d["report"]["dopo"]
+    lines += ["", "**Chi unisce questa pull request approva i dati e il report**, il cui testo completo è qui sotto." if shown
+              else "Il report non è incluso: dopo il merge non sarà sul sito."]
+    if shown:
+        lines += ["", "## Report", *report_lines(files, country)]
+    if note and safe_note(note):      # per ultima: un blocco lasciato aperto nella nota non nasconde il report
         lines += ["", "## Nota", "", safe_note(note)]
     return title, "\n".join(lines) + "\n"
 
@@ -535,7 +567,7 @@ def cmd_refresh(a, say) -> tuple[str, dict]:
     if action == "niente":
         return "pronto", {"motivo": reason}
     say("il calcolo prosegue da solo e può richiedere venti minuti o più: intanto la mappa mostra i dati che ci sono, "
-        "poi ricarica la pagina. Il report torna in bozza")
+        "poi ricarica la pagina. Si riscrive anche la bozza del report")
     return "calcolo", {"motivo": reason}
 
 
@@ -562,7 +594,8 @@ def prepare(a, say, folder: Path) -> tuple[str, dict]:
         same_folder_in_container(staging)
         r = publish_in_container("--country", a.country, "--from", CONTAINER_DATA,
                                  "--to", f"{CONTAINER_DATA}/{STAGING}/{SNAPSHOT}",
-                                 *(["--accept-changes"] if a.accept_changes else []))
+                                 *(["--accept-changes"] if a.accept_changes else []),
+                                 *(["--no-report"] if a.no_report else []))
         if r.returncode:
             raise Stop("publish si è fermato, non c'è nulla di pronto:\n" + container_message(r), "fermo")
         new = read_tree(snapshot)
@@ -674,7 +707,7 @@ def open_pr(a, say, folder: Path) -> tuple[str, dict]:
     if r.returncode:
         raise Stop("il controllo dell'istantanea non passa:\n" + container_message(r), "fermo")
     diff = differences(published_files(sha), files, a.country, state.get("notes", []))
-    title, body = pr_text(a.country, diff, note)
+    title, body = pr_text(a.country, diff, note, files)
     heads = checked(["git", "ls-remote", "--heads", "origin", f"refs/heads/{BRANCH_PREFIX}{a.country}-*"])
     remote = {ref[len("refs/heads/"):]: tip for tip, ref in (line.split("\t") for line in heads.splitlines() if "\t" in line)}
 
@@ -725,6 +758,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("refresh", parents=[common], help="accoda il calcolo solo se serve")
     prepare = sub.add_parser("prepare", parents=[common], help="prepara l'istantanea e mostra le differenze")
     prepare.add_argument("--accept-changes", action="store_true", help="differenze oltre soglia già lette")
+    prepare.add_argument("--no-report", action="store_true", help="prepara i dati senza il report")
     pr = sub.add_parser("open-pr", parents=[common], help="apre la pull request dei dati preparati")
     pr.add_argument("--note-file")
     pr.add_argument("--dry-run", action="store_true", help="tutto tranne push e pull request")

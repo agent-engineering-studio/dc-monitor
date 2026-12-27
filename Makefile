@@ -23,9 +23,8 @@
 #   make mac-env    variabili per usare docker a mano: eval "$(make -s mac-env)"
 #   make site-due   c'è un aggiornamento dei dati del sito da fare? (COUNTRY=IT; non serve Docker)
 #   make site-status  lavori del worker e data dei dati, es. make site-status WAIT=540
-#   make site-prepare prepara l'istantanea e mostra le differenze da origin/main (ACCEPT=1 se già lette)
+#   make site-prepare prepara l'istantanea e mostra le differenze da origin/main (ACCEPT=1 se già lette, REPORT=0 senza report)
 #   make site-pr    apre la pull request di soli dati (NOTE=file per una nota, DRY=1 per provare senza inviare)
-#   make report-approve  apre le due bozze del report e chiede nome e codici; solo per la persona che le ha lette
 #   make site-weekly  il controllo settimanale con Claude; finisce subito se non c'è nulla da aggiornare
 #   make site-weekly-plist  stampa l'attività pianificata per macOS (lunedì alle 9)
 
@@ -207,14 +206,10 @@ site-status:
 	@$(SITE_UPDATE) status --country $(COUNTRY) $(if $(WAIT),--wait $(WAIT))
 
 site-prepare:
-	@$(SITE_UPDATE) prepare --country $(COUNTRY) $(if $(filter 1,$(ACCEPT)),--accept-changes)
+	@$(SITE_UPDATE) prepare --country $(COUNTRY) $(if $(filter 1,$(ACCEPT)),--accept-changes)$(if $(filter 0,$(REPORT)), --no-report)
 
 site-pr:
 	@$(SITE_UPDATE) open-pr --country $(COUNTRY) $(if $(NOTE),--note-file "$(NOTE)") $(if $(filter 1,$(DRY)),--dry-run)
-
-# Domande a una persona nel terminale: né la skill né il controllo settimanale lo usano.
-report-approve: check-data
-	@python3 -m pipeline.report --country $(COUNTRY) --data "$(DATA_DIR)" --guided
 
 site-weekly:
 	@scripts/weekly.sh run $(COUNTRY)
