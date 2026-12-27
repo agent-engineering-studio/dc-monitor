@@ -14,3 +14,6 @@ site/
 
 # copie di lavoro degli agenti
 .claude/worktrees/
+
+# credenziali locali
+secrets/

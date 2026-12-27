@@ -1,7 +1,7 @@
 # Close the satellite blind spots and propose missing data to OpenStreetMap
 
 Date: 2026-12-27. Base commit: b971010. Issue: #183.
-Status: approved by Giuseppe Zileni on 2026-12-27, except R2 and R3, changed after that and waiting for approval.
+Status: approved by Giuseppe Zileni on 2026-12-27, R2 and R3 included after their change of source.
 
 ## Why
 
