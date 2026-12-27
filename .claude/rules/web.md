@@ -7,6 +7,7 @@ paths:
 
 - MapLibre GL JS map with no build step, on a self-hosted PMTiles background. Libraries in `web/vendor/`, texts in `web/i18n/`.
 - The site card separates by provenance what is estimated, measured by the satellite (land and air, never CO₂) and declared by a source. `web/facts.js` chooses the sentences (issue #113) and `web/steps.js` the steps of the estimate and the scales of the charts (issue #172), as pure functions. Missing data are only counted on the card; the "What's missing" page opened on the site lists them. `pipeline/workbook.py` repeats its rules on missing data and a test compares them: change them together.
+- `web/views.js` (issue #185): whether the card shows the before and after images. A missing image is said to be missing, never read as "no building".
 - `web/territory.js`: the chosen territory (region, province, municipality) and its total, as pure functions (issue #115).
 - `web/sums.js`: the range of a subset of sites, identical to `analysis.subset_powers` in the pipeline: change them together.
 - `web/compare.js`: declared value next to what the model would give without it (issue #167), as pure functions. Declared is never called measured, no average error, and inside or outside follows the figures shown.

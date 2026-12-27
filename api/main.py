@@ -444,6 +444,17 @@ async def site_observations(country: str = Country, osm_id: str = PathParam(patt
     return JSONResponse({"country": obs["country"], "period": obs["period"], "osm_id": osm_id, **site})
 
 
+@app.get("/api/countries/{country}/sites/{osm_id}/views/{day}.png")
+async def site_view(country: str = Country, osm_id: str = PathParam(pattern=r"^[nwrx][0-9]{1,15}$"),
+                    day: str = PathParam(pattern=r"^\d{4}-\d{2}-\d{2}$")) -> FileResponse:
+    """Immagine Sentinel-2 del sito in un giorno (issue #185), scritta dalla pipeline: il browser non parla con Copernicus."""
+    await _known_in_zone(osm_id)
+    path = DATA / "views" / f"{country.upper()}_{osm_id}_{day}.png"
+    if not path.is_file():
+        raise HTTPException(404, "Immagine non disponibile per questo sito e questo giorno")
+    return FileResponse(path, media_type="image/png")
+
+
 @app.get("/api/countries/{country}/no2")
 def no2_index(country: str = Country) -> JSONResponse:
     """Indice del livello visivo NO2 (issue #7): mesi disponibili, riquadro, scala di colore, attribuzione.

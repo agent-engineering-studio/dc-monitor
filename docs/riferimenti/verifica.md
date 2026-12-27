@@ -22,6 +22,12 @@ Il controllo **NO2** confronta il rapporto fra il valore sul sito e lo sfondo re
 
 Tre limiti vanno detti chiaramente. L'NDVI non distingue un edificio finito da un cantiere o da un piazzale: il controllo può smentire, non certificare che il data center sia in funzione. Senza una data di esercizio documentata, la data di apertura è in realtà la data di inizio cantiere. Le soglie NDVI sono tarate su casi reali; quelle NO2 no, perché manca un caso di combustione in loco con cui provarle (vedi sotto).
 
+### Le immagini prima e dopo
+
+Quando il controllo trova il mese in cui la vegetazione è stata rimossa, `pipeline/views.py` legge due immagini Sentinel-2 dello stesso riquadro di 1 km (issue #185): una dell'ultima stagione maggio–settembre finita prima di quel mese, una dell'ultima stagione completa. Ognuna è un solo giorno sereno, con la sua data. Aiutano a capire il sito: non cambiano né lo stato di verifica né la stima, e non dicono che cosa c'è nell'edificio.
+
+La prova del 27 dicembre 2026 ha riguardato i 13 siti con lavori visti dal satellite. Per tutti c'era un giorno sereno prima e uno dopo. Il cambiamento si vede in 11 siti; non si distingue nei due con un'impronta sotto i 1500 m², che per questo restano fuori. Un'immagine già letta si conserva, e quella recente si rinnova una volta l'anno. Se il servizio non risponde resta quella di prima.
+
 ### Dove Sentinel-2 non arriva
 
 Un punto senza contorno e un'impronta sotto i 1000 m² non si possono controllare con Sentinel-2. Per questi siti `pipeline/built.py` legge due mappe Copernicus già pronte, entro 50 m (issue #183). Il risultato sta nel campo `built`, a parte: non cambia né lo stato di verifica né la stima.
@@ -113,7 +119,7 @@ Verificato con test automatici su geometrie e serie di valore noto: calcolo dell
 Il risultato su quei dati, del 13 dicembre (i numeri di oggi sono sulla mappa):
 
 - 77 elementi OSM: 48 way, 26 nodi, 3 relazioni.
-- 71 siti tenuti: 43 edifici, 5 campus, 23 punti. Scartati 3 punti che cadevano dentro un poligono già contato; nessun campus con edifici mappati e nessun edificio annidato.
+- 71 siti tenuti: 43 edifici, 5 campus, 23 punti. Scartati 3 punti che cadevano dentro un poligono già contato; nessun campus con edifici mappati e nessun edificio annidato. Le 3 relazioni andavano perse, perché la query di allora non ne chiedeva i membri: corretto il 27 dicembre 2026 (issue #192).
 - 20 siti senza nome e 31 senza operatore in OSM.
 - La geometria da sola dà 181,9 MW IT. Il fattore di calibrazione `k` vale 3,35: per arrivare ai 609 MW nazionali le potenze vanno più che triplicate. La causa più probabile è la copertura incompleta di OSM, più che le densità ipotizzate, ma i dati attuali non permettono di separare le due cose (vedi #5 e #21).
 - Il totale nazionale non cambia: 1,37 Mt CO2 l'anno, forbice 0,73–2,19.

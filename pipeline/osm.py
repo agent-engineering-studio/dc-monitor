@@ -58,6 +58,9 @@ def build_query(iso2: str, timeout_s: int = 120, onsite_radius_m: float = ONSITE
     Collaudo del 13 dicembre 2026: la stessa query scritta con espressioni regolari
     sui valori andava in timeout su overpass-api.de dopo 136 secondi; con i confronti
     esatti ha risposto in 42 secondi con 77 elementi per l'Italia.
+
+    I data center si chiedono con `body` e non con `tags`: con `tags` le relazioni arrivano senza membri, quindi
+    senza contorno, e andavano perse (issue #192).
     """
     if not ISO2_RE.match(iso2):
         raise ValueError("Il paese va indicato con codice ISO 3166-1 alpha-2, es. IT")
@@ -69,7 +72,7 @@ def build_query(iso2: str, timeout_s: int = 120, onsite_radius_m: float = ONSITE
         f'[out:json][timeout:{timeout_s}];'
         f'area["ISO3166-1"="{iso2}"][admin_level=2]->.a;'
         f'({filters})->.dc;'
-        ".dc out tags geom;"
+        ".dc out body geom;"
         f'(nwr["power"="generator"](around.dc:{r});nwr["power"="plant"](around.dc:{r}););'
         "out tags geom;"
     )
@@ -288,15 +291,24 @@ def dedupe(sites: list[Site]) -> tuple[list[Site], dict]:
     return kept, dropped
 
 
+def _warn_unusable(ids: list[str]) -> int:
+    """Un data center senza geometria leggibile non entra nella stima: va detto, non scartato in silenzio (issue #192)."""
+    if ids:
+        print(f"ATTENZIONE: {len(ids)} data center di OSM esclusi perché la geometria non è leggibile: {', '.join(ids)}")
+    return len(ids)
+
+
 def parse(overpass_json: dict) -> tuple[list[Site], dict]:
     """Converte la risposta Overpass in siti, senza doppi conteggi (vedi dedupe)."""
     elements = sites_elements(overpass_json)
-    kept, dropped = dedupe([s for s in map(_element_to_site, elements) if s])
+    candidates = [(e, _element_to_site(e)) for e in elements]
+    kept, dropped = dedupe([s for _, s in candidates if s])
     meta = {
         "osm_input": "overpass",
         "osm_elements": len(elements),
         "sites": len(kept),
         "dropped_duplicates": dropped,
+        "unusable_geometry": _warn_unusable([f'{e["type"][0]}{e["id"]}' for e, s in candidates if s is None]),
         "osm_timestamp": (overpass_json.get("osm3s") or {}).get("timestamp_osm_base"),
     }
     return kept, meta
@@ -378,7 +390,7 @@ def parse_geojson(feature_collection: dict) -> tuple[list[Site], dict]:
         "osm_elements": len(dc),
         "sites": len(kept),
         "dropped_duplicates": dropped,
-        "unusable_geometry": sum(1 for s in candidates if s is None),
+        "unusable_geometry": _warn_unusable([_feature_osm_id(f) or "senza id" for f, s in zip(dc, candidates, strict=True) if s is None]),
         "osm_timestamp": None,  # osmium non lo esporta: si passa con --osm-date
     }
     return kept, meta

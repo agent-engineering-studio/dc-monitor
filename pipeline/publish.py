@@ -29,7 +29,7 @@ from pathlib import Path
 
 from . import opendata, paths
 from . import report as report_mod
-from .config import PUBLISH
+from .config import PUBLISH, VIEWS
 
 ROOT = Path(__file__).resolve().parent.parent
 COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
@@ -55,6 +55,14 @@ def report_files(country: str) -> list[str]:
     return [f"report_{country}.json", f"report_{country}.en.json"]
 
 
+def view_files(country: str, features: list[dict]) -> list[str]:
+    """Immagini prima e dopo citate dai siti (issue #185): solo le coppie complete, le altre la pagina non le mostra.
+    Sta qui e non in views.py perché la preparazione gira anche con il Python di sistema, senza `requests`."""
+    pairs = [(f["properties"]["id"], f["properties"].get("views") or {}) for f in features]
+    return [f"views/{country}_{i}_{v[side]['day']}.png" for i, v in pairs if v.get("before") and v.get("after")
+            for side in ("before", "after")]
+
+
 def history_file(country: str) -> str:
     return f"history_{country}.json"
 
@@ -67,7 +75,8 @@ def owned(name: str, country: str) -> bool:
     """Il file (percorso relativo) appartiene all'istantanea del paese: solo questi si scrivono o si tolgono."""
     fixed = {*required_files(country), *optional_files(country), *report_files(country), history_file(country),
              manifest_file(country), f"no2_{country}.json"}
-    if name in fixed or re.fullmatch(rf"no2/{country}_\d{{4}}-\d{{2}}\.png", name):
+    image = rf"(no2/{country}_\d{{4}}-\d{{2}}|views/{country}_[nwrx]\d{{1,15}}_\d{{4}}-\d{{2}}-\d{{2}})\.png"
+    if name in fixed or re.fullmatch(image, name):
         return True
     m = re.fullmatch(rf"opendata/{country}/([A-Z]{{2}}-[A-Z0-9]{{1,3}})/([^/]+)", name)       # registro open data (issue #113)
     return m is not None and m[2] in opendata.FILES
@@ -210,6 +219,12 @@ def collect(country: str, src: Path) -> tuple[dict[str, bytes], list[str]]:
         raise SystemExit(f"mancano in {src}: {', '.join(missing)}")
     files = {n: (src / n).read_bytes() for n in [*required_files(country), *optional_files(country)] if (src / n).is_file()}
     notes = []
+    for name in view_files(country, _json(src / f"sites_{country}.geojson")["features"]):
+        if not owned(name, country):
+            raise SystemExit(f"nome non valido per un'immagine: {name!r}")
+        if not (src / name).is_file():
+            raise SystemExit(f"un sito cita {name}, che manca")
+        files[name] = (src / name).read_bytes()
     index = _json(src / f"no2_{country}.json")
     if index:
         for m in index["months"]:
@@ -237,6 +252,8 @@ def check_files(country: str, files: dict[str, bytes], env: dict) -> list[str]:
         return json.loads(files[name])
     errs = [f"{n}: non è fra i file ammessi" for n in files if not owned(n, country)]
     errs += [f"{n}: non è un'immagine PNG" for n, b in files.items() if n.endswith(".png") and not b.startswith(PNG)]
+    errs += [f"{n}: {len(b)} byte, oltre il massimo di {VIEWS['max_bytes']}" for n, b in files.items()
+             if n.startswith("views/") and len(b) > VIEWS["max_bytes"]]
     errs += content_errors(country, load(f"sites_{country}.geojson"), load(f"summary_{country}.json"),
                            load(f"analysis_{country}.json"))
     return errs + secret_errors(files, env)
@@ -295,7 +312,7 @@ def write(country: str, files: dict[str, bytes], dest: Path) -> None:
             os.replace(tmp / name, dest / name)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    for p in [*dest.glob("*"), *dest.glob("no2/*"), *dest.glob("opendata/*/*/*")]:
+    for p in [*dest.glob("*"), *dest.glob("no2/*"), *dest.glob("views/*"), *dest.glob("opendata/*/*/*")]:
         name = p.relative_to(dest).as_posix()
         if p.is_file() and owned(name, country) and name not in files:
             p.unlink()
