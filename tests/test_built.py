@@ -36,7 +36,8 @@ def test_height_tells_no_building_from_area_not_covered(answers):
 
 
 def test_an_error_inside_a_good_answer_is_not_an_absence():
-    for bad in ({"data": [{"error": {"type": "EXECUTION_ERROR"}}]}, {"error": "x"}):
+    for bad in ({"data": [{"error": {"type": "EXECUTION_ERROR"}}]}, {"error": "x"},
+                {"data": [{"outputs": {"v": {"bands": {"B0": {"stats": {"max": "NaN", "sampleCount": 9, "noDataCount": 0}}}}}}]}):
         with pytest.raises(ValueError):
             built.classify_land(bad)
 
@@ -79,9 +80,21 @@ def test_a_stopped_service_is_not_insisted_on_and_never_reads_as_absent():
         raise requests.HTTPError("503 Server Error")
     fs = [feat(f"n{i}") for i in range(10)]
     r = built.attach(fs, "t", read=down, today="x", log=lambda m: None)
-    assert len(calls) == built.BUILT["max_failures"] and (r["performed"], r["failed"]) == (False, 20)
+    assert len(calls) == 2 * built.BUILT["max_failures"] and (r["performed"], r["failed"]) == (False, 20)
     assert {v["result"] for f in fs for v in f["properties"]["built"].values()} == {"non_letto"}
     assert built.read_dates(fs) == {}
+
+
+def test_one_map_down_does_not_stop_the_other_nor_is_insisted_on():
+    calls = []
+
+    def half(token, layer, *xy):
+        calls.append(layer)
+        if layer == "height":
+            raise requests.HTTPError("503")
+        return "presente"
+    r = built.attach([feat(f"n{i}") for i in range(10)], "t", read=half, today="x", log=lambda m: None)
+    assert (calls.count("land_cover"), calls.count("height")) == (10, built.BUILT["max_failures"]) and (r["read"], r["failed"]) == (10, 10)
 
 
 def test_a_reading_is_kept_while_site_and_edition_stay_the_same():

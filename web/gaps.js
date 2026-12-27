@@ -53,7 +53,7 @@ export function gaps(feats, s) {
 /* Perché il satellite non ha potuto controllare un sito (issue #183). La causa si ricava dal motivo scritto dalla verifica,
    che c'è anche nelle istantanee vecchie; un motivo sconosciuto vale «other», mai una causa sbagliata. */
 const CAUSES = { building: [["point", /mapped as a point/], ["small", /^footprint below/]],
-  air: [["weak", /below sensitivity/], ["time", /opening date|months/]] };
+  air: [["weak", /below sensitivity/], ["time", /opening date|months/], ["refuted", /site refuted/]] };
 export function blindCause(p, k) {
   const v = (p.verification || {})[k === "air" ? "no2" : k];
   if (!v || v.result !== "non_verificabile") return null;

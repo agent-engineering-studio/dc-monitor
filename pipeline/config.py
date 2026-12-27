@@ -273,7 +273,10 @@ BUILT = {
 # Che cosa manca su OpenStreetMap (issue #183): proposte per chi mappa, mai lette dalla stima.
 OSM_GAPS = {
     "nearby_m": 50.0,           # un edificio entro questa distanza dal punto è un candidato da controllare: è una scelta
-    "batch": 80,                # punti per richiesta a Overpass: 24 punti, prova del 27/12/2026, 1,9 secondi
+    # Overpass misura la distanza dai muri: un punto al centro di un edificio largo 100 m non lo trova entro 5 m (osservato
+    # il 27/12/2026). Si chiede quindi un raggio più largo e si filtra qui, con la geometria.
+    "search_m": 200.0,
+    "batch": 80,                # punti per richiesta a Overpass: 24 punti, prova del 27/12/2026, 1,6 secondi e 0,8 MB
     "task_candidates": 5,       # edifici citati al massimo in un'attività
 }
 

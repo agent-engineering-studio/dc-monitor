@@ -338,7 +338,7 @@ def test_published_causes_add_up_to_the_limits():
     ("air", "opening date cannot be derived from the observed period", "time"),
     ("air", "not enough months before or after opening", "time"),
     ("air", "in service since 2016-12: there are no observed months before start-up", "time"),
-    ("air", "outside the 25 largest sites observed", "other"), ("air", "site refuted", "other"), ("air", None, "other")])
+    ("air", "outside the 25 largest sites observed", "other"), ("air", "site refuted", "refuted"), ("air", None, "other")])
 def test_every_reason_has_its_cause(kind, reason, cause):
     p = {"verification": {{"air": "no2"}.get(kind, kind): {"result": "non_verificabile", "reason_en": reason}}}
     assert node("m.blindCause(a[0], a[1])", p, kind) == cause

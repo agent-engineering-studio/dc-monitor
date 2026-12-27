@@ -51,7 +51,10 @@ def highest(payload: dict) -> float | None:
             raise ValueError("intervallo in errore")
         s = item["outputs"]["v"]["bands"]["B0"]["stats"]
         if s["sampleCount"] > s["noDataCount"]:
-            out.append(float(s["max"]))
+            top = float(s["max"])
+            if not math.isfinite(top):         # il servizio può scrivere "NaN" come stringa: non è uno zero
+                raise ValueError("valore non numerico")
+            out.append(top)
     return max(out, default=None)
 
 
@@ -83,13 +86,13 @@ def unchecked(p: dict) -> bool:
     return ((p.get("verification") or {}).get("building") or {}).get("result") == "non_verificabile"
 
 
-def attach(features: list[dict], token, previous: dict | None = None, read=read_layer, today: str | None = None, log=print) -> dict:
+def attach(features: list[dict], token, previous: dict | None = None, read=None, today: str | None = None, log=print) -> dict:
     """Scrive `built` nei siti non controllabili e restituisce i conteggi. Le due mappe sono edizioni fisse: una lettura già
-    fatta resta valida finché il sito non si sposta. Dopo tre errori di fila il servizio è fermo, e non si insiste."""
+    fatta resta valida finché il sito non si sposta. Dopo alcuni errori di fila su una mappa (`max_failures`) non si insiste."""
     today = today or datetime.now(UTC).date().isoformat()
     before = {f["properties"]["id"]: f for f in (previous or {}).get("features", [])}
     n = {"read": 0, "kept": 0, "failed": 0}
-    row = 0
+    row = dict.fromkeys(BUILT["layers"], 0)       # errori di fila per mappa: una ferma non ferma l'altra
     for f in features:
         p, xy = f["properties"], f["geometry"]["coordinates"]
         if not unchecked(p):
@@ -104,12 +107,12 @@ def attach(features: list[dict], token, previous: dict | None = None, read=read_
                 n["kept"] += 1
                 continue
             result = NOT_READ
-            if token is not None and row < BUILT["max_failures"]:
+            if token is not None and row[layer] < BUILT["max_failures"]:
                 try:
-                    result = read(token, layer, *xy)
-                    row = 0
+                    result = (read or read_layer)(token, layer, *xy)
+                    row[layer] = 0
                 except (requests.RequestException, KeyError, ValueError, TypeError, AttributeError) as e:
-                    row += 1
+                    row[layer] += 1
                     log(f"Costruito attorno a {p['id']}: {layer} non letto ({type(e).__name__}: {str(e)[:120]})")
             n["failed" if result == NOT_READ else "read"] += 1
             p["built"][layer] = {"result": result, "year": c["year"], "read_at": today if result != NOT_READ else None}

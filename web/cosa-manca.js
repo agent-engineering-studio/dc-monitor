@@ -281,13 +281,14 @@ function drawOsm(feats, one) {
   items.append(...g.items.map(({ item, n }) => el("li", one ? t("gaps.osm." + item) : t("gaps.partSays", { state: t("gaps.osm." + item), n }))));
   if (one) {
     const near = one.osm_candidates, own = osmLinks(one.id), ul = el("ul");
-    if (near) box.push(el("p", t(near.length ? "gaps.osm.candidates" : "gaps.osm.noCandidates")));
+    if (near || one.kind === "point") box.push(el("p", t(!near ? "gaps.osm.unread" : near.length ? "gaps.osm.candidates" : "gaps.osm.noCandidates")));
     ul.append(...(near || []).slice(0, 5).map((c) => {
       const li = el("li"), n = new Intl.NumberFormat(locale()).format(c.area_m2);
       li.append(link(t("gaps.osm.building", { id: c.osm_id.slice(1) }), osmLinks(c.osm_id).page), ", " + t(c.contains ? "gaps.osm.contains" : "gaps.osm.near", { m: c.distance_m, area: n }));
       return li;
     }));
     if (ul.children.length) box.push(ul);
+    if (near && near.length > 5) box.push(el("p", t("gaps.osm.more", { n: near.length - 5 }), "gaps-status"));
     if (own) { const p = el("p"); p.append(link(t("gaps.osm.edit"), own.edit)); box.push(p); }
   } else {
     if (g.looked) box.push(el("p", t("gaps.osm.found", { n: g.looked, inside: g.inside, near: g.near })));

@@ -40,6 +40,7 @@ class Site:
     operator: str
     rings: list = field(default_factory=list, repr=False)
     onsite: dict | None = None  # generazione in loco mappata in OSM, vedi attach_generation
+    tagged: frozenset = frozenset()  # quali etichette ci sono su OSM, anche con un valore che non sappiamo leggere (issue #183)
 
     @property
     def osm_url(self) -> str:
@@ -229,6 +230,7 @@ def _make_site(osm_id: str, tags: dict, point: tuple[float, float] | None = None
         osm_id=osm_id, lat=lat, lon=lon, kind=kind, footprint_m2=area,
         levels=_levels(tags), name=str(tags.get("name", ""))[:120],
         operator=str(tags.get("operator") or tags.get("owner") or "")[:120], rings=rings,
+        tagged=frozenset(k for k in ("name", "operator", "building:levels") if tags.get(k)),
     )
 
 

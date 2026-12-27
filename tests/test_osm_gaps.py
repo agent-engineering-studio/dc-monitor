@@ -19,7 +19,7 @@ def feat(i, xy=AVALON, kind="point", **p):
 
 def test_point_inside_a_building_near_one_and_with_none():
     first, second = osm_gaps.candidates(ANSWER, *AVALON)
-    assert first == {"osm_id": "w1103294282", "contains": True, "distance_m": 0, "area_m2": 8812, "levels": None}
+    assert first == {"osm_id": "w1103294282", "contains": True, "distance_m": 0, "area_m2": 8812, "levels": False}
     assert (second["contains"], second["distance_m"]) == (False, 49)
     (near,) = osm_gaps.candidates(ANSWER, *ROMA)
     assert (near["osm_id"], near["contains"], near["distance_m"]) == ("w905756204", False, 36)
@@ -38,7 +38,7 @@ def test_missing_items_follow_the_kind_of_object():
     assert osm_gaps.missing(feat("w1", kind="building")["properties"]) == ["name", "operator", "levels"]
     assert osm_gaps.missing(feat("w1", kind="campus")["properties"]) == ["name", "operator"]      # i piani non vanno su un perimetro
     assert osm_gaps.missing(feat("n1")["properties"]) == ["outline", "name", "operator", "levels"]
-    drawn = [{"osm_id": "w2", "contains": True, "levels": 4.0}]
+    drawn = [{"osm_id": "w2", "contains": True, "levels": True}]
     assert "levels" not in osm_gaps.missing(feat("n1", osm_candidates=drawn)["properties"])
 
 
@@ -53,9 +53,29 @@ def test_failed_reading_is_not_an_empty_one():
     assert b["properties"]["osm_missing"] == c["properties"]["osm_missing"] == ["outline", "name", "operator", "levels"]
 
 
-def test_query_asks_only_around_the_points():
+def test_query_reaches_a_point_deep_inside_a_large_building():
+    """Overpass misura dai muri: osservato il 27/12/2026 su w149066780, con il centro a 52 m dal muro, assente entro 5 m."""
     q = osm_gaps.query([AVALON])
-    assert 'way["building"](around:50,45.4803060,9.0669040);' in q and 'relation["building"](around:50,' in q
+    assert 'way["building"](around:200,45.4803060,9.0669040);' in q and 'relation["building"](around:200,' in q
+    d = 0.001
+    square = [{"lat": 45 + a * d, "lon": 9 + b * d} for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1), (-1, -1))]
+    e = {"type": "way", "id": 7, "tags": {"building": "yes"}, "geometry": square}
+    assert osm_gaps.candidates({"elements": [e]}, 9.0, 45.0)[0]["contains"] is True
+
+
+def test_an_answer_of_another_shape_does_not_stop_the_run():
+    bad = {"type": "way", "tags": {"building": "yes"}, "geometry": [None] * 5}
+    f = feat("n1")
+    r = osm_gaps.attach([f], True, fetch=lambda q: {"elements": [bad]}, log=lambda m: None)
+    assert r["failed"] == 1 and "osm_candidates" not in f["properties"] and f["properties"]["osm_missing"]
+
+
+def test_a_tag_we_cannot_read_is_not_missing_and_an_owner_is_not_the_operator():
+    e = {"type": "way", "id": 1, "tags": {"building": "data_center", "building:levels": "2;3", "owner": "Z"}}
+    s = osm._element_to_site(next({**e, "geometry": x["geometry"]} for x in ANSWER["elements"] if x["id"] == 1103294282))
+    f = feat("w1", kind="building", operator=s.operator, levels=s.levels)
+    osm_gaps.attach([f], False, {"w1": s.tagged})
+    assert (s.levels, s.operator) == (None, "Z") and f["properties"]["osm_missing"] == ["name", "operator"]
 
 
 def test_a_completed_item_leaves_the_page_and_the_task_file():

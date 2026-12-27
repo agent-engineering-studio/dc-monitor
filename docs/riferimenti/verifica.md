@@ -29,7 +29,7 @@ Un punto senza contorno e un'impronta sotto i 1000 m² non si possono controllar
 - **Copertura del suolo 2020**, in tutto il mondo: dice se c'era qualcosa di costruito. Contano anche strade e parcheggi. Secondo il rapporto di validazione, in Europa solo il 55,3% dei pixel segnati come costruiti lo è davvero.
 - **Altezza degli edifici 2021**, solo in alcune città: dice se la mappa segna un edificio. Il fornitore scrive che non è ancora validata. Se entro 1 km non c'è nessun edificio, la zona vale come non coperta.
 
-Gli esiti sono `presente`, `assente`, `non_coperto` e `non_letto`. «Presente» non vuol dire che l'edificio sia il data center. «Assente» invita a controllare la posizione su OpenStreetMap. Le due mappe sono edizioni fisse: una lettura riuscita resta valida finché il sito non si sposta. Se il servizio non risponde l'esito è `non_letto`, mai «assente», e il calcolo prosegue.
+Gli esiti sono `presente`, `assente`, `non_coperto` e `non_letto`. «Presente» non vuol dire che l'edificio sia il data center. «Assente» invita a controllare la posizione su OpenStreetMap, oppure indica un edificio più recente della mappa. Le due mappe sono edizioni fisse: una lettura riuscita resta valida finché il sito non si sposta. Se il servizio non risponde l'esito è `non_letto`, mai «assente», e il calcolo prosegue.
 
 Prova del 27 dicembre 2026 su 12 luoghi noti: 4 campi risultano coltivati, 8 fra parcheggi e magazzini risultano costruiti. La mappa delle altezze non segna edifici su 3 dei 4 parcheggi.
 

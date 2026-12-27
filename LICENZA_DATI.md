@@ -24,6 +24,7 @@ Le mappe e le immagini prodotte dal sito sono opere prodotte ai sensi della ODbL
 - ARPA Lombardia, stazioni e misure orarie di qualità dell'aria (NO2), dal portale Open Data Regione Lombardia: CC0 1.0.
 - Potenze, consumi, gestori e date di apertura dichiarati: singoli dati citati con la loro fonte, indicata sito per sito.
 - Copernicus Sentinel-2 e Sentinel-5P, solo quando è eseguita la verifica satellitare: «Contiene dati Copernicus Sentinel modificati [anni]».
+- Copernicus Land Monitoring Service, copertura del suolo 2020 e altezza degli edifici 2021 (Urban Atlas), solo quando è eseguita la verifica satellitare: accesso completo, aperto e gratuito, con attribuzione. «Unione europea, Copernicus Land Monitoring Service [anno], Agenzia europea dell'ambiente; elaborato da dc-monitor».
 - Sfondo della mappa: tile vettoriali Protomaps derivati da OpenStreetMap (ODbL 1.0), estratti dalla build del 12 dicembre 2026; attribuzione «Protomaps © OpenStreetMap contributors».
 - MapLibre GL JS, pmtiles e @protomaps/basemaps: BSD a tre clausole. Font Noto Sans: SIL Open Font License. Icone dello sfondo: derivate da tangrams/icons, MIT. Licenze e versioni in `web/vendor/*/LICENSE*` e `web/vendor/*/VERSIONE`.
 

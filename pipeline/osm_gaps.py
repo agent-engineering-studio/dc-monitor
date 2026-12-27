@@ -5,6 +5,8 @@ si carica a mano su MapRoulette, dove una persona controlla e corregge un sito a
 """
 from __future__ import annotations
 
+import requests
+
 from . import osm
 from .config import OSM_GAPS
 
@@ -17,13 +19,15 @@ HOW = {"it": "Su OpenStreetMap mancano: {items}. Aggiungi solo ciò che vedi sul
              "una fonte con licenza compatibile. Non copiare da altre mappe e non inventare: se non lo sai, salta.",
        "en": "Missing on OpenStreetMap: {items}. Add only what you see in the editor's aerial imagery, on site or in a source "
              "with a compatible licence. Do not copy from other maps and do not guess: if you do not know, skip it."}
-MAYBE = {"it": " Edifici già disegnati da controllare: {list}. La vicinanza non prova che siano il data center.",
-         "en": " Outlines already drawn, to be checked: {list}. Being close does not prove they are the data centre."}
+MAYBE = {"it": " Prima di disegnare controlla gli edifici che ci sono già: {list}. Se uno è il data center, sposta lì le etichette e togli "
+               "il punto. La vicinanza da sola non lo prova.",
+         "en": " Before drawing, check the buildings already there: {list}. If one is the data centre, move the tags to it and remove "
+               "the point. Being close does not prove it."}
 
 
 def query(points: list[tuple[float, float]], timeout_s: int = 90) -> str:
-    """Edifici che contengono i punti (lon, lat) o che stanno entro la distanza."""
-    r = OSM_GAPS["nearby_m"]
+    """Edifici attorno ai punti (lon, lat), in un raggio più largo di quello che conta: poi sceglie `candidates`."""
+    r = OSM_GAPS["search_m"]
     return f"[out:json][timeout:{timeout_s}];(" + "".join(
         f'{t}["building"](around:{r:g},{lat:.7f},{lon:.7f});' for lon, lat in points for t in ("way", "relation")) + ");out tags geom;"
 
@@ -46,20 +50,24 @@ def candidates(payload: dict, lon: float, lat: float) -> list[dict]:
         d = 0.0 if contains else osm.distance_between_m([[{"lat": lat, "lon": lon}]], s.rings)
         if d <= OSM_GAPS["nearby_m"]:
             out.append({"osm_id": s.osm_id, "contains": contains, "distance_m": round(d), "area_m2": round(s.footprint_m2),
-                        "levels": s.levels})
+                        "levels": "building:levels" in s.tagged})
     return sorted(out, key=lambda c: (not c["contains"], c["distance_m"], c["osm_id"]))
 
 
-def missing(p: dict) -> list[str]:
+def missing(p: dict, tagged: frozenset | None = None) -> list[str]:
     """Voci che su OpenStreetMap non ci sono. I generatori non si elencano: può essere vero che non ci siano. I piani non
-    si chiedono per il perimetro di un campus, dove l'etichetta non va, né se l'edificio che contiene il punto li ha."""
+    si chiedono per il perimetro di un campus, dove l'etichetta non va, né se l'edificio che contiene il punto li ha.
+    `tagged`: le etichette presenti su OpenStreetMap; un'etichetta con un valore che non sappiamo leggere non manca, e un
+    proprietario (`owner`) non è il gestore."""
+    if tagged is None:
+        tagged = {k for k, v in (("name", "name"), ("operator", "operator"), ("building:levels", "levels")) if p.get(v)}
     drawn = any(c["contains"] and c["levels"] for c in p.get("osm_candidates") or [])
-    no = {"outline": p["kind"] == "point", "name": not p.get("name"), "operator": not p.get("operator"),
-          "levels": p["kind"] != "campus" and not p.get("levels") and not drawn}
+    no = {"outline": p["kind"] == "point", "name": "name" not in tagged, "operator": "operator" not in tagged,
+          "levels": p["kind"] != "campus" and "building:levels" not in tagged and not drawn}
     return [k for k in ITEMS if no[k]]
 
 
-def attach(features: list[dict], live: bool, fetch=osm.fetch_query, log=print) -> dict:
+def attach(features: list[dict], live: bool, tagged: dict[str, frozenset] | None = None, fetch=None, log=print) -> dict:
     """Scrive `osm_candidates` nei punti e `osm_missing` in tutti i siti. Se Overpass non risponde `osm_candidates` non c'è:
     «non letto» è diverso da «nessun edificio», che è un elenco vuoto."""
     points = [f for f in features if f["properties"]["kind"] == "point"]
@@ -67,16 +75,18 @@ def attach(features: list[dict], live: bool, fetch=osm.fetch_query, log=print) -
     for i in range(0, len(points) if live else 0, OSM_GAPS["batch"]):
         part = points[i:i + OSM_GAPS["batch"]]
         try:
-            payload = fetch(query([tuple(f["geometry"]["coordinates"]) for f in part]))
-        except osm.OverpassError as e:
+            payload = (fetch or osm.fetch_query)(query([tuple(f["geometry"]["coordinates"]) for f in part]))
+            found = [candidates(payload, *f["geometry"]["coordinates"]) for f in part]
+        except (osm.OverpassError, requests.RequestException, KeyError, ValueError, TypeError, AttributeError, IndexError) as e:
+            # è un'informazione in più: una risposta di forma inattesa non ferma il calcolo
             failed += len(part)
-            log(f"Edifici attorno ai punti: non letti per {len(part)} siti ({str(e)[:120]})")
+            log(f"Edifici attorno ai punti: non letti per {len(part)} siti ({type(e).__name__}: {str(e)[:120]})")
             continue
         read += len(part)
-        for f in part:
-            f["properties"]["osm_candidates"] = candidates(payload, *f["geometry"]["coordinates"])
+        for f, near in zip(part, found, strict=True):
+            f["properties"]["osm_candidates"] = near
     for f in features:
-        f["properties"]["osm_missing"] = missing(f["properties"])
+        f["properties"]["osm_missing"] = missing(f["properties"], (tagged or {}).get(f["properties"]["id"]))
     return {"performed": read > 0, "read": read, "failed": failed, "nearby_m": OSM_GAPS["nearby_m"],
             "missing": {k: sum(k in f["properties"]["osm_missing"] for f in features) for k in ITEMS}}
 

@@ -189,8 +189,8 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Lettura di una fonte (`ASSISTED`, issue #91): documenti fino a 5 MB, 60.000 caratteri per risposta (il resto con una nuova richiesta), al massimo 3 reindirizzamenti, 60 secondi in tutto, 8 documenti tenuti in memoria. Nello stesso posto c'è l'elenco delle espressioni che dicono «potenza IT» (`it_phrases`), per esempio «carico IT» o «IT load»: se la frase citata non ne contiene una, la proposta è «ambigua».
 - Forbice attorno a un consumo annuo dichiarato (`DECLARED["energy_range"]`, issue #126): ±10%, per la distanza fra l'anno del dato e quello dello scenario e per piccole differenze di perimetro.
 - Aria al suolo (`AIR_STATIONS`, issue #126): si associa la centralina NO2 più vicina entro 10 km; la media annua si pubblica solo con almeno il 75% delle ore dell'anno valide.
-- Costruito attorno ai siti non controllabili (`BUILT`, issue #183): cerchio di 50 m attorno al punto o al centro dell'impronta; una zona senza edifici entro 1 km vale come non coperta dalla mappa delle altezze; dopo 3 errori di fila non si insiste. Non entra nella stima.
-- Che cosa manca su OpenStreetMap (`OSM_GAPS`, issue #183): un edificio entro 50 m dal punto è un candidato da controllare; al massimo 5 edifici per attività. Non entra nella stima.
+- Costruito attorno ai siti non controllabili (`BUILT`, issue #183): cerchio di 50 m attorno al punto o al centro dell'impronta; una zona senza edifici entro 1 km vale come non coperta dalla mappa delle altezze; dopo 3 errori di fila su una mappa non si insiste. Non entra nella stima.
+- Che cosa manca su OpenStreetMap (`OSM_GAPS`, issue #183): un edificio entro 50 m dal punto è un candidato da controllare, scelto fra quelli che Overpass trova entro 200 m, perché Overpass misura la distanza dai muri; al massimo 5 edifici per attività. Non entra nella stima.
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ### Da dove viene il fattore di carico

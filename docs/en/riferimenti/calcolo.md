@@ -189,8 +189,8 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".
 - Range around a declared yearly consumption (`DECLARED["energy_range"]`, issue #126): ±10%, for the distance between the year of the figure and that of the scenario and for small differences of perimeter.
 - Ground-level air (`AIR_STATIONS`, issue #126): the nearest NO2 station within 10 km is attached; the yearly mean is published only with at least 75% of the hours of the year valid.
-- Built surface around uncheckable sites (`BUILT`, issue #183): a 50 m circle around the point or the centre of the footprint; an area with no building within 1 km counts as not covered by the height map; after 3 errors in a row the service is left alone. It does not enter the estimate.
-- What is missing on OpenStreetMap (`OSM_GAPS`, issue #183): a building within 50 m of the point is a candidate to check; at most 5 buildings per task. It does not enter the estimate.
+- Built surface around uncheckable sites (`BUILT`, issue #183): a 50 m circle around the point or the centre of the footprint; an area with no building within 1 km counts as not covered by the height map; after 3 errors in a row on one map it is left alone. It does not enter the estimate.
+- What is missing on OpenStreetMap (`OSM_GAPS`, issue #183): a building within 50 m of the point is a candidate to check, chosen among those Overpass finds within 200 m, because Overpass measures the distance from the walls; at most 5 buildings per task. It does not enter the estimate.
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ### Where the load factor comes from

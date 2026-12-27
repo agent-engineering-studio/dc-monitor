@@ -29,7 +29,7 @@ A point without an outline and a footprint below 1000 m² cannot be checked with
 - **Land cover 2020**, worldwide: it says whether something built was there. Roads and car parks count too. According to the validation report, in Europe only 55.3% of the pixels marked as built really are.
 - **Building height 2021**, some cities only: it says whether the map shows a building. The provider states that it is not yet validated. If there is no building within 1 km, the area counts as not covered.
 
-The outcomes are `presente` (present), `assente` (absent), `non_coperto` (not covered) and `non_letto` (not read). "Present" does not mean that the building is the data center. "Absent" is an invitation to check the position on OpenStreetMap. The two maps are fixed editions: a successful reading stays valid until the site moves. If the service does not answer the outcome is `non_letto`, never "absent", and the calculation goes on.
+The outcomes are `presente` (present), `assente` (absent), `non_coperto` (not covered) and `non_letto` (not read). "Present" does not mean that the building is the data center. "Absent" is an invitation to check the position on OpenStreetMap, or points to a building more recent than the map. The two maps are fixed editions: a successful reading stays valid until the site moves. If the service does not answer the outcome is `non_letto`, never "absent", and the calculation goes on.
 
 Trial of 27 December 2026 on 12 known places: 4 fields read as cropland, 8 car parks and warehouses as built. The height map shows no building on 3 of the 4 car parks.
 
