@@ -484,7 +484,7 @@
   "gaps.weight.power": "It weighs most. Where nobody states it, it is derived from floor area or from an assumption.",
   "gaps.weight.operator": "It does not change the estimate, but without the name nobody knows who holds the other data.",
   "gaps.weight.generators": "The estimate leaves their emissions out: if they exist and run, theirs come on top.",
-  "gaps.weight.size": "If it is known, and the power is not declared, the power is estimated from it. Where it is missing, the estimate uses the same power for all sites.",
+  "gaps.weight.size": "It is used to estimate the power of sites that do not declare it. Where both are missing, the estimate uses the same power for all of them.",
   "gaps.count.building": "whose building the satellite cannot check",
   "gaps.weight.building": "The satellite cannot tell whether there is a building at the marked place.",
   "gaps.count.air": "whose air cannot be compared before and after opening",

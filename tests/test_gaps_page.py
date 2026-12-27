@@ -312,3 +312,5 @@ def test_explanations_hold_for_known_values_too(lang):
     d = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
     for k in ("size", "power", "energy", "operator", "opening", "ground_air"):
         assert not re.search("non si conosce|is unknown|oggi la potenza|today power", d["gaps.weight." + k]), k
+    # la potenza uguale per tutti vale solo senza superficie e senza potenza dichiarata (es. Leonardo, un punto con 1,85 MW)
+    assert ("mancano tutte e due" if lang == "it" else "both are missing") in d["gaps.weight.size"]
