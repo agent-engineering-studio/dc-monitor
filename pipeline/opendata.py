@@ -26,7 +26,7 @@ BASE = SITE + "mappa/opendata/"
 MEDIA = {"CSV": "text/csv", "GEOJSON": "application/geo+json"}
 
 # Colonne del file da completare: codice, unità o formato, significato in italiano e in inglese. Le prime cinque sono
-# già scritte. Le voci sono quelle della scheda nel modello Word (scripts/request_template.py).
+# già scritte.
 TEMPLATE = [
     ("site_id", "", "Codice del sito su OpenStreetMap: n, w o r e il numero. Non cambiarlo: collega le righe negli anni.",
      "Site code on OpenStreetMap: n, w or r and the number. Do not change it: it links the rows across years."),

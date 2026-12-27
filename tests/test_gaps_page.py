@@ -1,4 +1,4 @@
-"""Pagina delle lacune per territorio (issue #113): conteggi con Node, pacchetti per paese, testi e indirizzi."""
+"""Pagina «Cosa manca» per territorio (issue #113 e #177): conteggi con Node, pacchetti per paese, testi e indirizzi."""
 import json
 import re
 import shutil
@@ -87,133 +87,10 @@ def test_available_data_carry_their_source():
     assert got == {"position": (2, ["OSM"]), "size": (1, ["OSM"]), "operator": (1, ["OSM"]), "power": (1, ["P"])}
 
 
-def ask(feats, chosen, place=None, pack="IT", lang="it"):
-    return node("m.letters(a[0])", {"pack": PACKS[pack], "summary": SUMMARY, "feats": feats, "chosen": chosen, "place": place,
-                                    "country": "Italia", "lang": lang})
-
-
-SITES = [site("Lombardia", "Voghera", id="w1", name="Uno", operator="TIM", osm_url="https://www.openstreetmap.org/way/1"),
-         site("Lombardia", "Siziano", id="w2", name="", operator="Aruba", osm_url="https://www.openstreetmap.org/way/2"),
-         site("Lombardia", "Siziano", id="w3", name="Tre", operator=None, osm_url="https://www.openstreetmap.org/way/3")]
-
-
-def test_each_datum_goes_to_its_recipient():
-    got = ask(SITES, ["power", "energy", "generators"])
-    assert [(x["recipient"], x["data"]) for x in got] == [("operator", ["power", "energy"]), ("authority", ["generators"])]
-    one, two = (x["letters"][0]["text"] for x in got)
-    assert "131/2024" in one and "195/2005" not in one and "potenza" in one
-    assert "195/2005" in two and "131/2024" not in two and "potenza termica" in two
-    assert "nel territorio di vostra competenza" in two and "Uno" not in one + two
-    assert one.split("\n")[0] == two.split("\n")[0] and one.split("\n")[-1] == two.split("\n")[-1]
-
-
-def test_with_an_area_each_operator_gets_only_its_own_sites():
-    [x] = ask(SITES, ["power"], "Lombardia")
-    assert [y["name"] for y in x["letters"]] == ["Aruba", "TIM"] and x["skipped"] == 1
-    aruba, tim = (y["text"] for y in x["letters"])
-    assert "way/2" in aruba and "way/1" not in aruba and "senza nome (Siziano)" in aruba
-    assert "Uno (Voghera)" in tim and "way/3" not in aruba + tim
-
-
-def test_a_municipality_is_asked_only_about_its_own_sites():
-    [x] = ask(SITES, ["opening"], "Lombardia")
-    assert [y["name"] for y in x["letters"]] == ["Siziano", "Voghera"] and x["skipped"] == 0
-    assert "way/1" not in x["letters"][0]["text"]
-
-
-def test_every_region_with_a_site_says_who_to_write_to_and_where_we_looked():
+def test_every_region_with_a_site_says_who_authorises_and_where_we_looked():
     sites = json.loads((WEB.parent / "pages" / "data" / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
     codes = {f["properties"]["place"]["region"]["code"] for f in sites}
     assert codes <= set(PACKS["IT"]["registers"]) and codes <= set(PACKS["IT"]["recipients"]["authority"]["regions"])
-
-
-def in_region(code, province, **p):
-    f = site("R", "Comune", **p)
-    f["properties"]["place"] |= {"region": {"name": "R", "code": code}, "province": province and {"name": province, "code": province}}
-    return f
-
-
-def test_the_authority_follows_the_rule_of_the_region():
-    feats = [in_region("IT-25", "Milano", name="Uno"), in_region("IT-25", "Pavia", name="Due"), in_region("IT-25", None, name="Tre")]
-    [x] = ask(feats, ["generators"], "Lombardia")
-    assert (x["by"], [y["name"] for y in x["letters"]], x["skipped"]) == ("province", ["Milano", "Pavia"], 1)
-    assert "Uno" in x["letters"][0]["text"] and "Due" not in x["letters"][0]["text"] and "273-bis" in x["letters"][0]["text"]
-    for code, place in (("IT-45", "Emilia-Romagna"), ("IT-52", "Toscana"), ("IT-25", None)):      # Arpae, nessuna regola, paese intero
-        [x] = ask([in_region(code, "A"), in_region(code, "B")], ["generators"], place)
-        assert len(x["letters"]) == 1 and not x["letters"][0]["name"]
-    rule = {"regions": {"IT-25": {"by": "province"}}}
-    assert node("m.ruleFor(a[0], a[1])", rule, [in_region("IT-25", "A"), in_region("IT-45", "B")]) == {}
-
-
-def test_only_what_is_missing_is_asked():
-    known = site("Lombardia", "Voghera", id="w4", name="Quattro", operator="TIM", declared={"status": "used"})
-    [x] = ask([known, SITES[0]], ["power", "energy"], "Lombardia")
-    text = x["letters"][0]["text"]
-    assert "1. Quattro (Voghera)" in text and "2. Uno (Voghera)" in text
-    power, energy = (next(r for r in text.split("\n") if w in r) for w in ("potenza IT installata di", "consumo elettrico"))
-    assert power.endswith("elenco qui sotto: 2)") and energy.endswith("dell'ultimo anno")     # a Quattro manca solo il consumo
-    assert ask([known], ["power"], "Lombardia") == []
-    assert ask(SITES, ["operator"], "Lombardia") == [] and ask(SITES, []) == []
-
-
-def test_each_letter_carries_its_own_data():
-    feats = [site("Lombardia", "Basiglio"), site("Lombardia", "Voghera", kind="point")]
-    [x] = ask(feats, ["size", "opening"], "Lombardia")
-    assert [(y["name"], y["data"]) for y in x["letters"]] == [("Basiglio", ["opening"]), ("Voghera", ["size", "opening"])]
-
-
-def test_ready_lists_only_recipients_with_a_letter():
-    nobody = [site("Veneto", "Padova", operator="")]
-    got = ask(nobody, ["power", "opening"], "Veneto")
-    assert [(x["recipient"], len(x["letters"]), x["skipped"]) for x in got] == [("operator", 0, 1), ("municipality", 1, 0)]
-    assert node("m.ready(a[0])", got) == ["municipality"] and node("m.ready(a[0])", got[:1]) == []
-
-
-def test_the_chosen_recipient_is_kept_if_still_there():
-    x = [{"key": "aruba"}, {"key": "tim"}]
-    assert node("[m.pickLetter(a[0], 'tim'), m.pickLetter(a[0], 'eni'), m.pickLetter(a[0]), m.pickLetter([], 'tim')]", x) == [1, 0, 0, 0]
-
-
-def test_a_site_with_two_certain_operators_writes_to_both():
-    def both(a, b):
-        return site("Emilia", "Bologna", name="Tecnopolo", operator="", cited={"operator": {
-            "value": "ECMWF", "site_link": a, "others": [{"value": "INFN-CNAF", "site_link": b}]}})
-    [x] = ask([both("certo", "certo")], ["power"], "Emilia")
-    assert [y["name"] for y in x["letters"]] == ["ECMWF", "INFN-CNAF"] and x["skipped"] == 0
-    assert all("Tecnopolo" in y["text"] for y in x["letters"])
-    [x] = ask([both("certo", "probabile")], ["power"], "Emilia")
-    assert [y["name"] for y in x["letters"]] == ["ECMWF"]
-
-
-def test_the_same_operator_written_in_two_ways_gets_one_letter():
-    feats = [site("Lombardia", "Voghera", operator="Noovle S.p.A"), site("Lombardia", "Siziano", operator="Noovle S.p.A.")]
-    [x] = ask(feats, ["power"], "Lombardia")
-    assert len(x["letters"]) == 1 and "Voghera" in x["letters"][0]["text"] and "Siziano" in x["letters"][0]["text"]
-
-
-def test_municipalities_with_the_same_name_stay_apart():
-    feats = [site("Lombardia", "Samone", id=i, osm_url=f"https://o.org/{i}") for i in ("w1", "w2")]
-    for f, code in zip(feats, ("001235", "022165"), strict=True):
-        f["properties"]["place"]["municipality"]["code"] = code
-    [x] = ask(feats, ["opening"], "Lombardia")
-    assert len(x["letters"]) == 2 and "o.org/w2" not in x["letters"][0]["text"]
-
-
-def test_a_datum_the_page_does_not_show_is_never_asked():
-    old = {"pack": PACKS["IT"], "summary": {}, "feats": SITES, "chosen": ["opening", "ground_air"],
-           "place": None, "country": "Italia", "lang": "it"}
-    assert node("m.letters(a[0])", old) == []
-
-
-def test_the_register_is_cited_only_when_generators_are_asked():
-    air, both = (ask(SITES, x, None, "EU")[0]["letters"][0]["text"] for x in (["ground_air"], ["ground_air", "generators"]))
-    assert "2015/2193" not in air and "2003/4/CE" in air and "2015/2193" in both
-
-
-def test_a_cited_operator_can_be_written_to():
-    f = site("Lombardia", "Voghera", operator="", cited={"operator": {"value": "Eni", "site_link": "certo"}})
-    [x] = ask([f], ["power"], "Lombardia")
-    assert x["letters"][0]["name"] == "Eni" and x["skipped"] == 0
 
 
 # Un riquadro che di Voghera vede un sito su tre e di Siziano tutti e due: la regione è tagliata, un Comune sì e uno no.
@@ -230,41 +107,12 @@ def test_a_territory_cut_by_the_box_says_how_many_sites_it_shows():
     assert node("a.map((s) => m.coverage(s, 1, 'IT-Lombardia'))", {}, {"zone": None}, {"zone": {}}) == [None] * 3
 
 
-@pytest.mark.parametrize("pack", sorted(PACKS))
-@pytest.mark.parametrize("lang", LANGS)
-def test_a_letter_about_a_cut_territory_says_the_list_is_partial(pack, lang):
-    part = PACKS[pack]["request"]["part"]
-    part, data = part if isinstance(part, str) else part[lang], list(PACKS[pack]["data"])
-
-    def said(region, town="", feats=SITES, zone=BOX, place="Lombardia"):
-        got = node("m.letters(a[0])", {"pack": PACKS[pack], "summary": {**SUMMARY, **zone}, "feats": feats, "chosen": data, "place": place,
-                                       "country": "Italia", "lang": lang, "area": {"region": region, "municipality": town}})
-        # solo le lettere che elencano siti: chi riceve la domanda sull'elenco ufficiale non ha una lista da completare
-        return {(x["recipient"], y["name"]): part in y["text"] for x in got for y in x["letters"]
-                if "openstreetmap.org/way" in y["text"]}
-    cut = said("IT-Lombardia")
-    assert len(cut) > 1 and all(cut.values())                                # ogni destinatario, Comuni compresi
-    assert not any(said("IT-Lombardia", zone={}).values())
-    whole = said("IT-Lombardia", "Siziano", SITES[1:])
-    assert whole and not any(whole.values())
-    assert said("", place=None) == {}                                        # senza territorio la lettera è generale
-
-
 def test_the_page_never_says_not_mapped_of_what_is_outside_the_box():
-    js, html = ((WEB / f).read_text(encoding="utf-8") for f in ("lacune.js", "lacune.html"))
+    js, html = ((WEB / f).read_text(encoding="utf-8") for f in ("cosa-manca.js", "cosa-manca.html"))
     assert 't(s.zone ? "gaps.othersZone" : "gaps.others")' in js and all(f'id="{i}"' in html for i in ("gaps-box", "gaps-part"))
-    assert "area: siteId ? {} : place" in js and "gaps.partMore" in js
+    assert "gaps.partMore" in js
     for lang, hint in {"it": "possono averne fuori", "en": "some outside it"}.items():
         assert hint in json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["gaps.othersZone"]
-
-
-@pytest.mark.parametrize("pack", sorted(PACKS))
-@pytest.mark.parametrize("place", [None, "Lombardia"])
-def test_no_letter_has_anything_left_to_fill_in(pack, place):
-    data = list(PACKS[pack]["data"])
-    for lang in LANGS:
-        got = ask(SITES, data, place, pack, lang)
-        assert got and all(not re.search(r"[\[\]{}]|undefined|null", y["text"]) for x in got for y in x["letters"])
 
 
 def test_areas_are_grouped_by_code_or_name():
@@ -307,7 +155,7 @@ def test_address_round_trip_and_bad_values():
 
 
 def test_page_can_open_on_one_site():
-    """Issue #172: stesso numero della scheda, stessa stima della scheda, una richiesta che nomina solo quel sito."""
+    """Issue #172: stesso numero della scheda, stessa stima della scheda."""
     assert node("m.parseHash(m.siteHash({id: 'w12'}, 'IT'))") == {"country": "IT", "region": "", "municipality": "", "site": "w12"}
     p = site("Lombardia", "Milano", id="w12", name="Uno", operator="Rete", osm_url="https://www.openstreetmap.org/way/12",
              tco2_y={"low": 1, "central": 2, "high": 9}, declared={"status": "excluded", "source_url": "https://e.org/p"})
@@ -320,11 +168,6 @@ def test_page_can_open_on_one_site():
         "low": 1, "central": 2, "high": 9, "excluded": 0, "idle": 0, "none": False, "extra": False}
     idle = {**p["properties"], "service": {"state": "aperto_dopo"}, "tco2_y": {"low": 0, "central": 0, "high": 0}}
     assert node("m.siteEstimate(a[0])", idle)["none"]
-    got = node("m.letters({pack: a[0], summary: a[1], feats: [a[2]], chosen: ['power'], place: 'Uno (Milano)', "
-               "country: 'Italia', lang: 'it', one: true})",
-               PACKS["IT"], SUMMARY, p)
-    text = got[0]["letters"][0]["text"]
-    assert "centri dati elencati qui sotto chiedo" in text and "way/12" in text and "{" not in text
 
 
 def test_published_sites_have_the_same_count_on_card_and_page():
@@ -350,23 +193,8 @@ def test_unknown_site_and_what_would_narrow_the_range():
     used = {"status": "used"}
     assert node("a.map(m.narrowing)", {}, {"declared": used}, {"declared_energy": used}, {"declared": used, "declared_energy": used}) == [
         "gaps.narrow.both", "gaps.narrow.energy", "gaps.narrow.power", None]
-    js = (WEB / "lacune.js").read_text(encoding="utf-8")
+    js = (WEB / "cosa-manca.js").read_text(encoding="utf-8")
     assert '(unused(p) || {}).limits' in js and '"gaps.cap" : "gaps.unused"' in js      # un massimo usato non è «non usato»
-
-
-def test_french_letters_are_in_french_and_go_to_each_department():
-    feats = [site("Île-de-France", "Nozay", id="w1", name="Un"), site("Île-de-France", "Pantin", id="w2", name="Deux")]
-    for f, (code, name) in zip(feats, (("FR-91", "Essonne"), ("FR-93", "Seine-Saint-Denis")), strict=True):
-        f["properties"]["place"]["province"] = {"code": code, "name": name}
-    got = {x["recipient"]: x["letters"] for x in ask(feats, ["power", "generators", "list"], "Île-de-France", "FR")}
-    assert set(got) == {"operator", "authority", "ministry"}
-    assert sorted(y["name"] for y in got["authority"]) == ["Essonne", "Seine-Saint-Denis"]
-    text = next(y["text"] for y in got["authority"] if y["name"] == "Essonne")
-    assert text.startswith("Bonjour,") and "centres de données situés sur ce territoire, Île-de-France, je demande :" in text
-    assert "L. 124-1" in text and "Un (Nozay)" in text and "Deux" not in text and "{" not in text
-    country = {x["recipient"]: x["letters"][0]["text"] for x in ask(feats, ["power", "list"], None, "FR")}
-    assert "exception prévue par cet article" in country["operator"]      # la legge esclude alcuni gestori
-    assert "que vous exploitez en France, je demande :" in country["operator"] and "L. 236-1" in country["operator"]
 
 
 def test_every_country_has_a_pack():
@@ -405,10 +233,9 @@ def test_pack_is_complete_and_cites_official_texts(name):
     assert bool(laws) == (name != "other")
     known = set(node("m.DATA")) | {"list"}
     assert set(p["data"]) <= known - {"operator"} and {d["recipient"] for d in p["data"].values()} == set(p["recipients"])
-    # testo della richiesta: nella lingua dell'ente, o nelle due lingue dove il paese non ha un pacchetto proprio
-    asked = [*p["request"].values(), *(d[k] for d in p["data"].values() for k in ("ask", "basis") if k in d),
-             *(r[k] for r in p["recipients"].values() for k in ("everywhere", "basis") if k in r)]
-    assert all(isinstance(x, str) for x in asked) if p.get("lang") else all(set(x) == set(LANGS) for x in asked)
+    # niente lettere (issue #177): di ogni dato si dice chi lo ha, non come chiederlo
+    assert "request" not in p and all(set(r["holder"]) == set(LANGS) for r in p["recipients"].values())
+    assert not {"ask", "basis"} & {k for d in p["data"].values() for k in d}
 
 
 def test_a_public_register_always_has_its_proof():
@@ -420,7 +247,7 @@ def test_a_public_register_always_has_its_proof():
             if r["status"] == "unverified":                 # dove si è cercato, mai che il registro non c'è
                 assert "non esist" not in r["note"]["it"] and re.search("Abbiamo cercato|In quella pagina", r["note"]["it"])
         for code, r in p["recipients"].get("authority", {}).get("regions", {}).items():
-            assert re.fullmatch(p["country"] + r"-\w+", code) and r.get("by", "province") == "province"
+            assert re.fullmatch(p["country"] + r"-\w+", code)
             assert r["who"] and r["url"].startswith("https://") and date.fromisoformat(r["checked_at"])
 
 
@@ -431,8 +258,8 @@ def test_an_unverified_register_is_never_called_absent():
 
 
 def test_page_is_linked_from_map_and_card():
-    assert 'href="lacune.html"' in (WEB / "index.html").read_text(encoding="utf-8")
-    assert '"lacune.html" + siteHash(p' in (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'href="cosa-manca.html"' in (WEB / "index.html").read_text(encoding="utf-8")
+    assert '"cosa-manca.html" + siteHash(p' in (WEB / "app.js").read_text(encoding="utf-8")
 
 
 def test_every_datum_and_state_has_its_texts():
@@ -441,7 +268,7 @@ def test_every_datum_and_state_has_its_texts():
         for k in [*node("m.DATA"), "list"]:
             assert {"datum." + k, "gaps.weight." + k} <= set(d)
         assert "datum.position" in d
-        states = " ".join(d["state.datum." + x] for x in ("partial", "closed", "notfound", "unsearched")).lower()
+        states = " ".join(d["state.datum." + x] for x in ("partial", "closed", "notfound", "unsearched", "missing")).lower()
         assert "esist" not in states and "exist" not in states
 
 
@@ -449,3 +276,31 @@ def test_the_repealed_air_quality_decree_is_no_longer_cited():
     """Il D.Lgs 229/2026 abroga il D.Lgs 155/2010 dal 29 dicembre 2026."""
     for f in [*WEB.glob("*.html"), *(WEB / "countries").glob("*.json")]:
         assert "2010-08-13;155" not in f.read_text(encoding="utf-8"), f.name
+
+
+def test_the_old_address_keeps_language_territory_and_site():
+    exe = shutil.which("node")
+    if not exe:
+        pytest.skip("serve Node")
+    for tail in ("", "?lang=en#IT/IT-25/015146", "?lang=it#IT/sito/w86005985"):
+        q, h = tail.split("#")[0], "#" + tail.split("#")[1] if "#" in tail else ""
+        js = f"const location={{search:{json.dumps(q)},hash:{json.dumps(h)},replace:(u)=>console.log(u)}};"
+        out = subprocess.run([exe, "-e", js + (WEB / "lacune.js").read_text(encoding="utf-8")],  # noqa: S603
+                             capture_output=True, text=True, check=True, timeout=30)
+        assert out.stdout.strip() == "cosa-manca.html" + tail
+    page = (WEB / "lacune.html").read_text(encoding="utf-8")
+    assert 'src="lacune.js"' in page and 'href="cosa-manca.html?lang=it"' in page and 'href="cosa-manca.html?lang=en"' in page
+
+
+def test_no_page_mentions_letters_or_the_word_template():
+    """Issue #177: restano il file Excel, il registro open data e la segnalazione di una fonte."""
+    root = WEB.parent
+    files = [*WEB.glob("*.html"), *WEB.glob("*.js"), *(WEB / "i18n").glob("*.json"), *(root / "docs").rglob("*.md"),
+             *root.glob("README*.md"), *(root / "pipeline").glob("*.py")]
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        assert not re.search(r"richiesta-dati|data-request|request_template|\.docx|modello Word|Word template", text), f
+        if f.name not in ("lacune.html", "lacune.js"):
+            assert "lacune.html" not in text, f
+    page = (WEB / "cosa-manca.html").read_text(encoding="utf-8")
+    assert all(f'id="{x}"' in page for x in ("excel", "report")) and "gaps.registerHref" in page

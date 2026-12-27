@@ -4,7 +4,7 @@ La scheda di ogni sito elenca le sue **criticità**, e l'elenco dei siti si può
 
 ## I cinque segnali
 
-Sono in ordine di priorità: la scheda li elenca tutti così. Sulla mappa il colore dipende da uno solo, «aria già carica».
+Sono in ordine di priorità: la scheda li elenca tutti così. Sulla mappa, con «Aria della zona», il colore dipende da uno solo: «aria già carica».
 
 1. **Sottostimato.** L'NO₂ attorno al sito è aumentato dopo l'apertura: può esserci una combustione sul posto. Oggi: {{s:criticality.by_signal.sottostimato}}.
 2. **Smentito.** Dove la mappa indica un data center c'è ancora terreno vegetato. Oggi: {{s:criticality.by_signal.smentito}}.
@@ -26,7 +26,7 @@ Un punto lo è sempre. Un'impronta sotto {{s:verification.rules.min_footprint_m2
 
 ## Come colmare ciascun segnale
 
-La [pagina Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) prepara le richieste. La guida [Contribuire](../contribuire.md) spiega come correggere la mappa e segnalare una fonte.
+La pagina [Cosa manca](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html?lang=it) dice chi ha i dati. La guida [Contribuire](../contribuire.md) spiega come correggere la mappa e segnalare una fonte.
 
 <a id="gap-sottostimato"></a>
 

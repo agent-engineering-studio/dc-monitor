@@ -53,7 +53,7 @@ I dati satellitari sono di Copernicus, il programma dell'Unione europea di osser
 - **Vuoi scaricare i dati?** [I file dei dati](dati/file.md) spiega ogni campo. Le parole tecniche sono nel [glossario](glossario.md).
 - **Vuoi calcolare tutto da te?** La [guida](guida.md) accompagna nell'installazione. Le [chiavi](dati/chiavi.md) che servono sono gratuite.
 - **Vuoi vedere solo il tuo territorio?** Sulla [mappa](https://agentengineering.it/dc-monitor/) scegli Regione, Provincia o Comune: totale ed elenco cambiano, e l'indirizzo si può condividere.
-- **Vuoi sapere che cosa manca nel tuo territorio?** La pagina [Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html) dice a chi chiedere i dati e prepara il testo della richiesta.
+- **Vuoi sapere che cosa manca nel tuo territorio?** La pagina [Cosa manca](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html) lo mostra con grafici e dice chi ha ogni dato.
 - **Vuoi aiutare?** La pagina [Contribuire](contribuire.md) spiega come aggiungere un data center o segnalare una fonte.
 - **Vuoi tutti i dettagli?** Sono nella [documentazione tecnica](riferimenti/calcolo.md) e nella pagina di [metodologia](https://agentengineering.it/dc-monitor/mappa/metodologia.html).
 

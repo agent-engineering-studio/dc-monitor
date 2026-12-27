@@ -37,12 +37,6 @@ export function operatorOf(p) {
   const sure = all.filter((x) => x.site_link === "certo"), names = (sure.length ? sure : all).map((x) => x.value).join(", ");
   return { name: names, from: sure.length ? "cited" : all.length ? "probable" : null };
 }
-// I gestori certi, uno per uno: a ciascuno si può scrivere.
-export function sureOperators(p) {
-  if (p.operator) return [p.operator];
-  const c = (p.cited || {}).operator;
-  return (c ? [c, ...(c.others || [])] : []).filter((x) => x.site_link === "certo").map((x) => x.value);
-}
 // NO2 misurato da Sentinel-5P nella zona del sito, media degli ultimi mesi: è l'aria di tutti, non l'emissione del sito.
 // `high` è il segnale «aria» della pipeline, così la soglia sta in un posto solo (CRITICALITY in config.py).
 export function airZone(p) {
@@ -67,7 +61,7 @@ export function historyKey(rows) {
   return same("low") && same("high") ? "history.same" : "history.range";
 }
 
-/* Stato di un dato su un sito (issue #127), uguale nella scheda e nella pagina «Lacune»: `known`; `partial`, una fonte
+/* Stato di un dato su un sito (issue #127), uguale nella scheda e nella pagina «Cosa manca»: `known`; `partial`, una fonte
    c'è ma non basta per la stima; `closed`, pubblico ma non riusabile; `notfound`; `unsearched`. Per gli ultimi tre serve
    il registro delle ricerche: un'istantanea che non lo ha dà `null`, mai «non ancora cercato». */
 const openedAt = (p) => (p.cited || {}).in_service || {};
@@ -104,11 +98,11 @@ export const searchBehind = (p, datum, summary) =>
 export const DATA = ["power", "energy", "generators", "ground_air", "size", "opening", "operator"];
 // Ciò che l'istantanea non ha mai letto non si chiama mancante: le pagine non ne parlano.
 export const shown = (s) => DATA.filter((k) => (k !== "opening" || !!s.cited) && (k !== "ground_air" || !!(s.air_stations || {}).performed));
-// I dati che mancano a un sito: la scheda ne dice il numero, la pagina «Lacune» aperta sul sito li elenca (issue #172).
+// I dati che mancano a un sito: la scheda ne dice il numero, la pagina «Cosa manca» aperta sul sito li elenca (issue #172).
 export const missingOf = (p, s) => shown(s || {}).filter((k) => datumState(p, k, s) !== "known");
 
 /* Che cosa ha visto il satellite: `building` sempre; `air`, il confronto prima e dopo l'apertura, solo dove è riuscito. Il
-   motivo per cui altrove manca sta fra i dettagli mese per mese e nella pagina «Lacune». */
+   motivo per cui altrove manca sta fra i dettagli mese per mese e nella pagina «Cosa manca». */
 export function seenBy(p) {
   const v = p.verification;
   if (!v) return null;

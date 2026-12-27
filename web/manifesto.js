@@ -1,4 +1,4 @@
-/* Pagina Manifesto (issue #128): a che punto siamo, contato dai dati pubblicati con le stesse regole della pagina Lacune.
+/* Pagina Manifesto (issue #128): a che punto siamo, contato dai dati pubblicati con le stesse regole della pagina «Cosa manca».
    Il resto della pagina è testo fisso. Tutto entra come testo. */
 import { locale, setLang, t } from "./i18n.js";
 import { api } from "./api.js";

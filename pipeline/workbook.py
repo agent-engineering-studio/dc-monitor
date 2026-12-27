@@ -2,7 +2,7 @@
 
 Funzioni pure sui dati già pubblicati: nessun calcolo a parte, i valori sono quelli della mappa. Una cella vuota vuol dire
 «non noto», mai zero. Le etichette sono quelle della pagina (web/i18n) e i destinatari quelli del pacchetto del paese
-(web/countries), così il file e la pagina «Lacune» dicono la stessa cosa. Le medie per zona ENTSO-E restano fuori: non
+(web/countries), così il file e la pagina «Cosa manca» dicono la stessa cosa. Le medie per zona ENTSO-E restano fuori: non
 sono sotto ODbL.
 """
 from __future__ import annotations

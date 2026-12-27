@@ -4,7 +4,7 @@ The card of each site lists its **critical issues**, and the list of sites can b
 
 ## The five signals
 
-They are in order of priority: the card lists them all this way. On the map the colour depends on just one, «air already loaded».
+They are in order of priority: the card lists them all this way. On the map, with "Air of the area", the colour depends on just one: «air already loaded».
 
 1. **Underestimated.** NO₂ around the site rose after opening: there may be combustion on site. Today: {{s:criticality.by_signal.sottostimato}}.
 2. **Refuted.** Where the map shows a data centre there is still vegetated land. Today: {{s:criticality.by_signal.smentito}}.
@@ -26,7 +26,7 @@ A point always is. A footprint below {{s:verification.rules.min_footprint_m2|0}}
 
 ## How to close each signal
 
-The [Gaps page](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) prepares the requests. The [Contributing](../contribuire.md) guide explains how to correct the map and report a source.
+The [What's missing](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html?lang=en) page says who holds the data. The [Contributing](../contribuire.md) guide explains how to correct the map and report a source.
 
 <a id="gap-sottostimato"></a>
 

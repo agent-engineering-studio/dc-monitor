@@ -38,18 +38,17 @@ Se il paese ha territori lontani su un'altra rete elettrica, aggiungi il riquadr
 
 È facoltativa. Serve una fonte ufficiale e riusabile, come quella di [ISPRA](../dati/ispra.md) per l'Italia. Senza, tutti i siti usano il valore nazionale e la pagina lo scrive. Per la Francia non l'abbiamo cercata.
 
-## 6. Scrivere norme, enti e lettere
+## 6. Scrivere norme ed enti
 
 Il pacchetto è `web/countries/XX.json`. Copia `EU.json`, o `other.json` fuori dall'Unione, e poi:
 
-- leggi ogni norma su una pagina ufficiale e scrivi la data in `checked_at`. Una norma che non hai potuto leggere non entra nella lettera;
-- scrivi le spiegazioni in italiano e in inglese, le lettere nella lingua del paese (`lang`), e falle rileggere a chi la conosce;
-- se una lettera va divisa per provincia, usa `"by": "province"`. Con `party` e `skipped` dai il nome locale, per esempio «Dipartimento»;
+- leggi ogni norma su una pagina ufficiale e scrivi la data in `checked_at`. Una norma che non hai potuto leggere non entra nella pagina;
+- scrivi le spiegazioni in italiano e in inglese. In `recipients`, `holder` è il nome di chi ha il dato e `title` quello che va nel file Excel;
 - aggiungi un registro in `registers` solo se hai la sua pagina ufficiale;
 - aggiungi il codice a `PACKS` in `web/gaps.js` e i siti ufficiali del paese in `tests/test_gaps_page.py`.
 
 ## 7. Controllare e pubblicare
 
-Esegui i test e guarda la mappa e la pagina «Lacune» nelle due lingue. Nella pull request elenca le fonti e tutto ciò che non hai potuto verificare.
+Esegui i test e guarda la mappa e la pagina «Cosa manca» nelle due lingue. Nella pull request elenca le fonti e tutto ciò che non hai potuto verificare.
 
 Pubblicare il paese sul sito è una scelta separata: la prende chi mantiene il progetto, dopo aver guardato i dati.
