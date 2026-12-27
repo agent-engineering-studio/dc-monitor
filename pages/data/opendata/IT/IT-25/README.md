@@ -1,6 +1,6 @@
 # Data center: Lombardia
 
-Dati del 2026-12-27. Siti: 32. [English below](#english)
+Dati del 2026-12-27. Siti: 33. [English below](#english)
 
 ## Da scaricare
 
@@ -35,7 +35,7 @@ In `template.csv` vengono da OpenStreetMap solo le prime cinque colonne: citalo.
 
 ## English
 
-Data of 2026-12-27. Sites: 32. `sites.csv` and `sites.geojson` hold what we know: power, energy and emissions are **estimates** with a low, central and high value, unless a column says the figure is declared. `sources.csv` gives the source of each cited value, `missing.csv` what is missing and `fields.csv` the meaning of each column. Values in words are in Italian.
+Data of 2026-12-27. Sites: 33. `sites.csv` and `sites.geojson` hold what we know: power, energy and emissions are **estimates** with a low, central and high value, unless a column says the figure is declared. `sources.csv` gives the source of each cited value, `missing.csv` what is missing and `fields.csv` the meaning of each column. Values in words are in Italian.
 
 `template.csv` is for whoever holds the data: one row per site, the first five columns already written.
 
