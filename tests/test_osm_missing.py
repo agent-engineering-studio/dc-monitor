@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from pipeline import osm, osm_bot, osm_missing
+from pipeline import osm, osm_bot, osm_missing, worker
 
 ROOT = Path(__file__).resolve().parent.parent
 SITES = json.loads((ROOT / "pages" / "data" / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
@@ -103,7 +103,7 @@ CFG = {"token": "t", "discussion": "https://community.openstreetmap.org/t/x", "a
 def test_bot_writes_one_tag_and_keeps_the_rest():
     api = FakeApi({"telecom": "data_center", "name": "N"})
     out = osm_bot.apply(osm_bot.plan([feature(cited=cited())]), CFG, api)
-    assert out["written"] == ["n1"] and out["changeset"] == "77" and not out["errors"]
+    assert out["written"] == ["n1"] and out["changesets"] == ["77"] and not out["errors"]
     changeset = {t.get("k"): t.get("v") for t in ET.fromstring(api.calls[1][2]).iter("tag")}  # noqa: S314
     assert changeset["bot"] == "yes" and changeset["source"] == "https://x.example/a"
     assert changeset["discussion"] == CFG["discussion"]
@@ -119,7 +119,7 @@ def test_bot_writes_one_tag_and_keeps_the_rest():
 def test_bot_never_overwrites_and_opens_no_empty_changeset(tags):
     api = FakeApi(tags)
     out = osm_bot.apply(osm_bot.plan([feature(cited=cited())]), CFG, api)
-    assert out["skipped"] == ["n1"] and out["changeset"] is None
+    assert out["skipped"] == ["n1"] and out["changesets"] == []
     assert [c[0] for c in api.calls] == ["GET"]
 
 
@@ -130,13 +130,63 @@ def test_bot_without_configuration_only_lists(tmp_path):
     assert out["planned"] and not out["written"] and not out["enabled"] and not api.calls
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="serve Node")
-def test_blind_causes_add_up_to_the_published_limits():
-    script = ("import {blindCauses} from './web/gaps.js';"
-              "const f=JSON.parse((await import('node:fs')).readFileSync(0,'utf8'));"
-              "console.log(JSON.stringify(blindCauses(f)));")
-    r = subprocess.run(["node", "--input-type=module", "-e", script], input=json.dumps(SITES), cwd=ROOT,  # noqa: S603, S607
+def node_eval(script, data):
+    r = subprocess.run(["node", "--input-type=module", "-e", script], input=json.dumps(data), cwd=ROOT,  # noqa: S603, S607
                        capture_output=True, text=True, check=True)
-    got = json.loads(r.stdout)
-    assert got["building"] == {"point": 24, "small": 14, "other": 0}
-    assert got["air"] == {"power": 65, "months": 4}
+    return json.loads(r.stdout)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="serve Node")
+def test_blind_causes_and_edit_link():
+    def site(kind, building, air):
+        check = lambda reason: {"result": "non_verificabile", "reason": reason}     # noqa: E731
+        return {"properties": {"kind": kind, "verification": {"building": check(building), "no2": check(air)}}}
+
+    sites = [site("point", "sito mappato come punto", "potenza stimata sotto 20 MW: x"),
+             site("building", "impronta sotto 1000 m²", "data di apertura non ricavabile"),
+             site("building", "servizio Copernicus non disponibile", "servizio Copernicus non disponibile")]
+    script = ("import {blindCauses, osmEditUrl} from './web/gaps.js';"
+              "const f=JSON.parse((await import('node:fs')).readFileSync(0,'utf8'));"
+              "console.log(JSON.stringify([blindCauses(f), osmEditUrl('https://www.openstreetmap.org/way/5'),"
+              "osmEditUrl('javascript:alert(1)')]));")
+    causes, edit, bad = node_eval(script, sites)
+    assert causes == {"building": {"point": 1, "small": 1, "other": 1}, "air": {"power": 1, "months": 1, "other": 1}}
+    assert edit == "https://www.openstreetmap.org/edit?way=5" and bad is None
+
+
+# ---------- registro, errori e worker ----------
+
+def test_item_completed_on_osm_disappears_at_the_next_run():
+    before, after = feature(), feature(operator="ACME")
+    assert "operator" in osm_missing.tasks([before])["features"][0]["properties"]["missing"]
+    assert "operator" not in osm_missing.tasks([after])["features"][0]["properties"]["missing"]
+
+
+def test_bot_never_writes_the_same_object_twice(tmp_path):
+    (tmp_path / "sites_IT.geojson").write_text(json.dumps({"features": [feature(cited=cited())]}), encoding="utf-8")
+    env = {osm_bot.TOKEN_ENV: "t", osm_bot.DISCUSSION_ENV: CFG["discussion"]}
+    api = FakeApi({"telecom": "data_center"})          # anche se qualcuno ha poi tolto il gestore
+    assert osm_bot.run("IT", tmp_path, True, env, api)["written"] == ["n1"]
+    calls = len(api.calls)
+    assert osm_bot.run("IT", tmp_path, True, env, api)["written"] == [] and len(api.calls) == calls
+
+
+def test_bot_reports_a_refused_write(tmp_path):
+    class Refusing(FakeApi):
+        def __call__(self, method, url, **kw):
+            r = super().__call__(method, url, **kw)
+            if method == "PUT" and url.endswith("/node/1"):
+                r.status_code = 409
+            return r
+
+    seen = []
+    out = osm_bot.apply(osm_bot.plan([feature(cited=cited())]), CFG, Refusing({"telecom": "data_center"}), seen.append)
+    assert out["written"] == [] and not seen and "409" in out["errors"][0]
+
+
+@pytest.mark.parametrize("who,expected", [("pianificazione", True), ("mcp", False), ("persona", False)])
+def test_only_scheduled_jobs_may_write(monkeypatch, tmp_path, who, expected):
+    got = {}
+    monkeypatch.setattr(worker, "run_country", lambda *a, **kw: got.update(kw) or ("ok", "", {}))
+    worker.execute({"kind": "paese", "country": "IT", "requested_by": who}, tmp_path, None)
+    assert got["write_osm"] is expected

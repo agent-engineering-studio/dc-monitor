@@ -147,7 +147,7 @@ Le soglie (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) e gli elenchi delle fon
 
 ## Dati mancanti su OpenStreetMap
 
-Per i siti mappati come punto si cercano gli edifici già disegnati che lo contengono o stanno entro 50 m (`OSM_CANDIDATE_M`, ipotesi). Sono candidati per chi mappa e non entrano nella stima. La scrittura del gestore su OpenStreetMap, spenta finché non è configurata, tocca al massimo 50 oggetti per esecuzione (`OSM_BOT`, ipotesi).
+Per i siti mappati come punto si cercano gli edifici già disegnati che lo contengono o stanno entro 50 m (`OSM_CANDIDATE_M`, ipotesi), leggendo gli edifici entro 250 m (`OSM_SEARCH_M`, ipotesi). Sono candidati per chi mappa e non entrano nella stima. La scrittura del gestore su OpenStreetMap, spenta finché non è configurata, tocca al massimo 50 oggetti per esecuzione (`OSM_BOT`, ipotesi).
 
 ## Modalità personale: intensità per zona e per ora (issue #73)
 

@@ -125,7 +125,7 @@ export function siteEstimate(p) {
 // Che cosa manca su OpenStreetMap a un sito (issue #183). Stesse regole di pipeline/osm_missing.py: un test le confronta.
 export function osmMissing(p) {
   const point = p.kind === "point";
-  const lacks = { outline: point, name: !p.name, operator: !p.operator, levels: !point && !p.levels };
+  const lacks = { outline: point, name: !p.name, operator: !p.operator, levels: p.kind === "building" && !p.levels };
   return ["outline", "name", "operator", "levels"].filter((k) => lacks[k]);
 }
 // Collegamento all'editor di OpenStreetMap sull'oggetto del sito: null se l'indirizzo non è quello di un oggetto OSM.
@@ -134,15 +134,16 @@ export function osmEditUrl(url) {
   return m ? "https://www.openstreetmap.org/edit?" + m[1] + "=" + m[2] : null;
 }
 // Perché il satellite non ha controllato, e quindi che cosa può colmare il limite: conteggi per causa.
+const airCause = (r) => (/^potenza stimata/.test(r) ? "power" : /^(data di apertura|mesi insufficienti|entrata in esercizio)/.test(r) ? "months" : "other");
 // La causa dell'aria viene dal motivo scritto dalla pipeline: la potenza di un sito fuori dal calcolo è zero e inganna.
 export function blindCauses(feats) {
-  const out = { building: { point: 0, small: 0, other: 0 }, air: { power: 0, months: 0 } };
+  const out = { building: { point: 0, small: 0, other: 0 }, air: { power: 0, months: 0, other: 0 } };
   for (const { properties: p } of feats) {
     const v = p.verification;
     if (!v) continue;
     if (v.building.result === "non_verificabile")
-      out.building[p.kind === "point" ? "point" : p.footprint_m2 < 1000 ? "small" : "other"] += 1;
-    if (v.no2.result === "non_verificabile") out.air[/^potenza stimata/.test(v.no2.reason || "") ? "power" : "months"] += 1;
+      out.building[p.kind === "point" ? "point" : /^impronta sotto/.test(v.building.reason || "") ? "small" : "other"] += 1;
+    if (v.no2.result === "non_verificabile") out.air[airCause(v.no2.reason || "")] += 1;
   }
   return out;
 }

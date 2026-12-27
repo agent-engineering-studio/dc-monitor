@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from . import osm
-from .config import OSM_CANDIDATE_M
+from .config import OSM_CANDIDATE_M, OSM_SEARCH_M
 
 ITEMS = ("outline", "name", "operator", "levels")
 
@@ -17,15 +17,15 @@ def missing(p: dict) -> list[str]:
     """I generatori non si elencano: la loro assenza può essere vera."""
     point = p.get("kind") == "point"
     lacks = {"outline": point, "name": not p.get("name"), "operator": not p.get("operator"),
-             "levels": not point and not p.get("levels")}        # i piani si scrivono su un edificio disegnato
+             "levels": p.get("kind") == "building" and not p.get("levels")}        # i piani sono di un edificio
     return [k for k in ITEMS if lacks[k]]
 
 
-def query(points: list[tuple[float, float]], radius_m: float = OSM_CANDIDATE_M) -> str:
-    """Edifici entro il raggio dai punti (lat, lon), e quelli che li contengono."""
-    near = "".join(f'way(around:{radius_m:g},{lat},{lon})["building"];' for lat, lon in points)
-    inside = "".join(f"is_in({lat},{lon});way(pivot)[\"building\"];out tags geom;" for lat, lon in points)
-    return f"[out:json][timeout:120];({near});out tags geom;{inside}"
+def query(points: list[tuple[float, float]], search_m: float = OSM_SEARCH_M) -> str:
+    """Edifici attorno ai punti (lat, lon). Il raggio è largo perché Overpass misura dal contorno: un punto in mezzo a un
+    edificio grande ne è lontano, e `pick` tiene comunque chi lo contiene."""
+    near = "".join(f'way(around:{search_m:g},{lat},{lon})["building"];' for lat, lon in points)
+    return f"[out:json][timeout:120];({near});out tags geom;"
 
 
 def pick(elements: list[dict], lat: float, lon: float, radius_m: float = OSM_CANDIDATE_M) -> list[dict]:

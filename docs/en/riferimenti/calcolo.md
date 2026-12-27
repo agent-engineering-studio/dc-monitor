@@ -147,7 +147,7 @@ The thresholds (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) and the lists of s
 
 ## Missing data on OpenStreetMap
 
-For sites mapped as a point, buildings already drawn that contain it or lie within 50 m (`OSM_CANDIDATE_M`, an assumption) are looked up. They are candidates for mappers and do not enter the estimate. Writing the operator to OpenStreetMap, off until configured, touches at most 50 objects per run (`OSM_BOT`, an assumption).
+For sites mapped as a point, buildings already drawn that contain it or lie within 50 m (`OSM_CANDIDATE_M`, an assumption) are looked up, reading buildings within 250 m (`OSM_SEARCH_M`, an assumption). They are candidates for mappers and do not enter the estimate. Writing the operator to OpenStreetMap, off until configured, touches at most 50 objects per run (`OSM_BOT`, an assumption).
 
 ## Personal mode: intensity by zone and by hour (issue #73)
 

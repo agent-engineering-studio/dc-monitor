@@ -255,7 +255,7 @@ function drawOsm(feats, one) {
     const go = el("p");
     if (edit) go.append(link(t("gaps.osmEdit"), edit));
     return box.replaceChildren(el("p", t("gaps.osmLeadSite")), list(lacks.map((k) => el("li", t("gaps.osmItem." + k)))),
-      ...(near.length ? [list(near)] : []), go);
+      ...(near.length ? [list(near)] : p.kind === "point" ? [el("p", t(p.osm_candidates ? "gaps.osmNoNear" : "gaps.osmNotRead"), "gaps-status")] : []), go);
   }
   const lacks = feats.map((f) => osmMissing(f.properties));
   const counts = ["outline", "name", "operator", "levels"].map((k) => [k, lacks.filter((x) => x.includes(k)).length]).filter(([, n]) => n);

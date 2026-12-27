@@ -3,10 +3,10 @@
     python -m pipeline.osm_bot --country IT            # elenca che cosa cambierebbe
     python -m pipeline.osm_bot --country IT --apply    # scrive, solo se configurato
 
-Scrive solo con il token di un account dedicato (DC_MONITOR_OSM_TOKEN) e l'indirizzo della discussione con la comunità
-(DC_MONITOR_OSM_DISCUSSION), che il codice di condotta sulle modifiche automatiche chiede prima di cominciare. Non
-sovrascrive tag, non crea, sposta o cancella oggetti, non tocca le geometrie. Il testo per la comunità è in
-specs/183-satellite-gaps-osm/.
+Scrive solo con il token di un account dedicato (DC_MONITOR_OSM_TOKEN) e l'indirizzo della discussione con la
+comunità (DC_MONITOR_OSM_DISCUSSION), che il codice di condotta sulle modifiche automatiche chiede prima di
+cominciare. Non sovrascrive tag, non riscrive un oggetto già scritto (registro nella cartella dei dati), non crea,
+sposta o cancella oggetti, non tocca le geometrie. Il testo per la comunità è in specs/183-satellite-gaps-osm/.
 """
 from __future__ import annotations
 
@@ -25,10 +25,11 @@ from .config import OSM_BOT
 TOKEN_ENV = "DC_MONITOR_OSM_TOKEN"          # noqa: S105 nome della variabile, non il segreto
 DISCUSSION_ENV = "DC_MONITOR_OSM_DISCUSSION"
 API_ENV = "DC_MONITOR_OSM_API"
+WRITTEN_FILE = "osm_bot_written.json"     # oggetti già scritti: chi toglie il tag non se lo ritrova
 TYPES = {"n": "node", "w": "way", "r": "relation"}
 
 
-def plan(features: list[dict]) -> list[dict]:
+def plan(features: list[dict], done: frozenset = frozenset()) -> list[dict]:
     """Siti senza gestore in OSM con un solo gestore citato, con legame «certo»."""
     out = []
     for f in features:
@@ -36,7 +37,7 @@ def plan(features: list[dict]) -> list[dict]:
         c = (p.get("cited") or {}).get("operator")
         if p.get("operator") or not c or c.get("others") or c.get("site_link") != "certo":
             continue
-        if re.match(r"^[nwr]\d+$", p.get("id", "")):
+        if re.match(r"^[nwr]\d+$", p.get("id", "")) and p["id"] not in done:
             out.append({"osm_id": p["id"], "operator": c["value"], "source_url": c["source_url"]})
     return out[: OSM_BOT["max_objects_per_run"]]
 
@@ -50,12 +51,11 @@ def settings(env=None) -> dict | None:
     return {"token": token, "discussion": talk, "api": env.get(API_ENV, "").strip() or OSM_BOT["api"]}
 
 
-def _changeset(edits: list[dict], discussion: str) -> bytes:
+def _changeset(source_url: str, discussion: str) -> bytes:
     root = ET.Element("osm")
     cs = ET.SubElement(root, "changeset")
-    sources = " ".join(dict.fromkeys(e["source_url"] for e in edits))
     tags = {"created_by": "dc-monitor", "bot": "yes", "comment": "Add missing operator to data centres",
-            "source": sources[:255], "discussion": discussion,
+            "source": source_url[:255], "discussion": discussion,
             "description": "https://github.com/agent-engineering-studio/dc-monitor"}
     for k, v in tags.items():
         ET.SubElement(cs, "tag", k=k, v=v)
@@ -76,8 +76,9 @@ def _updated(xml: bytes, kind: str, operator: str, changeset: str) -> bytes | No
     return ET.tostring(root)
 
 
-def apply(edits: list[dict], cfg: dict, http=requests.request) -> dict:
-    """Rilegge ogni oggetto, apre un changeset solo se serve, e conta scritti, saltati ed errori."""
+def apply(edits: list[dict], cfg: dict, http=requests.request, written=lambda osm_id: None) -> dict:
+    """Rilegge ogni oggetto e scrive un changeset per fonte, così ogni fonte resta intera. Conta scritti, saltati ed
+    errori; `written` segna subito ogni oggetto scritto."""
     base = cfg["api"].rstrip("/")
     auth = {"Authorization": f"Bearer {cfg['token']}", "User-Agent": osm.USER_AGENT}
 
@@ -87,36 +88,47 @@ def apply(edits: list[dict], cfg: dict, http=requests.request) -> dict:
             raise RuntimeError(f"{method} {path}: HTTP {r.status_code}")
         return r
 
-    out = {"written": [], "skipped": [], "errors": []}
-    changeset = None
+    out = {"written": [], "skipped": [], "errors": [], "changesets": []}
+    opened: dict[str, str] = {}
     for e in edits:
-        kind, num = TYPES[e["osm_id"][0]], e["osm_id"][1:]
+        kind, num, source = TYPES[e["osm_id"][0]], e["osm_id"][1:], e["source_url"]
         try:
             current = call("GET", f"{kind}/{num}", headers={"User-Agent": osm.USER_AGENT}).content
             if _updated(current, kind, e["operator"], "0") is None:
                 out["skipped"].append(e["osm_id"])
                 continue
-            if changeset is None:
-                changeset = call("PUT", "changeset/create", _changeset(edits, cfg["discussion"])).text.strip()
-            call("PUT", f"{kind}/{num}", _updated(current, kind, e["operator"], changeset))
+            if source not in opened:
+                opened[source] = call("PUT", "changeset/create", _changeset(source, cfg["discussion"])).text.strip()
+                out["changesets"].append(opened[source])
+            call("PUT", f"{kind}/{num}", _updated(current, kind, e["operator"], opened[source]))
+            written(e["osm_id"])
             out["written"].append(e["osm_id"])
         except (requests.RequestException, RuntimeError, ET.ParseError) as err:
             out["errors"].append(f"{e['osm_id']}: {str(err)[:160]}")
-    if changeset is not None:
+    for changeset in opened.values():
         try:
             call("PUT", f"changeset/{changeset}/close")
         except (requests.RequestException, RuntimeError) as err:     # OSM lo chiude da sé dopo un'ora
             out["errors"].append(f"chiusura: {str(err)[:160]}")
-    return {**out, "changeset": changeset}
+    return out
 
 
 def run(country: str, data: Path, write: bool, env=None, http=requests.request) -> dict:
-    sites = json.loads((data / f"sites_{country}.geojson").read_text(encoding="utf-8"))
-    edits = plan(sites["features"])
     cfg = settings(env)
+    if country not in OSM_BOT["countries"]:
+        return {"planned": [], "written": [], "enabled": cfg is not None}
+    sites = json.loads((data / f"sites_{country}.geojson").read_text(encoding="utf-8"))
+    log = data / WRITTEN_FILE
+    done = json.loads(log.read_text(encoding="utf-8")) if log.is_file() else []
+    edits = plan(sites["features"], frozenset(done))
     if not write or cfg is None:
         return {"planned": edits, "written": [], "enabled": cfg is not None}
-    return {"planned": edits, "enabled": True, **apply(edits, cfg, http)}
+
+    def record(osm_id: str) -> None:
+        done.append(osm_id)
+        paths.replace_text(log, json.dumps(done))
+
+    return {"planned": edits, "enabled": True, **apply(edits, cfg, http, record)}
 
 
 def main(argv=None) -> int:

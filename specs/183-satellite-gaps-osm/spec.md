@@ -33,10 +33,10 @@ A reader needs to know what would close each limit, and a mapper needs to know w
   loaded by hand into MapRoulette.
 - R8. When an item is completed on OpenStreetMap, the next monthly run removes it from the page and from the
   task file with no other action.
-- R10. After a country run, the worker adds `operator` to OpenStreetMap objects that have none, when the
+- R10. After a scheduled country run, the worker adds `operator` to OpenStreetMap objects that have none, when the
   project holds exactly one cited operator for the site, linked "certo". It never overwrites a tag, never
   creates, moves or deletes an object, and names the source on the changeset. It writes at most 50 objects
-  per run (assumption).
+  per run (assumption). It never writes the same object twice.
 - R11. R10 writes only when both a bot account token and the address of the community discussion are
   configured. Otherwise it only lists what it would change. Both are empty by default.
 - R12. The repository holds the text of the OSM wiki page "Automated edits/<account>" and of the post for the
