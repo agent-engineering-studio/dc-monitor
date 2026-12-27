@@ -22,6 +22,19 @@ The **NO2** check compares the ratio between the value on the site and the regio
 
 Three limits must be stated clearly. NDVI does not tell a finished building from a construction site or a yard: the check can refute, not certify that the data center is running. Without a documented entry-into-service date, the opening date is really the start of construction. The NDVI thresholds are calibrated on real cases; the NO2 ones are not, because there is no on-site combustion case to test them against (see below).
 
+### Where Sentinel-2 cannot see
+
+A point without an outline and a footprint below 1000 m² cannot be checked with Sentinel-2. For these sites `pipeline/built.py` reads two ready-made Copernicus maps, within 50 m (issue #183). The result is in the `built` field, on its own: it changes neither the check status nor the estimate.
+
+- **Land cover 2020**, worldwide: it says whether something built was there. Roads and car parks count too. According to the validation report, in Europe only 55.3% of the pixels marked as built really are.
+- **Building height 2021**, some cities only: it says whether the map shows a building. The provider states that it is not yet validated. If there is no building within 1 km, the area counts as not covered.
+
+The outcomes are `presente` (present), `assente` (absent), `non_coperto` (not covered) and `non_letto` (not read). "Present" does not mean that the building is the data center. "Absent" is an invitation to check the position on OpenStreetMap, or points to a building more recent than the map. The two maps are fixed editions: a successful reading stays valid until the site moves. If the service does not answer the outcome is `non_letto`, never "absent", and the calculation goes on.
+
+Trial of 27 December 2026 on 12 known places: 4 fields read as cropland, 8 car parks and warehouses as built. The height map shows no building on 3 of the 4 car parks.
+
+There is no equivalent source for the air. Below 20 MW estimated, no open Copernicus data separates a data center from its surroundings: what remains is the nearest ground station, declared data and the registers of generators.
+
 ### Threshold calibration (issue #4)
 
 On 23 December 2026 the thresholds were compared with two sets of real cases, using the series read from Copernicus and recorded in `tests/fixtures/`. `python -m scripts.calibrate_rules` repeats the comparison without network.

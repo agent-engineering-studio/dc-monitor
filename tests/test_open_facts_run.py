@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from pipeline import air_stations, carbon, declared, osm, places, zone
+from pipeline import air_stations, built, carbon, criticality, declared, osm, places, verify, zone
 from pipeline import run as run_mod
 
 FIX = Path(__file__).parent / "fixtures"
@@ -118,3 +118,31 @@ def test_a_zone_never_invents_a_record_of_searches():
     assert zone.open_facts({"source_searches": [], "air_stations": air}, here) == {
         "source_searches": [], "air_stations": {**air, "sites": 1}}
     assert zone.open_facts({"air_stations": {"performed": False}}, here) == {"air_stations": {"performed": False}}
+
+
+def test_a_live_run_with_the_check_reads_the_built_maps_and_changes_nothing_else(tmp_path, live, monkeypatch):
+    """Issue #183: stessa stima e stesso stato con e senza le due mappe, e le fonti compaiono solo se lette."""
+    monkeypatch.setenv("CDSE_CLIENT_ID", "id-di-prova")
+    monkeypatch.setenv("CDSE_CLIENT_SECRET", "segreto-di-prova")
+    monkeypatch.setattr(air_stations, "fetch", lambda *a, **k: ([], {}))
+    monkeypatch.setattr(verify, "check_buildings", lambda token, sites, *a, **k: {
+        s.osm_id: {"result": "non_verificabile", "reason": "x", "reason_en": "x"} for s in sites})
+    monkeypatch.setattr(verify, "check_no2", lambda *a, **k: {})
+    monkeypatch.setattr(criticality, "air_levels", lambda *a, **k: {})
+    out = {}
+    for name, answer in (("con", "presente"), ("senza", None)):
+        def read(token, layer, lon, lat, answer=answer):
+            if answer is None:
+                raise ValueError("servizio fermo")
+            return answer
+        monkeypatch.setattr(built, "read_layer", read)
+        s = run_mod.run("IT", 609, tmp_path / name, with_verify=True, verify_from="2025-01-01", verify_to="2026-12-01")
+        out[name] = s, props(tmp_path / name)
+    (s1, a), (s0, b) = out["con"], out["senza"]
+    assert s1["built"]["read"] == 2 * len(a) and not s0["built"]["performed"]
+    assert {p.pop("built")["height"]["result"] for p in a.values()} == {"presente"}
+    assert {p.pop("built")["height"]["result"] for p in b.values()} == {"non_letto"}
+    assert a == b and s1["total_mtco2_y"] == s0["total_mtco2_y"]
+    names = [[x["name"] for x in s["sources"] if "Land Monitoring" in x["name"]] for s in (s1, s0)]
+    assert [len(n) for n in names] == [2, 0]
+    assert (tmp_path / "con" / "osm_tasks_IT.geojson").is_file()

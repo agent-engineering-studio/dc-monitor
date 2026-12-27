@@ -32,6 +32,8 @@ La stima francese riguarda la Francia metropolitana con la Corsica (`MAINLAND` i
 
 Le osservazioni satellitari vengono dalla Statistical API di Sentinel Hub sul Copernicus Data Space Ecosystem: NDVI da Sentinel-2 (`sentinel-2-l2a`, pixel di 10 m) e NO2 troposferico da Sentinel-5P (`sentinel-5p-l2`, pixel di circa 3,5 × 5,5 km). Servono credenziali OAuth gratuite.
 
+Per i siti il cui edificio Sentinel-2 non può controllare si leggono anche due mappe già pronte del Copernicus Land Monitoring Service, a 10 m, dallo stesso Copernicus Data Space (issue #183): la [copertura del suolo 2020](https://land.copernicus.eu/en/products/global-dynamic-land-cover/land-cover-2020-raster-10-m-global-annual) e l'[altezza degli edifici 2021](https://land.copernicus.eu/en/products/urban-atlas/building-height-2021) di Urban Atlas. Accesso completo, aperto e gratuito, con attribuzione. Pagine lette il 27 dicembre 2026; la data di lettura dei valori sta nel riepilogo.
+
 I confini delle regioni, usati per l'intensità regionale e per gli aggregati dell'analisi, vengono da Natural Earth, Admin 1 – States, Provinces alla scala 1:10 milioni, versione 5.1.2, di pubblico dominio, letti il 16 dicembre 2026. Per l'Italia le unità sono le 110 province di Natural Earth, ciascuna con il codice ISO della sua regione; il nome della regione viene da `pycountry`. Il file estratto è `pipeline/boundaries/regions_IT.geojson` e si rigenera con `python -m pipeline.boundaries.genera <file Natural Earth> IT`. Per la Francia (`regions_FR.geojson`, file letto il 26 dicembre 2026) le unità sono 101 dipartimenti in 18 regioni. Alla scala 1:10 milioni la costa e i confini sono approssimati di alcune centinaia di metri: un sito sulla costa o a ridosso di un confine può cadere fuori da ogni regione o in quella vicina.
 
 ## Come viene stimata la potenza di un sito
@@ -187,6 +189,8 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Lettura di una fonte (`ASSISTED`, issue #91): documenti fino a 5 MB, 60.000 caratteri per risposta (il resto con una nuova richiesta), al massimo 3 reindirizzamenti, 60 secondi in tutto, 8 documenti tenuti in memoria. Nello stesso posto c'è l'elenco delle espressioni che dicono «potenza IT» (`it_phrases`), per esempio «carico IT» o «IT load»: se la frase citata non ne contiene una, la proposta è «ambigua».
 - Forbice attorno a un consumo annuo dichiarato (`DECLARED["energy_range"]`, issue #126): ±10%, per la distanza fra l'anno del dato e quello dello scenario e per piccole differenze di perimetro.
 - Aria al suolo (`AIR_STATIONS`, issue #126): si associa la centralina NO2 più vicina entro 10 km; la media annua si pubblica solo con almeno il 75% delle ore dell'anno valide.
+- Costruito attorno ai siti non controllabili (`BUILT`, issue #183): cerchio di 50 m attorno al punto o al centro dell'impronta; una zona senza edifici entro 1 km vale come non coperta dalla mappa delle altezze; dopo 3 errori di fila su una mappa non si insiste. Non entra nella stima.
+- Che cosa manca su OpenStreetMap (`OSM_GAPS`, issue #183): un edificio entro 50 m dal punto è un candidato da controllare, scelto fra quelli che Overpass trova entro 200 m, perché Overpass misura la distanza dai muri; al massimo 5 edifici per attività. Non entra nella stima.
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 
 ### Da dove viene il fattore di carico
@@ -263,6 +267,15 @@ Risultato del 16 dicembre 2026, con la risposta reale di Overpass salvata in `te
 - accanto al Tecnopolo c'è un edificio chiamato «Data Centre CINECA» senza tag da data center: un candidato mal etichettato da controllare in OSM.
 
 Due siti noti non dicono nulla sulla copertura reale: il numero diventa significativo solo con un elenco di riferimento più ampio.
+
+## Che cosa manca su OpenStreetMap
+
+Per ogni sito `pipeline/osm_gaps.py` scrive che cosa manca (issue #183), nel campo `osm_missing`: il contorno dell'edificio, il nome, il gestore, il numero di piani. I piani non si chiedono per il perimetro di un campus, dove quell'etichetta non va. I generatori non sono nell'elenco: può essere vero che non ci siano.
+
+- **Edifici da controllare** (`osm_candidates`): per i siti segnati come punto, gli edifici già disegnati che contengono il punto o che stanno entro 50 m. La vicinanza non prova che siano il data center, e la stima non li legge. Prova del 27 dicembre 2026: dei 24 punti italiani, 19 cadono dentro un edificio disegnato, 4 ne hanno uno vicino e 1 nessuno.
+- **File per MapRoulette**: a ogni esecuzione la pipeline scrive `osm_tasks_XX.geojson`, un'attività per ogni sito con qualcosa che manca. Una persona può caricarlo su [MapRoulette](https://maproulette.org). Contiene solo dati di OpenStreetMap: i valori dichiarati o citati da altre fonti restano fuori, perché licenza e fonte le controlla chi mappa.
+- **Nessuna scrittura automatica.** Le regole di OpenStreetMap sulle [modifiche automatiche](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct), lette il 27 dicembre 2026, chiedono prima una discussione con la comunità. Qui decide e scrive una persona.
+- **Le voci si chiudono da sole.** Quando qualcuno completa un sito, l'esecuzione successiva legge il dato nuovo e toglie la voce dalla pagina e dal file.
 
 ## Analisi dei risultati
 

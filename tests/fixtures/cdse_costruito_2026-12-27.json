@@ -1,0 +1,208 @@
+{
+ "land_present": {
+  "data": [
+   {
+    "interval": {
+     "from": "2020-01-01T00:00:00Z",
+     "to": "2020-12-31T23:59:59Z"
+    },
+    "outputs": {
+     "v": {
+      "bands": {
+       "B0": {
+        "stats": {
+         "min": 1.0,
+         "max": 1.0,
+         "mean": 1.0,
+         "stDev": 0.0,
+         "sampleCount": 108,
+         "noDataCount": 12
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "status": "OK",
+  "geometryPixelCount": 96
+ },
+ "land_absent": {
+  "data": [
+   {
+    "interval": {
+     "from": "2020-01-01T00:00:00Z",
+     "to": "2020-12-31T23:59:59Z"
+    },
+    "outputs": {
+     "v": {
+      "bands": {
+       "B0": {
+        "stats": {
+         "min": 0.0,
+         "max": 0.0,
+         "mean": 0.0,
+         "stDev": 0.0,
+         "sampleCount": 117,
+         "noDataCount": 12
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "status": "OK",
+  "geometryPixelCount": 105
+ },
+ "height_present": {
+  "data": [
+   {
+    "interval": {
+     "from": "2021-01-01T00:00:00Z",
+     "to": "2021-12-31T23:59:59Z"
+    },
+    "outputs": {
+     "v": {
+      "bands": {
+       "B0": {
+        "stats": {
+         "min": 3.0,
+         "max": 16.0,
+         "mean": 10.913043478260871,
+         "stDev": 3.9443194539275566,
+         "sampleCount": 108,
+         "noDataCount": 85
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "status": "OK",
+  "geometryPixelCount": 96
+ },
+ "height_no_tile": {
+  "data": [],
+  "status": "OK",
+  "geometryPixelCount": null
+ },
+ "height_no_tile_wide": {
+  "data": [],
+  "status": "OK",
+  "geometryPixelCount": null
+ },
+ "height_zero": {
+  "data": [
+   {
+    "interval": {
+     "from": "2021-01-01T00:00:00Z",
+     "to": "2021-12-31T23:59:59Z"
+    },
+    "outputs": {
+     "v": {
+      "bands": {
+       "B0": {
+        "stats": {
+         "min": "NaN",
+         "max": "NaN",
+         "mean": "NaN",
+         "stDev": "NaN",
+         "sampleCount": 117,
+         "noDataCount": 117
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "status": "OK",
+  "geometryPixelCount": 105
+ },
+ "height_zero_wide": {
+  "data": [
+   {
+    "interval": {
+     "from": "2021-01-01T00:00:00Z",
+     "to": "2021-12-31T23:59:59Z"
+    },
+    "outputs": {
+     "v": {
+      "bands": {
+       "B0": {
+        "stats": {
+         "min": 3.0,
+         "max": 35.0,
+         "mean": 8.686148648648654,
+         "stDev": 5.265114411072874,
+         "sampleCount": 46080,
+         "noDataCount": 40160
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "status": "OK",
+  "geometryPixelCount": 35652
+ },
+ "height_edge": {
+  "data": [
+   {
+    "interval": {
+     "from": "2021-01-01T00:00:00Z",
+     "to": "2021-12-31T23:59:59Z"
+    },
+    "outputs": {
+     "v": {
+      "bands": {
+       "B0": {
+        "stats": {
+         "min": "NaN",
+         "max": "NaN",
+         "mean": "NaN",
+         "stDev": "NaN",
+         "sampleCount": 117,
+         "noDataCount": 117
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "status": "OK",
+  "geometryPixelCount": 105
+ },
+ "height_edge_wide": {
+  "data": [
+   {
+    "interval": {
+     "from": "2021-01-01T00:00:00Z",
+     "to": "2021-12-31T23:59:59Z"
+    },
+    "outputs": {
+     "v": {
+      "bands": {
+       "B0": {
+        "stats": {
+         "min": "NaN",
+         "max": "NaN",
+         "mean": "NaN",
+         "stDev": "NaN",
+         "sampleCount": 46080,
+         "noDataCount": 46080
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "status": "OK",
+  "geometryPixelCount": 35652
+ }
+}

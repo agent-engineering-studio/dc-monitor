@@ -20,6 +20,7 @@ import requests
 from . import (
     air_stations,
     analysis,
+    built,
     calibration,
     carbon,
     cited,
@@ -28,6 +29,7 @@ from . import (
     declared,
     national,
     osm,
+    osm_gaps,
     paths,
     places,
     s5p,
@@ -370,6 +372,14 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
             previous_at = json.loads((out_dir / f"summary_{country}.json").read_text(encoding="utf-8")).get("generated_at")
     # Regione, provincia e comune di ogni sito (issue #113), solo quando si legge OSM dal vivo. Non toccano la stima.
     summary["places"] = {"performed": False} if overpass_json or osm_geojson else places.attach(features, country, previous)
+    # Il costruito attorno ai siti non controllabili e che cosa manca su OpenStreetMap (issue #183). Non toccano la stima.
+    live = not (overpass_json or osm_geojson)
+    summary["built"] = {"performed": False}
+    if live and with_verify:
+        summary["built"] = built.attach(features, token, previous)
+        verification["cdse_usage"] = token.usage() if token else None
+        summary["sources"] += [{**SOURCES[k], "read_at": d} for k, d in built.read_dates(features).items()]
+    summary["osm_gaps"] = osm_gaps.attach(features, live, {s.osm_id: s.tagged for s in sites})
     # Cambi rispetto all'esecuzione precedente, mostrati sulla mappa (issue #10).
     summary["changes"] = analysis.changes(previous, features, previous_at)
     report = analysis.analyse(sites, features, summary, a, ci, national_mw, excluded=frozenset(refuted),
@@ -377,6 +387,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                               scenario_rows=scenario_rows, energy=energy, idle=idle)
     report = {**report, "sources": summary["sources"], "license": DATA_LICENSE}
     (out_dir / f"analysis_{country}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / f"osm_tasks_{country}.geojson").write_text(json.dumps(
+        osm_gaps.tasks(country, features, summary["generated_at"], DATA_LICENSE), ensure_ascii=False), encoding="utf-8")
     if candidates is not None:
         candidates = {**candidates, "generated_at": summary["generated_at"]}
         (out_dir / f"candidates_{country}.json").write_text(json.dumps(candidates, ensure_ascii=False, indent=2), encoding="utf-8")

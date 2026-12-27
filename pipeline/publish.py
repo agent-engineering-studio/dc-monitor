@@ -48,7 +48,7 @@ def required_files(country: str) -> list[str]:
 
 
 def optional_files(country: str) -> list[str]:
-    return [f"observations_{country}.json", f"candidates_{country}.json"]
+    return [f"observations_{country}.json", f"candidates_{country}.json", f"osm_tasks_{country}.geojson"]
 
 
 def report_files(country: str) -> list[str]:

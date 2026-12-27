@@ -587,6 +587,8 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .gaps-says { margin-top: var(--s-5); }
 .gaps-box { padding: var(--s-4) 20px; }
 .gaps-box p { margin: 6px 0 0; }
+.gaps-causes { margin: var(--s-3) 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.gaps-causes li + li { margin-top: 6px; }
 .gaps-box > h3 { margin: 0; font-size: 17px; }
 .gaps-body .gaps-n { margin: 0; font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1.2; }
 .gaps-n span { font-size: 15px; font-weight: 500; color: var(--muted); }

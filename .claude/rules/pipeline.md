@@ -30,11 +30,13 @@ paths:
 - `pipeline/propose_power.py`: protected reading of a source and checks on power proposals (issue #91), written to `proposals/` in the data folder and never read by the estimate.
 - `pipeline/ai.py`: checks on what the MCP client's model proposes (issue #91): schema, verbatim quotes, provenance. The project calls no model.
 - `pipeline/coverage.py` and `data_reference/known_sites.csv`: OSM coverage against data centres known from sources with a compatible licence. Candidates do not enter the estimate.
+- `pipeline/osm_gaps.py` (issue #183): what is missing on OpenStreetMap for each site, outlines already drawn around points, and the task file `osm_tasks_XX.geojson` that a person loads into MapRoulette. The estimate does not read them, no code writes to OpenStreetMap, and declared or cited values never enter the task file.
 
 ## Satellite
 
 - `pipeline/s5p.py`, `pipeline/sentinel2.py`: requests to the Copernicus Data Space Statistical API, with token renewal, retry on 429 and 5xx, and a count of processing units.
 - `pipeline/verify.py`: rules for the verification status (pure functions), monthly observation register, incremental collection and series for the site card charts (`site_chart`, issue #57).
+- `pipeline/built.py` (issue #183): for sites whose building Sentinel-2 cannot check, two ready-made Copernicus maps (land cover 2020, building height 2021) read within 50 m. A separate clue: it changes neither the status nor the estimate. No valid height pixel means "not covered" unless buildings exist within 1 km; a failed read is `non_letto`, never "absent".
 - `pipeline/calibration.py`, `scripts/calibrate_rules.py` and `data_reference/calibration_sites.csv`: threshold tuning on sites with a known history and negative controls (issue #4). Documented opening dates enter the NO2 comparison. NDVI thresholds are tuned; NO2 thresholds remain an assumption, because no on-site combustion case is available to test them.
 - `scripts/probe_cdse.py`: repeats the trial against the real Copernicus service. Observed costs and behaviour are in `docs/riferimenti/verifica.md`.
 - `pipeline/no2_layer.py`: monthly Sentinel-5P NO2 images for the map layer (issue #7), written with `--no2-layer` and served by the API. The browser never talks to Copernicus.

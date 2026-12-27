@@ -109,6 +109,9 @@ Questi campi ci sono solo dove il dato è stato trovato. Nella stima entra solo 
 
 - `criticality`: i [segnali](../algoritmi/criticita.md) del sito. `signals` li elenca, `main` è il primo per priorità, `air_umol_m2` è l'NO₂ medio dell'aria della zona, non del sito;
 - `onsite_generation`: i generatori disegnati sulla mappa attorno al sito: `count` quanti, `by_class` di che tipo, `sources` le fonti di energia, `declared_output` la potenza scritta sulla mappa, `combustion` se almeno uno brucia qualcosa, `nearby_grid_plants` le centrali di rete accanto.
+- `built`: solo per i siti il cui edificio non è controllabile, che cosa dicono due mappe Copernicus entro 50 m. `land_cover` è la copertura del suolo, `height` l'altezza degli edifici. `result` è `presente`, `assente`, `non_coperto` (la mappa non arriva lì) o `non_letto`; `year` è l'anno della mappa, `read_at` la data di lettura. È un indizio: non dice che l'edificio sia il data center;
+- `osm_missing`: che cosa manca su OpenStreetMap: `outline` (contorno), `name`, `operator`, `levels` (piani);
+- `osm_candidates`: per i siti segnati come punto, gli edifici già disegnati che lo contengono (`contains`) o che stanno entro 50 m (`distance_m`), con la superficie `area_m2` e se hanno già i piani (`levels`). Un elenco vuoto vuol dire che non ce ne sono; se il campo manca, non sono stati letti. La stima non li usa;
 
 ## Il riepilogo: `summary_IT.json`
 
@@ -150,6 +153,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `onsite_generators`: i generatori trovati e collegati ai siti;
 - `places`: per quanti siti si sono letti Regione, provincia e Comune (`read`), per quanti restano quelli di prima (`kept`), quante letture sono fallite (`failed`) e quanti siti ne sono senza (`missing`);
 - `air_stations`: se le centraline sono state lette (`performed`), per quale anno (`year`) e per quanti siti (`sites`);
+- `built` e `osm_gaps`: quante letture delle due mappe e degli edifici vicini sono riuscite (`read`), conservate (`kept`) o fallite (`failed`), e quante voci mancano su OpenStreetMap (`missing`);
 - `declared_energy`: quanti siti hanno un consumo dichiarato (`sites`), quanti lo usano nella stima (`used`) e i consumi rimasti senza sito (`unmatched`);
 - `source_searches`: le ricerche di dati già fatte: `scope` è il sito, il codice di una Regione, o `*` per tutto il paese, `datum` il dato cercato, `status` l'esito, `url` dove, `checked_at` quando, `note` che cosa si è trovato;
 - `coverage`: quanti data center noti da altre fonti ci sono anche su OpenStreetMap. Dei siti noti (`known`) dice quanti sono `presente`, quanti solo un edificio `generico` e quanti `assente`; `share_mapped` è la quota dei presenti, `generic_checked` se si sono cercati gli edifici generici, `limits` le distanze usate, `sources` le fonti;
@@ -186,6 +190,7 @@ Gli stessi numeri raggruppati. Come si leggono è spiegato in [L'analisi dei ris
 - `no2_IT.json`: l'indice delle immagini mensili dell'NO₂: riquadro (`bbox`), mesi (`months`), scala dei colori (`stops`) e unità, mol/m². Nei siti `air_umol_m2` è invece in milionesimi, µmol/m². Le immagini PNG stanno nella cartella `no2/`;
 - `history_IT.json`: una voce per ogni pubblicazione: i totali in `runs` e la stima di ogni sito in `sites`. Lì `it_mw` è il solo valore centrale, senza forbice;
 - `candidates_IT.json`: i data center noti da altre fonti, confrontati con OpenStreetMap. Quelli che mancano sulla mappa non entrano nella stima;
+- `osm_tasks_IT.geojson`: un'attività per ogni sito con qualcosa che manca su OpenStreetMap, da caricare a mano su MapRoulette;
 - `manifest_IT.json`: dimensione e codice di controllo (`sha256`) dei file, e versione del programma con cui è stata preparata la pubblicazione (`code_version`).
 
 ## Prima di riusarli

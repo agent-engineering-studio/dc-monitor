@@ -7,7 +7,7 @@ import { choose, clean, excelFile, NOWHERE } from "./territory.js";
 import { shown } from "./facts.js";
 import { declaredView } from "./declared.js";
 import { unused } from "./steps.js";
-import { available, coverage, declaredCounts, estimate, gaps, makeHash, municipalities, packFor, parseHash, placeHash, regions, searchesFor, siteEstimate, siteHash, siteOf, narrowing, unplaced } from "./gaps.js";
+import { available, blindCause, blindCauses, builtCounts, coverage, declaredCounts, estimate, gaps, makeHash, municipalities, osmGaps, osmLinks, packFor, parseHash, placeHash, regions, searchesFor, siteEstimate, siteHash, siteOf, narrowing, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -241,6 +241,70 @@ const gridHow = () => { $("grid-how").textContent = t(dark.matches ? "gaps.gridH
 dark.addEventListener("change", gridHow);
 let fromGrid = false;
 
+// Soglie della verifica, dal riepilogo: sotto queste il satellite non può controllare.
+const limits = () => {
+  const r = (data.summary.verification || {}).rules || {}, nf = new Intl.NumberFormat(locale());
+  return { m2: nf.format(r.min_footprint_m2 || 0), mw: nf.format(r.no2_min_it_mw || 0) };
+};
+const closes = (k, cause) => t(`gaps.close.${k}.${cause}`, limits());
+
+// Le due mappe Copernicus del costruito (issue #183): un fatto a parte, con l'anno e i limiti, mai una conferma.
+const BUILT = ["land_cover", "height"];
+function builtSite(p) {
+  if (!p.built) return [];
+  const ul = el("ul", undefined, "gaps-causes"), rows = BUILT.filter((k) => p.built[k]);
+  ul.append(...rows.map((k) => {
+    const li = el("li"), r = p.built[k];
+    li.append(el("b", t("gaps.built." + k, { year: r.year })), " " + t(`gaps.built.${k}.${r.result}`));
+    return li;
+  }));
+  return [el("p", t("gaps.built.title")), ul, el("p", t("gaps.built.limits"), "gaps-status")];
+}
+function builtArea(feats) {
+  const c = builtCounts(feats);
+  if (!c) return [];
+  const ul = el("ul", undefined, "gaps-causes");
+  ul.append(...BUILT.filter((k) => c[k].of).map((k) => {
+    const li = el("li"), says = ["presente", "assente", "non_coperto", "non_letto"].filter((x) => c[k].n[x]);
+    li.append(el("b", t("gaps.built." + k, { year: c[k].year })), " " + says.map((x) => t("gaps.partSays", { state: t("gaps.built.short." + x), n: c[k].n[x] })).join(", ") + ".");
+    return li;
+  }));
+  return [el("p", t("gaps.built.title")), ul, el("p", t("gaps.built.limits"), "gaps-status")];
+}
+
+// Che cosa manca su OpenStreetMap: per un sito le voci e gli edifici da controllare, per un territorio i conteggi e i siti.
+function drawOsm(feats, one) {
+  const g = osmGaps(feats);
+  $("osm").hidden = !g || !g.sites.length;
+  if ($("osm").hidden) return;
+  const items = el("ul"), box = [items];
+  items.append(...g.items.map(({ item, n }) => el("li", one ? t("gaps.osm." + item) : t("gaps.partSays", { state: t("gaps.osm." + item), n }))));
+  if (one) {
+    const near = one.osm_candidates, own = osmLinks(one.id), ul = el("ul");
+    if (near || one.kind === "point") box.push(el("p", t(!near ? "gaps.osm.unread" : near.length ? "gaps.osm.candidates" : "gaps.osm.noCandidates")));
+    ul.append(...(near || []).slice(0, 5).map((c) => {
+      const li = el("li"), n = new Intl.NumberFormat(locale()).format(c.area_m2);
+      li.append(link(t("gaps.osm.building", { id: c.osm_id.slice(1) }), osmLinks(c.osm_id).page), ", " + t(c.contains ? "gaps.osm.contains" : "gaps.osm.near", { m: c.distance_m, area: n }));
+      return li;
+    }));
+    if (ul.children.length) box.push(ul);
+    if (near && near.length > 5) box.push(el("p", t("gaps.osm.more", { n: near.length - 5 }), "gaps-status"));
+    if (own) { const p = el("p"); p.append(link(t("gaps.osm.edit"), own.edit)); box.push(p); }
+  } else {
+    if (g.looked) box.push(el("p", t("gaps.osm.found", { n: g.looked, inside: g.inside, near: g.near })));
+    const d = el("details"), ul = el("ul");
+    ul.append(...g.sites.map(({ properties: p }) => {
+      const li = el("li"), a = el("a", p.name || t("site.noName") + " (" + p.id + ")");
+      a.href = siteHash(p, data.country);
+      li.append(a);
+      return li;
+    }));
+    d.append(el("summary", t("gaps.osm.sites", { n: g.sites.length })), ul);
+    box.push(d);
+  }
+  $("osm-body").replaceChildren(...box);
+}
+
 function draw() {
   const { summary: s, country, pack } = data, all = data.sites.features;
   const one = siteOf(all, siteId), own1 = one && one.properties;
@@ -325,12 +389,22 @@ function draw() {
     const d = el("div", undefined, "gaps-box");
     if (one) {
       const why = inLang(own1.verification[k === "air" ? "no2" : k], "reason");
-      d.append(el("p", t("gaps.blind." + k)), ...(why ? [el("p", why, "gaps-status")] : []));
+      d.append(el("p", t("gaps.blind." + k)), ...(why ? [el("p", why, "gaps-status")] : []), el("p", closes(k, blindCause(own1, k)), "gaps-status"));
+      if (k === "building") d.append(...builtSite(own1));
       return d;
     }
     d.append(count(g[k], g.checked), el("p", t("gaps.count." + k)), el("p", t("gaps.weight." + k), "gaps-status"));
+    const ul = el("ul", undefined, "gaps-causes");
+    ul.append(...blindCauses(feats, k).map(({ cause, n }) => {
+      const li = el("li");
+      li.append(el("b", t("gaps.partSays", { state: t(`gaps.cause.${k}.${cause}`, limits()), n }) + "."), " " + closes(k, cause));
+      return li;
+    }));
+    d.append(ul);
+    if (k === "building") d.append(...builtArea(feats));
     return d;
   }));
+  drawOsm(feats, own1);
 
   $("pack-note").hidden = data.packId === country;
   $("pack-note").textContent = t(data.packId === "EU" ? "gaps.packEu" : "gaps.packOther", { country: countryName(country) });
