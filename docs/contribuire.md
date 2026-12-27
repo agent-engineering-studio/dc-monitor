@@ -16,6 +16,10 @@ Servono un account gratuito e una decina di minuti.
 
 Due regole: non copiare da Google Maps o da altre mappe protette, e non inventare. Il nome del gestore si scrive solo se è sul posto o in un documento pubblico. Le regole complete sono nel [wiki di OpenStreetMap](https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center).
 
+## Completare un sito già sulla mappa
+
+La pagina [Cosa manca](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html?lang=it) elenca che cosa manca su OpenStreetMap per ogni sito, con il collegamento all'editor. Se il sito è solo un punto e l'edificio è già disegnato, controlla che sia davvero quello, sposta le etichette sull'edificio e togli il punto. Le voci completate spariscono con l'aggiornamento del mese dopo.
+
 ## Correggere un errore
 
 - **Il posto non è un data center?** Togli l'etichetta su OpenStreetMap.

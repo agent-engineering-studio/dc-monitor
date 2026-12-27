@@ -32,6 +32,8 @@ The French estimate covers metropolitan France with Corsica (`MAINLAND` in `pipe
 
 Satellite observations come from the Sentinel Hub Statistical API on the Copernicus Data Space Ecosystem: NDVI from Sentinel-2 (`sentinel-2-l2a`, 10 m pixels) and tropospheric NO2 from Sentinel-5P (`sentinel-5p-l2`, pixels of about 3.5 × 5.5 km). Free OAuth credentials are required.
 
+For the sites whose building Sentinel-2 cannot check, two ready-made 10 m maps of the Copernicus Land Monitoring Service are also read from the same Copernicus Data Space (issue #183): the [land cover 2020](https://land.copernicus.eu/en/products/global-dynamic-land-cover/land-cover-2020-raster-10-m-global-annual) and Urban Atlas [building height 2021](https://land.copernicus.eu/en/products/urban-atlas/building-height-2021). Full, open and free access, with attribution. Pages read on 27 December 2026; the reading date of the values is in the summary.
+
 Region boundaries, used for the regional intensity and for the aggregates of the analysis, come from Natural Earth, Admin 1 – States, Provinces at 1:10 million scale, version 5.1.2, public domain, read on 16 December 2026. For Italy the units are Natural Earth's 110 provinces, each with the ISO code of its region; the region name comes from `pycountry`. The extracted file is `pipeline/boundaries/regions_IT.geojson` and is regenerated with `python -m pipeline.boundaries.genera <Natural Earth file> IT`. For France (`regions_FR.geojson`, file read on 26 December 2026) the units are 101 départements in 18 regions. At 1:10 million scale coast and borders are approximated by a few hundred metres: a site on the coast or right at a border can fall outside every region or in the neighbouring one.
 
 ## How the power of a site is estimated
@@ -187,6 +189,8 @@ They are in `pipeline/config.py` and are declared choices, not measured data. Th
 - Reading a source (`ASSISTED`, issue #91): documents up to 5 MB, 60,000 characters per answer (the rest with a new request), at most 3 redirects, 60 seconds in all, 8 documents kept in memory. The same place lists the expressions that mean "IT power" (`it_phrases`), for example "carico IT" or "IT load": if the quoted sentence contains none, the proposal is "ambigua".
 - Range around a declared yearly consumption (`DECLARED["energy_range"]`, issue #126): ±10%, for the distance between the year of the figure and that of the scenario and for small differences of perimeter.
 - Ground-level air (`AIR_STATIONS`, issue #126): the nearest NO2 station within 10 km is attached; the yearly mean is published only with at least 75% of the hours of the year valid.
+- Built surface around uncheckable sites (`BUILT`, issue #183): a 50 m circle around the point or the centre of the footprint; an area with no building within 1 km counts as not covered by the height map; after 3 errors in a row the service is left alone. It does not enter the estimate.
+- What is missing on OpenStreetMap (`OSM_GAPS`, issue #183): a building within 50 m of the point is a candidate to check; at most 5 buildings per task. It does not enter the estimate.
 - Year of the regional ISPRA factors (`REGIONAL_CI`): 2024, to be updated together with `data_reference/regional_ci_IT.csv`.
 
 ### Where the load factor comes from
@@ -263,6 +267,15 @@ Result of 16 December 2026, with the real Overpass response saved in `tests/fixt
 - next to the Tecnopolo there is a building named "Data Centre CINECA" without data center tags: a mislabelled candidate to check in OSM.
 
 Two known sites say nothing about the real coverage: the figure becomes meaningful only with a broader reference list.
+
+## What is missing on OpenStreetMap
+
+For each site `pipeline/osm_gaps.py` writes what is missing (issue #183), in the `osm_missing` field: the building outline, the name, the operator, the number of floors. Floors are not asked for a campus perimeter, where that tag does not belong. Generators are not listed: it may be true that there are none.
+
+- **Buildings to check** (`osm_candidates`): for sites mapped as a point, the buildings already drawn that contain the point or lie within 50 m. Being close does not prove they are the data center, and the estimate does not read them. Trial of 27 December 2026: of the 24 Italian points, 19 fall inside a drawn building, 4 have one nearby and 1 has none.
+- **MapRoulette file**: at every run the pipeline writes `osm_tasks_XX.geojson`, one task for each site with something missing. A person can load it into [MapRoulette](https://maproulette.org). It contains OpenStreetMap data only: values declared or cited by other sources stay out, because the mapper checks licence and source.
+- **No automatic writing.** The OpenStreetMap rules on [automated edits](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct), read on 27 December 2026, require a discussion with the community first. Here a person decides and writes.
+- **Items close by themselves.** When someone completes a site, the next run reads the new data and removes the item from the page and from the file.
 
 ## Analysis of the results
 

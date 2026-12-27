@@ -250,6 +250,33 @@ PLACES = {
     "batch": 80,           # siti per richiesta a Overpass: 80 siti, prova del 25/12/2026, 4,5 secondi e 2 MB
 }
 
+# Il costruito attorno ai siti che Sentinel-2 non può controllare (issue #183), da due mappe Copernicus a 10 m già pronte.
+# Sono informazioni a parte: non cambiano lo stato di verifica né la stima.
+BUILT = {
+    # Raggio attorno al punto, o al centro di un'impronta piccola: è una scelta. 50 m è la distanza entro cui un punto
+    # messo sull'ingresso o sul centro del lotto cade di solito accanto al suo edificio.
+    "radius_m": 50.0,
+    # La mappa delle altezze copre solo alcune città. Se attorno al sito non ha edifici, si guarda entro questo raggio: se
+    # ne ha, la zona è coperta e il sito risulta senza edifici; se non ne ha, la zona vale come non coperta. È una scelta.
+    "coverage_m": 1000.0,
+    "res_deg": 0.0001,          # circa 10 m, il pixel delle due mappe
+    "max_failures": 3,          # errori di fila oltre i quali il servizio si considera fermo
+    "layers": {
+        # Classe 90 = «Built-up». Comprende strade e parcheggi. Secondo il rapporto di validazione, in Europa il 55,3% dei
+        # pixel «Built-up» è giusto (user's accuracy).
+        "land_cover": {"collection": "byoc-828f6b20-8ffd-48f8-a1da-fefd271456db", "band": "LCM10", "year": 2020, "built_class": 90},
+        # Altezza media degli edifici in metri. Il fornitore la segna «Not yet validated» (letto il 27/12/2026).
+        "height": {"collection": "byoc-62887e25-816e-4f4e-be0e-5e0f5a6640c9", "band": "BBH", "year": 2021},
+    },
+}
+
+# Che cosa manca su OpenStreetMap (issue #183): proposte per chi mappa, mai lette dalla stima.
+OSM_GAPS = {
+    "nearby_m": 50.0,           # un edificio entro questa distanza dal punto è un candidato da controllare: è una scelta
+    "batch": 80,                # punti per richiesta a Overpass: 24 punti, prova del 27/12/2026, 1,9 secondi
+    "task_candidates": 5,       # edifici citati al massimo in un'attività
+}
+
 # Analisi dei risultati (issue #22). Le soglie dei controlli segnalano valori da guardare a mano:
 # non cambiano la stima e non tolgono siti.
 ANALYSIS = {
@@ -445,6 +472,26 @@ SOURCES = {
         "license_url": "https://dataspace.copernicus.eu/terms-and-conditions",
         "attribution": "Contiene dati Copernicus Sentinel modificati", "attribution_en": "Contains modified Copernicus Sentinel data",
         "url": "https://dataspace.copernicus.eu/",
+    },
+    "land_cover": {
+        "name": "Copernicus Land Monitoring Service, copertura del suolo 2020 a 10 m",
+        "name_en": "Copernicus Land Monitoring Service, Land Cover 2020 at 10 m",
+        "license": "accesso completo, aperto e gratuito, con attribuzione", "license_en": "full, open and free access, with attribution",
+        "license_url": "https://land.copernicus.eu/en/data-policy",
+        "attribution": "Unione europea, Copernicus Land Monitoring Service 2020, Agenzia europea dell'ambiente; elaborato da dc-monitor",
+        "attribution_en": "European Union's Copernicus Land Monitoring Service information 2020, European Environment Agency (EEA); "
+                          "processed by dc-monitor",
+        "url": "https://land.copernicus.eu/en/products/global-dynamic-land-cover/land-cover-2020-raster-10-m-global-annual",
+    },
+    "height": {
+        "name": "Copernicus Land Monitoring Service, Urban Atlas, altezza degli edifici 2021 a 10 m",
+        "name_en": "Copernicus Land Monitoring Service, Urban Atlas, Building Block Height 2021 at 10 m",
+        "license": "accesso completo, aperto e gratuito, con attribuzione", "license_en": "full, open and free access, with attribution",
+        "license_url": "https://land.copernicus.eu/en/data-policy",
+        "attribution": "Unione europea, Copernicus Land Monitoring Service 2021, Agenzia europea dell'ambiente; elaborato da dc-monitor",
+        "attribution_en": "European Union's Copernicus Land Monitoring Service information 2021, European Environment Agency (EEA); "
+                          "processed by dc-monitor",
+        "url": "https://land.copernicus.eu/en/products/urban-atlas/building-height-2021",
     },
 }
 
