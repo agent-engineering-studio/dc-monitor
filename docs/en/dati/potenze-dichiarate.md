@@ -10,8 +10,8 @@ Sometimes whoever runs a data centre says in a press release how much power it h
 - **Key**: none.
 - **Cost**: no payment.
 - **Licence**: cited figures, each with its source.
-- **How often it changes**: when a person adds or corrects a row. Today there are thirteen rows.
-- **Read on**: 24 and 25 December 2026.
+- **How often it changes**: when a person adds or corrects a row. Today there are fourteen rows.
+- **Read on**: 24 to 27 December 2026.
 
 ## What it is for here
 
@@ -19,7 +19,7 @@ An **eligible** figure replaces the estimate derived from [OpenStreetMap](openst
 
 A figure that is a documented **maximum** does not replace the estimate, but caps it from above. See [how it works](../come-funziona.md).
 
-Thirteen rows: four, CINECA's and three from Aruba, are installed powers and replace the estimate; Eni's limits it. The other eight are only shown: the source speaks of a target or of a whole campus, or does not say what kind of power it is. Two examples, with the estimates computed on {{es:generated_at|data}}:
+Fourteen rows: four, CINECA's and three from Aruba, are installed powers and replace the estimate; Eni's limits it. The other nine are only shown: the source speaks of a target or of a whole campus, or does not say what kind of power it is. Two examples, with the estimates computed on {{es:generated_at|data}}:
 
 - **Noviglio**: {{es:noviglio.declared_it_mw|0}} MW announced by Compass. The sentence is «The 2.3 million square foot Noviglio-located site aims to support 48MW+ of IT load with construction to begin in 2023.» It is a target, and the «+» makes it a minimum: it neither replaces nor caps. The estimate stays at {{es:noviglio.it_mw.central|0}} MW, with a range from {{es:noviglio.it_mw.low|0}} to {{es:noviglio.it_mw.high|0}} and low confidence.
 - **Eni Ferrera Erbognone**: «5.200 mq utili, fino a 30MW di potenza IT, concentrazione di potenza elettrica fino a 50kW/mq» (5,200 usable square metres, up to 30 MW of IT power). It is a design maximum: without it the central value of the estimate would be {{es:eni.calibration.calibrated_mw|0}} MW; with the cap it is {{es:eni.it_mw.central|0}}, with a range from {{es:eni.it_mw.low|0}} to {{es:eni.it_mw.high|0}} and medium confidence.
@@ -58,6 +58,8 @@ A figure **caps** the estimate only if:
 - it is a full build-out or authorised power;
 - it applies to the site or to a perimeter that contains it;
 - a person has checked it (`scope_check`), with a note in two languages and a source.
+
+A **total electrical power** can also cap the estimate, because that of the computers is part of it. A single value is enough, and it can also be the installed one; the other conditions do not change.
 
 Two different maxima for the same site cap nothing. What the cap takes away does not go to other sites: it stays «unattributed». A site refuted by the satellite, or [not yet in service](../algoritmi/calibrazione.md#sites-not-yet-in-service) at the date of the estimate, stays at zero, whatever figure it has.
 

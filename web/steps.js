@@ -35,7 +35,7 @@ export function unused(p) {
   const d = p.declared;
   if (!d || d.status === "used" || !(d.it_mw > 0)) return null;
   const { value, title } = declaredView(d, p.calibration);
-  return { mw: d.it_mw, value, limits: ["declared.cap", "declared.capLoose", "declared.oldCap"].includes(title) };
+  return { mw: d.it_mw, value, limits: ["declared.cap", "declared.capLoose", "declared.capElectric", "declared.capLooseElectric", "declared.oldCap"].includes(title) };
 }
 
 // Scala comune dei passi in MW, da zero al valore più alto: così le barre e il valore della fonte si confrontano a occhio.

@@ -161,7 +161,7 @@ def test_an_announced_minimum_never_limits_the_estimate(tmp_path, monkeypatch):
     assert s["unattributed_by_reason"] == {"documented_limits": s["unattributed_it_mw"]}
     assert sum(x["it_mw"]["central"] for x in p.values()) + s["unattributed_it_mw"] == pytest.approx(609, abs=0.1)
     dp = s["declared_power"]
-    assert dp["sites_used"] == 0 and dp["rows"] == 9 and dp["schema"] == 2
+    assert dp["sites_used"] == 0 and dp["rows"] == 10 and dp["schema"] == 2
     reasons = {x["osm_id"]: (x["reason"], x["cap"]) for x in dp["excluded"]}
     assert len(reasons) == 9 and reasons[NOVIGLIO] == ("obiettivo_di_progetto", False)
     assert [(i, r) for i, r in reasons.items() if r[1]] == [(ENI, ("potenza_a_regime", True))]
@@ -241,7 +241,7 @@ def test_an_installed_power_replaces_the_standard_value_of_a_point(tmp_path, mon
     c = p[CINECA]
     assert (c["declared"]["status"], c["declared"]["it_mw"], c["confidence"]) == ("used", 1.85, "alta")
     assert c["it_mw"] == {"low": 1.665, "central": 1.85, "high": 2.035}
-    assert s["declared_power"]["sites_used"] == 4 and s["declared_power"]["rows"] == 13
+    assert s["declared_power"]["sites_used"] == 4 and s["declared_power"]["rows"] == 14
     assert s["total_it_mw"]["central"] == 609                      # il resto del totale nazionale si ripartisce fra gli altri
 
 
@@ -296,6 +296,23 @@ def test_other_sources_are_kept_and_conflicting_maxima_are_not_chosen():
     assert per_site["w1"]["cap"] is False and per_site["w1"]["cap_reason"] == "massimi_in_conflitto"
     per_site, _ = declared.attach({"w1": "building"}, [cap_row(40.0), row(it_mw=25.0)], SCEN, AGE)
     assert per_site["w1"]["status"] == "used" and per_site["w1"]["it_mw"] == 25.0
+
+
+def test_a_total_electrical_power_limits_but_never_replaces_the_estimate():
+    """Issue #195: la potenza IT è una parte di quella elettrica totale."""
+    r = row(power_kind="elettrica", bound_kind="puntuale", scope_check="verificato", scope_note="n", scope_note_en="n",
+            scope_source_url="https://example.org/y")
+    d = declared.attach({"w1": "building"}, [r], SCEN, AGE)[0]["w1"]
+    assert (d["status"], d["reason"], d["cap"], d["cap_reason"]) == ("excluded", "non_potenza_it", True, None)
+
+
+def test_the_power_of_acilia_is_shown_but_does_not_limit_until_a_person_checks_it():
+    rows = declared.parse((ROOT / "data_reference" / "declared_power.csv").read_text(encoding="utf-8"))
+    d = declared.attach({"r7129758": "building"}, rows, SCEN, AGE)[0]["r7129758"]
+    assert (d["it_mw"], d["status"], d["cap"], d["cap_reason"]) == (10.0, "excluded", False, "tipo_non_indicato")
+    checked = [{**r, "value_type": "installata", "scope_check": "verificato", "scope_source_url": r["source_url"]}
+               for r in rows if r["osm_id"] == "r7129758"]
+    assert declared.attach({"r7129758": "building"}, checked, SCEN, AGE)[0]["r7129758"]["cap"] is True
 
 
 @pytest.mark.parametrize("cell", ["NaN", "inf", "-inf"])

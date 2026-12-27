@@ -81,7 +81,8 @@ def test_only_the_known_real_rows_weigh_on_the_estimate():
     kinds = {f["properties"]["id"]: f["properties"]["kind"] for f in sites["features"]}
     rows = declared.parse(cited.DECLARED_FILE.read_text(encoding="utf-8"))
     per_site, unmatched = declared.attach(kinds, rows, cited.DECLARED["reference_date"], cited.DECLARED["max_age_days"])
-    assert not unmatched
+    # TIM Acilia è una relazione: entra nell'istantanea solo con il calcolo successivo alla correzione della #192
+    assert {r["osm_id"] for r in unmatched} <= {"r7129758"}
     assert {i for i, d in per_site.items() if d["status"] == "used" or d["cap"]} == {
         "w1361440709", "n10648561696", "w182828550", "w45840658", "w1269297686"}
     # il campo che lega fonte e sito è scritto per ogni gestore e ogni apertura, e il sito è pubblicato
