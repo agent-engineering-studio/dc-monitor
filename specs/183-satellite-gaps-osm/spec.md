@@ -52,9 +52,11 @@ A reader needs to know what would close each limit, and a mapper needs to know w
   openstreetmap.org in the code.
 - R8: two runs on two recorded responses.
 - Trial on real data, 2026-12-27: 19 of the 24 points fall inside a building already drawn on OpenStreetMap, 4
-  more have one within 50 m, 1 has none. Land cover: one point (n13977247791) has only trees and grass around it.
+  more have one within 50 m, 1 has none. Final code on
+  the 38 sites, 76 readings, none failed: land cover present at 33 and absent at 5 (n13977247791 and
+  w1210747122 to w1210747125); building height present at 18, not covered at 20, absent at none.
   Controls: 4 fields read as cropland; 8 car parks and warehouses as built-up; building height found nothing on
-  3 of the 4 car parks. The first full run repeats the counts.
+  3 of the 4 car parks.
 
 ## Must not happen
 
