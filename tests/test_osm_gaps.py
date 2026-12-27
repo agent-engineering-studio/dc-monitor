@@ -32,6 +32,12 @@ def test_only_buildings_are_candidates():
         assert osm_gaps.candidates({"elements": [{**e, "tags": tags}]}, *AVALON) == []
 
 
+def test_a_building_drawn_as_a_relation_is_a_candidate():
+    raw = json.loads((ROOT / "tests/fixtures/overpass_relazioni_IT_2026-12-27.json").read_text(encoding="utf-8"))
+    (c,) = osm_gaps.candidates(raw, 7.7245, 44.9759)
+    assert (c["osm_id"], c["contains"], c["area_m2"]) == ("r14662947", True, 8992)
+
+
 def test_missing_items_follow_the_kind_of_object():
     full = {"name": "A", "operator": "B", "levels": 2}
     assert osm_gaps.missing(feat("w1", kind="building", **full)["properties"]) == []
@@ -56,6 +62,7 @@ def test_failed_reading_is_not_an_empty_one():
 def test_query_reaches_a_point_deep_inside_a_large_building():
     """Overpass misura dai muri: osservato il 27/12/2026 su w149066780, con il centro a 52 m dal muro, assente entro 5 m."""
     q = osm_gaps.query([AVALON])
+    assert q.endswith("out body geom;")                          # con `tags` le relazioni perdono i membri (issue #192)
     assert 'way["building"](around:200,45.4803060,9.0669040);' in q and 'relation["building"](around:200,' in q
     d = 0.001
     square = [{"lat": 45 + a * d, "lon": 9 + b * d} for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1), (-1, -1))]

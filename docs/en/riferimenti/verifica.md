@@ -119,7 +119,7 @@ Verified with automated tests on geometries and series of known value: area calc
 The result on those data, of 13 December (today's figures are on the map):
 
 - 77 OSM elements: 48 ways, 26 nodes, 3 relations.
-- 71 sites kept: 43 buildings, 5 campuses, 23 points. 3 points falling inside an already counted polygon were dropped; no campus with mapped buildings and no nested building.
+- 71 sites kept: 43 buildings, 5 campuses, 23 points. 3 points falling inside an already counted polygon were dropped; no campus with mapped buildings and no nested building. The 3 relations were being lost, because the query of the time did not ask for their members: fixed on 27 December 2026 (issue #192).
 - 20 sites without a name and 31 without an operator in OSM.
 - Geometry alone gives 181.9 MW of IT power. The calibration factor `k` is 3.35: to reach the national 609 MW the powers must be more than tripled. The most likely cause is the incomplete coverage of OSM rather than the assumed densities, but the current data do not allow the two to be separated (see #5 and #21).
 - The national total does not change: 1.37 Mt CO2 per year, range 0.73–2.19.

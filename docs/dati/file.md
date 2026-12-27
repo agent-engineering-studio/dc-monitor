@@ -151,6 +151,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 
 - `osm_input`, `osm_timestamp`, `osm_elements`: da dove è stato letto OpenStreetMap, a quale data e quanti oggetti;
 - `dropped_duplicates`: i doppioni tolti, per tipo;
+- `unusable_geometry`: quanti data center di OpenStreetMap restano fuori perché il loro contorno non è leggibile;
 - `onsite_generators`: i generatori trovati e collegati ai siti;
 - `places`: per quanti siti si sono letti Regione, provincia e Comune (`read`), per quanti restano quelli di prima (`kept`), quante letture sono fallite (`failed`) e quanti siti ne sono senza (`missing`);
 - `air_stations`: se le centraline sono state lette (`performed`), per quale anno (`year`) e per quanti siti (`sites`);

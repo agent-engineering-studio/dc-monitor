@@ -126,11 +126,30 @@ def test_parse_real_overpass_response_for_italy():
     raw = json.loads((Path(__file__).parent / "fixtures" / "overpass_IT_2026-12-13.json").read_text(encoding="utf-8"))
     assert len(raw["elements"]) == 77
     sites, meta = osm.parse(raw)
-    assert len(sites) == 71                                    # 6 doppi conteggi o oggetti non utilizzabili
+    assert len(sites) == 71                                    # 3 doppi conteggi e 3 relazioni senza membri (issue #192)
+    assert meta["unusable_geometry"] == 3
     assert {s.kind for s in sites} == {"building", "campus", "point"}
     assert all(s.footprint_m2 > 0 for s in sites if s.kind != "point")
     assert all(35 < s.lat < 48 and 6 < s.lon < 19 for s in sites)
     assert meta["osm_timestamp"] == "2026-12-13T18:44:29Z"
+
+
+def test_relations_become_sites_and_unreadable_ones_are_reported(capsys):
+    """Issue #192. Risposta reale del 27/12/2026 con `out body geom` (© OpenStreetMap contributors, ODbL)."""
+    from pathlib import Path
+
+    raw = json.loads((Path(__file__).parent / "fixtures" / "overpass_relazioni_IT_2026-12-27.json").read_text(encoding="utf-8"))
+    sites, meta = osm.parse(raw)
+    assert {s.osm_id: (s.kind, round(s.footprint_m2)) for s in sites} == {
+        "r7129758": ("building", 30162), "r14662947": ("building", 8992), "r19065757": ("campus", 51337)}
+    assert meta["unusable_geometry"] == 0 and capsys.readouterr().out == ""
+
+    for e in raw["elements"]:
+        del e["members"]                                       # come rispondeva Overpass con `out tags geom`
+    sites, meta = osm.parse(raw)
+    assert sites == [] and meta["unusable_geometry"] == 3
+    out = capsys.readouterr().out
+    assert "ATTENZIONE" in out and all(i in out for i in ("r7129758", "r14662947", "r19065757"))
 
 
 def test_api(tmp_path, monkeypatch, overpass):
@@ -464,7 +483,7 @@ def test_onsite_note_only_for_combustion_not_already_flagged():
 
 def test_query_reads_generators_only_around_data_centers():
     q = osm.build_query("IT", onsite_radius_m=300)
-    assert '->.dc;' in q and '.dc out tags geom;' in q
+    assert '->.dc;' in q and '.dc out body geom;' in q
     assert 'nwr["power"="generator"](around.dc:300);' in q and 'nwr["power"="plant"](around.dc:300);' in q
     assert '"power"="generator"](area.a)' not in q
 
