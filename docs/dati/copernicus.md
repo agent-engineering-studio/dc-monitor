@@ -2,6 +2,10 @@
 
 Copernicus è il programma dell'Unione europea di osservazione della Terra. Sentinel-2 fotografa il suolo, e ci dice se dove la mappa indica un data center c'è vegetazione. Sentinel-5P osserva il biossido di azoto (NO₂) nell'aria. Il satellite non vede le emissioni di un data center alimentato dalla rete: può smentire una stima o segnalarla come incompleta.
 
+![Logo di Copernicus](../immagini/copernicus.png)
+
+Il marchio Copernicus appartiene all'Unione europea e la Commissione europea gestisce il programma. Lo mostriamo per indicare da dove vengono i dati, secondo la [licenza d'uso dei marchi](https://eu-space.europa.eu/copyright-and-licences), letta il 27 dicembre 2026. dc-monitor è un progetto indipendente: l'Unione europea non lo ha approvato né certificato. La licenza MIT del codice e la ODbL dei dati non comprendono il logo.
+
 ## In breve
 
 - **Chi lo pubblica**: Copernicus Data Space Ecosystem.

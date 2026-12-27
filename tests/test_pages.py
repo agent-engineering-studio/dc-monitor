@@ -78,7 +78,7 @@ def test_docs_keep_no_link_to_repository_files(tmp_path):
     for page in pages:
         text = (tmp_path / "docs" / page).read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)\s]+)\)", text):
-            assert target.startswith(("http", "#")) or target.split("#")[0].endswith((".md", ".jpg", ".svg")), (page, target)
+            assert target.startswith(("http", "#")) or target.split("#")[0].endswith((".md", ".jpg", ".png", ".svg")), (page, target)
             if not target.startswith(("http", "#")):                     # pagina, titolo o immagine che non esiste
                 file, _, anchor = target.partition("#")
                 found = (tmp_path / "docs" / page).parent / file

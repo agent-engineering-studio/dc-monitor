@@ -22,3 +22,7 @@
 .schema .l { fill: none; stroke: currentColor; stroke-opacity: .5; }
 .schema .d { stroke-dasharray: 4 4; }
 .schema .p { fill: currentColor; fill-opacity: .6; }
+
+/* Logo di Copernicus: la licenza chiede proporzioni intatte e attorno uno spazio vuoto pari a metà altezza. Lo sfondo
+   bianco lo tiene leggibile nel tema scuro senza cambiare il file. */
+.md-typeset img[src$="copernicus.png"] { box-sizing: content-box; width: 180px; height: 66px; padding: 33px; background: #fff; }
