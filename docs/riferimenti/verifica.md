@@ -113,7 +113,7 @@ Verificato con test automatici su geometrie e serie di valore noto: calcolo dell
 Il risultato su quei dati, del 13 dicembre (i numeri di oggi sono sulla mappa):
 
 - 77 elementi OSM: 48 way, 26 nodi, 3 relazioni.
-- 71 siti tenuti: 43 edifici, 5 campus, 23 punti. Scartati 3 punti che cadevano dentro un poligono già contato; nessun campus con edifici mappati e nessun edificio annidato.
+- 71 siti tenuti: 43 edifici, 5 campus, 23 punti. Scartati 3 punti che cadevano dentro un poligono già contato; nessun campus con edifici mappati e nessun edificio annidato. Le 3 relazioni andavano perse, perché la query di allora non ne chiedeva i membri: corretto il 27 dicembre 2026 (issue #192).
 - 20 siti senza nome e 31 senza operatore in OSM.
 - La geometria da sola dà 181,9 MW IT. Il fattore di calibrazione `k` vale 3,35: per arrivare ai 609 MW nazionali le potenze vanno più che triplicate. La causa più probabile è la copertura incompleta di OSM, più che le densità ipotizzate, ma i dati attuali non permettono di separare le due cose (vedi #5 e #21).
 - Il totale nazionale non cambia: 1,37 Mt CO2 l'anno, forbice 0,73–2,19.

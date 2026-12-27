@@ -26,10 +26,11 @@ MAYBE = {"it": " Prima di disegnare controlla gli edifici che ci sono già: {lis
 
 
 def query(points: list[tuple[float, float]], timeout_s: int = 90) -> str:
-    """Edifici attorno ai punti (lon, lat), in un raggio più largo di quello che conta: poi sceglie `candidates`."""
+    """Edifici attorno ai punti (lon, lat), in un raggio più largo di quello che conta: poi sceglie `candidates`.
+    Serve `out body`: con `out tags` le relazioni arrivano senza membri, quindi senza contorno (issue #192)."""
     r = OSM_GAPS["search_m"]
     return f"[out:json][timeout:{timeout_s}];(" + "".join(
-        f'{t}["building"](around:{r:g},{lat:.7f},{lon:.7f});' for lon, lat in points for t in ("way", "relation")) + ");out tags geom;"
+        f'{t}["building"](around:{r:g},{lat:.7f},{lon:.7f});' for lon, lat in points for t in ("way", "relation")) + ");out body geom;"
 
 
 def _outline(e: dict) -> osm.Site | None:
