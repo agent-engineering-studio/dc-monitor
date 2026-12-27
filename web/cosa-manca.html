@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title data-i18n="gaps.title">Cosa manca</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="doc gaps-page">
+  <header class="topbar">
+    <p class="gaps-brand" data-i18n="page.title">Data center e emissioni</p>
+    <div id="country-box" class="country-box" hidden>
+      <label for="country" data-i18n="country.label">Paese</label>
+      <select id="country"></select>
+    </div>
+    <nav class="topnav" aria-label="Pagine" data-i18n-aria="nav.aria">
+      <a id="to-map" class="nav-item" href="./" data-i18n="gaps.map">Mappa</a>
+      <a class="nav-item" href="cosa-manca.html" aria-current="page" data-i18n="nav.gaps">Cosa manca</a>
+      <a class="nav-item" href="manifesto.html" data-i18n="nav.manifesto" data-i18n-href="links.manifestoHref">Manifesto</a>
+      <a class="nav-item" href="https://agentengineering.it/dc-monitor/come-funziona/" data-i18n="docs.how" data-i18n-href="docs.howHref">Come funziona</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Lingua" data-i18n-aria="lang.label">
+      <button type="button" data-lang="it" lang="it" aria-pressed="true" title="Italiano">IT</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
+    </div>
+  </header>
+  <main class="gaps">
+    <div class="gaps-intro">
+      <h1 data-i18n="gaps.title">Cosa manca</h1>
+      <p id="opening" class="gaps-opening" aria-live="polite"></p>
+    </div>
+    <p id="gaps-state" class="gaps-note" role="status" aria-live="polite">Carico i dati…</p>
+    <button id="gaps-retry" class="button" type="button" data-i18n="state.retry" hidden>Riprova</button>
+    <div id="gaps-body" class="gaps-body" hidden>
+      <div id="filter" class="gaps-filter" role="group" aria-label="Territorio" data-i18n-aria="gaps.filter">
+        <div id="region-box" class="field">
+          <label for="region" data-i18n="gaps.filter">Territorio</label>
+          <select id="region"></select>
+        </div>
+        <div id="town-box" class="field" hidden>
+          <label for="town" data-i18n="gaps.town">Comune</label>
+          <select id="town"></select>
+        </div>
+      </div>
+      <p id="gaps-box" class="gaps-note" hidden></p>
+      <h2 id="place" tabindex="-1"></h2>
+      <p id="site-back" hidden><a id="site-back-link" href="#"></a></p>
+
+      <section aria-labelledby="known-title">
+        <h3 id="known-title" data-i18n="gaps.known">Che cosa sappiamo e che cosa no</h3>
+        <p id="known-how"></p>
+        <p id="pack-note" class="gaps-note" hidden></p>
+        <ul id="known-key" class="chart-key"></ul>
+        <div id="known" class="known"></div>
+      </section>
+
+      <section id="calc-box" aria-labelledby="calc-title">
+        <h3 id="calc-title" data-i18n="gaps.calc">Come si arriva alla CO₂</h3>
+        <p id="calc-how"></p>
+        <ol id="calc" class="calc"></ol>
+        <p id="calc-energy" class="gaps-note" hidden></p>
+        <p class="calc-out"><b data-i18n="calc.generators">Generatori</b>: <span data-i18n="calc.generatorsText">non sono nel conto: di nessun sito conosciamo potenza, combustibile e ore.</span></p>
+      </section>
+      <p id="gaps-estimate"></p>
+      <div id="gaps-span"></div>
+      <p id="gaps-reliability" class="gaps-note"></p>
+      <p id="gaps-part" hidden></p>
+      <p id="gaps-lost" class="gaps-note" hidden></p>
+
+      <section id="pair-box" aria-labelledby="pair-title" hidden>
+        <h3 id="pair-title" data-i18n="gaps.pair">Quanto cambia con un dato vero</h3>
+        <div id="pair"></div>
+        <p class="gaps-note" data-i18n="gaps.pairNote"></p>
+      </section>
+
+      <section id="grid-box" aria-labelledby="grid-title" hidden>
+        <h3 id="grid-title" data-i18n="gaps.grid">Regione per regione</h3>
+        <p id="grid-how"></p>
+        <div class="heat-wrap" tabindex="0" role="region" aria-labelledby="grid-title"><table id="grid" class="heat"></table></div>
+      </section>
+
+      <section id="satellite" aria-labelledby="satellite-title">
+        <h3 id="satellite-title" data-i18n="gaps.satellite">Che cosa il satellite non può controllare</h3>
+        <p class="gaps-note" data-i18n="gaps.satelliteLead">Sono limiti del controllo da satellite, non dati che qualcuno può pubblicare.</p>
+        <div id="blind" class="gaps-says"></div>
+      </section>
+      <div class="gaps-says">
+        <div class="gaps-box"><h3 data-i18n="gaps.can">I dati permettono di dire</h3><p id="can"></p></div>
+        <div class="gaps-box"><h3 data-i18n="gaps.cannot">Non permettono di dire</h3><p data-i18n="gaps.cannotText"></p></div>
+      </div>
+      <section aria-labelledby="publish-title">
+        <h3 id="publish-title" data-i18n="gaps.publish">Pubblicare un dato</h3>
+        <p><span data-i18n="gaps.register">Un ente pubblico può partire dal registro open data: ha i dati già disponibili e un file CSV da completare e pubblicare nel proprio portale.</span> <a href="https://agentengineering.it/dc-monitor/dati/registro/" data-i18n="gaps.registerLink" data-i18n-href="gaps.registerHref">Apri il registro open data</a></p>
+        <p><span data-i18n="gaps.reportText">Conosci una pagina pubblica con uno di questi dati?</span> <a id="report" href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" rel="noopener" target="_blank" data-i18n="gaps.report">Segnala una pagina o una risposta</a></p>
+        <p id="excel-wrap" hidden><a id="excel" href="#" download></a></p>
+      </section>
+      <p class="gaps-note"><span id="pack-date"></span> <a href="https://agentengineering.it/dc-monitor/contribuire/" data-i18n="gaps.more" data-i18n-href="links.contributeHref">Come contribuire</a></p>
+    </div>
+  </main>
+  <script type="module" src="cosa-manca.js"></script>
+</body>
+</html>

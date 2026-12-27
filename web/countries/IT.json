@@ -1,63 +1,28 @@
 {
   "country": "IT",
-  "lang": "it",
   "checked_at": "2026-12-25",
-  "request": {
-    "open": "Buongiorno,\nper stimare con dati aperti i consumi e le emissioni dei centri dati {where} chiedo:",
-    "where": "in questo territorio, {place},",
-    "whereSite": "elencati qui sotto",
-    "only": "(solo per questi numeri dell'elenco qui sotto: {n})",
-    "sites": "I centri interessati, come risultano su OpenStreetMap:",
-    "part": "L'elenco copre solo una parte di questo territorio: possono esserci altri centri.",
-    "unnamed": "senza nome",
-    "close": "Chiedo i dati in un formato aperto e riutilizzabile. Se sono già pubblicati, basta l'indirizzo internet. Se li ha un altro ente, chiedo di indicarmelo. Grazie."
-  },
   "recipients": {
     "operator": {
       "title": {
         "it": "Al gestore",
         "en": "The operator"
       },
-      "by": "operator",
-      "everywhere": "che gestite in Italia",
-      "basis": "L'articolo 16 del decreto-legge 131/2024, convertito dalla legge 166/2024, chiede a chi gestisce un centro dati con almeno 500 kW di potenza IT installata di rendere pubbliche queste informazioni ogni anno. Se un vostro centro è sotto la soglia, chiedo di indicarlo.",
-      "how": {
-        "it": "Un gestore privato non è tenuto a rispondere alla lettera: il suo obbligo è pubblicare i dati. Se rispondono, la pagina è utile a tutti.",
-        "en": "A private operator does not have to answer the letter: its duty is to publish the data. If they answer, the page is useful to everyone."
-      },
-      "laws": [
-        {
-          "text": {
-            "it": "D.L. 131/2024, art. 16",
-            "en": "Decree-Law 131/2024, art. 16"
-          },
-          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16"
-        }
-      ]
+      "holder": {
+        "it": "Il gestore",
+        "en": "The operator"
+      }
     },
     "authority": {
       "title": {
         "it": "All'autorità che autorizza le emissioni in aria",
         "en": "The authority that authorises emissions into the air"
       },
-      "everywhere": "nel territorio di vostra competenza",
-      "basis": "La richiesta è fatta ai sensi degli articoli 3 e 5 del decreto legislativo 195/2005, sull'accesso all'informazione ambientale. Per i medi impianti di combustione i dati stanno nel registro previsto dall'articolo 273-bis, comma 11, del decreto legislativo 152/2006.",
-      "how": {
-        "it": "È la Regione, la Provincia autonoma o l'ente delegato, spesso la Provincia. Chiunque può chiedere, senza dichiarare un interesse. La risposta arriva entro 30 giorni, 60 per le richieste complesse. Se l'ente non ha il dato e sa chi lo ha, trasmette la richiesta e ti avvisa. Per le informazioni sulle emissioni nell'ambiente la riservatezza commerciale non basta a negare.",
-        "en": "It is the Region, the autonomous Province or the delegated body, often the Province. Anyone can ask, without stating an interest. The answer is due within 30 days, 60 for complex requests. If the body does not hold the data and knows who does, it forwards the request and tells you. For information on emissions into the environment, commercial confidentiality is not enough to refuse."
+      "holder": {
+        "it": "L'autorità che autorizza le emissioni in aria",
+        "en": "The authority that authorises emissions into the air"
       },
-      "laws": [
-        {
-          "text": {
-            "it": "D.Lgs 195/2005, art. 3 e 5",
-            "en": "Legislative Decree 195/2005, arts. 3 and 5"
-          },
-          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-08-19;195~art3"
-        }
-      ],
       "regions": {
         "IT-21": {
-          "by": "province",
           "who": {
             "it": "In Piemonte autorizza la Provincia, per Torino la Città metropolitana.",
             "en": "In Piedmont the Province issues the permits; for Turin, the Metropolitan City."
@@ -66,7 +31,6 @@
           "checked_at": "2026-12-26"
         },
         "IT-25": {
-          "by": "province",
           "who": {
             "it": "In Lombardia autorizza la Provincia, per Milano la Città metropolitana, in base alla legge regionale 24/2006.",
             "en": "In Lombardy the Province issues the permits; for Milan, the Metropolitan City, under Regional Law 24/2006."
@@ -75,7 +39,6 @@
           "checked_at": "2026-12-26"
         },
         "IT-32": {
-          "by": "province",
           "who": {
             "it": "In Trentino autorizza la Provincia autonoma di Trento, con la sua agenzia per l'ambiente, APPA.",
             "en": "In Trentino the autonomous Province of Trento issues the permits through its environment agency, APPA."
@@ -84,7 +47,6 @@
           "checked_at": "2026-12-26"
         },
         "IT-34": {
-          "by": "province",
           "who": {
             "it": "In Veneto autorizza la Provincia, dal 1° agosto 2023, in base alla legge regionale 16/2023.",
             "en": "In Veneto the Province issues the permits, since 1 August 2023, under Regional Law 16/2023."
@@ -93,7 +55,6 @@
           "checked_at": "2026-12-26"
         },
         "IT-42": {
-          "by": "province",
           "who": {
             "it": "In Liguria autorizza la Provincia, per Genova la Città metropolitana, in base alla legge regionale 12/2017. Alcune attività minori spettano al Comune.",
             "en": "In Liguria the Province issues the permits; for Genoa, the Metropolitan City, under Regional Law 12/2017. Some minor activities are up to the municipality."
@@ -103,22 +64,21 @@
         },
         "IT-45": {
           "who": {
-            "it": "In Emilia-Romagna autorizza Arpae, con i suoi uffici provinciali: una sola lettera basta per tutta la Regione.",
-            "en": "In Emilia-Romagna Arpae issues the permits through its provincial offices: one letter is enough for the whole Region."
+            "it": "In Emilia-Romagna autorizza Arpae, con i suoi uffici provinciali.",
+            "en": "In Emilia-Romagna Arpae issues the permits through its provincial offices."
           },
           "url": "https://ambiente.regione.emilia-romagna.it/it/aria/emissioni-atmosfera",
           "checked_at": "2026-12-26"
         },
         "IT-52": {
           "who": {
-            "it": "In Toscana autorizza la Regione, dal 1° gennaio 2016: una sola lettera basta per tutto il territorio.",
-            "en": "In Tuscany the Region issues the permits, since 1 January 2016: one letter is enough for the whole territory."
+            "it": "In Toscana autorizza la Regione, dal 1° gennaio 2016.",
+            "en": "In Tuscany the Region issues the permits, since 1 January 2016."
           },
           "url": "https://www.regione.toscana.it/-/carta-dei-servizi-ambientali",
           "checked_at": "2026-12-26"
         },
         "IT-57": {
-          "by": "province",
           "who": {
             "it": "Per Fermo le autorizzazioni generali alle emissioni sono della Provincia.",
             "en": "For Fermo, the general emission permits are issued by the Province."
@@ -127,7 +87,6 @@
           "checked_at": "2026-12-26"
         },
         "IT-62": {
-          "by": "province",
           "who": {
             "it": "Per Roma l'autorità competente è la Città metropolitana.",
             "en": "For Rome the competent authority is the Metropolitan City."
@@ -137,8 +96,8 @@
         },
         "IT-72": {
           "who": {
-            "it": "In Campania l'autorizzazione ordinaria spetta alla Regione, con i suoi uffici territoriali: una sola lettera basta per tutto il territorio.",
-            "en": "In Campania the ordinary permit is up to the Region, through its local offices: one letter is enough for the whole territory."
+            "it": "In Campania l'autorizzazione ordinaria spetta alla Regione, con i suoi uffici territoriali.",
+            "en": "In Campania the ordinary permit is up to the Region, through its local offices."
           },
           "url": "https://www.regione.campania.it/sites/default/files/2026-08/Deliberazione%20Giunta%20Regionale%20n.%2025%20del%2018.01.2022.pdf",
           "checked_at": "2026-12-26"
@@ -150,64 +109,30 @@
         "it": "All'agenzia ambientale regionale o provinciale",
         "en": "The regional or provincial environment agency"
       },
-      "everywhere": "nel territorio di vostra competenza",
-      "basis": "La richiesta è fatta ai sensi degli articoli 3 e 5 del decreto legislativo 195/2005, sull'accesso all'informazione ambientale.",
-      "how": {
-        "it": "Prima di scrivere guarda se l'agenzia pubblica già i dati delle centraline. Chiunque può chiedere, senza dichiarare un interesse, e la risposta arriva entro 30 giorni, 60 per le richieste complesse.",
-        "en": "Before writing, check whether the agency already publishes the stations' data. Anyone can ask, without stating an interest, and the answer is due within 30 days, 60 for complex requests."
-      },
-      "laws": [
-        {
-          "text": {
-            "it": "D.Lgs 195/2005, art. 3 e 5",
-            "en": "Legislative Decree 195/2005, arts. 3 and 5"
-          },
-          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-08-19;195~art3"
-        }
-      ]
+      "holder": {
+        "it": "L'agenzia ambientale regionale o provinciale",
+        "en": "The regional or provincial environment agency"
+      }
     },
     "municipality": {
       "title": {
         "it": "Al Comune",
         "en": "The Municipality"
       },
-      "by": "municipality",
-      "everywhere": "nel territorio del vostro Comune",
-      "basis": "La richiesta è fatta ai sensi dell'articolo 5, comma 2, del decreto legislativo 33/2013, sull'accesso civico generalizzato. I dati si trovano di solito nei titoli edilizi.",
-      "how": {
-        "it": "È l'accesso civico generalizzato: chiunque può usarlo, senza motivazione. La risposta arriva entro 30 giorni, che si sospendono se il Comune deve avvisare altri interessati. Il diniego va motivato e si può chiedere il riesame.",
-        "en": "This is generalised civic access: anyone can use it, without giving reasons. The answer is due within 30 days, suspended if the Municipality has to notify other parties. A refusal must state its reasons and can be reviewed."
-      },
-      "laws": [
-        {
-          "text": {
-            "it": "D.Lgs 33/2013, art. 5",
-            "en": "Legislative Decree 33/2013, art. 5"
-          },
-          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5"
-        }
-      ]
+      "holder": {
+        "it": "Il Comune",
+        "en": "The Municipality"
+      }
     },
     "ministry": {
       "title": {
         "it": "Al Ministero dell'ambiente",
         "en": "The Ministry of the Environment"
       },
-      "everywhere": "in Italia",
-      "basis": "La richiesta è fatta ai sensi dell'articolo 5, comma 2, del decreto legislativo 33/2013. L'obbligo di pubblicazione è quello dell'articolo 16 del decreto-legge 131/2024. Se il Ministero non ha l'elenco, chiedo di dirlo nella risposta.",
-      "how": {
-        "it": "Anche la risposta «non abbiamo questo elenco» è un'informazione utile: dice quale dato pubblico manca.",
-        "en": "Even the answer “we do not hold this list” is useful: it says which public data are missing."
-      },
-      "laws": [
-        {
-          "text": {
-            "it": "D.Lgs 33/2013, art. 5",
-            "en": "Legislative Decree 33/2013, art. 5"
-          },
-          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art5"
-        }
-      ]
+      "holder": {
+        "it": "Il Ministero dell'ambiente",
+        "en": "The Ministry of the Environment"
+      }
     }
   },
   "data": {
@@ -225,8 +150,7 @@
           },
           "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16"
         }
-      ],
-      "ask": "la potenza IT installata di ogni centro, in kW, con la data a cui si riferisce"
+      ]
     },
     "energy": {
       "recipient": "operator",
@@ -242,8 +166,7 @@
           },
           "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16"
         }
-      ],
-      "ask": "il consumo elettrico annuo di ogni centro, in kWh, e il PUE (energia totale divisa per energia dei computer) dell'ultimo anno"
+      ]
     },
     "generators": {
       "recipient": "authority",
@@ -266,8 +189,7 @@
           },
           "url": "https://va.mite.gov.it/it-IT/Comunicazione/DettaglioDirezione/4755"
         }
-      ],
-      "ask": "i dati degli impianti di combustione al servizio dei centri dati, gruppi elettrogeni di emergenza compresi: gestore, posizione, potenza termica nominale, combustibile, ore di funzionamento e data di autorizzazione"
+      ]
     },
     "ground_air": {
       "recipient": "agency",
@@ -283,24 +205,21 @@
           },
           "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2026-11-11;229"
         }
-      ],
-      "ask": "le medie annue e i valori orari di biossido di azoto (NO₂) delle centraline più vicine ai centri dati, con la posizione di ciascuna centralina"
+      ]
     },
     "size": {
       "recipient": "municipality",
       "why": {
         "it": "Superficie e piani stanno nei titoli edilizi, che rilascia il Comune.",
         "en": "Floor area and storeys are in the building permits, issued by the municipality."
-      },
-      "ask": "la superficie autorizzata e il numero di piani degli edifici"
+      }
     },
     "opening": {
       "recipient": "municipality",
       "why": {
         "it": "Di solito si ricava dai titoli edilizi e dalla fine dei lavori.",
         "en": "It usually follows from building permits and the completion of the works."
-      },
-      "ask": "la data di fine lavori o di entrata in funzione"
+      }
     },
     "list": {
       "recipient": "ministry",
@@ -326,8 +245,7 @@
             "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1364"
           }
         }
-      ],
-      "ask": "l'elenco dei centri dati soggetti all'obbligo di pubblicare ogni anno le proprie informazioni, con denominazione, gestore, Comune e indirizzo internet in cui sono pubblicate"
+      ]
     }
   },
   "registers": {

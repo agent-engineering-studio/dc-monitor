@@ -18,7 +18,7 @@
     </div>
     <nav class="topnav" aria-label="Pagine" data-i18n-aria="nav.aria">
       <button id="list-open" class="nav-item" type="button" aria-controls="drawer" aria-expanded="false" data-i18n="nav.sites">Siti</button>
-      <a class="nav-item to-gaps" href="lacune.html" data-i18n="nav.gaps">Lacune</a>
+      <a class="nav-item to-gaps" href="cosa-manca.html" data-i18n="nav.gaps">Cosa manca</a>
       <a class="nav-item" href="manifesto.html" data-i18n="nav.manifesto" data-i18n-href="links.manifestoHref">Manifesto</a>
       <a class="nav-item" href="https://agentengineering.it/dc-monitor/come-funziona/" data-i18n="docs.how" data-i18n-href="docs.howHref">Come funziona</a>
     </nav>
@@ -53,20 +53,26 @@
     <section id="headline" class="headline" aria-live="polite">
       <p class="big"><span id="mt" class="value">–</span> <small id="mt-unit" data-i18n="unit.mtYear">Mt CO₂ / anno</small></p>
       <p id="mt-estimate" class="headline-line"><strong data-i18n="headline.estimate">Stima</strong><span id="mt-range" class="value"></span></p>
+      <div id="mt-span"></div>
       <p id="mt-basis" class="headline-line basis"></p>
       <p id="mt-idle" class="headline-line basis" hidden></p>
       <p id="mt-zone" class="headline-line basis"></p>
-      <p id="mt-gaps" class="headline-line" hidden><a class="to-gaps" href="lacune.html" data-i18n="place.gaps">Che cosa manca qui e a chi chiederlo</a></p>
+      <p id="mt-gaps" class="headline-line" hidden><a class="to-gaps" href="cosa-manca.html" data-i18n="place.gaps">Cosa manca qui</a></p>
     </section>
 
     <section id="colors" class="colors">
       <h2 id="colors-title" data-i18n="zone.title">I data center</h2>
+      <!-- Che cosa dice il colore (issue #177): quanti dati abbiamo sul sito, oppure l'aria della zona. -->
+      <div id="tint" class="tint" role="group" aria-label="Che cosa mostra il colore" data-i18n-aria="tint.aria">
+        <button type="button" data-tint="known" aria-pressed="true" data-i18n="tint.known">Quanto ne sappiamo</button>
+        <button type="button" data-tint="zone" aria-pressed="false" data-i18n="tint.air">Aria della zona</button>
+      </div>
       <ul class="legend" id="legend"></ul>
       <p id="zone-hint" class="hint"></p>
     </section>
 
-    <!-- L'NO2 è sempre acceso: scala, mese e la riga che dice che cos'è restano in vista (issue #113). -->
-    <section id="no2-box" class="no2-box" aria-labelledby="no2-title">
+    <!-- L'NO2 si vede solo con «Aria della zona» (issue #177), sempre con scala, mese e la riga che dice che cos'è. -->
+    <section id="no2-box" class="no2-box" hidden aria-labelledby="no2-title">
       <div class="no2-head">
         <h2 id="no2-title" data-i18n="no2.title">NO₂ misurato nell'aria</h2>
         <select id="no2-month" aria-label="Mese" data-i18n-aria="no2.month" hidden></select>
@@ -75,6 +81,15 @@
       <div id="no2-legend" class="no2-legend" role="img" hidden></div>
       <p class="hint" data-i18n="no2.note">Misurato dal satellite europeo Copernicus Sentinel-5P: dove è scuro l'aria è più inquinata. Conta tutte le cause insieme (traffico, riscaldamento, industria). Non sono le emissioni dei data center.</p>
     </section>
+
+    <!-- CO₂ stimata per regione (issue #177): sceglierne una filtra la mappa. -->
+    <details id="regions-box" class="disclosure more" open hidden>
+      <summary data-i18n="regions.title">CO₂ stimata per regione</summary>
+      <p class="hint" data-i18n="regions.hint">In migliaia di tonnellate all'anno, con la forbice. Sono stime: scegli una regione per vederla sulla mappa.</p>
+      <ul id="region-bars" class="region-bars"></ul>
+      <p id="regions-lost" class="hint" hidden></p>
+      <p class="hint" data-i18n="regions.reliability">La potenza di ogni regione non è nota: affidabilità più bassa del totale nazionale.</p>
+    </details>
 
     <!-- Stima e dati dichiarati dai gestori (issue #167). -->
     <details id="compare-box" class="disclosure more" hidden>

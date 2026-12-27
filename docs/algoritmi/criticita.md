@@ -26,7 +26,7 @@ Un punto lo è sempre. Un'impronta sotto {{s:verification.rules.min_footprint_m2
 
 ## Come colmare ciascun segnale
 
-La [pagina Lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=it) prepara le richieste. La guida [Contribuire](../contribuire.md) spiega come correggere la mappa e segnalare una fonte.
+La pagina [Cosa manca](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html?lang=it) dice chi ha i dati. La guida [Contribuire](../contribuire.md) spiega come correggere la mappa e segnalare una fonte.
 
 <a id="gap-sottostimato"></a>
 

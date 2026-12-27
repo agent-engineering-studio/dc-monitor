@@ -19,7 +19,7 @@ The values in words, such as the reliability, are in Italian.
 
 ## What can be completed
 
-`template.csv` has one row per site. The first five columns are already written and serve to recognise it. The others are empty: operator, address, year, installed power, energy use, PUE, water, generators, floor area, opening date and source. They are the items of the sheet in the [Word template](https://agentengineering.it/dc-monitor/mappa/templates/data-request.docx).
+`template.csv` has one row per site. The first five columns are already written and serve to recognise it. The others are empty: operator, address, year, installed power, energy use, PUE, water, generators, floor area, opening date and source.
 
 Three rules:
 

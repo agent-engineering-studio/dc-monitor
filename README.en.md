@@ -22,16 +22,16 @@ Every figure says where it comes from:
 
 - **The map.** Every Italian data center on OpenStreetMap, with estimated emissions, range and reliability. You can choose a Region, a Province or a Municipality and share its address.
 - **A site's card.** What is estimated, what the satellite measured, what a source declares, which data are missing and who can give them.
-- **[The gaps](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en).** Which data are already available, which we do not have, who holds them and a ready-made request to copy, for the whole country or for one area.
+- **[What's missing](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html?lang=en).** What we know and what we do not, in charts: which data exist, who holds the missing ones and how much they would change the estimate, for the whole country, one area or one site.
 - **[How it works](https://agentengineering.it/dc-monitor/en/come-funziona/).** The sources, the algorithms and one site calculated step by step.
 
 ![A site's card: every figure says whether it is an estimate, a satellite measurement or a declaration](docs/immagini/scheda-en.jpg)
 
-![Gaps page for Lombardy, with the missing data](docs/immagini/lacune-en.jpg)
+![The "What's missing" page: for each figure, how many sites have it and how far the search has got](docs/immagini/cosa-manca-en.jpg)
 
 ## What these figures are not
 
-Emissions are **estimated, never measured**. The Copernicus satellite checks whether the ground looks built and, for the largest sites, whether the air of the area changed after opening: it can refute an estimate or flag it as incomplete, not confirm it. The power of single sites is almost never public, so the value of one site is far more uncertain than the national total. Data from operators and public bodies are needed: that is what the gaps page is for.
+Emissions are **estimated, never measured**. The Copernicus satellite checks whether the ground looks built and, for the largest sites, whether the air of the area changed after opening: it can refute an estimate or flag it as incomplete, not confirm it. The power of single sites is almost never public, so the value of one site is far more uncertain than the national total. Data from operators and public bodies are needed: that is what the "What's missing" page is for.
 
 The satellite data come from [Copernicus](https://agentengineering.it/dc-monitor/en/dati/copernicus/), the European Union's Earth observation programme: Sentinel-2 for the ground, Sentinel-5P for the air. The project is independent and the European Union has not endorsed or certified it.
 

@@ -6,9 +6,10 @@
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
+import { knownClass, regionTotals, spanBar } from "./charts.js";
 import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
-import { airCell, airCellKm, airSpan, airZone, declaredRole, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy } from "./facts.js";
+import { airCell, airCellKm, airSpan, airZone, declaredRole, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy, shown as neededData } from "./facts.js";
 import { makeHash, siteHash } from "./gaps.js";
 import { airScale, megawattScale, steps, unused } from "./steps.js";
 import { subtotal, outsideOf } from "./sums.js";
@@ -47,12 +48,17 @@ import * as territory from "./territory.js";
     alone: { fo: 0.6, sw: 1.5, halo: true },
     anello: { fo: 0, sw: 1, halo: true },
     fioco: { fo: 0.12, sw: 0.75, halo: false },
+    dato: { fo: 0.92, sw: 1.2, halo: false, edge: "--ink" },   // gradazione: il bordo fisso tiene visibile anche il chiaro
   };
 
-  // La mappa ha una lettura sola, `zone`: grandezza dalla stima, colore dall'NO2 misurato nella zona. Affidabilità, esito
-  // del satellite e segnali stanno nella scheda e nei filtri dell'elenco.
+  // La grandezza viene sempre dalla stima. Il colore si sceglie (issue #177): `known`, quanti dati abbiamo sul sito, oppure
+  // `zone`, l'NO2 misurato nella zona. Affidabilità, esito del satellite e segnali stanno nella scheda e nei filtri.
   // Ogni voce: chiave nei dati, proprietà CSS del colore, forma, chiave del testo della legenda.
   const SCHEMES = {
+    known: {
+      key: (p) => knownClass(p, current && current.summary),
+      items: ["0", "1", "2", "3", "4"].map((n) => [n, "--dt-" + n, "dato", n === "4" ? "known.more" : "known.n"]),
+    },
     zone: {
       key: (p) => { const a = airZone(p); return a ? (a.high ? "alta" : "altra") : "ignota"; },
       items: [
@@ -185,7 +191,7 @@ import * as territory from "./territory.js";
       layout: { "circle-sort-key": ["-", 0, ["get", "_t"]] },   // i cerchi grandi sotto, i piccoli sopra
       paint: {
         "circle-radius": ["get", "_r"], "circle-color": ["get", "_color"], "circle-opacity": ["get", "_fo"],
-        "circle-stroke-color": ["get", "_color"], "circle-stroke-width": ["get", "_sw"],
+        "circle-stroke-color": ["get", "_edge"], "circle-stroke-width": ["get", "_sw"],
       },
     });
     // Siti nuovi o con lo stato di verifica cambiato dall'esecuzione precedente (issue #10): un anello azzurro attorno al cerchio.
@@ -221,7 +227,7 @@ import * as territory from "./territory.js";
   // ---------- vista mondiale (issue #9) ----------
   // I siti di tutti i paesi elaborati in una sorgente raggruppata da MapLibre: a bassa scala i cerchi vicini
   // diventano un solo gruppo, che si apre avvicinandosi. Un clic su un sito apre il suo paese e la sua scheda.
-  let mode = "country", world = null;
+  let mode = "country", world = null, tint = "known";
   function addWorldLayers() {
     map.addSource("world", {
       type: "geojson", data: EMPTY, cluster: true, clusterRadius: 48, clusterMaxZoom: 8,
@@ -252,12 +258,12 @@ import * as territory from "./territory.js";
     if (map && map.getLayer("no2")) map.removeLayer("no2");
     if (map && map.getSource("no2")) map.removeSource("no2");
   }
-  // Sempre acceso (issue #113): il livello c'è ogni volta che il paese ha le immagini. L'opacità è fissa e lascia
+  // Solo con «Aria della zona» (issue #177), se il paese ha le immagini. L'opacità è fissa e lascia
   // leggere strade e nomi; quella di ogni pixel cresce con il valore ed è nell'immagine (config.NO2_LAYER).
   const NO2_OPACITY = 0.7;
   function showNo2() {
     hideNo2();
-    if (!map || !no2 || mode !== "country") return;
+    if (!map || !no2 || mode !== "country" || tint !== "zone") return;
     const [w, s, e, n] = no2.bbox;
     map.addSource("no2", { type: "image", url: no2Url($("no2-month").value), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
     // sotto i cerchi dei siti, così restano cliccabili e leggibili
@@ -331,11 +337,21 @@ import * as territory from "./territory.js";
       if (src) src.updateImage({ url: no2Url($("no2-month").value) }); else showNo2();
     });
   }
+  function setupTint() {
+    $("tint").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      if (tint === b.dataset.tint) return;
+      tint = b.dataset.tint;
+      $("tint").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      setLayers();
+      if (current) draw(false);
+    }));
+  }
 
   function setLayers() {
     const w = mode === "world";
-    // il livello NO2 è per paese: nella vista mondiale si nasconde
-    $("no2-box").hidden = w;
+    // il livello NO2 e la scelta del colore sono per paese: nella vista mondiale si nascondono
+    $("no2-box").hidden = w || tint !== "zone";
+    $("tint").hidden = w;
     if (w) hideNo2(); else showNo2();
     ["sites-halo", "sites", "sites-change", "sites-sel-under", "sites-sel"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "none" : "visible"));
     ["world-clusters", "world-points"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "visible" : "none"));
@@ -368,6 +384,7 @@ import * as territory from "./territory.js";
     $("mt-range").textContent = t("headline.range", spanOf(w.total_mtco2_y, n2));
     $("mt-unit").dataset.i18n = "unit.mtYear";          // un territorio piccolo l'aveva messa in tonnellate
     $("mt-unit").textContent = t("unit.mtYear");
+    $("mt-span").replaceChildren(spanBar(w.total_mtco2_y, w.total_mtco2_y.high));
     title(null);
     $("mt-idle").hidden = true;
     $("mt-zone").textContent = "";
@@ -441,7 +458,7 @@ import * as territory from "./territory.js";
     if (w) { fillPlaces(); $("mt-gaps").hidden = true; }
     if (w) $("report-wrap").hidden = true;   // il report è di un paese: nella vista mondiale non ha senso
     // voci di un solo paese: `describe` le riaccende quando si torna a un paese
-    if (w) ["f-coverage-row", "f-changes-row", "f-official-row", "compare-box"].forEach((id) => { $(id).hidden = true; });
+    if (w) ["f-coverage-row", "f-changes-row", "f-official-row", "compare-box", "regions-box"].forEach((id) => { $(id).hidden = true; });
   }
   async function loadWorld() {
     setState("loading", "state.loadingData", "");
@@ -544,7 +561,8 @@ import * as territory from "./territory.js";
     return a;
   }
   const range = (r, f) => f.format(r.low) + " – " + f.format(r.high);
-  const itemOf = (p) => SCHEMES.zone.items.find((i) => i[0] === SCHEMES.zone.key(p)) || FALLBACK;
+  const tinted = () => SCHEMES[tint];
+  const itemOf = (p) => tinted().items.find((i) => i[0] === tinted().key(p)) || FALLBACK;
 
   // Simbolo della legenda: stesso colore e stessa forma del marcatore sulla mappa.
   function markSvg(cssVar, mark) {
@@ -882,11 +900,11 @@ import * as territory from "./territory.js";
         ...(saidOf(p, versus) ? [el("p", saidOf(p, versus), "note")] : []),
         el("p", t("compare.notMeasured"), "note")));
     }
-    // I dati che mancano stanno nella pagina «Lacune», aperta su questo sito: qui resta il numero (issue #172).
+    // I dati che mancano stanno nella pagina «Cosa manca», aperta su questo sito: qui resta il numero (issue #172).
     const lacks = missingOf(p, current && current.summary).length, gone = el("p", undefined, "card-gaps");
     if (lacks) {
       const a = el("a", t("card.gaps", { n: lacks }));
-      a.href = "lacune.html" + siteHash(p, current ? current.summary.country : "");
+      a.href = "cosa-manca.html" + siteHash(p, current ? current.summary.country : "");
       gone.append(a);
       body.append(gone);
     }
@@ -1324,14 +1342,15 @@ import * as territory from "./territory.js";
     // solo le classi che esistono in questi dati; i filtri cambiano i conteggi, non le voci
     const cr = current && mode !== "world" ? current.summary.criticality : null, limits = (cr && cr.thresholds) || {};
     const limit = n0.format(limits.air_loaded_umol_m2 || 0), measured = all.some((f) => airZone(f.properties));
-    const { items, key: keyOf } = mode === "world" ? SCHEMES.confidence : SCHEMES.zone;   // nel mondo l'NO2 non c'è
+    const of = current && mode !== "world" ? neededData(current.summary).length : 0;
+    const { items, key: keyOf } = mode === "world" ? SCHEMES.confidence : tinted();   // nel mondo dati e NO2 dei siti non ci sono
     items.filter(([key]) => all.some((f) => keyOf(f.properties) === key)).forEach(([key, cssVar, mark, textKey]) => {
-      const li = el("li"), text = el("span", t(textKey, { limit }) + " ");
+      const li = el("li"), text = el("span", t(textKey, { limit, n: key, of }) + " ");
       text.append(el("span", "(" + n0.format(feats.filter((f) => keyOf(f.properties) === key).length) + ")", "count"));
       li.append(markSvg(cssVar, mark), text);
       ul.append(li);
     });
-    $("zone-hint").textContent = t("zone.size") + (measured && mode !== "world"
+    $("zone-hint").textContent = mode !== "world" && tint === "known" ? t("known.hint") : t("zone.size") + (measured && mode !== "world"
       ? " " + t("zone.color", { limit, months: limits.air_months }) : "");
   }
 
@@ -1354,7 +1373,7 @@ import * as territory from "./territory.js";
         type: "Feature", geometry: f.geometry,
         properties: {
           id: p.id, _t: p.tco2_y.central, _r: 4 + 22 * Math.sqrt(p.tco2_y.central / max),
-          _color: colorOf(cssVar), _fo: m.fo, _sw: m.sw, _halo: m.halo, _change: !!p.change,
+          _color: colorOf(cssVar), _edge: colorOf(m.edge || cssVar), _fo: m.fo, _sw: m.sw, _halo: m.halo, _change: !!p.change,
         },
       };
     });
@@ -1458,7 +1477,7 @@ import * as territory from "./territory.js";
     }
     $("place-box").hidden = !Object.values(lists).some((x) => x.length);
     const c = current && mode === "country" ? current.summary.country : null;
-    document.querySelectorAll(".to-gaps").forEach((a) => { a.href = "lacune.html" + (c ? makeHash(c, ...territory.forGaps(view)) : ""); });
+    document.querySelectorAll(".to-gaps").forEach((a) => { a.href = "cosa-manca.html" + (c ? makeHash(c, ...territory.forGaps(view)) : ""); });
   }
   // Riepilogo mostrato: quello del paese (o della zona dell'installazione), oppure del territorio scelto.
   const inView = () => (territory.picked(view) ? territory.summaryOf(current.summary, current.sites.features, view) : current.summary);
@@ -1580,6 +1599,8 @@ import * as territory from "./territory.js";
     // un riquadro senza siti, o con i soli siti fuori dal calcolo, non è una stima di zero emissioni
     const none = !!part && (!s.sites || !(s.total_mtco2_y.high > 0));
     if (none) $("mt").textContent = "–";
+    $("mt-span").replaceChildren(...(none ? [] : [spanBar(mt, mt.high)]));
+    showRegions(s);
     ["mt-estimate", "mt-basis"].forEach((id) => { $(id).hidden = none; });
     title(s.country, part);
     $("mt-zone").textContent = s.zone ? zoneText(s) : s.territory && s.territory.share !== null
@@ -1674,6 +1695,28 @@ import * as territory from "./territory.js";
     $("excel").href = api(file.path, ".xlsx");
     $("excel").download = file.name;
     $("excel").textContent = t("links.excel", { region: region.name });
+  }
+
+  // CO₂ stimata per regione: si vede sul paese intero, perché dentro un territorio non c'è niente da confrontare.
+  function showRegions(s) {
+    const all = current.sites.features, { rows, max, lost } = regionTotals(all, current.summary);
+    $("regions-box").hidden = !!s.territory || rows.length < 2;
+    if ($("regions-box").hidden) return;
+    const k = (x) => (x < 1e4 ? n1 : n0).format(x / 1000), level = all.some((f) => (f.properties.place || {}).region) ? "regione" : "provincia";
+    $("region-bars").replaceChildren(...rows.map((r) => {
+      const li = el("li"), b = el("button"), head = el("span", undefined, "rg-head");
+      b.type = "button";
+      head.append(el("b", r.name), el("span", r.none ? t("regions.none") : t("regions.row", { v: k(r.tco2.central), low: k(r.tco2.low), high: k(r.tco2.high) })));
+      b.append(head, ...(r.none ? [] : [spanBar(r.tco2, max)]));
+      b.addEventListener("click", () => {
+        setView({ ...view, ...territory.choose(all, { ...territory.NOWHERE }, level, r.key) });
+        $("p-" + level).focus();                     // l'elenco sparisce: il fuoco passa alla scelta appena fatta
+      });
+      li.append(b);
+      return li;
+    }));
+    $("regions-lost").hidden = !lost;
+    $("regions-lost").textContent = lost ? t("regions.lost", { n: n0.format(lost) }) : "";
   }
 
   function showFullVersion(date) {
@@ -1808,6 +1851,7 @@ import * as territory from "./territory.js";
     fillFilters();
     setupList();
     setupNo2();
+    setupTint();
     document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return;
       if (selected) { e.preventDefault(); closeCard(); } else if (!$("drawer").hidden) { e.preventDefault(); toggleList(false); }
     });

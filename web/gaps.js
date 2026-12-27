@@ -1,7 +1,7 @@
-/* Che cosa manca in un territorio e a chi chiederlo (issue #113 e #127). Funzioni pure, provate con Node in tests/test_gaps_page.py.
-   Vale per ogni paese: le lacune si ricavano dai siti. Norme, enti e testi della richiesta stanno invece nel
-   pacchetto del paese, web/countries/XX.json. */
-import { DATA, datumState, EU, operatorOf, outOfEstimate, searchBehind, SEARCHED, shown, sureOperators } from "./facts.js";
+/* Che cosa manca in un territorio e chi lo sa (issue #113 e #177). Funzioni pure, provate con Node in tests/test_gaps_page.py.
+   Vale per ogni paese: i dati mancanti si ricavano dai siti. Norme ed enti stanno invece nel pacchetto del paese,
+   web/countries/XX.json. */
+import { DATA, datumState, EU, operatorOf, outOfEstimate, searchBehind, SEARCHED, shown } from "./facts.js";
 import { outsideOf, subtotal } from "./sums.js";
 
 // Paesi con un pacchetto proprio. Gli altri usano quello europeo o quello senza norme.
@@ -86,72 +86,6 @@ export function declaredCounts(feats, s) {
 }
 
 const townOf = (p) => ((p.place || {}).municipality || {}).name || "";
-/* Chi riceve una lettera propria, come coppie chiave e nome: «S.p.A» e «S.p.A.» sono lo stesso gestore, due gestori
-   certi dello stesso sito ne ricevono una ciascuno, due Comuni omonimi restano distinti. */
-const PARTIES = {
-  operator: (p) => sureOperators(p).map((n) => [n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), n]),
-  municipality: (p) => [[keyOf((p.place || {}).municipality), townOf(p)]],
-  province: (p) => [[keyOf((p.place || {}).province), ((p.place || {}).province || {}).name || ""]],
-};
-const partiesOf = (by, p) => new Map(PARTIES[by](p).filter(([k]) => k));
-
-/* Chi autorizza cambia con la Regione: dove il pacchetto lo dice (`regions`), la regola vale al posto di quella generale.
-   Vuoto se i siti stanno in più Regioni. */
-export function ruleFor(r, feats) {
-  const codes = new Set(feats.map((f) => (areaOf(f.properties) || {}).code));
-  return (codes.size === 1 && (r.regions || {})[[...codes][0]]) || {};
-}
-
-/* La richiesta (issue #127): apertura e chiusura uguali per tutti; cambiano dati, norma e destinatario. Una voce per
-   tipo di destinatario, e chiede solo ciò che manca. Con un territorio scelto (`place`) il testo elenca i siti, e
-   gestori e Comuni hanno una lettera ciascuno con i soli siti propri: `skipped` conta quelli di cui non si sa il
-   gestore. I siti sono numerati: accanto a un dato che manca solo ad alcuni ci sono i loro numeri. Ogni lettera porta
-   i propri dati (`data`). Senza territorio il testo è generale. Nessun segnaposto da riempire. Con `one` la lettera riguarda un sito solo. `area` porta le chiavi del
-   territorio scelto: se il riquadro dell'installazione lo taglia, sotto l'elenco si dice che non è completo. */
-export function letters({ pack, summary, feats, chosen, place, country, lang, area = {}, one = false }) {
-  const own = (v) => (typeof v === "string" ? v : v[lang]), txt = pack.request;
-  const lacks = (f, k) => k === "list" || datumState(f.properties, k, summary) !== "known";
-  const put = (v, vars) => own(v).replace(/\{(place|country|where)\}/g, (m, k) => vars[k]);
-  const cut = !!coverage(summary, feats.length, area.region, area.municipality);
-  const write = (r, asked, sites) => {
-    const where = put(one ? txt.whereSite : place ? txt.where : r.everywhere, { place, country });
-    const basis = [r.basis, ...asked.map((k) => pack.data[k].basis)].filter(Boolean).map(own);
-    const list = !place || asked.every((k) => k === "list") ? [] : ["", own(txt.sites), ...sites.map(({ properties: p }, i) =>
-      (i + 1) + ". " + (p.name || own(txt.unnamed)) + (townOf(p) ? " (" + townOf(p) + ")" : "") + (p.osm_url ? ": " + p.osm_url : "")), ...(cut ? [own(txt.part)] : [])];
-    const only = (k) => {
-      const n = sites.flatMap((f, i) => (lacks(f, k) ? [i + 1] : []));
-      return !list.length || n.length === sites.length ? "" : " " + own(txt.only).replace("{n}", n.join(", "));
-    };
-    return [put(txt.open, { where }), ...asked.map((k) => "- " + own(pack.data[k].ask) + only(k)), ...(basis.length ? ["", basis.join(" ")] : []),
-      ...list, "", own(txt.close)].join("\n");
-  };
-  const out = [], known = [...shown(summary), "list"];
-  for (const [id, r] of Object.entries(pack.recipients)) {
-    const mine = chosen.filter((k) => known.includes(k) && pack.data[k] && pack.data[k].recipient === id);
-    const sites = feats.filter((f) => mine.some((k) => k !== "list" && lacks(f, k)));
-    const asked = (some) => mine.filter((k) => k === "list" || some.some((f) => lacks(f, k)));
-    const all = asked(sites);
-    if (!all.length) continue;
-    const by = r.by || (place && ruleFor(r, sites).by);
-    if (!place || !by) { out.push({ recipient: id, data: all, skipped: 0, letters: [{ key: "", name: "", data: all, text: write(r, all, sites) }] }); continue; }
-    const groups = new Map();
-    for (const f of sites) {
-      for (const [k, name] of partiesOf(by, f.properties)) {
-        if (!groups.has(k)) groups.set(k, { key: k, name, some: [] });
-        groups.get(k).some.push(f);
-      }
-    }
-    const named = [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
-    out.push({ recipient: id, by, data: all, skipped: sites.filter((f) => !partiesOf(by, f.properties).size).length,
-      letters: named.map(({ key, name, some }) => ({ key, name, data: asked(some), text: write(r, asked(some), some) })) });
-  }
-  return out;
-}
-// Destinatari per cui c'è davvero un testo: dove non si conosce alcun gestore non c'è a chi scrivere.
-export const ready = (list) => list.filter((x) => x.letters.length).map((x) => x.recipient);
-// Lettera da mostrare: quella già scelta, se c'è ancora, altrimenti la prima.
-export const pickLetter = (list, key) => Math.max(0, list.findIndex((y) => y.key === key));
-
 // Territorio dall'indirizzo: #IT, #IT/IT-25, #IT/IT-25/015146, oppure un sito solo: #IT/sito/w123. Un valore sconosciuto si ignora.
 const SITE = "sito";
 export function parseHash(hash) {

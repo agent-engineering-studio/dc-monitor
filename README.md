@@ -22,16 +22,16 @@ Ogni dato dice da dove viene:
 
 - **La mappa.** Ogni data center italiano presente su OpenStreetMap, con le emissioni stimate, la forbice e l'affidabilità. Si può scegliere una Regione, una Provincia o un Comune e condividerne l'indirizzo.
 - **La scheda di un sito.** Che cosa è stimato, che cosa ha misurato il satellite, che cosa dichiara una fonte, quali dati mancano e chi può darli.
-- **[Le lacune](https://agentengineering.it/dc-monitor/mappa/lacune.html).** Quali dati ci sono già, quali non abbiamo, chi li ha e una richiesta pronta da copiare, per tutto il paese o per un territorio.
+- **[Cosa manca](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html).** Che cosa sappiamo e che cosa no, con grafici: quali dati ci sono, chi ha quelli che mancano e quanto cambierebbero la stima, per tutto il paese, un territorio o un sito.
 - **[Come funziona](https://agentengineering.it/dc-monitor/come-funziona/).** Le fonti, gli algoritmi e un sito calcolato passo per passo.
 
 ![Scheda di un sito: ogni dato dice se è una stima, una misura del satellite o una dichiarazione](docs/immagini/scheda-it.jpg)
 
-![Pagina delle lacune della Lombardia, con i dati che mancano](docs/immagini/lacune-it.jpg)
+![Pagina «Cosa manca»: per ogni dato quanti siti lo hanno e a che punto è la ricerca](docs/immagini/cosa-manca-it.jpg)
 
 ## Che cosa questi numeri non sono
 
-Le emissioni sono **stimate, mai misurate**. Il satellite Copernicus controlla se il terreno risulta costruito e, per i siti più grandi, se l'aria della zona è cambiata dopo l'apertura: può smentire una stima o segnalarla come incompleta, non confermarla. La potenza dei singoli siti quasi mai è pubblica, quindi il valore di un sito è molto più incerto del totale nazionale. Servono i dati dei gestori e degli enti pubblici: la pagina delle lacune esiste per questo.
+Le emissioni sono **stimate, mai misurate**. Il satellite Copernicus controlla se il terreno risulta costruito e, per i siti più grandi, se l'aria della zona è cambiata dopo l'apertura: può smentire una stima o segnalarla come incompleta, non confermarla. La potenza dei singoli siti quasi mai è pubblica, quindi il valore di un sito è molto più incerto del totale nazionale. Servono i dati dei gestori e degli enti pubblici: la pagina «Cosa manca» esiste per questo.
 
 I dati satellitari vengono da [Copernicus](https://agentengineering.it/dc-monitor/dati/copernicus/), il programma dell'Unione europea di osservazione della Terra: Sentinel-2 per il terreno, Sentinel-5P per l'aria. Il progetto è indipendente e l'Unione europea non lo ha approvato né certificato.
 

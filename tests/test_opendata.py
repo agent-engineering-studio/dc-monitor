@@ -8,7 +8,7 @@ from pathlib import Path
 from pipeline import opendata as od
 from pipeline import publish as pub
 from pipeline import workbook
-from scripts import request_template, wiki
+from scripts import wiki
 
 DATA = Path(__file__).resolve().parent.parent / "pages" / "data"
 
@@ -63,7 +63,7 @@ def test_no_zero_and_no_zone_means_in_the_files():
     assert all(b"ci_zone" not in b and b"ENTSO-E" not in b for b in files.values())
 
 
-def test_every_column_is_explained_and_matches_the_word_sheet():
+def test_every_column_is_explained():
     sites, summary = load()
     files = od.region_files("IT-25", sites, summary)
     fields = rows(files["fields.csv"])
@@ -71,10 +71,6 @@ def test_every_column_is_explained_and_matches_the_word_sheet():
         head = files[name].decode("utf-8").split("\n", 1)[0].split(",")
         assert [f["column"] for f in fields if f["file"] == name] == head
     assert all(f["meaning_it"] and f["meaning_en"] for f in fields)
-    # una voce della scheda Word per ogni colonna, tranne l'indirizzo OSM e il codice del Comune, che si ricavano
-    assert len(request_template.TEXTS["it"]["rows"]) == len(od.TEMPLATE) - 3
-    units = {u for _, u in request_template.TEXTS["it"]["rows"]}
-    assert {c[1] for c in od.TEMPLATE if c[1] in ("kW", "kWh", "m³", "MW", "m²", "AAAA", "AAAA-MM-GG")} <= units
 
 
 def test_readme_has_no_placeholder_left_and_the_years_of_the_satellite_data():

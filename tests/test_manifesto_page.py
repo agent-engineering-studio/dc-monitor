@@ -37,7 +37,7 @@ def test_the_satellite_never_measures_or_confirms(lang):
 def test_menu_leads_to_the_manifesto(lang):
     texts = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
     assert texts["links.manifestoHref"] == PAGES[lang]
-    for page in ("index.html", "lacune.html"):
+    for page in ("index.html", "cosa-manca.html"):
         assert 'data-i18n-href="links.manifestoHref"' in html(page)
     assert "mappa/" + PAGES[lang] in (ROOT / ("MANIFESTO.md" if lang == "it" else "MANIFESTO.en.md")).read_text(encoding="utf-8")
 

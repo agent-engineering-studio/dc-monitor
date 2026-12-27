@@ -26,7 +26,7 @@ A point always is. A footprint below {{s:verification.rules.min_footprint_m2|0}}
 
 ## How to close each signal
 
-The [Gaps page](https://agentengineering.it/dc-monitor/mappa/lacune.html?lang=en) prepares the requests. The [Contributing](../contribuire.md) guide explains how to correct the map and report a source.
+The [What's missing](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html?lang=en) page says who holds the data. The [Contributing](../contribuire.md) guide explains how to correct the map and report a source.
 
 <a id="gap-sottostimato"></a>
 

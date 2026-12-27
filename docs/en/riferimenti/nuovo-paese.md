@@ -38,18 +38,17 @@ If the country has distant territories on another power grid, add the box of its
 
 This is optional. It needs an official, reusable source, like [ISPRA](../dati/ispra.md) for Italy. Without one, every site uses the national value and the page says so. For France we have not looked for it.
 
-## 6. Write laws, bodies and letters
+## 6. Write laws and bodies
 
 The pack is `web/countries/XX.json`. Copy `EU.json`, or `other.json` outside the Union, and then:
 
-- read every law on an official page and write the date in `checked_at`. A law you could not read does not go in the letter;
-- write the explanations in Italian and English, the letters in the country's language (`lang`), and have them checked by someone who knows it;
-- if a letter has to be split by province, use `"by": "province"`. With `party` and `skipped` you give the local name, for example "Département";
+- read every law on an official page and write the date in `checked_at`. A law you could not read does not go on the page;
+- write the explanations in Italian and English. In `recipients`, `holder` is the name of who holds the figure and `title` the one used in the Excel file;
 - add a register in `registers` only if you have its official page;
 - add the code to `PACKS` in `web/gaps.js` and the country's official websites in `tests/test_gaps_page.py`.
 
 ## 7. Check and publish
 
-Run the tests and look at the map and the "Gaps" page in both languages. In the pull request, list the sources and everything you could not verify.
+Run the tests and look at the map and the "What's missing" page in both languages. In the pull request, list the sources and everything you could not verify.
 
 Publishing the country on the website is a separate choice: the project's maintainer makes it, after looking at the data.

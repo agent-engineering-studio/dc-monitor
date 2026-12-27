@@ -71,7 +71,7 @@ export function nameOf(feats, v) {
   return f ? area(f, level).name : "";
 }
 
-// Territorio per la pagina delle lacune, che ha due livelli: regione (o provincia, dove manca) e comune.
+// Territorio per la pagina «Cosa manca», che ha due livelli: regione (o provincia, dove manca) e comune.
 export const forGaps = (v) => [v.regione || v.provincia, v.comune];
 
 /* Riepilogo del solo territorio, con la forma di quello del paese. Le voci che valgono solo per il paese intero

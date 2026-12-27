@@ -17,7 +17,7 @@ Una regione che non è nell'elenco non ha data center nei nostri dati, che vengo
 
 ## Che cosa si può completare
 
-`template.csv` ha una riga per sito. Le prime cinque colonne sono già scritte e servono a riconoscerlo. Le altre sono vuote: gestore, indirizzo, anno, potenza installata, consumo, PUE, acqua, generatori, superficie, data di apertura e fonte. Sono le voci della scheda nel [modello Word](https://agentengineering.it/dc-monitor/mappa/templates/richiesta-dati.docx).
+`template.csv` ha una riga per sito. Le prime cinque colonne sono già scritte e servono a riconoscerlo. Le altre sono vuote: gestore, indirizzo, anno, potenza installata, consumo, PUE, acqua, generatori, superficie, data di apertura e fonte.
 
 Tre regole:
 
