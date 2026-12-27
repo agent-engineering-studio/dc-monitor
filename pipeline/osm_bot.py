@@ -1,6 +1,6 @@
 """Scrive su OpenStreetMap il gestore mancante, dove il progetto ne ha uno solo, citato e certo (PR #186).
 
-    python -m pipeline.osm_bot --login                 # una volta: autorizza l'account del bot e stampa il token
+    python -m pipeline.osm_bot --login                 # autorizza l'account del bot; lo usa make run
     python -m pipeline.osm_bot --country IT            # elenca che cosa cambierebbe
     python -m pipeline.osm_bot --country IT --apply    # scrive, solo se configurato
 
@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import re
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlencode
@@ -58,24 +59,36 @@ def settings(env=None) -> dict | None:
     return {"token": token, "discussion": talk, "api": env.get(API_ENV, "").strip() or API}
 
 
-def login(env=None, ask=input, say=print, post=requests.post) -> str:
+def _say(text: str) -> None:
+    """Messaggi sull'uscita degli errori: su quella normale esce solo il token, che scripts/osm_token.py raccoglie."""
+    print(text, file=sys.stderr, flush=True)
+
+
+def _ask(text: str) -> str:
+    _say(text)
+    return sys.stdin.readline()
+
+
+def login(env=None, ask=_ask, say=_say, post=requests.post) -> str:
     """Flusso OAuth 2 senza browser nel contenitore: la persona apre l'indirizzo, entra con l'account del bot,
-    autorizza e incolla il codice. Restituisce il token, che va nel file .env."""
+    autorizza e incolla il codice. Restituisce il token, senza mostrarlo."""
     env = os.environ if env is None else env
     client, secret = env.get(CLIENT_ID_ENV, "").strip(), env.get(CLIENT_SECRET_ENV, "").strip()
     if not client or not secret:
         raise SystemExit(f"Servono {CLIENT_ID_ENV} e {CLIENT_SECRET_ENV} nel file .env")
     base = (env.get(API_ENV, "").strip() or AUTH).rstrip("/")
     query = urlencode({"response_type": "code", "client_id": client, "redirect_uri": REDIRECT, "scope": "write_api"})
-    say(f"Apri questo indirizzo, entra con l'account del bot e autorizza:\n{base}/oauth2/authorize?{query}")
-    code = ask("Codice di autorizzazione: ").strip()
+    say("Apri questo indirizzo in una finestra privata, entra con l'account del bot (non il tuo) e autorizza:\n"
+        f"{base}/oauth2/authorize?{query}")
+    code = ask("Incolla il codice di autorizzazione (Invio per rimandare):").strip()
+    if not code:
+        raise SystemExit("Autorizzazione rimandata.")
     r = post(f"{base}/oauth2/token", data={"grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT,
                                           "client_id": client, "client_secret": secret},
              headers={"User-Agent": osm.USER_AGENT}, timeout=60)
     token = r.json().get("access_token") if r.status_code == 200 else None
     if not token:
         raise SystemExit(f"Token non ottenuto: HTTP {r.status_code}")
-    say(f"Scrivi questa riga nel file .env:\n{TOKEN_ENV}={token}")
     return token
 
 
@@ -164,10 +177,10 @@ def main(argv=None) -> int:
     ap.add_argument("--country", default="IT")
     ap.add_argument("--data", type=Path, default=None)
     ap.add_argument("--apply", action="store_true", help="scrive davvero; senza, elenca soltanto")
-    ap.add_argument("--login", action="store_true", help="autorizza l'account del bot e stampa il token da mettere in .env")
+    ap.add_argument("--login", action="store_true", help="autorizza l'account del bot e scrive il token sull'uscita")
     args = ap.parse_args(argv)
     if args.login:
-        login()
+        print(login())
         return 0
     result = run(args.country.upper(), args.data or paths.data_dir(), args.apply)
     print(json.dumps(result, ensure_ascii=False, indent=2))

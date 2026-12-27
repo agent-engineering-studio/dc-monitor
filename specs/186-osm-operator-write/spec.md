@@ -13,8 +13,10 @@ Adds to `specs/183-satellite-gaps-osm/`, which left writing to OpenStreetMap out
   written twice, at most 50 per run (assumption), Italy only.
 - R2. It writes only with a bot account token and the address of the community discussion. Both empty by default.
 - R3. Jobs asked by the MCP server, the weekly check or a person never write.
-- R4. Credentials come from `.env` into the worker container; `make osm-login` turns the OAuth 2 client id and
-  secret into the token.
+- R4. Credentials come from `.env` into the worker container; `make run` and `make mac-start` ask for the
+  bot account's authorisation when the client id and secret are there but the token is not, then save the token in
+  `.env` without showing it. Without a terminal, or if postponed or refused, the start goes on and nothing is written
+  to OpenStreetMap. `make osm-login` repeats the authorisation.
 - R5. The wiki page and the community post in this folder state what the code does.
 
 ## Must not happen

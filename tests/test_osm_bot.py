@@ -115,7 +115,13 @@ def test_login_exchanges_the_code_for_a_token():
     assert osm_bot.login(env, lambda _: " abc ", said.append, post) == "tok"
     assert sent["url"] == "https://www.openstreetmap.org/oauth2/token" and sent["code"] == "abc"
     assert "scope=write_api" in said[0] and "s3" not in "".join(said)
-    assert said[-1].endswith("DC_MONITOR_OSM_TOKEN=tok")
+    assert "tok" not in "".join(said)
+
+
+def test_login_can_be_postponed():
+    env = {osm_bot.CLIENT_ID_ENV: "id", osm_bot.CLIENT_SECRET_ENV: "s3"}
+    with pytest.raises(SystemExit, match="rimandata"):
+        osm_bot.login(env, lambda _: "\n", lambda _: None, None)
 
 
 def test_login_needs_client_credentials():

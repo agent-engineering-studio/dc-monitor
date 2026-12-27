@@ -109,7 +109,7 @@ def test_start_alone_checks_the_services_and_refreshes_the_data(mac):
     order = [log.index(s) for s in steps]
     assert order == sorted(order) and "apri http://127.0.0.1:18000" in out
     code, out, log = mac("mac-start", FAKE_NO_ANSWER="1")
-    assert code != 0 and "python3" not in log and "pronto" not in out
+    assert code != 0 and "site_update.py" not in log and "pronto" not in out
 
 
 def test_missing_disk_creates_nothing(mac):

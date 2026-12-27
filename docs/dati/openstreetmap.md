@@ -55,7 +55,7 @@ Il modulo è [pipeline/osm.py](https://github.com/agent-engineering-studio/dc-mo
 
 Il worker può aggiungere il tag `operator` dove manca e il progetto ha un solo gestore citato con legame certo. Non sovrascrive tag, non tocca geometrie, non riscrive un oggetto già scritto. È **spento** finché mancano il token e la discussione con la comunità che il [codice di condotta sulle modifiche automatiche](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) chiede prima di cominciare.
 
-Per accenderlo, nel file `.env`: `DC_MONITOR_OSM_CLIENT_ID` e `DC_MONITOR_OSM_CLIENT_SECRET` dell'applicazione OAuth 2 registrata su openstreetmap.org, poi `make osm-login` con l'account del bot, che stampa `DC_MONITOR_OSM_TOKEN`, e infine `DC_MONITOR_OSM_DISCUSSION`. `python -m pipeline.osm_bot --country IT` elenca che cosa cambierebbe.
+Per accenderlo, nel file `.env`: `DC_MONITOR_OSM_CLIENT_ID` e `DC_MONITOR_OSM_CLIENT_SECRET` dell'applicazione OAuth 2 registrata su openstreetmap.org, poi `make run` o `make mac-start`. Se il token manca, il comando mostra un indirizzo da aprire con l'account del bot, chiede il codice e scrive `DC_MONITOR_OSM_TOKEN` nel file `.env`; agli avvii successivi non chiede più nulla. `make osm-login` rifà l'autorizzazione. Per ultimo si aggiunge `DC_MONITOR_OSM_DISCUSSION`. `python -m pipeline.osm_bot --country IT` elenca che cosa cambierebbe.
 
 ## Se manca
 
