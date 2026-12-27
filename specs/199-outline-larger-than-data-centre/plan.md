@@ -17,4 +17,4 @@ All by the lead, in order.
 - [x] T2 (R3, R5, R6): `areas.py`, `osm.py`, `estimate.py`, `run.py`, `config.py`, reference file, tests.
 - [x] T3 (R4): `facts.js`, `steps.js`, `gaps.js`, `app.js`, texts, workbook, tests.
 - [x] T4: `docs/` in both languages and `.claude/rules/pipeline.md`.
-- [ ] T5 (all): new Italian calculation; differences shown to the maintainer before any data pull request.
+- [x] T5 (all): new Italian calculation; differences shown to the maintainer before any data pull request.
