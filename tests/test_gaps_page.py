@@ -304,3 +304,13 @@ def test_no_page_mentions_letters_or_the_word_template():
             assert "lacune.html" not in text, f
     page = (WEB / "cosa-manca.html").read_text(encoding="utf-8")
     assert all(f'id="{x}"' in page for x in ("excel", "report")) and "gaps.registerHref" in page
+
+
+@pytest.mark.parametrize("lang", ["it", "en"])
+def test_explanations_hold_for_known_values_too(lang):
+    """La riga di un dato si apre anche dove il dato è noto: la spiegazione non può dire che non si conosce."""
+    d = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+    for k in ("size", "power", "energy", "operator", "opening", "ground_air"):
+        assert not re.search("non si conosce|is unknown|oggi la potenza|today power", d["gaps.weight." + k]), k
+    # la potenza uguale per tutti vale solo senza superficie e senza potenza dichiarata (es. Leonardo, un punto con 1,85 MW)
+    assert ("mancano tutte e due" if lang == "it" else "both are missing") in d["gaps.weight.size"]

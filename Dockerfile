@@ -1,6 +1,6 @@
 # Immagine di dc-monitor (issue #13): base ridotta, sole dipendenze di esecuzione, utente senza privilegi,
 # controllo di salute. Il bersaglio "test" aggiunge le dipendenze e i file dei test.
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

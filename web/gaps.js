@@ -79,7 +79,7 @@ export function available(feats, s) {
     .filter((x) => x.n > 0);
 }
 
-// A che punto siamo (pagina Manifesto): siti con un valore dichiarato, sul totale.
+// A che punto siamo (pagina «Cosa manca» e riquadro della mappa): siti con un valore dichiarato, sul totale.
 export function declaredCounts(feats, s) {
   const have = available(feats, s), n = (k) => (have.find((x) => x.datum === k) || { n: 0 }).n;
   return { power: n("power"), energy: n("energy"), total: feats.length };

@@ -1,9 +1,11 @@
-"""Pagina Manifesto e rimandi dai vecchi indirizzi (issue #128): due lingue allineate, un solo testo, conteggi dai dati."""
+"""Pagina Manifesto e rimandi dai vecchi indirizzi (issue #128): due lingue allineate, un solo testo, nessuno script."""
 import json
 import re
 import shutil
 import subprocess
+from html import unescape
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -30,7 +32,7 @@ def test_both_languages_have_the_same_structure_and_link_each_other():
 def test_the_satellite_never_measures_or_confirms(lang):
     text = re.sub(r"<[^>]+>", " ", html(PAGES[lang])).lower()
     hits = re.findall(r"[^.]*(?:conferm|misur|confirm|measur)[^.]*", text)
-    assert len(hits) == 1 and ("non misura" if lang == "it" else "does not measure") in hits[0]
+    assert not hits
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])
@@ -101,7 +103,7 @@ def test_counts_come_from_the_published_data():
     used = {k: sum((f["properties"].get(b) or {}).get("status") == "used" for f in feats)
             for k, b in (("power", "declared"), ("energy", "declared_energy"))}
     assert json.loads(r.stdout) == [{**used, "total": len(feats)}, {"power": 0, "energy": 0, "total": 0}]
-    assert '["power", "energy"].map' in html("manifesto.js") and "f.format(n[k])" in html("manifesto.js")
+    assert "declaredCounts(scope(), s)" in html("app.js") and "declaredCounts(feats, s)" in html("cosa-manca.js")
 
 
 # ---------- testo generale da condividere (issue #178) ----------
@@ -128,12 +130,17 @@ def test_regions_are_examples_for_the_others(lang):
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])
-def test_texts_to_share_fit_and_carry_no_estimate(lang):
-    address = WIKI + "mappa/" + PAGES[lang]
-    texts = re.findall(r'<blockquote class="share-text">(.*?)</blockquote>', html(PAGES[lang]), re.S)
-    assert len(texts) == 2 and len(texts[0]) <= 280 and all(x.endswith(address) for x in texts)
-    assert not any(re.search(r"CO₂|tonn|<|&", x) for x in texts)
-    assert "creativecommons.org/licenses/by/4.0/" in part(lang, "share")
+def test_share_buttons_carry_one_text(lang):
+    """X, Facebook, LinkedIn e mail (issue #182): collegamenti semplici, un solo testo, entro il limite di X."""
+    address, share = WIKI + "mappa/" + PAGES[lang], part(lang, "share")
+    text = re.search(r'<meta property="og:description" content="([^"]+)">', html(PAGES[lang])).group(1)
+    links = [urlsplit(unescape(u)) for u in re.findall(r'<a class="button" href="([^"]+)"', share)]
+    assert [x.netloc or x.scheme for x in links] == ["x.com", "www.facebook.com", "www.linkedin.com", "mailto"]
+    x, facebook, linkedin, mail = ({k: v[0] for k, v in parse_qs(u.query).items()} for u in links)
+    assert x == {"text": text, "url": address} and facebook == {"u": address}
+    assert linkedin["text"] == f"{text} {address}" and mail["body"].split() == [*text.split(), address] and mail["subject"]
+    assert len(text) + 1 + 23 <= 280 and not re.search(r"CO₂|tonn", text)          # per X ogni indirizzo vale 23 caratteri
+    assert "<script" not in html(PAGES[lang]) and "<blockquote" not in share and "creativecommons.org/licenses/by/4.0/" in share
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])
@@ -141,5 +148,3 @@ def test_a_shared_link_has_title_text_and_image(lang):
     meta = dict(re.findall(r'<meta property="(og:[\w:]+)" content="([^"]+)">', html(PAGES[lang])))
     assert meta["og:url"] == WIKI + "mappa/" + PAGES[lang] and meta["og:title"] and meta["og:description"]
     assert meta["og:image"] == WIKI + f"mappa/img/manifesto-{lang}.jpg" and (WEB / "img" / f"manifesto-{lang}.jpg").is_file()
-    js = html("manifesto.js")
-    assert "navigator.clipboard.writeText" in js and "if (navigator.share)" in js
