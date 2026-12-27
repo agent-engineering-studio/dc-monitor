@@ -14,6 +14,7 @@ import { declaredCounts, makeHash, siteHash } from "./gaps.js";
 import { airScale, megawattScale, steps, unused } from "./steps.js";
 import { subtotal, outsideOf } from "./sums.js";
 import * as territory from "./territory.js";
+import { pair } from "./views.js";
 
 (function () {
   "use strict";
@@ -1028,6 +1029,8 @@ import * as territory from "./territory.js";
       sat.append(el("p", t("card.satelliteNone"), "note"));
     }
     sat.append(el("p", t("note.satellite"), "note strong"));
+    const views = viewsBlock(p);
+    if (views) sat.append(views);
     const charts = el("div", undefined, "card-charts");
     sat.append(charts);
     // Storico della stima fra esecuzioni (issue #10): c'è solo con l'archivio PostGIS.
@@ -1151,6 +1154,32 @@ import * as territory from "./territory.js";
         ? { x: midx(o.no2_opened || o.built_since), text: t(o.no2_opened_source === "dichiarata" ? "chart.inService" : "chart.works") } : null,
       xTicks: yearTicks(Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))), caption,
     });
+  }
+
+  // Due immagini dello stesso riquadro, prima dei lavori e recente (issue #185). Il contorno è quello di OpenStreetMap oggi.
+  function viewsBlock(p) {
+    const v = pair(p), c = current && current.summary.country;
+    if (!v || !c) return null;
+    const box = el("div", undefined, "card-charts");
+    box.append(el("h4", t("views.title")));
+    if (v.missing) { box.append(el("p", t("views.missing"), "note")); return box; }
+    const row = el("div", undefined, "views");
+    [["before", v.before], ["after", v.after]].forEach(([side, date]) => {
+      const fig = el("figure"), frame = el("div", undefined, "view"), img = el("img");
+      const when = new Date(date + "T12:00:00Z").toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+      img.alt = t("views.alt." + side, { day: when });
+      img.width = img.height = 100;
+      img.loading = "lazy";
+      img.addEventListener("error", () => box.replaceChildren(el("h4", t("views.title")), el("p", t("views.missing"), "note")));
+      img.src = api("/api/countries/" + encodeURIComponent(c) + "/sites/" + encodeURIComponent(p.id) + "/views/" + encodeURIComponent(date) + ".png");
+      const svg = svgEl("svg", { viewBox: "0 0 1000 1000", "aria-hidden": "true" });
+      v.outline.forEach((ring) => ["view-edge", "view-line"].forEach((cls) => svg.append(svgEl("polygon", { points: ring.map((q) => q.join(",")).join(" ") }, cls))));
+      frame.append(img, svg);
+      fig.append(frame, el("figcaption", t("views." + side, { day: when })));
+      row.append(fig);
+    });
+    box.append(row, el("p", t("views.note"), "note"), el("p", t("views.credit", { years: v.years }), "note"));
+    return box;
   }
 
   async function fillObservations(id, box) {

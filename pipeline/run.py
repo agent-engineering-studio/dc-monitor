@@ -37,6 +37,7 @@ from . import (
     service,
     store,
     verify,
+    views,
     zonal,
 )
 from . import no2_layer as no2_layer_mod
@@ -379,6 +380,11 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         summary["built"] = built.attach(features, token, previous)
         verification["cdse_usage"] = token.usage() if token else None
         summary["sources"] += [{**SOURCES[k], "read_at": d} for k, d in built.read_dates(features).items()]
+    # Immagini prima e dopo i lavori (issue #185): si vedono nella scheda, la stima non le legge.
+    summary["views"] = {"performed": False}
+    if with_verify and country == "IT":        # solo l'Italia; anche da un estratto OSM, per non perdere le immagini già lette
+        summary["views"] = views.attach(country, features, {s.osm_id: s.rings for s in sites}, token, previous, out_dir)
+        verification["cdse_usage"] = token.usage() if token else None
     summary["osm_gaps"] = osm_gaps.attach(features, live, {s.osm_id: s.tagged for s in sites})
     # Cambi rispetto all'esecuzione precedente, mostrati sulla mappa (issue #10).
     summary["changes"] = analysis.changes(previous, features, previous_at)

@@ -39,7 +39,7 @@ Gli stati sono coerente, sottostimato, smentito e non verificabile. Nell'istanta
 I moduli sono [sentinel2.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/sentinel2.py), [s5p.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/s5p.py), [verify.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/verify.py), [no2_layer.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/no2_layer.py) e [verification_bundle.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/verification_bundle.py).
 
 - **Statistical API** (restituisce numeri): NDVI mensile di Sentinel-2, senza nubi, ombre e neve. NO₂ giornaliero di Sentinel-5P, con qualità minima 75, da cui si calcola la media del mese.
-- **Process API** (restituisce immagini): un PNG al mese sul paese. Il browser non parla mai con Copernicus.
+- **Process API** (restituisce immagini): un PNG al mese sul paese, e due immagini Sentinel-2 per i siti con lavori visti dal satellite. Il browser non parla mai con Copernicus.
 - **Unità di elaborazione**: la verifica pubblicata ha fatto {{s:verification.cdse_usage.requests|0}} richieste e speso {{s:verification.cdse_usage.processing_units|0}} unità. Il livello NO₂ ne ha spese {{s:no2_layer.cdse_usage.processing_units|0}}.
 - **Registro dei mesi**: si conserva quali mesi sono già stati chiesti, su file o in PostGIS. Si chiedono solo quelli mancanti, e si rileggono i recenti (finestra di {{c:VERIFY_UPDATE.refresh_months|0}} mesi) se letti in un mese precedente.
 - **Pacchetto**: porta osservazioni, non verdetti. Ha un'impronta SHA-256 che rileva un file rovinato, non una falsificazione.

@@ -178,6 +178,11 @@ def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROO
             if (data / f"observations_{cc}.json").is_file():
                 for f in sites["features"]:
                     save(c, f"{base}/sites/{f['properties']['id']}/observations")
+            for f in sites["features"]:              # immagini prima e dopo (issue #185): solo le coppie complete
+                v = f["properties"].get("views") or {}
+                if v.get("before") and v.get("after"):
+                    for side in ("before", "after"):
+                        save(c, f"{base}/sites/{f['properties']['id']}/views/{v[side]['day']}.png")
             no2 = save(c, base + "/no2", required=False)
             for m in (no2 or {}).get("months", []):
                 save(c, f"{base}/no2/{m['month']}.png")

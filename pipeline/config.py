@@ -270,6 +270,20 @@ BUILT = {
     },
 }
 
+# Immagini Sentinel-2 prima e dopo i lavori, nella scheda del sito (issue #185). Non cambiano la stima né la verifica.
+VIEWS = {
+    "half_m": 500.0,            # metà lato del riquadro: 1 km mostra il sito e i dintorni. È una scelta
+    "px": 100,                  # pixel per lato: 10 m l'uno, il dettaglio vero di Sentinel-2, senza ingrandire
+    "gain": 2.8,                # schiarisce i colori, uguale per le due immagini: è una scelta di resa
+    # Sotto questa impronta il cambiamento non si distingue: provato il 27/12/2026 sui 13 siti con lavori visti dal satellite,
+    # non si vede a 1081 e 1451 m², si vede da 1820 m² in su.
+    "min_footprint_m2": 1500.0,
+    "season": (5, 9),           # da maggio a settembre, per confrontare periodi simili dell'anno
+    "min_clear": 0.98,          # quota minima del riquadro senza nubi, ombre o neve: è una scelta
+    "max_failures": 3,          # errori di fila oltre i quali il servizio si considera fermo
+    "max_bytes": 60_000,        # peso massimo di un'immagine: nella prova pesano da 24 a 28 KB
+}
+
 # Che cosa manca su OpenStreetMap (issue #183): proposte per chi mappa, mai lette dalla stima.
 OSM_GAPS = {
     "nearby_m": 50.0,           # un edificio entro questa distanza dal punto è un candidato da controllare: è una scelta
