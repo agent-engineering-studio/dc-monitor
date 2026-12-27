@@ -16,6 +16,10 @@ You need a free account and about ten minutes.
 
 Two rules: do not copy from Google Maps or other protected maps, and do not invent. Write the operator's name only if it is shown on site or in a public document. The full rules are on the [OpenStreetMap wiki](https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center).
 
+## Completing a site already on the map
+
+The [What's missing](https://agentengineering.it/dc-monitor/mappa/cosa-manca.html?lang=en) page lists what is missing on OpenStreetMap for each site, with a link to the editor. If the site is only a point and the building is already drawn, check that it really is the one, move the tags to the building and remove the point. Completed items disappear with the following month's update.
+
 ## Correcting an error
 
 - **The place is not a data center?** Remove the tag on OpenStreetMap.

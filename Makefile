@@ -5,6 +5,7 @@
 #   make down       ferma e rimuove i contenitori (i dati restano nei volumi)
 #   make test       esegue i test in un contenitore senza rete
 #   make pipeline   esegue la pipeline per un paese, es. make pipeline COUNTRY=IT NATIONAL_MW=609
+#   make osm-login  autorizza l'account del bot su OpenStreetMap (chiavi in .env)
 #   make jobs       elenco dei lavori del worker (serve l'applicazione avviata)
 #   make job        accoda un lavoro, es. make job KIND=paese COUNTRY=IT (KIND: paese, ember, riferimenti, entsoe)
 #   make backup     copia di sicurezza della base di dati in backup/dcmonitor-AAAAMMGG-HHMM.dump
@@ -91,7 +92,7 @@ BACKUP_DIR := $(DATA_DIR)/backup
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move \
+.PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move \ osm-login
 	mac-start mac-stop mac-status mac-env refresh site-due site-status site-prepare site-pr site-weekly \
 	site-weekly-plist
 
@@ -146,6 +147,10 @@ pipeline: check-data build
 
 jobs:
 	$(COMPOSE) exec -T worker python -m pipeline.jobs list
+
+# Autorizza l'account del bot su OpenStreetMap e stampa il token da mettere in .env (PR #186).
+osm-login: build
+	$(COMPOSE) run --rm --no-deps --entrypoint python worker -m pipeline.osm_bot --login
 
 # Il paese si passa solo al lavoro "paese": gli altri non ne vogliono.
 job:

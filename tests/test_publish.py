@@ -65,7 +65,7 @@ def test_only_allowed_files_leave(data, tmp_path):
     dest = tmp_path / "pub"
     pub.publish("IT", data, dest, env={})
     assert names(dest) == {"sites_IT.geojson", "summary_IT.json", "analysis_IT.json", "candidates_IT.json", "history_IT.json",
-                           "manifest_IT.json", "no2_IT.json", "no2/IT_2026-11.png"}
+                           "osm_tasks_IT.geojson", "manifest_IT.json", "no2_IT.json", "no2/IT_2026-11.png"}
     assert pub.check_snapshot("IT", dest, env={}) == []
 
 

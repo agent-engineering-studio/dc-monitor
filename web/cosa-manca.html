@@ -86,10 +86,12 @@
         <p class="gaps-note" data-i18n="gaps.satelliteLead">Sono limiti del controllo da satellite, non dati che qualcuno può pubblicare.</p>
         <div id="blind" class="gaps-says"></div>
       </section>
-      <section id="osm-box" aria-labelledby="osm-title">
+
+      <section id="osm" aria-labelledby="osm-title" hidden>
         <h3 id="osm-title" data-i18n="gaps.osm">Che cosa manca su OpenStreetMap</h3>
-        <div id="osm"></div>
-        <p class="gaps-note" data-i18n="gaps.osmRules">Si scrive solo ciò che si vede sul posto o in un documento pubblico. Non si copia da mappe protette.</p>
+        <p data-i18n="gaps.osmLead">Chiunque può aggiungerlo. Il prossimo aggiornamento mensile legge le correzioni e toglie le voci completate.</p>
+        <div id="osm-body"></div>
+        <p class="gaps-note"><span data-i18n="gaps.osm.rules">Aggiungi solo ciò che vedi sulle immagini aeree dell'editor, sul posto o in una fonte con licenza compatibile. Non copiare da altre mappe e non inventare.</span> <a href="https://agentengineering.it/dc-monitor/contribuire/" data-i18n="gaps.more" data-i18n-href="links.contributeHref">Come contribuire</a></p>
       </section>
       <div class="gaps-says">
         <div class="gaps-box"><h3 data-i18n="gaps.can">I dati permettono di dire</h3><p id="can"></p></div>

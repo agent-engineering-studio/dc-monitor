@@ -146,7 +146,7 @@ def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=schedule
         result["report"] = [p.name for p in write_draft(country, out_dir)]
     except Exception as e:                 # i dati ci sono: non si rifà tutto il giro per il report
         return "parziale", f"dati aggiornati, bozza del report non scritta: {type(e).__name__}: {e}", result
-    # Solo i giri pianificati, mai quelli chiesti da MCP o a mano; spento senza token e discussione (issue #183).
+    # Solo i giri pianificati, mai quelli chiesti da MCP o a mano; spento senza token e discussione (PR #186).
     if write_osm and osm_bot.settings():
         try:
             done = osm_bot.run(country, out_dir, write=True)

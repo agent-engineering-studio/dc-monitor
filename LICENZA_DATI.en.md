@@ -26,6 +26,7 @@ The maps and images produced by the site are Produced Works under the ODbL: they
 - ARPA Lombardia, air quality stations and hourly measurements (NO2), from the Open Data Regione Lombardia portal: CC0 1.0.
 - Declared powers, consumption, operators and opening dates: single figures cited with their source, given site by site.
 - Copernicus Sentinel-2 and Sentinel-5P, only when the satellite check is run: "Contains modified Copernicus Sentinel data [years]".
+- Copernicus Land Monitoring Service, Land Cover 2020 and Building Height 2021 (Urban Atlas), only when the satellite check is run: full, open and free access, with attribution. "European Union's Copernicus Land Monitoring Service information [year], European Environment Agency (EEA); processed by dc-monitor".
 - Map background: Protomaps vector tiles derived from OpenStreetMap (ODbL 1.0), extracted from the build of 12 December 2026; attribution "Protomaps © OpenStreetMap contributors".
 - MapLibre GL JS, pmtiles and @protomaps/basemaps: three-clause BSD. Noto Sans fonts: SIL Open Font License. Background icons: derived from tangrams/icons, MIT. Licences and versions in `web/vendor/*/LICENSE*` and `web/vendor/*/VERSIONE`.
 

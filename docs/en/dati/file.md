@@ -109,6 +109,9 @@ These fields are there only where the figure was found. Only a consumption with 
 
 - `criticality`: the [signals](../algoritmi/criticita.md) of the site. `signals` lists them, `main` is the first by priority, `air_umol_m2` is the average NO₂ of the air of the area, not of the site;
 - `onsite_generation`: the generators drawn on the map around the site: `count` how many, `by_class` of which kind, `sources` the energy sources, `declared_output` the power written on the map, `combustion` whether at least one burns something, `nearby_grid_plants` the grid power plants next to it.
+- `built`: only for sites whose building cannot be checked, what two Copernicus maps say within 50 m. `land_cover` is the land cover, `height` the building height. `result` is `presente` (present), `assente` (absent), `non_coperto` (the map does not reach there) or `non_letto` (not read); `year` is the year of the map, `read_at` the reading date. It is a clue: it does not say that the building is the data center;
+- `osm_missing`: what is missing on OpenStreetMap: `outline`, `name`, `operator`, `levels` (floors);
+- `osm_candidates`: for sites mapped as a point, the buildings already drawn that contain it (`contains`) or lie within 50 m (`distance_m`), with the area `area_m2` and whether they already have the floors (`levels`). An empty list means there are none; if the field is absent, they were not read. The estimate does not use them;
 
 ## The summary: `summary_IT.json`
 
@@ -150,6 +153,8 @@ The country totals and everything needed to redo the calculation.
 - `onsite_generators`: the generators found and linked to sites;
 - `places`: for how many sites region, province and municipality were read (`read`), for how many the earlier ones were kept (`kept`), how many readings failed (`failed`) and how many sites have none (`missing`);
 - `air_stations`: whether the stations were read (`performed`), for which year (`year`) and for how many sites (`sites`);
+- `built`: the readings of the two Copernicus maps around the sites whose building cannot be checked. `performed` says whether there is at least one, `read` how many succeeded, `kept` how many were kept from an earlier run, `failed` how many did not succeed, `radius_m` the radius in metres;
+- `osm_gaps`: the search for buildings around the sites mapped as a point, and the items missing on OpenStreetMap. `performed` says whether it succeeded for at least one point, `read` for how many points it succeeded, `failed` for how many it did not, `nearby_m` the maximum distance in metres, `missing` how many sites lack each item;
 - `declared_energy`: how many sites have a declared consumption (`sites`), how many use it in the estimate (`used`) and the consumptions left without a site (`unmatched`);
 - `source_searches`: the searches for data already made: `scope` is the site, the code of a region, or `*` for the whole country, `datum` the figure looked for, `status` the outcome, `url` where, `checked_at` when, `note_en` what was found;
 - `coverage`: how many data centers known from other sources are also on OpenStreetMap. Of the known sites (`known`) it says how many are `presente` (present), how many only a `generico` (generic) building and how many `assente` (absent); `share_mapped` is the share of those present, `generic_checked` whether generic buildings were searched for, `limits` the distances used, `sources` the sources;
@@ -186,6 +191,7 @@ The same numbers, grouped. How to read them is explained in [Analysing the resul
 - `no2_IT.json`: the index of the monthly NO₂ images: box (`bbox`), months (`months`), colour scale (`stops`) and unit, mol/m². In the sites `air_umol_m2` is in millionths instead, µmol/m². The PNG images are in the `no2/` folder;
 - `history_IT.json`: one entry for every publication: the totals in `runs` and the estimate of every site in `sites`. There `it_mw` is the central value alone, without a range;
 - `candidates_IT.json`: the data centers known from other sources, compared with OpenStreetMap. Those missing from the map do not enter the estimate;
+- `osm_tasks_IT.geojson`: one task for each site with something missing on OpenStreetMap, to be loaded by hand into MapRoulette;
 - `manifest_IT.json`: size and checksum (`sha256`) of the files, and version of the program used to prepare the publication (`code_version`).
 
 ## Before reusing them

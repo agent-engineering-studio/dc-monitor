@@ -23,7 +23,7 @@ import re
 import shutil
 from pathlib import Path
 
-from pipeline import osm_missing, workbook
+from pipeline import workbook
 from scripts import wiki
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -181,12 +181,6 @@ def build_map(data: Path, out: Path, tiles: Path | None = None, root: Path = ROO
             no2 = save(c, base + "/no2", required=False)
             for m in (no2 or {}).get("months", []):
                 save(c, f"{base}/no2/{m['month']}.png")
-
-    for cc in countries:            # compiti per chi mappa (issue #183): solo siti e campi mancanti, nessun valore citato
-        sites = json.loads((out / static_path(f"/api/countries/{cc}/sites")).read_text(encoding="utf-8"))
-        name = f"osm-tasks_{cc}.geojson"
-        (out / name).write_text(json.dumps(osm_missing.tasks(sites["features"]), ensure_ascii=False), encoding="utf-8")
-        written.append(name)
 
     if (data / "opendata").is_dir():         # registro open data (issue #113): file già pronti, a un indirizzo stabile
         shutil.copytree(data / "opendata", out / "opendata")

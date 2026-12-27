@@ -50,6 +50,47 @@ export function gaps(feats, s) {
   return { sites: feats.length, checked: checks.length, building: blind("building"), air: blind("no2"), data };
 }
 
+/* Perché il satellite non ha potuto controllare un sito (issue #183). La causa si ricava dal motivo scritto dalla verifica,
+   che c'è anche nelle istantanee vecchie; un motivo sconosciuto vale «other», mai una causa sbagliata. */
+const CAUSES = { building: [["point", /mapped as a point/], ["small", /^footprint below/]],
+  air: [["weak", /below sensitivity/], ["time", /opening date|months/], ["refuted", /site refuted/]] };
+export function blindCause(p, k) {
+  const v = (p.verification || {})[k === "air" ? "no2" : k];
+  if (!v || v.result !== "non_verificabile") return null;
+  return (CAUSES[k].find(([, re]) => re.test(v.reason_en || "")) || ["other"])[0];
+}
+export function blindCauses(feats, k) {
+  const all = feats.map((f) => blindCause(f.properties, k)).filter(Boolean);
+  return [...CAUSES[k].map(([c]) => c), "other"].map((cause) => ({ cause, n: all.filter((c) => c === cause).length })).filter((x) => x.n);
+}
+
+// Le due mappe Copernicus del costruito, contate sui siti per cui la pipeline le ha chieste; `null` se non c'è nessuna lettura.
+export function builtCounts(feats) {
+  const read = feats.map((f) => f.properties.built).filter(Boolean), out = {};
+  for (const layer of ["land_cover", "height"]) {
+    const rows = read.map((b) => b[layer]).filter(Boolean), n = {};
+    rows.forEach((r) => { n[r.result] = (n[r.result] || 0) + 1; });
+    out[layer] = { of: rows.length, year: (rows[0] || {}).year, n };
+  }
+  return read.length ? out : null;
+}
+
+/* Che cosa manca su OpenStreetMap: `null` se l'istantanea non lo dice ancora. `inside` e `near` contano i punti con un edificio
+   già disegnato attorno o vicino; `looked` quanti punti sono stati letti. */
+export function osmGaps(feats) {
+  const props = feats.map((f) => f.properties).filter((p) => p.osm_missing);
+  if (!props.length) return null;
+  const looked = props.filter((p) => p.osm_candidates), inside = looked.filter((p) => p.osm_candidates.some((c) => c.contains)).length;
+  return { of: props.length, sites: feats.filter((f) => (f.properties.osm_missing || []).length),
+    items: ["outline", "name", "operator", "levels"].map((item) => ({ item, n: props.filter((p) => p.osm_missing.includes(item)).length })).filter((x) => x.n),
+    looked: looked.length, inside, near: looked.filter((p) => p.osm_candidates.length).length - inside };
+}
+const OSM_KIND = { n: "node", w: "way", r: "relation" };
+export function osmLinks(id) {
+  const m = /^([nwr])(\d+)$/.exec(id || "");
+  return m && { page: `https://www.openstreetmap.org/${OSM_KIND[m[1]]}/${m[2]}`, edit: `https://www.openstreetmap.org/edit?${OSM_KIND[m[1]]}=${m[2]}` };
+}
+
 /* Dove si è cercato un dato che a questi siti manca. Conta solo la ricerca da cui viene lo stato di almeno un sito:
    `n` dice quanti sono, `names` quali, se la ricerca riguardava siti precisi. La stessa pagina compare una volta. */
 export function searchesFor(s, datum, feats) {
@@ -120,30 +161,4 @@ export function narrowing(p) {
 export function siteEstimate(p) {
   const out = outOfEstimate(p);
   return { ...p.tco2_y, excluded: out === "refuted" ? 1 : 0, idle: out === "idle" ? 1 : 0, none: !!out || !(p.tco2_y.high > 0), extra: false };
-}
-
-// Che cosa manca su OpenStreetMap a un sito (issue #183). Stesse regole di pipeline/osm_missing.py: un test le confronta.
-export function osmMissing(p) {
-  const point = p.kind === "point";
-  const lacks = { outline: point, name: !p.name, operator: !p.operator, levels: p.kind === "building" && !p.levels };
-  return ["outline", "name", "operator", "levels"].filter((k) => lacks[k]);
-}
-// Collegamento all'editor di OpenStreetMap sull'oggetto del sito: null se l'indirizzo non è quello di un oggetto OSM.
-export function osmEditUrl(url) {
-  const m = /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/(\d+)$/.exec(url || "");
-  return m ? "https://www.openstreetmap.org/edit?" + m[1] + "=" + m[2] : null;
-}
-// Perché il satellite non ha controllato, e quindi che cosa può colmare il limite: conteggi per causa.
-const airCause = (r) => (/^potenza stimata/.test(r) ? "power" : /^(data di apertura|mesi insufficienti|entrata in esercizio)/.test(r) ? "months" : "other");
-// La causa dell'aria viene dal motivo scritto dalla pipeline: la potenza di un sito fuori dal calcolo è zero e inganna.
-export function blindCauses(feats) {
-  const out = { building: { point: 0, small: 0, other: 0 }, air: { power: 0, months: 0, other: 0 } };
-  for (const { properties: p } of feats) {
-    const v = p.verification;
-    if (!v) continue;
-    if (v.building.result === "non_verificabile")
-      out.building[p.kind === "point" ? "point" : /^impronta sotto/.test(v.building.reason || "") ? "small" : "other"] += 1;
-    if (v.no2.result === "non_verificabile") out.air[airCause(v.no2.reason || "")] += 1;
-  }
-  return out;
 }

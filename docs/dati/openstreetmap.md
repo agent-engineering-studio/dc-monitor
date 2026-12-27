@@ -51,11 +51,11 @@ Il modulo è [pipeline/osm.py](https://github.com/agent-engineering-studio/dc-mo
 - **Età dei dati**: una risposta con dati più vecchi di {{c:OVERPASS_MAX_AGE_DAYS|0}} giorni si rifiuta e si passa a un altro server. Se la data manca, si accetta con un avviso.
 - **Risposte rifiutate**: Overpass può rispondere con successo anche quando fallisce. Il modulo controlla il contenuto, riprova e usa due server di riserva.
 
-## Che cosa manca e che cosa si scrive
+## Che cosa si scrive
 
-La pagina «Cosa manca» elenca per ogni sito contorno, nome, gestore e numero di piani mancanti, con il collegamento all'editor. Il sito pubblico ha anche il file `mappa/osm-tasks_IT.geojson`, da caricare a mano in [MapRoulette](https://maproulette.org/).
+Il worker può aggiungere il tag `operator` dove manca e il progetto ha un solo gestore citato con legame certo. Non sovrascrive tag, non tocca geometrie, non riscrive un oggetto già scritto. È **spento** finché mancano il token e la discussione con la comunità che il [codice di condotta sulle modifiche automatiche](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) chiede prima di cominciare.
 
-Il worker può aggiungere il tag `operator` dove manca e il progetto ha un solo gestore citato con legame certo (`python -m pipeline.osm_bot --country IT` elenca che cosa cambierebbe). Non sovrascrive tag e non tocca geometrie. È **spento** finché mancano `DC_MONITOR_OSM_TOKEN`, il token di un account dedicato, e `DC_MONITOR_OSM_DISCUSSION`, la discussione che il [codice di condotta sulle modifiche automatiche](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) chiede prima di cominciare.
+Per accenderlo, nel file `.env`: `DC_MONITOR_OSM_CLIENT_ID` e `DC_MONITOR_OSM_CLIENT_SECRET` dell'applicazione OAuth 2 registrata su openstreetmap.org, poi `make osm-login` con l'account del bot, che stampa `DC_MONITOR_OSM_TOKEN`, e infine `DC_MONITOR_OSM_DISCUSSION`. `python -m pipeline.osm_bot --country IT` elenca che cosa cambierebbe.
 
 ## Se manca
 

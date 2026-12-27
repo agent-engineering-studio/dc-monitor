@@ -314,3 +314,68 @@ def test_explanations_hold_for_known_values_too(lang):
         assert not re.search("non si conosce|is unknown|oggi la potenza|today power", d["gaps.weight." + k]), k
     # la potenza uguale per tutti vale solo senza superficie e senza potenza dichiarata (es. Leonardo, un punto con 1,85 MW)
     assert ("mancano tutte e due" if lang == "it" else "both are missing") in d["gaps.weight.size"]
+
+
+# ---------- limiti del satellite e OpenStreetMap (issue #183) ----------
+
+def test_published_causes_add_up_to_the_limits():
+    feats = json.loads((WEB.parent / "pages" / "data" / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
+    slim = [{"properties": {"verification": f["properties"]["verification"]}} for f in feats]
+    b, a, g = node("[m.blindCauses(a[0], 'building'), m.blindCauses(a[0], 'air'), m.gaps(a[0], {})]", slim)
+    assert sum(x["n"] for x in b) == g["building"] and sum(x["n"] for x in a) == g["air"]
+    blind = [f["properties"] for f in feats if f["properties"]["verification"]["building"]["result"] == "non_verificabile"]
+    assert {x["cause"]: x["n"] for x in b}["point"] == sum(p["kind"] == "point" for p in blind)
+    for lang in LANGS:
+        words = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        for k, rows in (("building", b), ("air", a)):
+            assert all(words[f"gaps.{w}.{k}.{x['cause']}"] for x in rows for w in ("cause", "close"))
+
+
+@pytest.mark.parametrize("kind, reason, cause", [
+    ("building", "site mapped as a point, without footprint", "point"), ("building", "footprint below 1000 m²", "small"),
+    ("building", "mixed surface, neither vegetated nor built", "other"), ("building", "Copernicus service unavailable: 503", "other"),
+    ("air", "estimated power below 20 MW: signal below sensitivity", "weak"),
+    ("air", "opening date cannot be derived from the observed period", "time"),
+    ("air", "not enough months before or after opening", "time"),
+    ("air", "in service since 2016-12: there are no observed months before start-up", "time"),
+    ("air", "outside the 25 largest sites observed", "other"), ("air", "site refuted", "refuted"), ("air", None, "other")])
+def test_every_reason_has_its_cause(kind, reason, cause):
+    p = {"verification": {{"air": "no2"}.get(kind, kind): {"result": "non_verificabile", "reason_en": reason}}}
+    assert node("m.blindCause(a[0], a[1])", p, kind) == cause
+    seen = {"verification": {"building": {"result": "compatibile"}, "no2": {"result": "anomalia"}}}
+    assert node("m.blindCause(a[0], a[1])", seen, kind) is None
+
+
+def test_the_reasons_tested_are_those_the_check_writes():
+    text = (WEB.parent / "pipeline" / "verify.py").read_text(encoding="utf-8")
+    for words in ("site mapped as a point", "footprint below", "signal below sensitivity", "opening date cannot be derived",
+                  "not enough months"):
+        assert words in text
+
+
+def test_built_and_osm_counts_stay_silent_on_an_old_snapshot():
+    assert node("[m.builtCounts(a), m.osmGaps(a)]", site()) == [None, None]
+    r = {"result": "presente", "year": 2020}
+    fs = [site(built={"land_cover": r, "height": {"result": "non_coperto", "year": 2021}}, osm_missing=["outline", "levels"],
+               osm_candidates=[{"contains": True}, {"contains": False}]),
+          site(built={"land_cover": {**r, "result": "non_letto"}}, osm_missing=["outline"], osm_candidates=[{"contains": False}]),
+          site(osm_missing=["outline"], osm_candidates=[]), site(osm_missing=["outline"]), site(osm_missing=[])]
+    b, o = node("[m.builtCounts(a), m.osmGaps(a)]", *fs)
+    assert b["land_cover"] == {"of": 2, "year": 2020, "n": {"presente": 1, "non_letto": 1}} and b["height"]["n"] == {"non_coperto": 1}
+    assert (o["of"], len(o["sites"]), o["looked"], o["inside"], o["near"]) == (5, 4, 3, 1, 1)
+    assert o["items"] == [{"item": "outline", "n": 4}, {"item": "levels", "n": 1}]
+
+
+def test_edit_link_opens_the_object_and_refuses_other_ids():
+    links = node("a.map(m.osmLinks)", "n12", "w3", "r4", "x5", "w3&x=1", None)
+    good = [f"https://www.openstreetmap.org/edit?{k}" for k in ("node=12", "way=3", "relation=4")]
+    assert [x and x["edit"] for x in links] == good + [None] * 3
+    page, js = ((WEB / f).read_text(encoding="utf-8") for f in ("cosa-manca.html", "cosa-manca.js"))
+    assert 'data-i18n="gaps.osm.rules"' in page and "own.edit" in js
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_weak_air_signal_says_what_can_be_looked_at_instead(lang):
+    text = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["gaps.close.air.weak"]
+    assert all(w in text for w in {"it": ("Copernicus", "non si può", "centralina", "dichiarati", "registri"),
+                                   "en": ("Copernicus", "cannot", "ground station", "declared", "registers")}[lang])
