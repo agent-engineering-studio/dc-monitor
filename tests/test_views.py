@@ -71,7 +71,7 @@ def test_the_day_is_recent_clear_and_whole():
 
 def test_day_from_a_recorded_answer():
     d = json.loads((ROOT / "tests" / "fixtures" / "cdse_giorni_sereni_noviglio_2026-12-27.json").read_text(encoding="utf-8"))
-    assert views.best_day(d) == "2026-09-27"
+    assert views.best_day(d) == "2026-09-29"
     stats = [x["outputs"]["clear"]["bands"]["B0"]["stats"] for x in d["data"]]
     assert any(float(s["mean"]) < VIEWS["min_clear"] for s in stats)           # la risposta ha anche giorni nuvolosi
 
@@ -111,6 +111,18 @@ def test_a_failure_keeps_the_previous_image_and_never_stops_the_run(tmp_path):
     new = feat()
     assert not s.run([new], tmp_path / "vuota")["performed"] and new["properties"]["views"]["before"] is None
     assert publish.view_files("IT", [new]) == [] and new["properties"]["verification"] == feat()["properties"]["verification"]
+
+
+@pytest.mark.parametrize("first,then,lost", [("2023-11", "2021-08", "before"), ("2021-08", "2026-04", "after")])
+def test_an_old_image_never_ends_on_the_wrong_side_of_the_works(tmp_path, first, then, lost):
+    """Il mese dei lavori si ricalcola: se si sposta e il servizio è fermo, un'immagine di «prima» non può essere di dopo."""
+    s, f = Service(), feat(since=first)
+    s.run([f], tmp_path, today="2025-12-01")
+    s.ask = lambda body: (_ for _ in ()).throw(requests.HTTPError("503"))
+    moved = feat(since=then)
+    s.run([moved], tmp_path, {"features": [f]})
+    v = moved["properties"]["views"]
+    assert v[lost] is None and publish.view_files("IT", [moved]) == []
 
 
 def test_no_clear_day_wrong_answers_and_a_stopped_service(tmp_path):

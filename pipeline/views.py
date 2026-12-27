@@ -56,6 +56,13 @@ def seasons(since: str, today: str) -> tuple[int, int] | None:
     return (before, after) if (after, first) > (y, m) else None
 
 
+def right_side(side: str, day: str, since: str) -> bool:
+    """L'immagine è ancora dalla parte giusta dei lavori: il mese in cui iniziano si ricalcola a ogni esecuzione e può spostarsi."""
+    first, last = VIEWS["season"]
+    works, year = (int(since[:4]), int(since[5:7])), int(day[:4])
+    return (year, last) < works if side == "before" else (year, first) > works
+
+
 def best_day(payload: dict) -> str | None:
     """Il giorno più recente con il riquadro intero e quasi del tutto sereno; None se non ce n'è."""
     if not isinstance(payload.get("data"), list):
@@ -96,8 +103,8 @@ def clear_request(box: list[float], year: int) -> dict:
     first, last = VIEWS["season"]
     step = (box[2] - box[0]) / VIEWS["px"] * 2          # le classi di nube sono a 20 m
     return {
-        "input": {"bounds": _bounds(box), "data": [{"type": "sentinel-2-l2a",
-                                                    "dataFilter": {"maxCloudCoverage": VIEWS["max_scene_cloud"]}}]},
+        # nessun filtro sulle nubi dell'intera ripresa: il riquadro può essere sereno anche quando la ripresa non lo è
+        "input": {"bounds": _bounds(box), "data": [{"type": "sentinel-2-l2a"}]},
         "aggregation": {
             "timeRange": {"from": f"{year}-{first:02d}-01T00:00:00Z", "to": f"{year}-{last + 1:02d}-01T00:00:00Z"},
             "aggregationInterval": {"of": "P1D"}, "evalscript": CLEAR, "resx": step, "resy": step,
@@ -143,7 +150,7 @@ def attach(country: str, features: list[dict], rings: dict[str, list], token, pr
         n["sites"] += 1
         for side, year in zip(("before", "after"), years, strict=True):
             had = same.get(side)
-            if had and not (out_dir / file_name(country, i, had["day"])).is_file():
+            if had and not (right_side(side, had["day"], built_since(p)) and (out_dir / file_name(country, i, had["day"])).is_file()):
                 had = None
             v[side] = had
             if had and had["day"][:4] == str(year):
@@ -162,7 +169,7 @@ def attach(country: str, features: list[dict], rings: dict[str, list], token, pr
                 row += 1
                 day = None
                 log(f"Immagini di {i}: {year} non letta ({type(e).__name__}: {str(e)[:120]})")
-            if not day:                      # servizio fermo o nessun giorno sereno: resta l'immagine di prima, se c'è
+            if not day:      # servizio fermo o nessun giorno sereno: resta l'immagine di prima, se c'è ed è dalla parte giusta
                 n["failed"] += 1
                 continue
             path = out_dir / file_name(country, i, day)

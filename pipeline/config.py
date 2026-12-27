@@ -280,7 +280,6 @@ VIEWS = {
     "min_footprint_m2": 1500.0,
     "season": (5, 9),           # da maggio a settembre, per confrontare periodi simili dell'anno
     "min_clear": 0.98,          # quota minima del riquadro senza nubi, ombre o neve: è una scelta
-    "max_scene_cloud": 30,      # % di nubi sull'intera ripresa oltre cui il giorno non si guarda: riduce le letture
     "max_failures": 3,          # errori di fila oltre i quali il servizio si considera fermo
     "max_bytes": 60_000,        # peso massimo di un'immagine: nella prova pesano da 24 a 28 KB
 }

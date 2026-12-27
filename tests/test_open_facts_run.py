@@ -159,16 +159,25 @@ def test_images_before_and_after_change_neither_estimate_nor_status(tmp_path, li
     monkeypatch.setattr(verify, "check_no2", lambda *a, **k: {})
     monkeypatch.setattr(criticality, "air_levels", lambda *a, **k: {})
     stats = {"mean": 1, "sampleCount": 9, "noDataCount": 0}
+
+    def clear_day(token, body, timeout):
+        year = body["aggregation"]["timeRange"]["from"][:4]
+        return {"data": [{"interval": {"from": f"{year}-09-20T00:00:00Z"}, "outputs": {"clear": {"bands": {"B0": {"stats": stats}}}}}]}
     out = {}
-    for name, days in (("con", [{"interval": {"from": "2023-09-20T00:00:00Z"}, "outputs": {"clear": {"bands": {"B0": {"stats": stats}}}}}]),
-                       ("senza", [])):
-        monkeypatch.setattr(views.s5p, "post_statistics", lambda *a, days=days, **k: {"data": days})
+    for name, answer in (("con", clear_day), ("senza", lambda *a, **k: {"data": []})):
+        monkeypatch.setattr(views.s5p, "post_statistics", answer)
         monkeypatch.setattr(views.no2_layer, "post_process", lambda *a, **k: views.PNG + b"x")
         s = run_mod.run("IT", 609, tmp_path / name, with_verify=True, verify_from="2025-01-01", verify_to="2026-12-01")
         out[name] = s, props(tmp_path / name)
     (s1, a), (s0, b) = out["con"], out["senza"]
     assert s1["views"]["read"] > 0 and s1["views"]["failed"] == 0 and not s0["views"]["performed"]
     assert any((tmp_path / "con" / "views").iterdir()) and not (tmp_path / "senza" / "views").exists()
+    # da un estratto OSM già salvato le immagini restano; per gli altri paesi non si leggono
+    monkeypatch.setattr(views.no2_layer, "post_process", lambda *a, **k: pytest.fail("immagine già letta"))
+    again = run_mod.run("IT", 609, tmp_path / "con", overpass_json=DUMP, with_verify=True, verify_from="2025-01-01", verify_to="2026-12-01")
+    assert again["views"]["kept"] == s1["views"]["read"]
+    fr = run_mod.run("FR", 609, tmp_path / "fr", overpass_json=DUMP, with_verify=True, verify_from="2025-01-01", verify_to="2026-12-01")
+    assert fr["views"] == {"performed": False}
     for p in [*a.values(), *b.values()]:
         p.pop("views", None)
     assert a == b and s1["total_mtco2_y"] == s0["total_mtco2_y"] and s1["verification"]["by_status"] == s0["verification"]["by_status"]

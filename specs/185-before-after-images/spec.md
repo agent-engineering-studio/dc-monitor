@@ -40,7 +40,7 @@ at a glance.
 - Trial on real data, 2026-12-27, all 13 sites with a month of removal: a clear day was found for all 26 images,
   24–28 KB each, 52 requests and 5.1 processing units in total. The change is visible at 11 sites; it is not at the
   two under 1500 m² (w919169883, 1081 m²; w1115952168, 1451 m²). Final code on the 11
-  sites: 22 images, none failed, 0.58 MB, on a snapshot of 2.6 MB; a second run reads nothing.
+  sites: 22 images, none failed, 0.57 MB, 6.8 processing units, on a snapshot of 2.6 MB; a second run reads nothing.
 
 ## Must not happen
 
