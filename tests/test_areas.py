@@ -84,6 +84,14 @@ def test_points_conflicts_and_unknown_sites_change_nothing():
     assert areas.attach([site("b")], [ROW]) == ({}, ["a"])
 
 
+@pytest.mark.parametrize("other", [{"area_m2": 1000.0, "checked_at": ""}, {"area_m2": None}])
+@pytest.mark.parametrize("first", [True, False])
+def test_a_row_without_effect_does_not_cancel_an_approved_one(other, first):
+    rows = [ROW, {**ROW, **other}]
+    d = areas.attach([site()], rows if first else rows[::-1])[0]["a"]
+    assert (d["status"], d["area_m2"]) == ("used", 2500.0)
+
+
 def test_floors_and_the_built_share_still_apply():
     b, c = site(levels=2), site("c", "campus")
     b.area_m2 = c.area_m2 = 2500.0
@@ -131,6 +139,41 @@ def test_the_run_publishes_the_area_and_its_source(tmp_path, monkeypatch):
     assert any("site_areas.csv" in x["url"] and x["read_at"] == "2026-12-27" for x in s["sources"])
 
 
+def test_a_green_campus_receives_power_in_the_run(tmp_path, monkeypatch):
+    from pipeline import air_stations, built, carbon, criticality, places, views
+    monkeypatch.setattr(carbon, "carbon_intensity", lambda *a, **k: (300.0, 2025))
+    monkeypatch.setenv("CDSE_CLIENT_ID", "id-di-prova")
+    monkeypatch.setenv("CDSE_CLIENT_SECRET", "segreto-di-prova")
+    monkeypatch.setattr(verify.sentinel2, "site_ndvi_series", lambda *a, **k: OVH)
+    monkeypatch.setattr(verify, "check_no2", lambda *a, **k: {})
+    monkeypatch.setattr(criticality, "air_levels", lambda *a, **k: {})
+    for mod in (air_stations, built, places, views):
+        monkeypatch.setattr(mod, "attach", lambda *a, **k: {"performed": False})
+    dump = ROOT / "tests" / "fixtures" / "overpass_relazioni_IT_2026-12-27.json"
+    s = run_mod.run("IT", 609, tmp_path, overpass_json=dump, with_verify=True, verify_from="2018-07-01", verify_to="2026-12-01")
+    feats = json.loads((tmp_path / "sites_IT.geojson").read_text(encoding="utf-8"))["features"]
+    p = {f["properties"]["id"]: f["properties"] for f in feats}
+    ovh = p["r19065757"]
+    assert ovh["verification"]["status"] == "non verificabile" and ovh["it_mw"]["central"] > 0
+    assert p["r14662947"]["verification"]["status"] == "smentito" and p["r14662947"]["it_mw"]["central"] == 0     # un edificio sì
+    assert s["verification"]["by_status"]["smentito"] == 2
+
+
+def test_sensitivity_uses_the_documented_area():
+    def spread(m2):
+        s = [site(), site("b")]
+        s[0].area_m2 = m2
+        feats, summary = estimate(s, 300.0, A)
+        return summary["raw_it_mw_from_geometry"], json.dumps(analysis.sensitivity(s, 300.0, A, None))
+    assert spread(2500.0) != spread(None) and spread(2500.0)[0] == 10.0
+
+
+def test_adding_facts_stops_when_an_area_would_change_the_estimate():
+    from pipeline import cited
+    d = areas.attach([site()], [ROW])[0]["a"]
+    assert (cited._area_used(None), cited._area_used(d), cited._area_used({**d, "status": "excluded"})) == (None, 2500.0, None)
+
+
 # ---------- pagina e foglio ----------
 
 def node(file, expr, *args):
@@ -158,7 +201,8 @@ def test_every_reason_has_its_words_in_both_languages():
         words = json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
         for r in ("valore_non_valido", "fonte_non_valida", "senza_contorno", "non_piu_piccola", "non_verificata", "fonti_in_conflitto"):
             assert words["area.reason." + r]
-        assert all(words[k] for k in ("area.title", "area.used", "area.none", "steps.areaDoc", "say.how.areaDoc", "calib.breakdownArea",
+        assert all(words[k] for k in ("area.title", "area.used", "area.none", "area.out", "area.declared", "area.unknown",
+                                      "confidenceHelp.mediaArea", "steps.areaDoc", "say.how.areaDoc", "calib.breakdownArea",
                                       "datum.area", "gaps.cause.building.lot", "gaps.close.building.lot"))
 
 
@@ -167,7 +211,26 @@ def test_the_sheet_says_where_the_area_comes_from(lang, says):
     assert says in wb._basis(PAGE, lang)
     p = {**PAGE, "name": "A"}
     row = next(r for r in wb.source_rows([{"properties": p}], lang) if r[3] == "2500 m²")
-    assert row[4] == ROW["quote"] and row[-1]
+    assert row[4] == ROW["quote"] and ROW["note_en" if lang == "en" else "note"] in row[-1]
+
+
+@pytest.mark.parametrize("extra, key", [({}, "area.used"), ({"verification": {"status": "smentito"}}, "area.out"),
+                                        ({"declared": {"status": "used", "it_mw": 3}}, "area.declared"),
+                                        ({"documented_area": {**ROW, "area_m2": None, "status": "excluded", "reason": "valore_non_valido"}},
+                                         "area.reason.valore_non_valido")])
+def test_page_and_sheet_say_the_same_about_the_area(extra, key):
+    p = {**PAGE, "name": "A", "mwh_y": None, **extra}
+    if p.get("declared"):
+        p["declared"] = {**ROW, "value_type": "installata", **p["declared"]}
+    assert node("facts.js", "m.areaRole(a[0])", p) == key
+    words = json.loads((WEB / "i18n" / "it.json").read_text(encoding="utf-8"))
+    assert any(str(r[-1]).startswith(words[key]) for r in wb.source_rows([{"properties": p}], "it"))
+
+
+def test_the_reliability_sentence_does_not_say_that_the_mapped_area_is_right():
+    p = {**PAGE, "confidence": "media"}
+    assert node("facts.js", "[m.confidenceHelp(a[0]), m.confidenceHelp(a[1])]", p, {**p, "documented_area": None}) == [
+        "confidenceHelp.mediaArea", "confidenceHelp.media"]
 
 
 def test_the_reason_written_by_the_check_names_its_cause():

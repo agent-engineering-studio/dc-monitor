@@ -5,7 +5,7 @@ fonte per riga con la frase copiata alla lettera. Qui non si stima nulla. Su dat
 
     python -m pipeline.cited --country IT
 
-aggiunge ai file i dati citati senza rifare la stima, e si ferma se una potenza o un consumo dichiarato la cambierebbe.
+aggiunge ai file i dati citati senza rifare la stima, e si ferma se una potenza, un consumo o una superficie la cambierebbe.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import io
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 from . import declared, paths
 from .config import DECLARED, SOURCES
@@ -24,6 +25,7 @@ FACTS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
 DECLARED_FILE = ROOT / "data_reference" / "declared_power.csv"
 ENERGY_FILE = ROOT / "data_reference" / "declared_energy.csv"
 SERVICE_FILE = ROOT / "data_reference" / "service_status.csv"
+AREAS_FILE = ROOT / "data_reference" / "site_areas.csv"
 FIELDS = ("operator", "in_service")
 # «certo»: la fonte e il sito coincidono senza dubbio; «probabile»: il legame è un'inferenza, e la scheda lo dice.
 LINKS = ("certo", "probabile")
@@ -96,10 +98,16 @@ def _energy_used(d: dict | None) -> tuple:
     return (d.get("energy_mwh"), d.get("pue")) if d and d.get("status") == "used" else ()
 
 
-def update_files(country: str, folder: Path, facts_text: str, declared_text: str, energy_text: str = "", service_text: str = "") -> dict:
+def _area_used(d: dict | None) -> float | None:
+    """La superficie documentata che la stima usa davvero (issue #199)."""
+    return d["area_m2"] if d and d["status"] == "used" else None
+
+
+def update_files(country: str, folder: Path, facts_text: str, declared_text: str, energy_text: str = "", service_text: str = "",
+                 area_text: str = "") -> dict:
     """Aggiorna i dati citati nei file già calcolati. Stima e data dei dati non cambiano; se cambierebbero, si ferma."""
     names = (f"sites_{country}.geojson", f"summary_{country}.json", f"analysis_{country}.json")
-    from . import service  # service usa le costanti di questo modulo
+    from . import areas, service  # service usa le costanti di questo modulo
 
     with paths.exclusive(folder):
         if not all((folder / n).is_file() for n in names):
@@ -121,6 +129,9 @@ def update_files(country: str, folder: Path, facts_text: str, declared_text: str
         changed = [p["id"] for p in props if _in_estimate(p.get("declared")) != _in_estimate(per_site.get(p["id"]))
                    or _energy_used(p.get("declared_energy")) != _energy_used(energy.get(p["id"]))]
         changed += [p["id"] for p in props if bool(p.get("service")) != (p["id"] in idle)]
+        known, _ = areas.attach([SimpleNamespace(osm_id=p["id"], kind=p["kind"], footprint_m2=p.get("footprint_m2") or 0) for p in props],
+                                areas.parse(area_text))
+        changed += [p["id"] for p in props if _area_used(p.get("documented_area")) != _area_used(known.get(p["id"]))]
         if changed:
             raise SystemExit(f"I dati di {', '.join(changed)} cambiano la stima: serve un calcolo intero. "
                              "I file restano com'erano.")
@@ -155,7 +166,7 @@ def main(argv=None) -> None:
         raise SystemExit("--country richiede un codice ISO a due lettere, es. IT")
     r = update_files(country, a.data or paths.data_dir(), FACTS_FILE.read_text(encoding="utf-8"),
                      DECLARED_FILE.read_text(encoding="utf-8"), ENERGY_FILE.read_text(encoding="utf-8"),
-                     SERVICE_FILE.read_text(encoding="utf-8"))
+                     SERVICE_FILE.read_text(encoding="utf-8"), AREAS_FILE.read_text(encoding="utf-8"))
     print(f"Siti con dati citati: {r['sites']} (gestore {r['operator']}, apertura {r['in_service']})")
 
 

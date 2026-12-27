@@ -12,7 +12,7 @@ It is switched on with `--verify` and gives one of four outcomes per site.
 
 **Refuted.** The footprint is still vegetated land. The site's estimate is set to zero and its power does not enter the allocation.
 
-**Not checkable.** The site is mapped as a point, has a footprint below 1000 m², or there are no useful observations.
+**Not checkable.** The site is mapped as a point, has a footprint below 1000 m², is a campus with vegetation, or there are no useful observations.
 
 The two checks work as follows.
 

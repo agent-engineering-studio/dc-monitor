@@ -16,7 +16,7 @@ Nobody publishes how much each Italian data centre pollutes. dc-monitor works it
 
 Estimate and check stay separate. The satellite does not measure the tonnes: it looks at the ground and the air, not at the data centre's emissions. It can do only two things:
 
-- **zero** a site's estimate, if the footprint is still a field. Its power is then split among the other sites;
+- **zero** a site's estimate, if the mapped building is still a field. Its power is then split among the other sites;
 - **flag** an estimate as incomplete, if the air suggests combustion on site.
 
 Each site gets one of four states. Today they are: consistent {{s:verification.by_status.coerente}}, underestimated {{s:verification.by_status.sottostimato}}, refuted {{s:verification.by_status.smentito}}, not checkable {{s:verification.by_status.non verificabile}}. "Consistent" means that the satellite found no contradiction, not that the value is right. Often it also means that only the building could be checked: the air comparison is possible for a few large sites, with a known opening date. On the map they read "building seen", "NO₂ rising", "building not seen" and "not checkable".

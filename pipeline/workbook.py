@@ -289,7 +289,10 @@ def source_rows(feats: list[dict], lang: str) -> list[list]:
         if d := p.get("service"):
             add(p, "service", tx["service." + d["state"]], d, d["note_en" if lang == "en" else "note"])
         if d := p.get("documented_area"):
-            add(p, "area", f'{d["area_m2"]:g} m²', d, tx["area.used" if d["status"] == "used" else "area.reason." + d["reason"]])
+            role = ("area.out" if no_estimate(p) else "area.declared" if (p.get("declared") or {}).get("status") == "used"
+                    else "area.used" if d["status"] == "used" else "area.reason." + d["reason"])
+            note = " ".join(x for x in (tx[role], d["note_en" if lang == "en" else "note"]) if x)
+            add(p, "area", f'{d["area_m2"]:g} m²' if d["area_m2"] else tx["area.unknown"], d, note)
         if (a := p.get("air_station")) and a.get("no2_ug_m3") is not None:
             add(p, "ground_air", f'{a["no2_ug_m3"]:g} µg/m³ ({a["year"]})', {"source_title": a["name"], "source_url": a["url"]})
     return out

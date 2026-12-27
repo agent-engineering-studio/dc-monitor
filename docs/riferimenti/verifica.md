@@ -12,7 +12,7 @@ Si attiva con `--verify` e produce uno fra quattro esiti per sito.
 
 **Smentito.** L'impronta è ancora terreno vegetato. La stima del sito viene azzerata e la sua potenza non entra nella ripartizione.
 
-**Non verificabile.** Il sito è mappato come punto, ha un'impronta sotto i 1000 m², oppure mancano osservazioni utili.
+**Non verificabile.** Il sito è mappato come punto, ha un'impronta sotto i 1000 m², è un campus con vegetazione, oppure mancano osservazioni utili.
 
 I due controlli funzionano così.
 

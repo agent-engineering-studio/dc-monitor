@@ -37,18 +37,20 @@ def why_unused(row: dict, site: Site) -> str:
 def attach(sites: list[Site], rows: list[dict]) -> tuple[dict[str, dict], list[str]]:
     """({sito: superficie con la sua fonte e l'uso che se ne fa}, identificativi che non trovano un sito).
 
-    Due righe per lo stesso sito con valori diversi si annullano: decide una persona.
+    Due righe approvate per lo stesso sito con valori diversi si annullano: decide una persona. Una riga che da sola non
+    avrebbe effetto non ne toglie a un'altra.
     """
     by_id, per_site, unmatched = {s.osm_id: s for s in sites}, {}, []
     values: dict[str, set] = {}
     for r in rows:
-        values.setdefault(r["osm_id"], set()).add(r["area_m2"])
+        if r["osm_id"] in by_id and not why_unused(r, by_id[r["osm_id"]]):
+            values.setdefault(r["osm_id"], set()).add(r["area_m2"])
     for r in rows:
         i = r["osm_id"]
         if i not in by_id:
             unmatched.append(i)
             continue
-        why = "fonti_in_conflitto" if len(values[i]) > 1 else why_unused(r, by_id[i])
+        why = why_unused(r, by_id[i]) or ("fonti_in_conflitto" if len(values[i]) > 1 else "")
         if i not in per_site or (not why and per_site[i]["status"] != "used"):
             per_site[i] = {"status": "excluded" if why else "used", "reason": why or None,
                            "area_m2": r["area_m2"], **{k: r[k] or None for k in COLUMNS[2:]}}

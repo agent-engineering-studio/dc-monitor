@@ -9,7 +9,7 @@ import { api, asset, isStatic } from "./api.js";
 import { knownClass, regionTotals, showsNo2, spanBar } from "./charts.js";
 import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
-import { airCell, airCellKm, airSpan, airZone, declaredRole, documentedArea, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy, shown as neededData } from "./facts.js";
+import { airCell, airCellKm, airSpan, airZone, areaRole, confidenceHelp, declaredRole, documentedArea, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy, shown as neededData } from "./facts.js";
 import { declaredCounts, makeHash, siteHash } from "./gaps.js";
 import { airScale, megawattScale, steps, unused } from "./steps.js";
 import { subtotal, outsideOf } from "./sums.js";
@@ -753,8 +753,8 @@ import { pair } from "./views.js";
   function areaBlock(p) {
     const d = p.documented_area, box = el("section", undefined, "card-block");
     box.append(heading("area.title"), facts([[t("steps.area"), p.footprint_m2 ? n0.format(p.footprint_m2) + " m²" : t("area.none"), ""],
-      [t("steps.areaDoc"), n0.format(d.area_m2) + " m²", ""]]),
-    el("p", t(d.status === "used" ? "area.used" : "area.reason." + d.reason), "note strong"));
+      [t("steps.areaDoc"), d.area_m2 > 0 ? n0.format(d.area_m2) + " m²" : t("area.unknown"), ""]]),
+    el("p", t(areaRole(p)), "note strong"));
     if (pick(d, "note")) box.append(el("p", pick(d, "note"), "note"));
     if (d.quote) box.append(el("blockquote", d.quote, "card-quote"));
     const a = safeLink(d.source_url, d.source_title || t("declared.source"));
@@ -906,7 +906,7 @@ import { pair } from "./views.js";
     const est = say("card.estimated", zeroed ? null : "est", zeroed === "refuted" ? el("p", t("say.zeroed"), "say") : zeroed ? idleText(p.service)
       : rangeBar(p.tco2_y, n0, t("unit.tYear")));
     const rel = el("p", undefined, "card-rel");
-    rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t("confidenceHelp." + p.confidence)));
+    rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t(confidenceHelp(p))));
     if (!zeroed) est.append(el("p", t("say.calculated"), "say"), rel);
     if (p.change) {
       est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
