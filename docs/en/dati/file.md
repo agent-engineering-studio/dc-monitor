@@ -150,6 +150,7 @@ The country totals and everything needed to redo the calculation.
 
 - `osm_input`, `osm_timestamp`, `osm_elements`: where OpenStreetMap was read from, at what date and how many objects;
 - `dropped_duplicates`: the duplicates removed, by kind;
+- `unusable_geometry`: how many OpenStreetMap data centres are left out because their outline cannot be read;
 - `onsite_generators`: the generators found and linked to sites;
 - `places`: for how many sites region, province and municipality were read (`read`), for how many the earlier ones were kept (`kept`), how many readings failed (`failed`) and how many sites have none (`missing`);
 - `air_stations`: whether the stations were read (`performed`), for which year (`year`) and for how many sites (`sites`);
