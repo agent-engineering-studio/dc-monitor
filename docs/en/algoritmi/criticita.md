@@ -4,7 +4,7 @@ The card of each site lists its **critical issues**, and the list of sites can b
 
 ## The five signals
 
-They are in order of priority: the card lists them all this way. On the map the colour depends on just one, «air already loaded».
+They are in order of priority: the card lists them all this way. On the map, with "Air of the area", the colour depends on just one: «air already loaded».
 
 1. **Underestimated.** NO₂ around the site rose after opening: there may be combustion on site. Today: {{s:criticality.by_signal.sottostimato}}.
 2. **Refuted.** Where the map shows a data centre there is still vegetated land. Today: {{s:criticality.by_signal.smentito}}.

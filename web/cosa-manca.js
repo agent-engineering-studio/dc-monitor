@@ -118,9 +118,10 @@ function stateBar(parts, total) {
   return bar;
 }
 
-function explain(k, feats, region, have) {
+function explain(k, feats, region, have, says) {
   const { pack, summary: s } = data, info = pack.data[k], box = el("div", undefined, "known-more");
   if (siteId) box.append(...unusedValue(feats[0].properties, k));
+  if (says) box.append(el("p", says, "gaps-status"));      // le cifre dei tratti troppo stretti si leggono qui
   box.append(el("p", t("gaps.weight." + k)));
   if (have && have.sources.length) box.append(sourcesOf(have));
   const who = el("p");
@@ -163,7 +164,7 @@ function drawKnown(feats, region) {
     d.addEventListener("toggle", () => { if (d.open) open.add(k); else open.delete(k); });
     head.append(el("span", t("datum." + k), "known-name"), bar || el("span"), el("span", count, "known-count"));
     if (says) head.append(el("span", says, "sr-only"));
-    d.append(head, explain(k, feats, region, have.find((x) => x.datum === k)));
+    d.append(head, explain(k, feats, region, have.find((x) => x.datum === k), says));
     return d;
   };
   const list = gaps(feats, s).data.list.states, listState = Object.keys(list)[0];
@@ -192,7 +193,7 @@ function drawCalc(feats, a) {
     if (value) li.append(el("span", value, "calc-value"));
     return li;
   };
-  $("calc").replaceChildren(...c.boxes.map((b) => box(t("calc." + b.box), b.from, t("calc.from." + b.from, { n: b.n }), b.span && b.from !== "declared" ? span(b) : "")),
+  $("calc").replaceChildren(...c.boxes.map((b) => box(t("calc." + b.box), b.from, t("calc.from." + (b.box === "cooling" && b.from === "mixed" ? "mixedAssumption" : b.from), { n: b.n }), b.span && b.from !== "declared" ? span(b) : "")),
     box(t("calc.result"), "result", t(a ? "calc.from.result" : "calc.none"), a ? t("calc.span", a) + " " + a.unit : ""));
   $("calc-how").textContent = t(c.boxes.length === 2 ? "gaps.calcHowSite" : "gaps.calcHow");
   $("calc-energy").hidden = !c.energy || c.boxes.length === 2;
@@ -223,6 +224,7 @@ function drawGrid(feats, whole) {
   body.append(...g.rows.map((r) => {
     const tr = el("tr"), name = th("", "row"), a = el("a", r.name);
     a.href = makeHash(data.country, r.key);
+    a.addEventListener("click", () => { fromGrid = true; });     // la tabella sparisce: il fuoco va al titolo del territorio
     name.append(a);
     tr.append(name, el("td", String(r.total), "heat-total"), ...r.known.map((n) => {
       const td = el("td", String(n), "heat-cell");
@@ -232,8 +234,12 @@ function drawGrid(feats, whole) {
     return tr;
   }));
   $("grid").replaceChildren(top, body);
-  $("grid-how").textContent = t(window.matchMedia("(prefers-color-scheme: dark)").matches ? "gaps.gridHowDark" : "gaps.gridHow");
+  gridHow();
 }
+const dark = window.matchMedia("(prefers-color-scheme: dark)");
+const gridHow = () => { $("grid-how").textContent = t(dark.matches ? "gaps.gridHowDark" : "gaps.gridHow"); };
+dark.addEventListener("change", gridHow);
+let fromGrid = false;
 
 function draw() {
   const { summary: s, country, pack } = data, all = data.sites.features;
@@ -367,6 +373,8 @@ async function follow() {
   siteId = h.site || "";
   if (!sites0()) return;
   draw();
+  if (fromGrid) $("place").focus();
+  fromGrid = false;
 }
 
 (async function () {

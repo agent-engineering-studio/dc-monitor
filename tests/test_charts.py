@@ -109,7 +109,8 @@ def test_a_span_stays_on_its_scale():
 
 def test_the_no2_layer_is_only_with_the_air_view():
     js, html = ((WEB / f).read_text(encoding="utf-8") for f in ("app.js", "index.html"))
-    assert 'mode !== "country" || tint !== "zone") return;' in js and 'tint = "known";' in js
+    assert node('[["country", "zone"], ["country", "known"], ["world", "zone"]].map((x) => m.showsNo2(...x))') == [True, False, False]
+    assert js.count("!showsNo2(mode, tint)") == 2 and 'tint = "known";' in js and "setupTint();" in js
     assert re.search(r'id="no2-box"[^>]* hidden', html) and 'data-tint="known" aria-pressed="true"' in html
     for lang, no in {"it": "non quanto inquina", "en": "not how much it pollutes"}.items():
         assert no in json.loads((WEB / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["known.hint"]

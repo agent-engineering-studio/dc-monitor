@@ -2,7 +2,7 @@
 
 **Italiano** · [English](README.en.md)
 
-Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa con dati aperti, ne **stima** le emissioni con ogni ipotesi in chiaro, e dice quali dati mancano e a chi chiederli. Si comincia dall'Italia; il metodo si può applicare ad altri paesi, tranne per ora quelli con più zone di rete, come gli Stati Uniti.
+Quanta CO₂ emettono i data center? Nessuno lo pubblica. dc-monitor li mappa con dati aperti, ne **stima** le emissioni con ogni ipotesi in chiaro, e dice quali dati mancano e chi li ha. Si comincia dall'Italia; il metodo si può applicare ad altri paesi, tranne per ora quelli con più zone di rete, come gli Stati Uniti.
 
 [![Apri la mappa](docs/immagini/apri-mappa.svg)](https://agentengineering.it/dc-monitor/)
 

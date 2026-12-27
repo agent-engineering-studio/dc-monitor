@@ -53,7 +53,6 @@ Everywhere
 - Who holds a datum stays, without instructions to write to them: it explains the gap. The maintainer asked to remove requests and the Word file.
 - "Quanto ne sappiamo" is the default colour of the map: it is the message of the project, and it avoids reading NO₂ as the sites' pollution. Proposed by the lead. This replaces the choice of #113 to keep NO₂ always on.
 - No new chart library: the page keeps its own SVG and CSS.
-
 - The comparison in R5 picks, by rule and not by hand, the largest site with declared consumption and the named site whose central estimate, from its floor area, is closest to it. On the published data: Leonardo and Equinix Milan ML3. The preview used Avalon 3, whose central estimate is three times larger: the comparison would have overstated the effect.
 - Class "4 or more" on the map: no site has more than 4 of the 7 data today, and five shades of one hue stay distinguishable.
 

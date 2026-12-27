@@ -6,7 +6,7 @@
 import * as maplibregl from "./vendor/maplibre/maplibre-gl.mjs";
 import { currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api, asset, isStatic } from "./api.js";
-import { knownClass, regionTotals, spanBar } from "./charts.js";
+import { knownClass, regionTotals, showsNo2, spanBar } from "./charts.js";
 import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
 import { airCell, airCellKm, airSpan, airZone, declaredRole, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy, shown as neededData } from "./facts.js";
@@ -263,7 +263,7 @@ import * as territory from "./territory.js";
   const NO2_OPACITY = 0.7;
   function showNo2() {
     hideNo2();
-    if (!map || !no2 || mode !== "country" || tint !== "zone") return;
+    if (!map || !no2 || !showsNo2(mode, tint)) return;
     const [w, s, e, n] = no2.bbox;
     map.addSource("no2", { type: "image", url: no2Url($("no2-month").value), coordinates: [[w, n], [e, n], [e, s], [w, s]] });
     // sotto i cerchi dei siti, così restano cliccabili e leggibili
@@ -350,7 +350,7 @@ import * as territory from "./territory.js";
   function setLayers() {
     const w = mode === "world";
     // il livello NO2 e la scelta del colore sono per paese: nella vista mondiale si nascondono
-    $("no2-box").hidden = w || tint !== "zone";
+    $("no2-box").hidden = !showsNo2(mode, tint);
     $("tint").hidden = w;
     if (w) hideNo2(); else showNo2();
     ["sites-halo", "sites", "sites-change", "sites-sel-under", "sites-sel"].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", w ? "none" : "visible"));
@@ -1702,15 +1702,16 @@ import * as territory from "./territory.js";
     const all = current.sites.features, { rows, max, lost } = regionTotals(all, current.summary);
     $("regions-box").hidden = !!s.territory || rows.length < 2;
     if ($("regions-box").hidden) return;
-    const k = (x) => (x < 1e4 ? n1 : n0).format(x / 1000), level = all.some((f) => (f.properties.place || {}).region) ? "regione" : "provincia";
+    const k = (x) => (x < 1e4 ? n1 : n0).format(x / 1000);
+    $("regions-reliability").textContent = t(current.summary.national_it_mw_reference ? "regions.reliability" : "headline.uncalibrated");
     $("region-bars").replaceChildren(...rows.map((r) => {
       const li = el("li"), b = el("button"), head = el("span", undefined, "rg-head");
       b.type = "button";
       head.append(el("b", r.name), el("span", r.none ? t("regions.none") : t("regions.row", { v: k(r.tco2.central), low: k(r.tco2.low), high: k(r.tco2.high) })));
       b.append(head, ...(r.none ? [] : [spanBar(r.tco2, max)]));
       b.addEventListener("click", () => {
-        setView({ ...view, ...territory.choose(all, { ...territory.NOWHERE }, level, r.key) });
-        $("p-" + level).focus();                     // l'elenco sparisce: il fuoco passa alla scelta appena fatta
+        setView({ ...view, ...territory.choose(all, { ...territory.NOWHERE }, r.level, r.key) });
+        $("p-" + r.level).focus();                     // l'elenco sparisce: il fuoco passa alla scelta appena fatta
       });
       li.append(b);
       return li;

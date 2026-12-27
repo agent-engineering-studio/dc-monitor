@@ -64,10 +64,13 @@ export const knownClass = (p, s) => String(Math.min(4, knownCount(p, s)));
 export function regionTotals(all, s) {
   const rows = regions(all).map((r) => {
     const tco2 = subtotal(r.feats, s, outsideOf(r.feats, all, s));
-    return { key: r.key, name: r.name, sites: r.feats.length, tco2, none: !(tco2.high > 0) };
+    return { key: r.key, name: r.name, level: (r.feats[0].properties.place || {}).region ? "regione" : "provincia", sites: r.feats.length, tco2, none: !(tco2.high > 0) };
   }).sort((a, b) => b.tco2.central - a.tco2.central);
   return { rows, max: Math.max(0, ...rows.map((r) => r.tco2.high)), lost: unplaced(all).length };
 }
+
+// L'NO₂ si vede solo con «Aria della zona», e mai nella vista mondiale dove i dati non ci sono.
+export const showsNo2 = (mode, tint) => mode === "country" && tint === "zone";
 
 // Dove cominciano e finiscono barra e tacca, in percentuale di una scala da zero a `max`.
 export function spanAt(r, max) {
