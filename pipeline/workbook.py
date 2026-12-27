@@ -144,8 +144,12 @@ def _basis(p: dict, lang: str) -> str:
         return _words(lang, "dichiarata da una fonte", "declared by a source")
     if use == "limita":
         return _words(lang, "calcolata, con un massimo dichiarato", "calculated, with a declared maximum")
-    how = (_words(lang, "valore standard, la superficie non è nota", "standard value, the floor area is not known") if p["kind"] == "point"
-           else _words(lang, "calcolata dalla superficie", "calculated from the floor area"))
+    if (p.get("documented_area") or {}).get("status") == "used":
+        how = _words(lang, "calcolata dalla superficie indicata da una fonte", "calculated from the area given by a source")
+    elif p["kind"] == "point":
+        how = _words(lang, "valore standard, la superficie non è nota", "standard value, the floor area is not known")
+    else:
+        how = _words(lang, "calcolata dalla superficie", "calculated from the floor area")
     scaled = (p.get("calibration") or {}).get("factor") not in (None, 1)
     return how + (_words(lang, "; riportata al totale nazionale", "; scaled to the national total") if scaled else "")
 
@@ -284,6 +288,11 @@ def source_rows(feats: list[dict], lang: str) -> list[list]:
                     add(p, datum, x["value"], x, None if x["site_link"] == "certo" else tx["cited.probable"])
         if d := p.get("service"):
             add(p, "service", tx["service." + d["state"]], d, d["note_en" if lang == "en" else "note"])
+        if d := p.get("documented_area"):
+            role = ("area.out" if no_estimate(p) else "area.declared" if (p.get("declared") or {}).get("status") == "used"
+                    else "area.used" if d["status"] == "used" else "area.reason." + d["reason"])
+            note = " ".join(x for x in (tx[role], d["note_en" if lang == "en" else "note"]) if x)
+            add(p, "area", f'{d["area_m2"]:g} m²' if d["area_m2"] else tx["area.unknown"], d, note)
         if (a := p.get("air_station")) and a.get("no2_ug_m3") is not None:
             add(p, "ground_air", f'{a["no2_ug_m3"]:g} µg/m³ ({a["year"]})', {"source_title": a["name"], "source_url": a["url"]})
     return out

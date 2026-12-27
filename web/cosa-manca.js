@@ -4,7 +4,7 @@ import { apply, currentLang, locale, pickLang, setLang, t } from "./i18n.js";
 import { api } from "./api.js";
 import { calcBoxes, datumBars, knownCount, pair, PARTS, regionGrid, spanBar } from "./charts.js";
 import { choose, clean, excelFile, NOWHERE } from "./territory.js";
-import { shown } from "./facts.js";
+import { confidenceHelp, shown } from "./facts.js";
 import { declaredView } from "./declared.js";
 import { unused } from "./steps.js";
 import { available, blindCause, blindCauses, builtCounts, coverage, declaredCounts, estimate, gaps, makeHash, municipalities, osmGaps, osmLinks, packFor, parseHash, placeHash, regions, searchesFor, siteEstimate, siteHash, siteOf, narrowing, unplaced } from "./gaps.js";
@@ -372,7 +372,7 @@ function draw() {
   $("gaps-part").textContent = [part ? t("gaps.part", part) : "", away ? t("gaps.partMore", { n: away }) : ""].filter(Boolean).join(" ");
   $("gaps-part").hidden = !$("gaps-part").textContent;
   $("gaps-reliability").hidden = sum.none;
-  $("gaps-reliability").textContent = one ? t("card.confidence", { value: t("confidence." + own1.confidence) }) + ". " + t("confidenceHelp." + own1.confidence) + " " + t("say.calculated") : t(!s.national_it_mw_reference ? "reliability.uncalibrated"
+  $("gaps-reliability").textContent = one ? t("card.confidence", { value: t("confidence." + own1.confidence) }) + ". " + t(confidenceHelp(own1)) + " " + t("say.calculated") : t(!s.national_it_mw_reference ? "reliability.uncalibrated"
     : !region && !s.zone ? "reliability.calibrated" : "reliability.zone");
   $("can").textContent = t(one ? (sum.none ? "gaps.canSiteNone" : "gaps.canSite") : sum.none ? "gaps.canNone" : "gaps.canText", vars);
 

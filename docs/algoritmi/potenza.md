@@ -17,6 +17,8 @@ La potenza trovata qui è solo un punto di partenza: serve a dire quanto pesa un
 
 Se OpenStreetMap non dice quanti piani ci sono, se ne conta {{s:assumptions.default_levels|0}}.
 
+**Contorno più grande del data center.** A volte sulla mappa c'è un intero complesso, e il data center ne è solo una parte. Se una fonte ne dice la superficie e una persona l'ha approvata, il conto usa quella. La scheda del sito mostra tutte e due le misure.
+
 **Campus.** È mappato solo il terreno, non gli edifici. Si suppone che ne sia costruito il {{s:assumptions.campus_coverage|%}}.
 
     superficie = terreno × {{s:assumptions.campus_coverage}}

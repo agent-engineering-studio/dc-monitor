@@ -20,7 +20,7 @@ Sentinel-2 fotografa il suolo a colori e nell'infrarosso. Le piante riflettono m
 
 1. Per ogni mese si calcola la media dentro il contorno del sito, senza nubi, ombre e neve. Un mese conta solo se almeno il {{s:verification.rules.s2_min_valid_fraction|%}} dei pixel è pulito.
 2. Si fa la media degli ultimi {{s:verification.rules.recent_months}} mesi, un anno intero, per non scambiare un campo appena arato per un edificio.
-3. Da {{s:verification.rules.ndvi_vegetated|2}} in su è terreno vegetato. Fino a {{s:verification.rules.ndvi_built|2}} è costruito o suolo nudo. In mezzo non si decide.
+3. Da {{s:verification.rules.ndvi_vegetated|2}} in su è terreno vegetato. Fino a {{s:verification.rules.ndvi_built|2}} è costruito o suolo nudo. In mezzo non si decide. Se è mappato solo il terreno, il verde non basta a smentire: può essere il prato attorno agli edifici.
 
 L'ultimo mese con vegetazione dice anche **quando** sono iniziati i lavori.
 

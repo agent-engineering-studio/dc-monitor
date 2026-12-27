@@ -40,6 +40,7 @@ class Site:
     operator: str
     rings: list = field(default_factory=list, repr=False)
     onsite: dict | None = None  # generazione in loco mappata in OSM, vedi attach_generation
+    area_m2: float | None = None     # superficie del data center secondo una fonte, al posto del contorno nella stima (issue #199)
     tagged: frozenset = frozenset()  # quali etichette ci sono su OSM, anche con un valore che non sappiamo leggere (issue #183)
 
     @property

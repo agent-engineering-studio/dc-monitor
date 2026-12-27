@@ -59,6 +59,7 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 - `kind`: che cosa è disegnato: `building` un edificio, `campus` il terreno, `point` un punto;
 - `change`: solo se il sito è cambiato rispetto al calcolo precedente: `kind` vale `nuovo` o `stato_cambiato`, `status_before` è lo stato di prima;
 - `footprint_m2`: superficie del contorno, zero per un punto;
+- `documented_area`: `null`, oppure la superficie del data center secondo una fonte, quando il contorno sulla mappa è più grande. `area_m2` è il valore, `status` dice se la stima lo usa al posto di `footprint_m2` (`used`) o no (`excluded`), `reason` il motivo se non lo usa. Poi la fonte (`source_url`, `source_title`), la data in cui è uscita (`published_date`), la frase alla lettera (`quote`), la data di lettura (`read_at`), il giorno dell'approvazione di una persona (`checked_at`) e le note;
 - `levels`: numero di piani, se è scritto sulla mappa;
 - `place`: dove si trova secondo i confini di OpenStreetMap: `region`, `province` e `municipality`, ciascuno con nome e codice.
 - `cited`: gestore (`operator`) e apertura (`in_service`) da fonti citate, con frase, indirizzo e data di lettura. `site_link` dice se il legame con l'edificio è `certo` o `probabile`; `others` elenca altri gestori dello stesso edificio. Vuoto se non c'è nulla.

@@ -9,7 +9,7 @@ import { api, asset, isStatic } from "./api.js";
 import { knownClass, regionTotals, showsNo2, spanBar } from "./charts.js";
 import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
-import { airCell, airCellKm, airSpan, airZone, declaredRole, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy, shown as neededData } from "./facts.js";
+import { airCell, airCellKm, airSpan, airZone, areaRole, confidenceHelp, declaredRole, documentedArea, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy, shown as neededData } from "./facts.js";
 import { declaredCounts, makeHash, siteHash } from "./gaps.js";
 import { airScale, megawattScale, steps, unused } from "./steps.js";
 import { subtotal, outsideOf } from "./sums.js";
@@ -749,6 +749,24 @@ import { pair } from "./views.js";
     return box;
   }
 
+  // Le due superfici, quella disegnata e quella di una fonte: quale usa la stima e perché (issue #199).
+  function areaBlock(p) {
+    const d = p.documented_area, box = el("section", undefined, "card-block");
+    box.append(heading("area.title"), facts([[t("steps.area"), p.footprint_m2 ? n0.format(p.footprint_m2) + " m²" : t("area.none"), ""],
+      [t("steps.areaDoc"), d.area_m2 > 0 ? n0.format(d.area_m2) + " m²" : t("area.unknown"), ""]]),
+    el("p", t(areaRole(p)), "note strong"));
+    if (pick(d, "note")) box.append(el("p", pick(d, "note"), "note"));
+    if (d.quote) box.append(el("blockquote", d.quote, "card-quote"));
+    const a = safeLink(d.source_url, d.source_title || t("declared.source"));
+    if (a) {
+      const l = el("p", undefined, "card-link");
+      l.append(a);
+      if (d.published_date) l.append(el("span", " · " + t("declared.published", { date: day(d.published_date) })));
+      box.append(l);
+    }
+    return box;
+  }
+
   // Potenze piccole come quella di una cabina: con un decimale solo diventerebbero zero.
   const mwText = (v) => (v > 0 && v < 1 ? new Intl.NumberFormat(locale(), { maximumSignificantDigits: 2 }) : n1).format(v);
   const saidText = (v) => v.toLocaleString(locale(), { maximumFractionDigits: 3 });     // un dato dichiarato tiene le sue cifre
@@ -888,7 +906,7 @@ import { pair } from "./views.js";
     const est = say("card.estimated", zeroed ? null : "est", zeroed === "refuted" ? el("p", t("say.zeroed"), "say") : zeroed ? idleText(p.service)
       : rangeBar(p.tco2_y, n0, t("unit.tYear")));
     const rel = el("p", undefined, "card-rel");
-    rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t("confidenceHelp." + p.confidence)));
+    rel.append(markSvg(cf[1], cf[2]), el("span", t("card.confidence", { value: label("confidence", p.confidence) }) + ". " + t(confidenceHelp(p))));
     if (!zeroed) est.append(el("p", t("say.calculated"), "say"), rel);
     if (p.change) {
       est.append(el("p", p.change.kind === "nuovo" ? t("changes.cardNew")
@@ -920,13 +938,14 @@ import { pair } from "./views.js";
     // Da dove viene il numero (Fase A): geometria, fattore di calibrazione nazionale, eventuale tetto dichiarato.
     const cb = p.calibration;
     if (cb) {
-      pw.append(el("p", t("calib.breakdown", { geo: n1.format(cb.geometry_mw), k: n2.format(cb.factor), cal: n1.format(cb.calibrated_mw) }), "note"));
+      pw.append(el("p", t(documentedArea(p) ? "calib.breakdownArea" : "calib.breakdown", { geo: n1.format(cb.geometry_mw), k: n2.format(cb.factor), cal: n1.format(cb.calibrated_mw) }), "note"));
       const { limit } = declaredView(p.declared, cb);
       if (limit) {
         pw.append(el("p", t(limit.key, { cap: n1.format(limit.mw), type: label("declaredType", p.declared && p.declared.value_type) }), "note strong"));
       }
     }
     const numbers = zeroed ? [] : [em, pw];
+    if (p.documented_area) numbers.push(areaBlock(p));
     // Potenza dichiarata (issue #5): usata o no, la fonte si mostra sempre, con il motivo se non è usata.
     const d = p.declared;
     if (d) {

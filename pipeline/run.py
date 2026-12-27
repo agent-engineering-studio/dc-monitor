@@ -20,6 +20,7 @@ import requests
 from . import (
     air_stations,
     analysis,
+    areas,
     built,
     calibration,
     carbon,
@@ -70,6 +71,7 @@ SEARCHES_FILE = ROOT / "data_reference" / "source_searches.csv"
 OPENINGS_FILE = ROOT / "data_reference" / "calibration_sites.csv"
 # Siti non ancora in funzione alla data dello scenario (issue #140): valgono zero, con una fonte e il sì di una persona.
 SERVICE_FILE = ROOT / "data_reference" / "service_status.csv"
+AREAS_FILE = ROOT / "data_reference" / "site_areas.csv"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATUSES = ("coerente", "sottostimato", "smentito", "non verificabile")
 
@@ -192,6 +194,12 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                    "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",
                    "reference_year": REGIONAL_CI["year"], "ratios": ratios} if ratios else {"performed": False}
 
+    # Superficie documentata dove il contorno è più grande del data center (issue #199): prima di ogni stima.
+    area_site, area_unmatched = areas.attach(sites, areas.parse(AREAS_FILE.read_text(encoding="utf-8")) if AREAS_FILE.is_file() else [])
+    areas.apply(sites, area_site)
+    if area_unmatched and country == "IT":
+        print(f"Superfici documentate senza un sito su OpenStreetMap: {', '.join(area_unmatched)}")
+
     # Potenze dichiarate (issue #5): solo i dati idonei sostituiscono la stima, gli altri restano con il motivo.
     rows = declared.parse(declared_file.read_text(encoding="utf-8")) if declared_file and declared_file.is_file() else []
     per_site, unmatched = declared.attach({s.osm_id: s.kind for s in sites}, rows, DECLARED["reference_date"],
@@ -278,6 +286,7 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
         features, summary = estimate(sites, ci, a, national_mw, declared=per_site, site_ci=site_ci, energy=energy, idle=idle)
     # un sito smentito vale già zero per un altro motivo, e la scheda dice quello
     idle_site = {i: d for i, d in idle_site.items() if i not in refuted}
+    areas.write(features, area_site)
     service.write(features, idle_site, summary["not_in_service_it_mw"] if national_mw else {})
 
     # media annua della zona di ogni sito (issue #81): informazione in più, la stima resta quella regionale
@@ -351,7 +360,8 @@ def _run(country, national_mw, out_dir, overpass_json, with_verify, verify_from,
                                 declared_read_at=dec_read_at if per_site else None,
                                 known=coverage.sources_of(known), no2=no2_summary,
                                 cited_read_at=cited_summary["read_at"]) + open_sources
-        + service.sources(idle_site),
+        + service.sources(idle_site)
+        + areas.sources(area_site),
         "license": DATA_LICENSE,
         "coverage": coverage_summary,
         # consumo nazionale di fonte ufficiale (issue #158): si mostra accanto alla stima, che non lo legge

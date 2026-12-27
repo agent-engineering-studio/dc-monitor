@@ -13,13 +13,15 @@ ZERO = Range(0.0, 0.0, 0.0)
 
 
 def raw_power_mw(site: Site, a: Assumptions) -> Range:
-    """Potenza IT stimata dalla sola geometria OSM, prima di ogni calibrazione."""
+    """Potenza IT stimata dalla sola superficie, prima di ogni calibrazione: quella del contorno OSM o, dove il contorno è
+    più grande del data center, quella documentata (issue #199)."""
+    area = site.area_m2 or site.footprint_m2
     if site.kind == "point":
         return a.point_mw
     if site.kind == "campus":
-        floor_m2 = site.footprint_m2 * a.campus_coverage
+        floor_m2 = area * a.campus_coverage
     else:
-        floor_m2 = site.footprint_m2 * (site.levels or a.default_levels)
+        floor_m2 = area * (site.levels or a.default_levels)
     return a.density_kw_m2.scale(floor_m2 / 1000)  # kW -> MW
 
 

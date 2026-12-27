@@ -10,6 +10,19 @@ export const EU = new Set("AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU
    «idle», alla data della stima non era ancora in funzione (issue #140). */
 export const outOfEstimate = (p) => ((p.verification || {}).status === "smentito" ? "refuted" : p.service ? "idle" : null);
 
+// Superficie del data center secondo una fonte, se la stima la usa al posto del contorno (issue #199).
+export const documentedArea = (p) => (p.documented_area && p.documented_area.status === "used" ? p.documented_area : null);
+
+/* Che cosa fa la stima di quella superficie, come chiave del testo. Un sito a zero o con una potenza dichiarata non la usa. */
+export function areaRole(p) {
+  const d = p.documented_area;
+  if (outOfEstimate(p)) return "area.out";
+  if (p.declared && p.declared.status === "used") return "area.declared";
+  return d.status === "used" ? "area.used" : "area.reason." + d.reason;
+}
+// Perché l'affidabilità è quella: «la superficie è nota» non vale dove il contorno è più grande del data center.
+export const confidenceHelp = (p) => "confidenceHelp." + (p.confidence === "media" && documentedArea(p) ? "mediaArea" : p.confidence);
+
 // Da che cosa viene la potenza usata nella stima: la frase cambia, il fatto che sia un calcolo no.
 // `scaled`: la potenza è stata riportata al totale nazionale noto, e la scheda lo dice.
 export function basis(p) {
@@ -18,7 +31,7 @@ export function basis(p) {
   if (limit && !limit.key.startsWith("calib.rangeLimited")) {
     return { key: limit.key.replace("calib.", "say.how."), mw: limit.mw, scaled: false };
   }
-  return { key: "say.how." + (p.kind in { building: 1, campus: 1 } ? p.kind : "point"),
+  return { key: "say.how." + (documentedArea(p) ? "areaDoc" : p.kind in { building: 1, campus: 1 } ? p.kind : "point"),
     scaled: !!cb && cb.factor != null && cb.factor !== 1 };
 }
 // Che cosa dice davvero la fonte di una potenza dichiarata, in una frase.

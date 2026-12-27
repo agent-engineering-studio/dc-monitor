@@ -12,11 +12,11 @@ It is switched on with `--verify` and gives one of four outcomes per site.
 
 **Refuted.** The footprint is still vegetated land. The site's estimate is set to zero and its power does not enter the allocation.
 
-**Not checkable.** The site is mapped as a point, has a footprint below 1000 m², or there are no useful observations.
+**Not checkable.** The site is mapped as a point, has a footprint below 1000 m², is a campus with vegetation, or there are no useful observations.
 
 The two checks work as follows.
 
-The **building** check reads the monthly Sentinel-2 NDVI series inside the footprint. A month counts only if at least half of the polygon's pixels are free of clouds, shadows or snow (`s2_min_valid_fraction` = 0.5): in Noviglio January 2026 had 10 valid pixels out of 1797 and must not move the construction date. A mean NDVI over the last year above 0.40 means vegetation, so the site is refuted. Below 0.25 means a built surface or bare soil, so it is compatible. The last vegetated month of the series dates the removal of vegetation, used as the opening date.
+The **building** check reads the monthly Sentinel-2 NDVI series inside the footprint. A month counts only if at least half of the polygon's pixels are free of clouds, shadows or snow (`s2_min_valid_fraction` = 0.5): in Noviglio January 2026 had 10 valid pixels out of 1797 and must not move the construction date. A mean NDVI over the last year above 0.40 means vegetation, so the site is refuted. A **campus** is the exception (issue #199): its outline is a plot of land that the model assumes to be only 30% built, so greenery is expected and the site stays not checkable. The price is that a campus that is still all field is no longer flagged. Below 0.25 means a built surface or bare soil, so it is compatible. The last vegetated month of the series dates the removal of vegetation, used as the opening date.
 
 The **NO2** check compares the ratio between the value on the site and the regional background in the 24 months before opening with the same ratio afterwards, skipping the first 6 months. An increase of at least 20% is an anomaly. Comparing the same place removes the effect of a nearby city, which would make the absolute value misleading. It runs only on sites above 20 estimated MW and only if the opening date falls within the observed period. After the start-up, 24 months are considered (`no2_after_months`), and only that window is requested from Sentinel-5P, because each year of daily data takes about 75 seconds of processing. The monthly mean is computed from the daily values and counts only with at least 5 observed days (`no2_min_days`). The opening date is the documented entry into service, when there is one; otherwise vegetation removal.
 
