@@ -342,6 +342,7 @@
   "headline.range": ", da {low} a {high}",
   "headline.idle": "Siti fuori dalla stima perché non ancora in funzione il {date}: {n}",
   "compare.title": "Stime e dati dichiarati",
+  "compare.have": "Siti con la potenza dichiarata: {power} su {total}. Con il consumo dichiarato: {energy} su {total}.",
   "compare.count": "Siti con un confronto: {n} su {total}. In Italia sono troppo pochi per dire quanto è precisa la stima.",
   "compare.none": "Qui non abbiamo trovato dati dichiarati utilizzabili per un confronto. Non vuol dire che non esistano.",
   "compare.how": "La stima qui è quella che il modello darebbe senza il dato del gestore. Nella mappa e nei totali si usa il dato dichiarato.",
@@ -542,11 +543,6 @@
   "links.contributeHref": "https://agentengineering.it/dc-monitor/contribuire/",
   "links.manifestoHref": "manifesto.html",
   "nav.manifesto": "Manifesto",
-  "manifesto.of": "su {total}",
-  "manifesto.power": "siti con una potenza installata dichiarata",
-  "manifesto.energy": "siti con un consumo annuo dichiarato",
-  "manifesto.date": "{country}, dati calcolati il {date}. Contiamo solo i valori con una fonte, controllati da una persona. Le emissioni restano una stima per tutti i siti.",
-  "manifesto.noData": "I numeri non sono disponibili in questo momento.",
   "links.excel": "Scarica {region} in Excel",
   "ask.building": "C'è un edificio?",
   "ask.air": "Com'è l'aria in questa zona?",
@@ -650,9 +646,5 @@
   "regions.reliability": "La potenza di ogni regione non è nota: affidabilità più bassa del totale nazionale.",
   "regions.row": "{v} (da {low} a {high})",
   "regions.none": "nessuna stima",
-  "regions.lost": "Siti senza territorio, non compresi qui: {n}.",
-  "manifesto.copy": "Copia il testo",
-  "manifesto.copied": "Testo copiato.",
-  "manifesto.selected": "Testo selezionato: ora copialo.",
-  "manifesto.share": "Condividi"
+  "regions.lost": "Siti senza territorio, non compresi qui: {n}."
 }

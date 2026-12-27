@@ -10,7 +10,7 @@ import { knownClass, regionTotals, showsNo2, spanBar } from "./charts.js";
 import { comparisons, section } from "./compare.js";
 import { declaredView } from "./declared.js";
 import { airCell, airCellKm, airSpan, airZone, declaredRole, historyKey, missingOf, operatorOf, outOfEstimate, satellite, seenBy, shown as neededData } from "./facts.js";
-import { makeHash, siteHash } from "./gaps.js";
+import { declaredCounts, makeHash, siteHash } from "./gaps.js";
 import { airScale, megawattScale, steps, unused } from "./steps.js";
 import { subtotal, outsideOf } from "./sums.js";
 import * as territory from "./territory.js";
@@ -699,6 +699,8 @@ import * as territory from "./territory.js";
     const got = section(s, scope()), found = got ? got.sites : [];
     $("compare-box").hidden = !got;
     if (!got) return;
+    const have = declaredCounts(scope(), s);            // stessi conteggi della pagina «Cosa manca», sul territorio scelto
+    $("compare-have").textContent = t("compare.have", { power: n0.format(have.power), energy: n0.format(have.energy), total: n0.format(have.total) });
     $("compare-count").textContent = found.length ? t("compare.count", { n: n0.format(found.length), total: n0.format(got.total) }) : t("compare.none");
     $("compare-notes").hidden = !found.length;
     $("compare-list").replaceChildren(...found.map(({ p, rows }) => {
