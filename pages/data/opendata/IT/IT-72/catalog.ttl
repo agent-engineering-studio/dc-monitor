@@ -9,7 +9,7 @@
     dct:title "dc-monitor, registro open data: Campania"@it, "dc-monitor, open data register: Campania"@en ;
     dct:description "Dati aperti sui data center: ciò che è noto e ciò che manca."@it, "Open data on data centers: what is known and what is missing."@en ;
     dct:publisher <https://agentengineering.it/dc-monitor/#agent> ;
-    dct:modified "2026-12-26"^^xsd:date ;
+    dct:modified "2026-12-27"^^xsd:date ;
     foaf:homepage <https://agentengineering.it/dc-monitor/> ;
     dcat:dataset <https://agentengineering.it/dc-monitor/mappa/opendata/IT/IT-72/#dataset> .
 
@@ -17,7 +17,7 @@
     dct:identifier "dc-monitor:IT-72" ;
     dct:title "Data center: Campania"@it, "Data centers: Campania"@en ;
     dct:description "Data center mappati su OpenStreetMap, con potenza, consumi ed emissioni di CO₂ stimati e la loro forbice, i dati dichiarati con la fonte e i dati che mancano. Le emissioni sono stimate, non misurate."@it, "Data centers mapped on OpenStreetMap, with estimated power, energy use and CO₂ emissions and their range, the declared data with their source and the missing data. Emissions are estimated, not measured."@en ;
-    dct:modified "2026-12-26"^^xsd:date ;
+    dct:modified "2026-12-27"^^xsd:date ;
     dcat:keyword "data center"@it, "energia"@it, "emissioni"@it, "ambiente"@it ;
     dcat:theme <http://publications.europa.eu/resource/authority/data-theme/ENVI>, <http://publications.europa.eu/resource/authority/data-theme/ENER> ;
     dct:rightsHolder <https://agentengineering.it/dc-monitor/#agent> ;
