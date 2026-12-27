@@ -1,11 +1,11 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-27T16:16:31+00:00",
+  "generated_at": "2026-12-27T18:41:52+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
     "performed": true,
-    "sites": 72,
+    "sites": 75,
     "outside_regions": 0,
     "method": "nazionale Ember × fattore ISPRA della regione / fattore ISPRA nazionale",
     "method_en": "national Ember × ISPRA regional factor / ISPRA national factor",
@@ -166,13 +166,14 @@
   },
   "osm_input": "overpass",
   "osm_elements": 78,
-  "sites": 72,
+  "sites": 75,
   "dropped_duplicates": {
     "point_in_polygon": 3,
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-27T16:11:05Z",
+  "unusable_geometry": 0,
+  "osm_timestamp": "2026-12-27T18:36:33Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 9,
@@ -181,21 +182,21 @@
     "max_distance_m": 300.0
   },
   "sites_by_kind": {
-    "building": 43,
-    "campus": 5,
+    "building": 45,
+    "campus": 6,
     "point": 24
   },
-  "raw_it_mw_from_geometry": 182.4,
+  "raw_it_mw_from_geometry": 208.2,
   "national_it_mw_reference": 609.0,
-  "calibration_factor_k": 3.405,
-  "unattributed_it_mw": 151.4,
+  "calibration_factor_k": 2.97,
+  "unattributed_it_mw": 142.3,
   "unattributed_by_reason": {
-    "documented_limits": 22.8,
-    "not_in_service": 128.6
+    "documented_limits": 30.1,
+    "not_in_service": 112.2
   },
   "not_in_service_it_mw": {
-    "w1269297685": 10.4,
-    "w945724439": 118.2
+    "w1269297685": 9.1,
+    "w945724439": 103.1
   },
   "sites_capped": [
     "w1361440709"
@@ -208,9 +209,17 @@
     "exceeds_national_total": false,
     "reference_date": "2025-12-31",
     "schema": 2,
-    "rows": 13,
+    "rows": 14,
     "unmatched": [],
     "excluded": [
+      {
+        "osm_id": "r7129758",
+        "reason": "non_potenza_it",
+        "cap": false,
+        "cap_reason": "tipo_non_indicato",
+        "bound_kind": "puntuale",
+        "source_url": "https://www.channelcity.it/news/19494/acronis-apre-a-roma-il-suo-primo-cloud-data-center-italiano.html"
+      },
       {
         "osm_id": "w1147199695",
         "reason": "potenza_non_indicata",
@@ -290,17 +299,17 @@
   "total_mtco2_y": {
     "low": 0.64,
     "central": 1.14,
-    "high": 1.92
+    "high": 1.91
   },
   "verification": {
     "performed": true,
     "from": "2018-07-01",
     "to": "2026-12-01",
     "by_status": {
-      "coerente": 34,
+      "coerente": 36,
       "sottostimato": 0,
       "smentito": 0,
-      "non verificabile": 38
+      "non verificabile": 39
     },
     "rules": {
       "ndvi_vegetated": 0.4,
@@ -322,17 +331,16 @@
     "openings_used": [
       "w1024899085",
       "w1147199695",
-      "w1361440709",
       "w149066780",
       "w524879451",
       "w945724439"
     ],
     "openings_read_at": "2026-12-26",
     "cdse_usage": {
-      "requests": 96,
-      "processing_units": 1.39
+      "requests": 0,
+      "processing_units": 0.0
     },
-    "published_sha256": "eb235ef00c6522db986402baa0c07af654b080fef4574557e318303ba8e1f4c2"
+    "published_sha256": "c1931c0539223b856d2ec2a04c9d120b067f0305a5062a511c1a5ecb70c7e1fa"
   },
   "no2_layer": {
     "performed": true,
@@ -354,7 +362,7 @@
       "aria": 14,
       "cieco": 24
     },
-    "none": 32,
+    "none": 35,
     "thresholds": {
       "air_loaded_umol_m2": 100.0,
       "air_months": 12,
@@ -623,6 +631,24 @@
       "checked_at": "2026-12-25",
       "note": "Nella rete di ARPA Lombardia non c'è una centralina NO₂ attiva entro 10 km da questi siti.",
       "note_en": "The ARPA Lombardia network has no active NO₂ station within 10 km of these sites."
+    },
+    {
+      "scope": "r14662947",
+      "datum": "power",
+      "status": "pubblico_non_riusabile",
+      "url": "https://www.gruppotim.it/it/newsroom/notiziario-tecnico-tim/2022/n2-2022/Noovle-Island-Google-Cloud-Region.html",
+      "checked_at": "2026-12-27",
+      "note": "TIM pubblica solo il totale di 16 centri: «una potenza elettrica IT totale di 40 MW» nel 2022. Il valore di questo sito non c'è.",
+      "note_en": "TIM publishes only the total of 16 centres: 40 MW of total IT electrical power in 2022. The value of this site is not given."
+    },
+    {
+      "scope": "r19065757",
+      "datum": "power",
+      "status": "non_trovato",
+      "url": "https://baxtel.com/data-center/ovh-milan",
+      "checked_at": "2026-12-27",
+      "note": "La scheda di Baxtel descrive il centro, in servizio per OVHcloud da ottobre 2025, ma non mostra la potenza. Non l'abbiamo trovata nemmeno negli articoli sull'apertura.",
+      "note_en": "Baxtel's page describes the centre, in service for OVHcloud since October 2025, but does not show its power. We did not find it in the articles about the opening either."
     }
   ],
   "air_stations": {
@@ -752,7 +778,7 @@
       "attribution": "Fonti indicate sito per sito",
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/declared_power.csv",
-      "read_at": "2026-12-26"
+      "read_at": "2026-12-27"
     },
     {
       "name": "Wikidata, data center con coordinate (elenco di riferimento per la copertura di OSM)",
@@ -794,6 +820,17 @@
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/service_status.csv",
       "read_at": "2026-12-26"
+    },
+    {
+      "name": "Superfici dei data center documentate, una fonte pubblica per sito (data_reference/site_areas.csv)",
+      "name_en": "Documented data centre areas, one public source per site (data_reference/site_areas.csv)",
+      "license": "dati citati con la loro fonte",
+      "license_en": "figures cited with their source",
+      "license_url": "",
+      "attribution": "Fonti indicate sito per sito",
+      "attribution_en": "Sources given site by site",
+      "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/site_areas.csv",
+      "read_at": "2026-12-27"
     },
     {
       "name": "Copernicus Land Monitoring Service, copertura del suolo 2020 a 10 m",
@@ -849,17 +886,24 @@
   "method_note_en": "Location-based estimate of emissions from electricity use (Scope 2). Does not include on-site generators, renewable PPAs, water or embodied emissions.",
   "places": {
     "performed": true,
-    "read": 72,
+    "read": 75,
     "kept": 0,
     "failed": 0,
     "missing": 0
   },
   "built": {
     "performed": true,
-    "read": 76,
-    "kept": 0,
+    "read": 0,
+    "kept": 78,
     "failed": 0,
     "radius_m": 50.0
+  },
+  "views": {
+    "performed": true,
+    "sites": 11,
+    "read": 0,
+    "kept": 22,
+    "failed": 0
   },
   "osm_gaps": {
     "performed": true,
@@ -869,15 +913,15 @@
     "missing": {
       "outline": 24,
       "name": 20,
-      "operator": 32,
-      "levels": 63
+      "operator": 33,
+      "levels": 65
     }
   },
   "changes": {
-    "previous_generated_at": "2026-12-26T19:10:37+00:00",
+    "previous_generated_at": "2026-12-27T18:24:39+00:00",
     "new": 0,
     "gone": [],
     "status_changed": 0
   },
-  "run_id": 9
+  "run_id": 13
 }
