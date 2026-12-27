@@ -63,6 +63,8 @@ def test_other_ways_to_get_the_power():
               "declared": {"status": "excluded", "cap": True, "bound_kind": "superiore", "it_mw": 30, **SRC}}
     power = steps(capped)[2]
     assert (power["how"], power["mw"]) == ("say.how.capped", 30)
+    reduced = steps({**capped, "calibration": {**capped["calibration"], "range_limit_mw": 30, "range_scale": 0.3}})[2]
+    assert (reduced["how"], reduced["mw"]) == ("say.how.scaledCap", 30)
     assert run("m.unused(a[0])", capped)["limits"] is True                                 # un massimo non è «non usato»
 
 

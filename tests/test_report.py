@@ -45,7 +45,7 @@ def load(d):
 
 GOOD = {
     "sintesi": "La stima centrale è 1,13 Mt CO₂ l'anno, con una forbice da 0,64 a 1,90 Mt CO₂.",
-    "ripartizione": "La Lombardia pesa per il 66% delle emissioni stimate del paese, e i primi 10 siti per il 60%.",
+    "ripartizione": "La Lombardia pesa per il 63% delle emissioni stimate del paese, e i primi 10 siti per il 57%.",
     "sensibilita": "Con la calibrazione il fattore di carico sposta il totale da 0,79 a 1,58 Mt CO₂.",
     "limiti": "Solo 1 dei 2 siti noti risulta mappato: l'elenco di riferimento è parziale.",
 }

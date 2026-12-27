@@ -29,7 +29,7 @@ export function basis(p) {
   const d = p.declared, cb = p.calibration, { limit } = declaredView(d, cb);
   if (d && d.status === "used") return { key: "say.how.declared", scaled: false };
   if (limit && !limit.key.startsWith("calib.rangeLimited")) {
-    return { key: limit.key.replace("calib.", "say.how."), mw: limit.mw, scaled: false };
+    return { key: limit.key.replace("calib.", "say.how.").replace("how.scaled", "how.scaledCap"), mw: limit.mw, scaled: false };
   }
   return { key: "say.how." + (documentedArea(p) ? "areaDoc" : p.kind in { building: 1, campus: 1 } ? p.kind : "point"),
     scaled: !!cb && cb.factor != null && cb.factor !== 1 };

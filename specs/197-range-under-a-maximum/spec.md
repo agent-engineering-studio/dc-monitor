@@ -1,6 +1,6 @@
 # The range of an estimate limited by a documented maximum
 
-27 December 2026. Base commit 91e63c9. Issue #197. Status: draft.
+27 December 2026. Base commit 91e63c9. Issue #197. Status: approved by the maintainer on 27 December 2026.
 
 ## Why
 
@@ -39,7 +39,7 @@ Trial on 27 December 2026, 609 MW national total. Eni uses the 72 published site
 
 ## Decisions
 
-Proposed by the lead, to be approved with the spec.
+Proposed by the lead, approved with the spec.
 
 - **Scale the whole range.** It keeps the only information we have on the site's uncertainty, adds no new number, and has no jumps.
 - **It also applies when only the high value exceeds the maximum**, so the central value drops a little even though the maximum does not contradict it. Discarded: cutting only the high value in that case, which makes the central value fall suddenly, by almost half, as soon as it passes the maximum.

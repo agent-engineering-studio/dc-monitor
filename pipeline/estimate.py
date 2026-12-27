@@ -108,7 +108,8 @@ def allocate(raw: dict[str, Range], fixed: dict[str, Range], k: float, declared:
     """Potenza di ogni sito dalla geometria e dal fattore k, con i suoi limiti. Funzione pura.
 
     - Con `max_factor`, nessun sito riceve più di `max_factor` volte la sua stima geometrica.
-    - Un massimo documentato (`cap`, issue #103) vale per tutta la forbice: nessuno dei tre valori lo supera.
+    - Un massimo documentato (`cap`, issue #103) è il limite alto della forbice, non il valore più probabile: se il
+      valore alto lo supera, tutta la forbice si riduce nella stessa proporzione (issue #197).
     - `assumed`: potenze centrali supposte da uno scenario di sensibilità, mai dalla stima principale. Non sono
       massimi: spostano il centro e la forbice si riduce nella stessa proporzione.
     La potenza tolta al valore centrale non va agli altri siti: è la quota non attribuita, divisa per motivo.
@@ -126,10 +127,11 @@ def allocate(raw: dict[str, Range], fixed: dict[str, Range], k: float, declared:
         d = declared.get(i) or {}
         cap = d["it_mw"] if d.get("cap") else None
         capped = cap is not None and p.central > cap
-        limited = cap is not None and p.high > cap
+        limited, scale = cap is not None and p.high > cap, None
         if limited:
-            left["documented_limits"] += max(0.0, p.central - cap)
-            p = Range(min(p.low, cap), min(p.central, cap), cap)
+            scale = cap / p.high
+            left["documented_limits"] += p.central * (1 - scale)
+            p = Range(p.low * scale, p.central * scale, cap)
         target = (assumed or {}).get(i)
         if target is not None and p.central > target:
             left["scenario_assumption"] += p.central - target
@@ -139,7 +141,9 @@ def allocate(raw: dict[str, Range], fixed: dict[str, Range], k: float, declared:
                         "capped_at_mw": cap if capped else None,
                         "cap_value_type": d.get("value_type") if capped else None,
                         # il massimo ferma la forbice anche quando il valore centrale è già sotto
-                        "range_limit_mw": cap if limited else None}
+                        "range_limit_mw": cap if limited else None,
+                        # di quanto il massimo ha ridotto i tre valori; le istantanee prima della #197 non hanno il campo
+                        "range_scale": None if scale is None else round(scale, 4)}
     return powers, breakdown, left
 
 
@@ -215,7 +219,7 @@ def estimate(sites: list[Site], ci_g_kwh: float, a: Assumptions, national_it_mw:
         "unattributed_by_reason": {why: round(mw, 1) for why, mw in left.items() if mw},
         # siti non ancora in funzione alla data dello scenario, con la potenza che la ripartizione dava loro
         "not_in_service_it_mw": {i: round(mw, 1) for i, mw in removed.items()},
-        "sites_capped": sorted(i for i, b in breakdown.items() if b["capped_at_mw"] is not None),
+        "sites_capped": sorted(i for i, b in breakdown.items() if b["range_limit_mw"] is not None),
         "max_site_factor": max_factor,
         "declared_power": {"sites_used": len(fixed.keys() - removed.keys()),
                            "it_mw": round(sum(p.central for i, p in fixed.items() if i not in removed), 1),

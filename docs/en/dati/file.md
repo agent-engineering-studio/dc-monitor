@@ -72,7 +72,7 @@ One element per site, with the position of its central point or of its mark on t
 - `ci_g_kwh`: grid intensity used for this site;
 - `ci_zone`: average of the bidding zone, for comparison only: it does not enter the estimate. `zone` is the zone, `mean_g_kwh` the average, `year` the year;
 - `confidence`: reliability: `alta` (high), `media` (medium), `bassa` (low), `molto bassa` (very low);
-- `calibration`: the steps of the calculation: `geometry_mw` is the power before calibration, from the area or, for a point, from a value equal for all, `factor` the multiplier, `calibrated_mw` the result before limits. `capped_at_mw` is the documented maximum that reduced the central value, `cap_value_type` its kind, `range_limit_mw` the maximum that stopped the range;
+- `calibration`: the steps of the calculation: `geometry_mw` is the power before calibration, from the area or, for a point, from a value equal for all, `factor` the multiplier, `calibrated_mw` the result before limits. `capped_at_mw` is the documented maximum that reduced the central value, `cap_value_type` its kind, `range_limit_mw` the maximum that is the high value of the range, `range_scale` how much it reduced the three values;
 - `sensitivity`: only if there is a scenario for the site: the assumed power (`it_mw`), the name (`name`), the reason (`reason`), the source (`source_url`) and the values that would follow, in `scenario_it_mw` and `scenario_tco2_y`. `moved_mw` is the power taken away from the site, `id` and `version` identify the scenario. It is not the estimate.
 - `estimate_without_declared`: only if the site has a declared value used in the estimate: what the model would give without that value, with its range. `it_mw` is there when the power is declared, `mwh_y` when the consumption is, `confidence` is the reliability of that estimate. It is for comparison and is not part of the calculation.
 
@@ -134,7 +134,7 @@ The country totals and everything needed to redo the calculation.
 - `national_consumption`: only for countries that have them, the list of data centre consumption figures estimated by official sources, each with range, year, perimeter, source, licence and quote. They are shown next to the estimate and are not part of the calculation;
 - `outside_mainland`: only for countries with territories on another power grid, how many overseas sites are left out of the estimate;
 - `calibration_factor_k`: the factor k that leads from one to the other;
-- `sites_capped`, `max_site_factor`: the sites stopped by a documented maximum and the limit on the multiplier, if set;
+- `sites_capped`, `max_site_factor`: the sites whose estimate a documented maximum reduced and the limit on the multiplier, if set;
 - `unattributed_it_mw`, `unattributed_by_reason`: the power not attributed to any site, and why;
 - `service`: the sites out of the estimate because they were not yet in service (`not_in_service`) at the date `reference_date`, the rows with no effect and why (`unused`), and the date of the last reading (`read_at`);
 - `not_in_service_it_mw`: for each of these sites, by its code, the power in MW it would have had in the estimate;

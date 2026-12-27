@@ -12,7 +12,9 @@ export function declaredView(d, cb) {
   const stopped = cb ? (cb.capped_at_mw != null ? cb.capped_at_mw : cb.range_limit_mw) : null;
   const old = stopped != null && !documented;
   const used = !!d && d.status === "used";
+  // con `range_scale` il massimo è il limite alto della forbice, e tutta la stima è ridotta in proporzione (issue #197)
   const limit = stopped == null ? null
+    : cb.range_scale != null && !old ? { mw: stopped, key: "calib.scaled" + kind }
     : { mw: stopped, key: old ? "calib.cappedOld" : (cb.capped_at_mw != null ? "calib.capped" : "calib.rangeLimited") + kind };
   if (!d) return { limit, title: null, notes: [], value: null, installedUnknown: false };
   const title = used ? "declared.used" : old ? "declared.oldCap"

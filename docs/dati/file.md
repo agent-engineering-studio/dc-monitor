@@ -72,7 +72,7 @@ Un elemento per sito, con la posizione del suo punto centrale o del segno sulla 
 - `ci_g_kwh`: intensità della rete usata per questo sito;
 - `ci_zone`: media della zona di mercato, solo per confronto: non entra nella stima. `zone` è la zona, `mean_g_kwh` la media, `year` l'anno;
 - `confidence`: affidabilità: `alta`, `media`, `bassa`, `molto bassa`;
-- `calibration`: i passaggi del calcolo: `geometry_mw` è la potenza prima della calibrazione, dalla superficie o, per un punto, da un valore uguale per tutti, `factor` il moltiplicatore, `calibrated_mw` il risultato prima dei limiti. `capped_at_mw` è il massimo documentato che ha ridotto il valore centrale, `cap_value_type` il suo tipo, `range_limit_mw` il massimo che ha fermato la forbice;
+- `calibration`: i passaggi del calcolo: `geometry_mw` è la potenza prima della calibrazione, dalla superficie o, per un punto, da un valore uguale per tutti, `factor` il moltiplicatore, `calibrated_mw` il risultato prima dei limiti. `capped_at_mw` è il massimo documentato che ha ridotto il valore centrale, `cap_value_type` il suo tipo, `range_limit_mw` il massimo che fa da valore alto della forbice, `range_scale` di quanto ha ridotto i tre valori;
 - `sensitivity`: solo se per il sito c'è uno scenario: la potenza supposta (`it_mw`), il nome (`name`), il motivo (`reason`), la fonte (`source_url`) e i valori che ne verrebbero, in `scenario_it_mw` e `scenario_tco2_y`. `moved_mw` è la potenza tolta al sito, `id` e `version` indicano lo scenario. Non è la stima.
 - `estimate_without_declared`: solo se il sito ha un dato dichiarato usato nella stima: che cosa darebbe il modello senza quel dato, con la forbice. `it_mw` c'è se è dichiarata la potenza, `mwh_y` se è dichiarato il consumo, `confidence` è l'affidabilità di quella stima. Serve al confronto e non entra nel calcolo.
 
@@ -134,7 +134,7 @@ I totali del paese e tutto ciò che serve per rifare il conto.
 - `national_consumption`: solo nei paesi che lo hanno, l'elenco dei consumi dei data center stimati da fonti ufficiali, ciascuno con forbice, anno, perimetro, fonte, licenza e citazione. Si mostra accanto alla stima e non entra nel calcolo;
 - `outside_mainland`: solo per i paesi con territori su un'altra rete elettrica, quanti siti d'oltremare restano fuori dalla stima;
 - `calibration_factor_k`: il fattore k che porta dall'una all'altro;
-- `sites_capped`, `max_site_factor`: i siti fermati da un massimo documentato e il limite al moltiplicatore, se è impostato;
+- `sites_capped`, `max_site_factor`: i siti con la stima ridotta da un massimo documentato e il limite al moltiplicatore, se è impostato;
 - `unattributed_it_mw`, `unattributed_by_reason`: la potenza non attribuita ad alcun sito, e perché;
 - `service`: i siti fuori dalla stima perché non ancora in funzione (`not_in_service`) alla data `reference_date`, le righe senza effetto con il motivo (`unused`) e la data dell'ultima lettura (`read_at`);
 - `not_in_service_it_mw`: per ciascuno di questi siti, con il suo codice, la potenza in MW che avrebbe avuto nella stima;
