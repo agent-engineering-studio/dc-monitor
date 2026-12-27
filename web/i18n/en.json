@@ -650,5 +650,9 @@
   "regions.reliability": "The power of each region is not known: less reliable than the national total.",
   "regions.row": "{v} (from {low} to {high})",
   "regions.none": "no estimate",
-  "regions.lost": "Sites without an area, not included here: {n}."
+  "regions.lost": "Sites without an area, not included here: {n}.",
+  "manifesto.copy": "Copy the text",
+  "manifesto.copied": "Text copied.",
+  "manifesto.selected": "Text selected: now copy it.",
+  "manifesto.share": "Share"
 }

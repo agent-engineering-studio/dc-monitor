@@ -650,5 +650,9 @@
   "regions.reliability": "La potenza di ogni regione non è nota: affidabilità più bassa del totale nazionale.",
   "regions.row": "{v} (da {low} a {high})",
   "regions.none": "nessuna stima",
-  "regions.lost": "Siti senza territorio, non compresi qui: {n}."
+  "regions.lost": "Siti senza territorio, non compresi qui: {n}.",
+  "manifesto.copy": "Copia il testo",
+  "manifesto.copied": "Testo copiato.",
+  "manifesto.selected": "Testo selezionato: ora copialo.",
+  "manifesto.share": "Condividi"
 }

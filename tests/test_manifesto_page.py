@@ -102,3 +102,44 @@ def test_counts_come_from_the_published_data():
             for k, b in (("power", "declared"), ("energy", "declared_energy"))}
     assert json.loads(r.stdout) == [{**used, "total": len(feats)}, {"power": 0, "energy": 0, "total": 0}]
     assert '["power", "energy"].map' in html("manifesto.js") and "f.format(n[k])" in html("manifesto.js")
+
+
+# ---------- testo generale da condividere (issue #178) ----------
+
+def part(lang, name):
+    return re.search(rf'<section id="{name}">(.*?)</section>', html(PAGES[lang]), re.S).group(1)
+
+
+@pytest.mark.parametrize("lang", ["it", "en"])
+def test_every_duty_links_its_law_and_requests_stay_apart(lang):
+    law, asks = part(lang, "law"), part(lang, "who") + part(lang, "ask")
+    for item in re.findall(r"<li>(.*?)</li>", law):
+        assert 'href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:' in item, item
+    assert "27 dicembre 2026" in law or "27 December 2026" in law
+    assert "normattiva" not in asks and not re.search("chiediamo|we ask", law, re.I)
+
+
+@pytest.mark.parametrize("lang", ["it", "en"])
+def test_regions_are_examples_for_the_others(lang):
+    s = part(lang, "examples")
+    assert all("https://" in x for x in re.findall(r"<li>(.*?)</li>", s))
+    assert ("Chiediamo alle altre Regioni di fare lo stesso" if lang == "it" else "We ask the other Regions to do the same") in s
+    assert ("30 novembre 2026" if lang == "it" else "30 November 2026") in s        # modifiche non lette: si dice
+
+
+@pytest.mark.parametrize("lang", ["it", "en"])
+def test_texts_to_share_fit_and_carry_no_estimate(lang):
+    address = WIKI + "mappa/" + PAGES[lang]
+    texts = re.findall(r'<blockquote class="share-text">(.*?)</blockquote>', html(PAGES[lang]), re.S)
+    assert len(texts) == 2 and len(texts[0]) <= 280 and all(x.endswith(address) for x in texts)
+    assert not any(re.search(r"CO₂|tonn|<|&", x) for x in texts)
+    assert "creativecommons.org/licenses/by/4.0/" in part(lang, "share")
+
+
+@pytest.mark.parametrize("lang", ["it", "en"])
+def test_a_shared_link_has_title_text_and_image(lang):
+    meta = dict(re.findall(r'<meta property="(og:[\w:]+)" content="([^"]+)">', html(PAGES[lang])))
+    assert meta["og:url"] == WIKI + "mappa/" + PAGES[lang] and meta["og:title"] and meta["og:description"]
+    assert meta["og:image"] == WIKI + f"mappa/img/manifesto-{lang}.jpg" and (WEB / "img" / f"manifesto-{lang}.jpg").is_file()
+    js = html("manifesto.js")
+    assert "navigator.clipboard.writeText" in js and "if (navigator.share)" in js

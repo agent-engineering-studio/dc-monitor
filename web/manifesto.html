@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Manifesto · Data center e emissioni</title>
-  <meta name="description" content="Perché servono dati aperti sui data center, quali, come pubblicarli, che cosa si impegna a fare il progetto e che cosa puoi fare tu.">
+  <meta name="description" content="Un testo di tutti: perché servono dati aperti sui data center, che cosa dice già la legge, che cosa chiediamo a Stato, Regioni, Comuni e gestori.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="I data center consumano energia di tutti. I dati devono essere di tutti.">
+  <meta property="og:description" content="Un testo di tutti: perché servono dati aperti sui data center, che cosa dice già la legge, che cosa chiediamo a Stato, Regioni, Comuni e gestori.">
+  <meta property="og:url" content="https://agentengineering.it/dc-monitor/mappa/manifesto.html">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:image" content="https://agentengineering.it/dc-monitor/mappa/img/manifesto-it.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="I data center consumano energia di tutti. I dati devono essere di tutti.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <link rel="alternate" hreflang="en" href="manifesto-en.html">
@@ -27,50 +37,71 @@
   <main class="gaps manifesto">
     <div class="gaps-intro">
       <h1>I data center consumano energia di tutti. I dati devono essere di tutti.</h1>
-      <p>Un Comune che deve autorizzare un data center spesso non sa quanto consumano quelli che ha già. Senza dati vince chi grida di più: chi allarma e chi rassicura. Noi vogliamo che si possa controllare.</p>
+      <p>Ogni messaggio, ogni video, ogni risposta di un'intelligenza artificiale passa da un data center. In Italia ne nascono di nuovi, ma quasi mai si può sapere quanta elettricità consumano quelli che ci sono già. Senza dati, chi allarma e chi rassicura parlano allo stesso modo: senza prove. Chiediamo di poter controllare.</p>
     </div>
-    <section>
-      <h2>Obiettivo</h2>
-      <p class="manifesto-goal">Sostituire ogni stima con un dato vero, sito per sito.</p>
+    <section id="ask">
+      <h2>Che cosa chiediamo</h2>
+      <p>Per ogni data center, ogni anno, in un file aperto: potenza installata, elettricità consumata, acqua, generatori e ore d'uso, superficie, data di apertura. Per quelli nuovi, gli stessi dati prima dell'autorizzazione.</p>
     </section>
-    <section>
-      <h2>Che cosa chiediamo di aprire</h2>
+    <section id="law">
+      <h2>Che cosa dice già la legge</h2>
       <ul>
-        <li>Potenza IT installata</li>
-        <li>Consumo elettrico annuo</li>
-        <li>Generatori: potenza, combustibile, ore d’uso</li>
-        <li>Acqua consumata</li>
-        <li>Superficie e data di apertura</li>
-        <li>Qualità dell’aria al suolo vicino ai siti</li>
-        <li>Per i nuovi siti: gli stessi dati, prima dell’autorizzazione</li>
+        <li><b>I gestori devono pubblicare.</b> Chi gestisce un data center da 500 kW in su rende pubblici ogni anno, entro il 15 maggio, potenza installata, superficie e indicatori di prestazione. Restano fuori difesa, protezione civile e segreti commerciali (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-09-16;131~art16" target="_blank" rel="noopener">D.L. 131/2024, art. 16</a>).</li>
+        <li><b>Gli enti devono diffondere le informazioni ambientali che hanno</b>, sul proprio sito (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art40" target="_blank" rel="noopener">D.Lgs. 33/2013, art. 40</a>; <a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-08-19;195~art8" target="_blank" rel="noopener">D.Lgs. 195/2005, art. 8</a>).</li>
+        <li><b>I registri dei medi impianti di combustione sono pubblici</b>, e devono stare su internet (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art273bis" target="_blank" rel="noopener">D.Lgs. 152/2006, art. 273-bis</a>).</li>
+        <li><b>Chiunque può avere</b> un'informazione ambientale da un ente pubblico, senza spiegare perché (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-08-19;195~art3" target="_blank" rel="noopener">D.Lgs. 195/2005, art. 3</a>).</li>
+        <li><b>Un dato che un ente pubblica senza licenza è aperto</b>, salvo i dati personali (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art52" target="_blank" rel="noopener">D.Lgs. 82/2005, art. 52</a>).</li>
+      </ul>
+      <p>Il punto debole: la legge dice ai gestori di pubblicare, ma non dice dove. Così i dati, quando ci sono, restano sparsi.</p>
+      <p class="gaps-note">Norme lette il 27 dicembre 2026.</p>
+    </section>
+    <section id="examples">
+      <h2>Regioni da cui prendere esempio</h2>
+      <ul>
+        <li><b>Lombardia, una legge sui data center.</b> Ogni Comune ha un anno per individuare le aree con data center esistenti, nuovi o in ampliamento. Regione, Province e Città metropolitana di Milano devono poi pubblicarle su una mappa in rete (art. 6). Una cabina di regia permanente valuta insieme gli effetti di tutti gli impianti su energia, acqua, suolo e rumore (art. 8). <a href="https://www.studioinzaghi.com/wp-content/uploads/2026/06/sup23_05-06-2026.pdf" target="_blank" rel="noopener">Legge regionale 11/2026, copia del Bollettino ufficiale</a>.</li>
+        <li><b>Lombardia, l'aria.</b> Le centraline e i loro valori orari sono dati aperti: <a href="https://www.dati.lombardia.it/d/ib47-atvt" target="_blank" rel="noopener">stazioni di qualità dell'aria</a>.</li>
+        <li><b>Basilicata, i generatori.</b> Il registro dei medi impianti di combustione è in rete, per le installazioni con autorizzazione integrata ambientale: <a href="https://www.regione.basilicata.it/?temi-ate=autorizzazione-ambientale/valutazione-degli-effetti-ambientali-v-a-s-v-i-a-v-inc-a-a-i-a/registro-medi-impianti-di-combustione" target="_blank" rel="noopener">registro della Regione</a>.</li>
+        <li><b>Torino, le autorizzazioni.</b> La Città metropolitana pubblica in un file aperto quelle generali per le emissioni in aria, compresi i medi impianti di combustione: <a href="https://www.dati.gov.it/view-dataset/dataset?id=d6d703fc-b04a-4548-8db1-48668b9a482a" target="_blank" rel="noopener">elenco delle autorizzazioni</a>.</li>
+      </ul>
+      <p>Chiediamo alle altre Regioni di fare lo stesso. E a tutte un passo in più: potenza, consumi e acqua di ogni data center, in un file aperto.</p>
+      <p class="gaps-note">Della legge lombarda abbiamo letto il testo del 5 giugno 2026. Il Consiglio regionale ha approvato modifiche il 30 novembre 2026: qui non sono considerate.</p>
+    </section>
+    <section id="who">
+      <h2>Che cosa chiediamo a ciascuno</h2>
+      <ul>
+        <li><b>Allo Stato:</b> un elenco nazionale dei data center, con un indirizzo unico dove trovare i dati che i gestori pubblicano.</li>
+        <li><b>Alle Regioni:</b> una norma sui data center che preveda dati aperti, un registro di quelli del territorio, i registri degli impianti di combustione in un file scaricabile, i dati delle centraline dell'aria vicine ai siti. Dove il compito è delegato, lo stesso vale per Province e Città metropolitane.</li>
+        <li><b>Ai Comuni:</b> superficie, data di apertura e atti di ogni data center autorizzato, pubblicati come dati aperti. E la richiesta di potenza, consumi e acqua previsti, prima di dare un parere su un progetto nuovo.</li>
+        <li><b>Ai gestori:</b> potenza e consumo di ogni sito, non solo il totale dell'azienda.</li>
       </ul>
     </section>
-    <section>
-      <h2>Come</h2>
-      <p>Un file aperto, con licenza aperta, a un indirizzo stabile, con un codice per ogni sito e aggiornato ogni anno.</p>
-    </section>
-    <section>
-      <h2>I nostri impegni</h2>
+    <section id="civic">
+      <h2>Che cosa può fare una comunità civica</h2>
+      <p>Il civic hacking è questo: cittadini che usano dati e strumenti aperti per risolvere un problema di tutti. Cinque obiettivi per l'Italia, che chiunque può contare:</p>
       <ol>
-        <li>Chiamiamo stima una stima, e ne mostriamo sempre la forbice.</li>
-        <li>Non confondiamo potenza e consumo, né un edificio con il suo campus.</li>
-        <li>Diciamo quanti siti copre ogni totale, e che cosa manca.</li>
-        <li>Usiamo il satellite per fare domande: non misura la CO₂ di un data center.</li>
-        <li>Il calcolo si può rifare. L’AI propone, una persona decide.</li>
-        <li>Pubblichiamo dati riusabili, con fonte e licenza.</li>
+        <li>Ogni data center disegnato su OpenStreetMap, con il nome di chi lo gestisce.</li>
+        <li>Potenza e consumo dichiarati per ogni sito da 500 kW in su.</li>
+        <li>Un registro pubblico degli impianti di combustione trovato e collegato per ogni regione.</li>
+        <li>Almeno un Comune per regione che pubblica i dati dei suoi data center, come esempio per gli altri.</li>
+        <li>Ogni dato con la sua fonte, in un formato che tutti possono riusare.</li>
       </ol>
+      <p>Si comincia da poco: <a href="https://agentengineering.it/dc-monitor/contribuire/">disegnare un edificio</a>, <a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">segnalare un documento</a>, raccontarlo al proprio Comune.</p>
     </section>
-    <section>
-      <h2>Che cosa puoi fare</h2>
-      <ul>
-        <li><a href="https://agentengineering.it/dc-monitor/contribuire/">Disegnare un data center</a> su OpenStreetMap.</li>
-        <li><a href="cosa-manca.html?lang=it">Chiedere un dato</a>: la pagina Cosa manca dice chi lo ha e quale norma lo riguarda.</li>
-        <li><a href="https://github.com/agent-engineering-studio/dc-monitor/issues/new?template=segnalazione-dato.yml" target="_blank" rel="noopener">Segnalare una fonte pubblica</a> in cui un gestore dichiara un dato.</li>
-        <li><a href="https://agentengineering.it/dc-monitor/dati/file/">Riusare i dati</a> per la tua città.</li>
-      </ul>
+    <section id="share">
+      <h2>Condividi</h2>
+      <h3>Testo breve</h3>
+      <blockquote class="share-text">I data center consumano energia di tutti, ma quasi mai si può sapere quanta. Chiediamo dati aperti, sito per sito: potenza, consumi, acqua, generatori. A Stato, Regioni, Comuni e gestori. Leggi e condividi: https://agentengineering.it/dc-monitor/mappa/manifesto.html</blockquote>
+      <h3>Testo lungo</h3>
+      <blockquote class="share-text">Quanta elettricità consuma il data center vicino a casa tua? Quasi sempre non si può sapere.
+La legge chiede già a chi gestisce i data center da 500 kW in su di pubblicare ogni anno potenza e prestazioni, ma non dice dove. Così i dati restano sparsi.
+La Lombardia ha previsto per legge una mappa pubblica dei data center. Chiediamo a tutte le Regioni di farlo, e di aggiungere potenza, consumi, acqua e generatori, sito per sito.
+Non per dire sì o no ai data center: per decidere sapendo.
+Leggi il manifesto, usalo, portalo al tuo Comune: https://agentengineering.it/dc-monitor/mappa/manifesto.html</blockquote>
+      <p>Questo testo è di tutti: puoi copiarlo, cambiarlo e firmarlo con il tuo gruppo. Licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
     </section>
-    <section>
-      <h2>A che punto siamo</h2>
+    <section id="dc-monitor">
+      <h2>Un esempio: dc-monitor</h2>
+      <p>dc-monitor mette sulla <a href="./?lang=it">mappa</a> i data center italiani, stima le loro emissioni con la forbice e mostra <a href="cosa-manca.html?lang=it">che cosa manca</a>. Usa il satellite per farsi domande: non misura la CO₂ di un data center. Oggi i valori dichiarati sono questi:</p>
       <div id="now" class="gaps-says" hidden></div>
       <p id="now-note" class="gaps-note" role="status">Se i numeri non compaiono, li trovi nella pagina Cosa manca.</p>
     </section>

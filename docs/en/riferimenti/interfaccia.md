@@ -98,7 +98,7 @@ To add a country there is a [guide](nuovo-paese.md). The tests check that every 
 
 ### "Manifesto" page
 
-`web/manifesto.html` and `web/manifesto-en.html` (issue #128) say in a few lines why open data are needed, what we ask for, our commitments and what the reader can do. The text is fixed and holds for every country; laws and bodies are on the "What's missing" page. Only "Where we are" updates: `web/manifesto.js` counts the sites with declared installed power and consumption with the same rule as the "What's missing" page, `declaredCounts` in `web/gaps.js`.
+`web/manifesto.html` and `web/manifesto-en.html` (issues #128 and #178) are a general text that anyone can sign and share under CC BY 4.0. It has six parts: what we ask; what the law already says, with a link to every article; Regions to learn from; what we ask of the State, Regions, Municipalities and operators; the goals of a civic community; two texts to share. Legal duties and requests are in different parts. A button copies the texts to share; where the browser allows it another opens the device's share menu, with no social network scripts. The text is fixed. Only the dc-monitor counts at the end update: `web/manifesto.js` counts the sites with declared installed power and electricity use with the same rule as the "What's missing" page, `declaredCounts` in `web/gaps.js`. When a law changes, both pages and the reading date are updated together.
 
 The old addresses `web/dati-aperti.html` and `web/open-data.html` stay as redirects: the anchors of the signals lead to the [criticality page](../algoritmi/criticita.md), everything else to the Manifesto. The OpenStreetMap guide is in [Contributing](../contribuire.md).
 
