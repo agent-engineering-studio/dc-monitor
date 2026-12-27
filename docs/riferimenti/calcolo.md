@@ -42,6 +42,8 @@ La potenza dei singoli data center non è pubblica e in OSM quasi mai compare. I
 
 Un **edificio** mappato vale la sua impronta, moltiplicata per i piani (`building:levels`, uno se assente), per una densità di potenza IT. Un **campus** di cui è mappato solo il terreno vale il 30% della sua area alla stessa densità. Un sito mappato come semplice **punto** riceve una potenza di default.
 
+**Contorno più grande del data center** (issue #199). Se il contorno copre un intero complesso, la potenza ricavata dalla superficie è troppo alta. `data_reference/site_areas.csv` elenca la superficie del data center secondo una fonte, con la frase copiata alla lettera. La regola è in `pipeline/areas.py`: il valore prende il posto del contorno in tutti i calcoli se una persona ha approvato la riga (`checked_at`) e se è più piccolo. Due righe con valori diversi per lo stesso sito si annullano. Per un campus la superficie è quella del terreno, e vale ancora la quota edificata del 30%. `footprint_m2` resta la superficie del contorno. Oggi vale solo per TIM Acilia (`r7129758`): 7.900 m² secondo ChannelCity (7 aprile 2022, letta il 27 dicembre 2026), contro circa 30.200 m² sulla mappa. La fonte non dice se siano a terra o somma dei piani.
+
 I doppi conteggi vengono rimossi prima della stima: un punto dentro un poligono è lo stesso sito mappato due volte, un campus che contiene edifici mappati viene sostituito dai suoi edifici.
 
 Se è noto il totale nazionale, le stime vengono riscalate perché la loro somma coincida con quel totale. In quel caso OSM decide solo come la potenza si ripartisce tra i siti, e il fattore di correzione `k` nel riepilogo dice quanto le densità ipotizzate erano lontane dal dato reale.

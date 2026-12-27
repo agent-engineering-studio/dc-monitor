@@ -1,0 +1,8 @@
+# Superficie del data center secondo una fonte, dove il contorno su OpenStreetMap è più grande (issue #199).
+# Una riga per sito, compilata a mano. La stima la usa al posto del contorno solo se supera i controlli di pipeline/areas.py:
+#   area_m2: più piccola del contorno mappato. Per un campus è la superficie del terreno, non degli edifici;
+#   quote: frase copiata alla lettera dalla fonte;
+#   checked_at: giorno in cui una persona ha approvato la riga. Vuoto: la riga non ha alcun effetto.
+# Quando il contorno su OpenStreetMap viene corretto la riga non serve più: si toglie.
+osm_id,area_m2,source_url,source_title,published_date,quote,read_at,checked_at,note,note_en
+r7129758,7900,https://www.channelcity.it/news/19494/acronis-apre-a-roma-il-suo-primo-cloud-data-center-italiano.html,Acronis apre a Roma il suo primo Cloud Data Center italiano (ChannelCity),2022-04-07,"l’area del Data Center di Acilia occupa un’estensione di 7.900 metri quadrati, di cui 3.600 dedicati alla sala dei sistemi di dati, e impiega una potenza elettrica totale di 10 Mw",2026-12-27,2026-12-27,Il contorno su OpenStreetMap copre l'intero complesso. La fonte non dice se i 7.900 m² siano superficie a terra o somma dei piani.,"The outline on OpenStreetMap covers the whole complex. The source does not say whether the 7,900 m² are ground area or the sum of the floors."

@@ -455,6 +455,13 @@ SOURCES = {
         "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
         "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/service_status.csv",
     },
+    "site_areas": {
+        "name": "Superfici dei data center documentate, una fonte pubblica per sito (data_reference/site_areas.csv)",
+        "name_en": "Documented data centre areas, one public source per site (data_reference/site_areas.csv)",
+        "license": "dati citati con la loro fonte", "license_en": "figures cited with their source", "license_url": "",
+        "attribution": "Fonti indicate sito per sito", "attribution_en": "Sources given site by site",
+        "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/site_areas.csv",
+    },
     "declared_power": {
         "name": "Potenze IT dichiarate dagli operatori, una fonte pubblica per sito (data_reference/declared_power.csv)",
         "name_en": "IT power declared by operators, one public source per site (data_reference/declared_power.csv)",

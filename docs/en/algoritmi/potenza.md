@@ -17,6 +17,8 @@ The power found here is only a starting point: it says how much a site weighs co
 
 If OpenStreetMap does not say how many floors there are, {{s:assumptions.default_levels|0}} is counted.
 
+**Outline larger than the data centre.** Sometimes the map shows a whole complex, and the data centre is only part of it. If a source gives its area and a person has approved it, the calculation uses that. The site card shows both measures.
+
 **Campus.** Only the land is mapped, not the buildings. {{s:assumptions.campus_coverage|%}} of it is assumed to be built.
 
     floor area = land × {{s:assumptions.campus_coverage}}

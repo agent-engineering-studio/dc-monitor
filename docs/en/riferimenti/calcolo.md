@@ -42,6 +42,8 @@ The power of individual data centers is not public and almost never appears in O
 
 A mapped **building** counts as its footprint, multiplied by the number of floors (`building:levels`, one if missing), times an IT power density. A **campus** of which only the land is mapped counts as 30% of its area at the same density. A site mapped as a plain **point** receives a default power.
 
+**Outline larger than the data centre** (issue #199). If the outline covers a whole complex, the power derived from the area is too high. `data_reference/site_areas.csv` lists the area of the data centre according to a source, with the sentence copied verbatim. The rule is in `pipeline/areas.py`: the value replaces the outline in every calculation if a person has approved the row (`checked_at`) and if it is smaller. Two rows with different values for the same site cancel each other out. For a campus the area is that of the land, and the 30% built share still applies. `footprint_m2` stays the area of the outline. Today it applies only to TIM Acilia (`r7129758`): 7,900 m² according to ChannelCity (7 April 2022, read on 27 December 2026), against about 30,200 m² on the map. The source does not say whether they are ground area or the sum of the floors.
+
 Double counting is removed before the estimate: a point inside a polygon is the same site mapped twice, and a campus containing mapped buildings is replaced by its buildings.
 
 If the national total is known, the estimates are rescaled so that their sum matches that total. In that case OSM only decides how power is shared among sites, and the correction factor `k` in the summary says how far the assumed densities were from the real figure.

@@ -20,7 +20,7 @@ Sentinel-2 photographs the ground in colour and in infrared. Plants reflect a lo
 
 1. For each month the mean inside the site outline is computed, without clouds, shadows and snow. A month counts only if at least {{s:verification.rules.s2_min_valid_fraction|%}} of the pixels are clean.
 2. The mean of the last {{s:verification.rules.recent_months}} months is taken, a full year, so as not to mistake a freshly ploughed field for a building.
-3. From {{s:verification.rules.ndvi_vegetated|2}} up it is vegetated land. Up to {{s:verification.rules.ndvi_built|2}} it is built or bare ground. In between nothing is decided.
+3. From {{s:verification.rules.ndvi_vegetated|2}} up it is vegetated land. Up to {{s:verification.rules.ndvi_built|2}} it is built or bare ground. In between nothing is decided. If only the land is mapped, greenery is not enough to refute: it may be the lawn around the buildings.
 
 The last month with vegetation also says **when** the works began.
 

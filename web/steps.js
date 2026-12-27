@@ -1,7 +1,7 @@
 /* I passi con cui si arriva alle emissioni di un sito (issue #172). Funzioni pure, provate con Node in tests/test_site_steps.py.
    Qui non si stima nulla: i valori sono quelli scritti dalla pipeline. Fa eccezione la forbice della potenza «dalla
    superficie», di cui la pipeline scrive il solo valore centrale: si ricava dalle stesse ipotesi, che sono nel riepilogo. */
-import { basis, outOfEstimate } from "./facts.js";
+import { basis, documentedArea, outOfEstimate } from "./facts.js";
 import { declaredView } from "./declared.js";
 
 const spread = (central, r) => ({ low: (central * r.low) / r.central, central, high: (central * r.high) / r.central });
@@ -13,8 +13,10 @@ export function steps(p, summary) {
   const out = [], how = basis(p), cb = p.calibration, a = (summary || {}).assumptions || {};
   const said = !!p.declared && p.declared.status === "used", drawn = p.kind === "building" || p.kind === "campus";
   if (!said) {
-    out.push({ key: drawn ? "area" : "point", m2: drawn ? p.footprint_m2 || null : null, origin: null,
-      how: "say.how." + (drawn ? p.kind : "point") });
+    const doc = documentedArea(p);
+    out.push(doc ? { key: "areaDoc", m2: doc.area_m2, origin: "decl", how: "say.how.areaDoc" }
+      : { key: drawn ? "area" : "point", m2: drawn ? p.footprint_m2 || null : null, origin: null,
+        how: "say.how." + (drawn ? p.kind : "point") });
     const r = drawn ? a.density_kw_m2 : a.point_mw;
     if (cb && cb.geometry_mw > 0 && cb.factor !== 1 && r && r.central > 0) {
       out.push({ key: "geometry", origin: "est", unit: "MW", value: spread(cb.geometry_mw, r), how: null });

@@ -59,6 +59,7 @@ One element per site, with the position of its central point or of its mark on t
 - `kind`: what is drawn: `building`, `campus` for the land, `point`;
 - `change`: only if the site changed since the previous calculation: `kind` is `nuovo` (new) or `stato_cambiato` (status changed), `status_before` is the earlier status;
 - `footprint_m2`: area of the outline, zero for a point;
+- `documented_area`: `null`, or the area of the data centre according to a source, when the outline on the map is larger. `area_m2` is the value, `status` says whether the estimate uses it in place of `footprint_m2` (`used`) or not (`excluded`), `reason` why it does not. Then the source (`source_url`, `source_title`), the date it came out (`published_date`), the exact sentence (`quote`), the reading date (`read_at`), the day a person approved it (`checked_at`) and the notes;
 - `levels`: number of floors, if written on the map;
 - `place`: where it is according to OpenStreetMap boundaries: `region`, `province` and `municipality`, each with name and code.
 - `cited`: operator (`operator`) and opening (`in_service`) from cited sources, with quote, address and reading date. `site_link` says whether the link with the building is certain (`certo`) or probable (`probabile`); `others` lists further operators of the same building. Empty if there is nothing.

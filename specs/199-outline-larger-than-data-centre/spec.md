@@ -1,5 +1,5 @@
 # Outlines larger than the data centre
-2026-12-27. Base commit 91e63c9. Issue #199. Status: draft.
+2026-12-27. Base commit 91e63c9. Issue #199. Status: approved by Giuseppe Zileni on 2026-12-27.
 
 ## Why
 

@@ -64,8 +64,12 @@ def _mean(xs: list[float]) -> float:
     return sum(xs) / len(xs)
 
 
-def building_check(series: list[dict], rules: Rules) -> dict:
-    """Esito del controllo Sentinel-2 da una serie [{"month": "AAAA-MM", "ndvi": x, "valid_fraction": f}]."""
+def building_check(series: list[dict], rules: Rules, kind: str = "building") -> dict:
+    """Esito del controllo Sentinel-2 da una serie [{"month": "AAAA-MM", "ndvi": x, "valid_fraction": f}].
+
+    Il contorno di un campus è un terreno, in gran parte non edificato: la vegetazione media non dice se dentro ci sono
+    edifici, quindi non lo smentisce (issue #199).
+    """
     valid = sorted((m for m in series if m.get("valid_fraction", 1.0) >= rules.s2_min_valid_fraction),
                    key=lambda m: m["month"])
     if len(valid) < rules.min_months:
@@ -74,6 +78,10 @@ def building_check(series: list[dict], rules: Rules) -> dict:
     last = _idx(valid[-1]["month"])
     recent = [m["ndvi"] for m in valid if _idx(m["month"]) > last - rules.recent_months]
     ndvi = round(_mean(recent), 3)
+    if ndvi >= rules.ndvi_vegetated and kind == "campus":
+        return {"result": "non_verificabile", "ndvi_recent": ndvi,
+                "reason": "il contorno è un terreno: il verde non dice se dentro ci sono edifici",
+                "reason_en": "the outline is a plot of land: greenery does not show whether there are buildings inside"}
     if ndvi >= rules.ndvi_vegetated:
         return {"result": "non_costruito", "ndvi_recent": ndvi, "reason": "l'impronta risulta terreno vegetato",
                 "reason_en": "the footprint is still vegetated land"}
@@ -291,7 +299,7 @@ def check_buildings(token, sites: list[Site], date_from: str, date_to: str, rule
             try:
                 series = cached_series(cache, s.osm_id, "ndvi", date_from, date_to,
                                        lambda a, b, ring=ring: fetch(token, ring, a, b), today=today, offline=offline)
-                out[s.osm_id] = building_check(series, rules)
+                out[s.osm_id] = building_check(series, rules, s.kind)
             except Exception as e:  # un sito che fallisce non deve fermare gli altri
                 out[s.osm_id] = {"result": "non_verificabile", "reason": "servizio Copernicus non disponibile: " + str(e)[:120],
                                  "reason_en": "Copernicus service unavailable: " + str(e)[:120]}
