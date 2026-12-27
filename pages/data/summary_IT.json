@@ -1,6 +1,6 @@
 {
   "country": "IT",
-  "generated_at": "2026-12-26T19:10:37+00:00",
+  "generated_at": "2026-12-27T16:16:31+00:00",
   "carbon_intensity_g_kwh": 284.78,
   "carbon_intensity_year": 2025,
   "carbon_intensity_regional": {
@@ -172,7 +172,7 @@
     "campus_with_buildings": 0,
     "nested_building": 0
   },
-  "osm_timestamp": "2026-12-26T19:05:06Z",
+  "osm_timestamp": "2026-12-27T16:11:05Z",
   "onsite_generators": {
     "osm_objects": 9,
     "attached": 9,
@@ -329,10 +329,10 @@
     ],
     "openings_read_at": "2026-12-26",
     "cdse_usage": {
-      "requests": 0,
-      "processing_units": 0.0
+      "requests": 96,
+      "processing_units": 1.39
     },
-    "published_sha256": "fe80287e0cb6077b5942ed5dfd9cf5044b32be478df8b5344c5a01028b24a681"
+    "published_sha256": "eb235ef00c6522db986402baa0c07af654b080fef4574557e318303ba8e1f4c2"
   },
   "no2_layer": {
     "performed": true,
@@ -667,7 +667,7 @@
       "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
       "attribution": "© OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright",
-      "read_at": "2026-12-26"
+      "read_at": "2026-12-27"
     },
     {
       "name": "Ember, Yearly Electricity Data, via il dataset energia di Our World in Data",
@@ -697,7 +697,7 @@
       "attribution": "Contiene dati Copernicus Sentinel modificati (2018-2026)",
       "attribution_en": "Contains modified Copernicus Sentinel data (2018-2026)",
       "url": "https://dataspace.copernicus.eu/",
-      "read_at": "2026-12-26"
+      "read_at": "2026-12-27"
     },
     {
       "name": "Gestori e date di entrata in esercizio documentati, una fonte pubblica per dato (data_reference/calibration_sites.csv)",
@@ -782,7 +782,7 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attribution": "ARPA Lombardia, Open Data Regione Lombardia",
       "url": "https://www.dati.lombardia.it/d/ib47-atvt",
-      "read_at": "2026-12-26"
+      "read_at": "2026-12-27"
     },
     {
       "name": "Siti non ancora in funzione alla data della stima, una fonte pubblica per sito (data_reference/service_status.csv)",
@@ -794,6 +794,28 @@
       "attribution_en": "Sources given site by site",
       "url": "https://github.com/agent-engineering-studio/dc-monitor/blob/main/data_reference/service_status.csv",
       "read_at": "2026-12-26"
+    },
+    {
+      "name": "Copernicus Land Monitoring Service, copertura del suolo 2020 a 10 m",
+      "name_en": "Copernicus Land Monitoring Service, Land Cover 2020 at 10 m",
+      "license": "accesso completo, aperto e gratuito, con attribuzione",
+      "license_en": "full, open and free access, with attribution",
+      "license_url": "https://land.copernicus.eu/en/data-policy",
+      "attribution": "Unione europea, Copernicus Land Monitoring Service 2020, Agenzia europea dell'ambiente; elaborato da dc-monitor",
+      "attribution_en": "European Union's Copernicus Land Monitoring Service information 2020, European Environment Agency (EEA); processed by dc-monitor",
+      "url": "https://land.copernicus.eu/en/products/global-dynamic-land-cover/land-cover-2020-raster-10-m-global-annual",
+      "read_at": "2026-12-27"
+    },
+    {
+      "name": "Copernicus Land Monitoring Service, Urban Atlas, altezza degli edifici 2021 a 10 m",
+      "name_en": "Copernicus Land Monitoring Service, Urban Atlas, Building Block Height 2021 at 10 m",
+      "license": "accesso completo, aperto e gratuito, con attribuzione",
+      "license_en": "full, open and free access, with attribution",
+      "license_url": "https://land.copernicus.eu/en/data-policy",
+      "attribution": "Unione europea, Copernicus Land Monitoring Service 2021, Agenzia europea dell'ambiente; elaborato da dc-monitor",
+      "attribution_en": "European Union's Copernicus Land Monitoring Service information 2021, European Environment Agency (EEA); processed by dc-monitor",
+      "url": "https://land.copernicus.eu/en/products/urban-atlas/building-height-2021",
+      "read_at": "2026-12-27"
     }
   ],
   "license": {
@@ -832,11 +854,30 @@
     "failed": 0,
     "missing": 0
   },
+  "built": {
+    "performed": true,
+    "read": 76,
+    "kept": 0,
+    "failed": 0,
+    "radius_m": 50.0
+  },
+  "osm_gaps": {
+    "performed": true,
+    "read": 24,
+    "failed": 0,
+    "nearby_m": 50.0,
+    "missing": {
+      "outline": 24,
+      "name": 20,
+      "operator": 32,
+      "levels": 63
+    }
+  },
   "changes": {
-    "previous_generated_at": "2026-12-26T15:10:30+00:00",
+    "previous_generated_at": "2026-12-26T19:10:37+00:00",
     "new": 0,
     "gone": [],
     "status_changed": 0
   },
-  "run_id": 8
+  "run_id": 9
 }
