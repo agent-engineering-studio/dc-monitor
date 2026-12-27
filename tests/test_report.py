@@ -307,6 +307,72 @@ def test_writing_holds_one_lock(drafts, locks):
     assert one_lock(locks) and {s[0] for s in locks} == {"r", "w"}
 
 
+@pytest.mark.parametrize(("lang", "line"), [
+    ("it", "- Consumi dichiarati usati: 1."), ("en", "- Declared electricity use figures used: 1.")])
+def test_the_report_says_that_a_declared_consumption_is_in_the_total(data, lang, line):
+    s, an = load(data)[:2]
+    numbers = next(x for x in report.build(s, an, lang)["sections"] if x["id"] == "numeri")["fixed"]
+    assert line in numbers
+    old = {k: v for k, v in s.items() if k != "declared_energy"}                     # dati di versioni precedenti
+    assert not any("onsumi dichiarati" in x or "electricity use figures" in x
+                   for x in next(x for x in report.build(old, an, lang)["sections"] if x["id"] == "numeri")["fixed"])
+
+
+def test_every_share_in_the_breakdown_is_of_the_whole_country(data):
+    """La stessa base della mappa: la quota di una regione comprende al denominatore anche la potenza non attribuita."""
+    s, an = load(data)
+    whole = an["total"]["tco2_y"]["central"]
+    lom = next(g for g in an["by_region"] if g["key"] == "Lombardia")
+    want, mapped = lom["tco2_y"]["central"] / whole, sum(g["tco2_y"]["central"] for g in an["by_operator"]) / whole
+    assert s["unattributed_it_mw"] > 0 and mapped < 0.99
+    for lang, base in (("it", "di tutto il paese"), ("en", "the whole country's")):
+        lines = report.fixed_sections(s, an, lang)["ripartizione"]
+        assert f"Lombardia {report.pct(want, lang)}, " in lines[0]
+        assert lines[-1].startswith(("- Non attribuito", "- Not attributed")) and report.pct(1 - mapped, lang) in lines[-1]
+        assert all(base in x for x in lines)          # nessuna percentuale senza dire di che cosa
+
+
+def test_a_country_without_unattributed_power_has_no_such_line(data):
+    s, an = load(data)
+    an["total"]["tco2_y"]["central"] = sum(g["tco2_y"]["central"] for g in an["by_operator"])
+    assert not any("Non attribuito" in x for x in report.fixed_sections(s, an, "it")["ripartizione"])
+
+
+def test_the_first_sentence_is_about_the_country_and_says_how_much_is_on_the_map(data):
+    """Il totale viene dalla potenza nazionale: attribuirlo ai soli siti mappati sarebbe falso."""
+    s, an = load(data)
+    rest = round(100 * (1 - report.mapped_part(an)))
+    first = report.build(s, an, "it")["sections"][0]["fixed"][0]
+    assert "dai data center in Italia sono" in first and f"Il {100 - rest}% è ripartito fra i 71 siti" in first
+    assert f"il {rest}% non è attribuito ad alcun sito" in first and "consumata dai 71" not in first
+    idle = {**s, "service": {"not_in_service": ["w1", "w2"]}}
+    assert "69 dei 71 siti" in report.build(idle, an, "it")["sections"][0]["fixed"][0]
+    assert "69 of the 71 sites" in report.build(idle, an, "en")["sections"][0]["fixed"][0]
+    both = {**idle, "verification": {"performed": True, "by_status": {"smentito": 1}}}      # forse lo stesso sito
+    assert "una parte dei 71 siti" in report.build(both, an, "it")["sections"][0]["fixed"][0]
+    plain = {**s, "national_it_mw_reference": None}                                       # qui il totale è dei siti
+    assert "consumata dai 71 data center mappati" in report.build(plain, an, "it")["sections"][0]["fixed"][0]
+
+
+def test_the_satellite_outcomes_use_the_words_of_the_map(data):
+    s, an = load(data)
+    done = {**s, "verification": {"performed": True, "by_status": dict.fromkeys(report.STATUS["it"], 3)}}
+    for lang in report.LANGS:
+        texts = json.loads((Path("web/i18n") / f"{lang}.json").read_text(encoding="utf-8"))
+        assert report.STATUS[lang] == {k: texts[f"legend.status.{k}"] for k in report.STATUS[lang]}
+        lines = next(x for x in report.build(done, an, lang)["sections"] if x["id"] == "verifica")["fixed"]
+        assert not any(w in " ".join(lines) for w in ("coerente", "smentito", "non verificabile"))
+
+
+def test_titles_name_the_country_in_both_languages(data):
+    s, an = load(data)
+    assert report.build(s, an, "it")["title"].endswith(": Italia") and report.build(s, an, "en")["title"].endswith(": Italy")
+    assert report.build({**s, "country": "XX"}, an, "it")["title"].endswith(": XX")
+    from pipeline import national
+    row = national.load()["IT"]
+    assert "installed, 2025" in national.source(row)["name_en"] and "installata, 2025" in national.source(row)["name"]
+
+
 def test_named_operators_and_regions_carry_their_range(data):
     s, an = load(data)
     for lang, word in (("it", "forbice"), ("en", "range")):

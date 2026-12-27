@@ -493,8 +493,9 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
 
     @tool(WRITE)
     async def prepare_snapshot(country: str) -> dict[str, Any]:
-        """Prepara in pages/data l'istantanea pubblica di un paese, solo se l'utente lo chiede. Non pubblica nulla:
-        una persona rilegge le differenze e apre la pull request. Le differenze oltre soglia fermano la preparazione."""
+        """Prepara in pages/data l'istantanea pubblica di un paese, solo se l'utente lo chiede. Contiene il
+        report, se è in ordine. Non pubblica nulla: una persona rilegge le differenze e apre la pull request. Le
+        differenze oltre soglia fermano la preparazione."""
         country = country_code(country)
         if not pages_dir.is_dir():
             raise ToolError(f"cartella dell'istantanea non trovata: {pages_dir}")
@@ -504,7 +505,8 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
         return {"files": len(result["files"]), "notes": result["notes"],
                 "data_generated_at": result["manifest"]["generated_at"],
                 "next": "Una persona rilegge le differenze in pages/data rispetto all'ultima versione registrata (git diff) e "
-                        "apre la pull request. Prima di prepararne un'altra, questa va registrata o scartata."}
+                        "apre la pull request. Se c'è il report, va letto in italiano e in inglese: chi unisce la pull "
+                        "request approva anche quello. Prima di prepararne un'altra, questa va registrata o scartata."}
 
     # ---------- passi assistiti: il modello del client propone, una persona approva ----------
 

@@ -94,7 +94,7 @@ Il disco deve essere in formato APFS. Servono circa 5 GB liberi.
 
         make mac-stop
 
-Gli altri comandi `make` funzionano come prima e parlano con questa macchina. Per usare `docker compose` a mano, per esempio per approvare un report, prima esegui nella stessa finestra:
+Gli altri comandi `make` funzionano come prima e parlano con questa macchina. Per usare `docker compose` a mano, per esempio per leggere i log del worker, prima esegui nella stessa finestra:
 
     eval "$(make -s mac-env)"
 
@@ -353,7 +353,8 @@ L'istantanea è l'insieme dei file da cui si costruisce il sito pubblico. Sta in
         git status
         git diff pages/data
 
-4. Se va bene, registra, invia e apri la pull request:
+4. Leggi anche il report nelle due lingue, come nel passo 7: chi unisce la pull request lo approva insieme ai dati. Scrivilo nel testo della richiesta, che in questo caso non lo riporta da solo.
+5. Se va bene, registra, invia e apri la pull request:
 
         git add pages/data
         git commit -m "Istantanea IT"

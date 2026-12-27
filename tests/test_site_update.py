@@ -682,7 +682,7 @@ def add_report(folder: Path, when: str, name="Uno"):
         by = {"model": "modello-di-prova", "date": "2026-12-27"} if lang == "it" else None
         sections = [{"id": "sintesi", "title": "Sintesi" if lang == "it" else "Summary",
                      "fixed": [f"Primo sito: {name}.", "- 1 MW (0,5–2)"], "comment": {"text": f"Commento {lang}.", "by": by}}]
-        rep = {"country": "IT", "lang": lang, "title": f"Titolo {lang}", "data_generated_at": when, "sections": sections,
+        rep = {"country": "IT", "lang": lang, "title": report.title("IT", lang), "data_generated_at": when, "sections": sections,
                "content_hash": report.content_hash(sections), "status": "bozza", "approval": None}
         (folder / report.file_name("IT", lang)).write_text(json.dumps(rep), encoding="utf-8")
 
@@ -701,7 +701,27 @@ def test_the_pull_request_shows_the_report_it_approves(world):
     assert "Commento it." in body and "Commento en." in body and "- 1 MW (0,5–2)" in body
     assert body.count("Paragrafo scritto da un modello (`modello-di-prova`") == 1
     assert "@qualcuno" not in body and "<img" not in body.replace("\\<", "") and "**grassetto**" not in body
-    assert "\\[a\\](http" in body
+    assert "\\[a\\](http" in body and "http://x" not in body and "#12" not in body
+
+
+@pytest.mark.parametrize("text", ["GH-15", "www.evil.example", "Fixes https://github.com/o/r/issues/15", "Fixes #15", "@gente"])
+def test_report_text_creates_no_links_or_references(text):
+    assert text not in su.safe_text(text) and su.safe_text(text).replace("\u200b", "").replace("\\", "") == text
+
+
+@pytest.mark.parametrize("text", ["- voce", "+ voce", "1. voce", "# titolo"])
+def test_report_text_creates_no_lists_or_headings(text):
+    assert su.safe_text(text)[0] in "\u200b\\"
+
+
+def test_an_open_block_in_the_note_does_not_hide_the_report(world):
+    drafted(world)
+    world.run("prepare")
+    note = world.base / "nota.md"
+    note.write_text("```\nblocco mai chiuso")
+    assert world.run("open-pr", "--note-file", str(note))[0] == 0
+    body = Path(world.env["BODY"]).read_text()
+    assert body.index("## Report") < body.index("### Report in inglese") < body.index("## Nota") < body.index("```")
 
 
 def test_the_data_can_go_out_without_the_report(world):

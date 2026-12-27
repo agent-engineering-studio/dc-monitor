@@ -4,10 +4,11 @@
     python -m pipeline.publish --country IT --from data --to pages/data --accept-changes   # dopo averli letti
     python -m pipeline.publish --country IT --check pages/data                              # solo controllo
 
-Escono solo i file di un elenco chiuso: ciò che non è previsto resta fuori, compresi i dati personali ENTSO-E, il
-pacchetto della verifica Copernicus e i report non approvati da una persona. Prima di scrivere si controllano
-forbici, etichette, coerenza fra i file e differenze rispetto all'istantanea già pubblicata. Se un controllo non
-passa non si scrive nulla. Un manifesto riporta data dei dati, versione del codice e impronta di ogni file.
+Escono solo i file di un elenco chiuso: ciò che non è previsto resta fuori, compresi i dati personali ENTSO-E e il
+pacchetto della verifica Copernicus. Il report esce con i dati a cui si riferisce: lo approva la persona che unisce la
+pull request (issue #203). Prima di scrivere si controllano forbici, etichette, coerenza fra i file e differenze
+rispetto all'istantanea già pubblicata. Se un controllo non passa non si scrive nulla. Un manifesto riporta data dei
+dati, versione del codice e impronta di ogni file.
 
 Lo storico pubblico (history_XX.json) ha una voce per ogni istantanea pubblicata, non per ogni esecuzione locale:
 le prove fatte sul proprio computer non finiscono sul sito.
@@ -240,7 +241,8 @@ def collect(country: str, src: Path, with_report: bool = True) -> tuple[dict[str
     # lo approva la persona che unisce la pull request di questi dati (issue #203)
     if not with_report:
         notes.append("report escluso su richiesta")
-    elif len(reports) == 2 and all(report_mod.intact(r) and r["data_generated_at"] == generated_at for r in reports.values()):
+    elif all(r and report_mod.ready(r, country, lang, generated_at) for lang in report_mod.LANGS
+             for r in [reports.get(report_mod.file_name(country, lang))]):
         files |= {n: json.dumps(report_mod.published(r), ensure_ascii=False, indent=2).encode("utf-8") for n, r in reports.items()}
     else:
         notes.append("report escluso: manca in una lingua, è stato modificato a mano o si riferisce ad altri dati")

@@ -9,11 +9,11 @@ To publish the country report, a person opens two drafts, copies two codes, type
 ## Requirements
 
 - **R1.** A prepared snapshot contains the report in both languages when the two drafts exist, are intact and refer to the same data as the snapshot. Otherwise it contains neither, and the preparation says why.
-- **R2.** The data pull request shows the full text of the report in Italian and English, marks the paragraphs written by a model, and says that merging approves both data and report.
+- **R2.** The data pull request opened with `make site-pr` shows the full text of the report in Italian and English, marks the paragraphs written by a model, and says that merging approves both data and report. A note never hides that text. Whoever prepares the snapshot by hand or through the MCP server is told the same.
 - **R3.** `make site-prepare REPORT=0` prepares the data without the report. The pull request then says that the report is not included.
 - **R4.** The published report says that it was published with the data after a person's approval. It names nobody. Local drafts stay marked as drafts, not to be cited, and are not indexed.
 - **R5.** The codes, the typed name, `--approve`, `--read`, `--guided` and `make report-approve` no longer exist.
-- **R6.** Reports already approved with the old procedure stay readable and keep their name and date.
+- **R6.** Reports already approved with the old procedure stay readable and keep their name and date, until their text changes.
 - **R7.** Third-party names in the report cannot create mentions, HTML or formatting in the pull request.
 - **R8.** Guide, reference pages and instructions for Claude describe the new procedure, in both languages where they exist in both.
 

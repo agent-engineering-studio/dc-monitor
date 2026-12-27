@@ -52,7 +52,7 @@ La [guida](https://agentengineering.it/dc-monitor/guida/) accompagna passo per p
 
         make mac-start
 
-    Costruisce l'applicazione dal codice che hai nella cartella, la avvia e controlla che rispondano mappa, API e server per Claude. Rifà il calcolo dell'Italia solo se serve: dati mancanti o del mese scorso, ultimo calcolo fallito, codice della stima o fonti cambiati. Il calcolo prosegue da solo, può richiedere venti minuti o più e riporta il report in bozza.
+    Costruisce l'applicazione dal codice che hai nella cartella, la avvia e controlla che rispondano mappa, API e server per Claude. Rifà il calcolo dell'Italia solo se serve: dati mancanti o del mese scorso, ultimo calcolo fallito, codice della stima o fonti cambiati. Il calcolo prosegue da solo, può richiedere venti minuti o più e riscrive la bozza del report.
 
 2. **Apri la mappa** su http://127.0.0.1:8000. Se è in corso un calcolo mostra i dati che ci sono: ricarica la pagina quando finisce. Su https://localhost passi dal proxy, come su un server: il certificato è locale e il browser avvisa.
 

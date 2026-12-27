@@ -94,7 +94,7 @@ The disk must be in APFS format. About 5 GB of free space are needed.
 
         make mac-stop
 
-The other `make` commands work as before and talk to this machine. To use `docker compose` by hand, for example to approve a report, first run in the same window:
+The other `make` commands work as before and talk to this machine. To use `docker compose` by hand, for example to read the worker logs, first run in the same window:
 
     eval "$(make -s mac-env)"
 
@@ -355,7 +355,8 @@ The snapshot is the set of files the public site is built from. It lives in `pag
         git status
         git diff pages/data
 
-4. If it is fine, commit, push and open the pull request:
+4. Read the report too, in both languages, as in step 7: whoever merges the pull request approves it together with the data. Say so in the text of the request, which in this case does not include it.
+5. If it is fine, commit, push and open the pull request:
 
         git add pages/data
         git commit -m "Snapshot IT"

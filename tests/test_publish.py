@@ -250,6 +250,9 @@ def test_report_goes_out_with_the_data_unless_altered(data, tmp_path, monkeypatc
     excluded("modificato a mano")
     edit(data / "report_IT.en.json", lambda d: d.update(data_generated_at="2000-01-01T00:00:00+00:00"))
     excluded("altri dati")
+    for change in ({"title": "Emissioni misurate"}, {"country": "FR"}, {"lang": "it"}):
+        edit(data / "report_IT.en.json", lambda d, change=change: d.update(change))
+        excluded("modificato a mano")
     (data / "report_IT.en.json").unlink()
     excluded("manca in una lingua")
 

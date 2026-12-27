@@ -412,7 +412,7 @@ def build(summary: dict, analysis: dict | None, lang: str) -> dict:
     order = ("sintesi", "numeri", "ripartizione", "sensibilita", "verifica", "limiti", "fonti")
     sections = [{"id": sid, "title": T[lang]["sections"][sid], "fixed": fixed[sid], "comment": com.get(sid)} for sid in order]
     return {"country": summary["country"], "lang": lang,
-            "title": T[lang]["title"].format(country=country_name(summary["country"], lang)[0]),
+            "title": title(summary["country"], lang),
             "data_generated_at": summary["generated_at"], "sections": sections,
             "content_hash": content_hash(sections), "status": "bozza", "approval": None}
 
@@ -440,6 +440,16 @@ def to_markdown(rep: dict) -> str:
 def intact(rep: dict) -> bool:
     """Il testo è quello scritto dal programma: l'impronta si ricalcola dalle sezioni."""
     return rep.get("content_hash") == content_hash(rep.get("sections") or [])
+
+
+def title(country: str, lang: str) -> str:
+    return T[lang]["title"].format(country=country_name(country, lang)[0])
+
+
+def ready(rep: dict, country: str, lang: str, generated_at: str) -> bool:
+    """Può uscire con questi dati: testo e titolo intatti, paese e lingua del suo file, stessa data dei dati."""
+    return (intact(rep) and rep.get("title") == title(country, lang) and rep.get("country") == country
+            and rep.get("lang") == lang and rep.get("data_generated_at") == generated_at)
 
 
 def published(rep: dict) -> dict:

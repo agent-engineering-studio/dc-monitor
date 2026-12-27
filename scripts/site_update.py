@@ -314,7 +314,10 @@ def difference_lines(d: dict, quote=lambda s: f"«{s}»") -> list:
 
 def safe_text(text: str) -> str:
     """Una riga di testo che GitHub mostra com'è: niente formattazione, HTML o menzioni."""
-    return re.sub(r"@(?=\w)", "@\u200b", re.sub(r"([\\`*_\[\]<>#&|~])", r"\\\1", clean_text(text, REPORT_LINE_MAX)))
+    text = re.sub(r"([\\`*_\[\]<>#&|~$])", r"\\\1", clean_text(text, REPORT_LINE_MAX))
+    text = re.sub(r"^([-+]|\d+(?=[.)]))", lambda m: f"\u200b{m[1]}", text)                     # non diventa un elenco
+    # uno spazio di larghezza nulla spezza menzioni, riferimenti a issue e indirizzi, che GitHub collega da solo
+    return re.sub(r"(?i)(@|#|\bgh(?=-\d)|\bwww(?=\.)|:(?=//))", "\\1\u200b", text)
 
 
 def report_lines(files: dict, country: str) -> list:
@@ -342,12 +345,12 @@ def pr_text(country: str, d: dict, note: str | None, files: dict | None = None) 
              *(f"- {line}" for line in difference_lines(d, lambda s: md_code(s, 300))), "",
              "Le emissioni sono stimate, non misurate. Il merge spetta a una persona."]
     shown = d["report"]["dopo"]
-    lines += ["", "**Chi unisce questa pull request approva i dati e il report**, il cui testo è qui sotto." if shown
+    lines += ["", "**Chi unisce questa pull request approva i dati e il report**, il cui testo completo è qui sotto." if shown
               else "Il report non è incluso: dopo il merge non sarà sul sito."]
-    if note and safe_note(note):
-        lines += ["", "## Nota", "", safe_note(note)]
     if shown:
         lines += ["", "## Report", *report_lines(files, country)]
+    if note and safe_note(note):      # per ultima: un blocco lasciato aperto nella nota non nasconde il report
+        lines += ["", "## Nota", "", safe_note(note)]
     return title, "\n".join(lines) + "\n"
 
 
