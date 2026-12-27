@@ -32,7 +32,8 @@ def test_height_tells_no_building_from_area_not_covered(answers):
     assert built.classify_height(answers["height_present"], None) == "presente"
     assert built.classify_height(answers["height_no_tile"], answers["height_no_tile_wide"]) == "non_coperto"
     assert built.classify_height(answers["height_zero"], answers["height_zero_wide"]) == "assente"
-    assert built.classify_height(answers["height_zero"], answers["height_no_tile_wide"]) == "non_coperto"
+    # Settala: il servizio risponde, ma senza un solo valore entro 1 km. Il primo caso è un parcheggio in una città coperta.
+    assert built.classify_height(answers["height_edge"], answers["height_edge_wide"]) == "non_coperto"
 
 
 def test_an_error_inside_a_good_answer_is_not_an_absence():
