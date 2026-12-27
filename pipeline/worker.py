@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
 
-from . import carbon, jobs, paths, report, run_all, scheduler, store, zonal
+from . import carbon, jobs, osm_bot, paths, report, run_all, scheduler, store, zonal
 from .config import REGIONAL_CI, SCHEDULE, WORKER
 
 LOCK_KEY = 890_089          # chiave del blocco consultivo: la stessa per tutti i worker di una base di dati
@@ -146,6 +146,12 @@ def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=schedule
         result["report"] = [p.name for p in write_draft(country, out_dir)]
     except Exception as e:                 # i dati ci sono: non si rifà tutto il giro per il report
         return "parziale", f"dati aggiornati, bozza del report non scritta: {type(e).__name__}: {e}", result
+    if osm_bot.settings():                 # spento finché mancano token e discussione (issue #183)
+        try:
+            done = osm_bot.run(country, out_dir, write=True)
+            result["osm_bot"] = {k: done.get(k) for k in ("written", "skipped", "errors", "changeset")}
+        except Exception as e:             # i dati ci sono: la scrittura si ritenta al prossimo giro
+            result["osm_bot"] = {"errors": [f"{type(e).__name__}: {e}"]}
     note = " Verifica satellitare non eseguita: né credenziali né pacchetto." if entry["verification"] == "nessuna" else ""
     return entry["outcome"], (entry["message"] or f"dati aggiornati, report in bozza.{note}"), result
 

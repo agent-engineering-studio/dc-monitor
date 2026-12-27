@@ -1,6 +1,7 @@
 # Close the satellite blind spots and propose missing data to OpenStreetMap
 
-Date: 2026-12-27. Base commit: b971010. Issue: #183. Status: draft.
+Date: 2026-12-27. Base commit: b971010. Issue: #183. Status: approved by gzileni on 2026-12-27, with automatic
+OpenStreetMap edits in place of assisted ones (decision card).
 
 ## Why
 
@@ -28,10 +29,18 @@ A reader needs to know what would close each limit, and a mapper needs to know w
   `building:levels`. Generators are not listed as missing: their absence may be true.
 - R6. The site view lists those items, the candidate outlines of R4, and a link that opens the object in the
   OpenStreetMap editor, with the existing rules for mappers (no protected maps, nothing invented).
-- R7. The monthly run writes a GeoJSON task file, one task per site with something missing, that can be
-  loaded by hand into MapRoulette. No code writes to OpenStreetMap.
-- R8. When a mapper completes an item, the next monthly run removes it from the page and from the task file
-  with no other action.
+- R7. The site build writes a GeoJSON task file, one task per site with something missing, that can be
+  loaded by hand into MapRoulette.
+- R8. When an item is completed on OpenStreetMap, the next monthly run removes it from the page and from the
+  task file with no other action.
+- R10. After a country run, the worker adds `operator` to OpenStreetMap objects that have none, when the
+  project holds exactly one cited operator for the site, linked "certo". It never overwrites a tag, never
+  creates, moves or deletes an object, and names the source on the changeset. It writes at most 50 objects
+  per run (assumption).
+- R11. R10 writes only when both a bot account token and the address of the community discussion are
+  configured. Otherwise it only lists what it would change. Both are empty by default.
+- R12. The repository holds the text of the OSM wiki page "Automated edits/<account>" and of the post for the
+  community, for the maintainer to publish.
 - R9. The air limit says plainly that sites under the power threshold cannot be checked with open
   Copernicus data, and points to what can be known instead: the nearest official ground station, declared
   data, and generator registers.
@@ -42,8 +51,10 @@ A reader needs to know what would close each limit, and a mapper needs to know w
 - R2, R3: tests with recorded responses for present, absent and failed reading; a test shows status and
   estimate are identical with and without the reading.
 - R4, R5: tests on a recorded Overpass response: point inside a building, building nearby, none.
-- R6, R7: page test for the edit link; schema test for the task file; no HTTP write method towards
-  openstreetmap.org in the code.
+- R6, R7: page test for the edit link; schema test for the task file.
+- R10, R11: tests with a fake OSM API: tag present (no write), two operators (no write), "probabile" (no
+  write), missing token or discussion address (no write), one write with its changeset tags.
+- R12: the two texts exist and state what the code does.
 - R8: two runs on two recorded responses.
 - On first real run, report how many of the 24 points have a candidate outline and how many of the 38 sites
   have built surface. Neither number is known today.
@@ -54,12 +65,13 @@ A reader needs to know what would close each limit, and a mapper needs to know w
 - A failed or missing reading shown as "no building" or "nothing missing" (P6).
 - A declared or cited value copied into the task file as a value to paste into OpenStreetMap: the mapper
   checks the source and its licence.
+- A write to OpenStreetMap from tests, from the MCP server or from the weekly check.
 
 ## Decisions
 
-- OpenStreetMap updates are assisted, not automatic (proposed by Claude, to be approved). The OSM Automated
-  Edits code of conduct treats scripted or unreviewed changes as automated edits, which need a wiki page and
-  community discussion first. Discarded: a bot account.
+- OpenStreetMap is edited automatically (maintainer's choice). The OSM Automated Edits code of conduct asks
+  for a wiki page and a community discussion first, so writing stays off until both exist (R11). Only
+  `operator` is written: names, floors and outlines have no source the project may copy.
 - CLMS built-up rather than Sentinel-2 NDVI around the point: it maps built surface, NDVI only the absence
   of vegetation. Discarded: Sentinel-1 (same 10 m, no gain on small footprints); GHSL (kept as the option
   for countries outside CLMS coverage).
@@ -80,6 +92,6 @@ A reader needs to know what would close each limit, and a mapper needs to know w
 
 ## Out of scope
 
-- Writing to OpenStreetMap, MapRoulette account or API integration.
+- MapRoulette account or API integration. Geometry edits on OpenStreetMap.
 - Changing verification statuses, thresholds or the estimate.
 - Ground stations outside Lombardy (separate issue if wanted).

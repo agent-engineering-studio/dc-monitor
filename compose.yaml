@@ -99,6 +99,11 @@ services:
     container_name: dc-monitor-worker
     entrypoint: ["python", "-m", "pipeline.worker"]
     command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
+    environment:
+      <<: *app-env
+      # Scrittura del gestore su OpenStreetMap (issue #183): vuote = spenta. Solo nel worker.
+      DC_MONITOR_OSM_TOKEN: ${DC_MONITOR_OSM_TOKEN:-}
+      DC_MONITOR_OSM_DISCUSSION: ${DC_MONITOR_OSM_DISCUSSION:-}
     # Allo stop il lavoro in corso si interrompe subito e torna in coda: basta il tempo di chiudere.
     stop_grace_period: 30s
     healthcheck:

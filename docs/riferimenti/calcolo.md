@@ -145,6 +145,10 @@ Il 13 dicembre 2026, attorno ai 71 siti italiani, OSM mappava 8 generatori fotov
 
 Le soglie (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) e gli elenchi delle fonti stanno in `pipeline/config.py`.
 
+## Dati mancanti su OpenStreetMap
+
+Per i siti mappati come punto si cercano gli edifici già disegnati che lo contengono o stanno entro 50 m (`OSM_CANDIDATE_M`, ipotesi). Sono candidati per chi mappa e non entrano nella stima. La scrittura del gestore su OpenStreetMap, spenta finché non è configurata, tocca al massimo 50 oggetti per esecuzione (`OSM_BOT`, ipotesi).
+
 ## Modalità personale: intensità per zona e per ora (issue #73)
 
 La produzione elettrica per fonte e per zona di mercato, pubblicata da Terna sulla piattaforma di trasparenza ENTSO-E, non si può ripubblicare senza il consenso di Terna (vedi la pagina [ENTSO-E](../dati/entsoe.md) e la issue #14). Le condizioni d'uso di ENTSO-E consentono però di usarla «for any purpose whatsoever» citando la fonte. Per chi usa l'applicazione sul proprio computer, senza scopo commerciale e senza pubblicare i risultati, c'è quindi una modalità personale (`pipeline/zonal.py`).

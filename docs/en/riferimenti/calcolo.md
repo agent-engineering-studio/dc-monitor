@@ -145,6 +145,10 @@ On 13 December 2026, around the 71 Italian sites, OSM mapped 8 photovoltaic gene
 
 The thresholds (`ONSITE_MAX_DISTANCE_M`, `GRID_PLANT_MIN_MW`) and the lists of sources are in `pipeline/config.py`.
 
+## Missing data on OpenStreetMap
+
+For sites mapped as a point, buildings already drawn that contain it or lie within 50 m (`OSM_CANDIDATE_M`, an assumption) are looked up. They are candidates for mappers and do not enter the estimate. Writing the operator to OpenStreetMap, off until configured, touches at most 50 objects per run (`OSM_BOT`, an assumption).
+
 ## Personal mode: intensity by zone and by hour (issue #73)
 
 Electricity generation by source and by bidding zone, published by Terna on the ENTSO-E Transparency Platform, cannot be republished without Terna's consent (see the [ENTSO-E](../dati/entsoe.md) page and issue #14). ENTSO-E's terms of use, however, allow using it "for any purpose whatsoever" with the source cited. For those who use the application on their own computer, with no commercial purpose and without publishing the results, there is therefore a personal mode (`pipeline/zonal.py`).

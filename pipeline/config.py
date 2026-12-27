@@ -187,6 +187,12 @@ VERIFY_UPDATE = {
     "bundle_max_bytes": 50_000_000,
 }
 
+# Dati mancanti su OpenStreetMap (issue #183). Ipotesi: un punto messo sul tetto o sull'ingresso sta entro questa
+# distanza dal contorno dell'edificio. Il candidato si propone a chi mappa e non entra nella stima.
+OSM_CANDIDATE_M = 50.0
+# Scrittura su OpenStreetMap (issue #183). Ipotesi: un tetto basso di oggetti per esecuzione, per poter rileggere tutto.
+OSM_BOT = {"api": "https://api.openstreetmap.org", "max_objects_per_run": 50}
+
 # Criticità sulla mappa (issue #82): segnali per sito, letti da chi deve decidere dove guardare. Non cambiano la stima.
 CRITICALITY = {
     # Ordine di priorità: il primo segnale presente colora il sito nella lettura «Criticità».

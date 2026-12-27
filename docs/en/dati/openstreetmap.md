@@ -51,6 +51,12 @@ The module is [pipeline/osm.py](https://github.com/agent-engineering-studio/dc-m
 - **Age of the data**: a reply with data older than {{c:OVERPASS_MAX_AGE_DAYS|0}} days is rejected and another server is used. If the date is missing, it is accepted with a warning.
 - **Refused requests**: Overpass can reply successfully even when it fails. The module checks the content, retries and uses two backup servers.
 
+## What is missing and what gets written
+
+The "What's missing" page lists for each site the missing outline, name, operator and number of floors, with a link to the editor. The public site also has the file `mappa/osm-tasks_IT.geojson`, to load by hand into [MapRoulette](https://maproulette.org/).
+
+The worker can add the `operator` tag where it is missing and the project holds exactly one cited operator with a certain link (`python -m pipeline.osm_bot --country IT` lists what would change). It overwrites no tag and touches no geometry. It is **off** until `DC_MONITOR_OSM_TOKEN`, the token of a dedicated account, and `DC_MONITOR_OSM_DISCUSSION`, the discussion the [automated edits code of conduct](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) asks for first, are both set.
+
 ## If it is missing
 
 If no Overpass server replies with valid data, the run stops with an error and writes no new sites. What was there before stays. If Overpass replies but finds no data centres, a warning appears and the country map is empty. A missing OSM identifier in an extract leaves the site without a link to the map.

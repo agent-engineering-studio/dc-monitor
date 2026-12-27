@@ -7,7 +7,7 @@ import { choose, clean, excelFile, NOWHERE } from "./territory.js";
 import { shown } from "./facts.js";
 import { declaredView } from "./declared.js";
 import { unused } from "./steps.js";
-import { available, coverage, declaredCounts, estimate, gaps, makeHash, municipalities, packFor, parseHash, placeHash, regions, searchesFor, siteEstimate, siteHash, siteOf, narrowing, unplaced } from "./gaps.js";
+import { available, blindCauses, coverage, osmEditUrl, osmMissing, declaredCounts, estimate, gaps, makeHash, municipalities, packFor, parseHash, placeHash, regions, searchesFor, siteEstimate, siteHash, siteOf, narrowing, unplaced } from "./gaps.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -241,6 +241,28 @@ const gridHow = () => { $("grid-how").textContent = t(dark.matches ? "gaps.gridH
 dark.addEventListener("change", gridHow);
 let fromGrid = false;
 
+// Dati mancanti su OpenStreetMap (issue #183): di un sito l'elenco e il collegamento all'editor, di un territorio i conteggi.
+function drawOsm(feats, one) {
+  const box = $("osm"), list = (items) => { const u = el("ul"); u.append(...items); return u; };
+  if (one) {
+    const p = one.properties, lacks = osmMissing(p), edit = osmEditUrl(p.osm_url);
+    if (!lacks.length) return box.replaceChildren(el("p", t("gaps.osmNone")));
+    const near = (p.osm_candidates || []).map((c) => {
+      const li = el("li");
+      li.append(link(c.contains ? t("gaps.osmInside") : t("gaps.osmNear", { m: c.distance_m }), c.osm_url));
+      return li;
+    });
+    const go = el("p");
+    if (edit) go.append(link(t("gaps.osmEdit"), edit));
+    return box.replaceChildren(el("p", t("gaps.osmLeadSite")), list(lacks.map((k) => el("li", t("gaps.osmItem." + k)))),
+      ...(near.length ? [list(near)] : []), go);
+  }
+  const lacks = feats.map((f) => osmMissing(f.properties));
+  const counts = ["outline", "name", "operator", "levels"].map((k) => [k, lacks.filter((x) => x.includes(k)).length]).filter(([, n]) => n);
+  box.replaceChildren(el("p", t("gaps.osmLead", { n: lacks.filter((x) => x.length).length, of: feats.length })),
+    list(counts.map(([k, n]) => el("li", t("gaps.osmCount", { item: t("gaps.osmItem." + k), n })))));
+}
+
 function draw() {
   const { summary: s, country, pack } = data, all = data.sites.features;
   const one = siteOf(all, siteId), own1 = one && one.properties;
@@ -321,16 +343,18 @@ function draw() {
   drawGrid(all, !region && !one);
   const blind = ["building", "air"].filter((k) => !one || g[k]);     // di un sito solo si dice ciò che non si è potuto controllare
   $("satellite").hidden = !g.checked || !blind.length;
+  const causes = blindCauses(feats), mw = ((s.criticality || {}).thresholds || {}).no2_min_it_mw ?? 20;
   $("blind").replaceChildren(...blind.map((k) => {
     const d = el("div", undefined, "gaps-box");
+    const why = Object.entries(causes[k]).filter(([, n]) => n);
     if (one) {
-      const why = inLang(own1.verification[k === "air" ? "no2" : k], "reason");
-      d.append(el("p", t("gaps.blind." + k)), ...(why ? [el("p", why, "gaps-status")] : []));
-      return d;
-    }
-    d.append(count(g[k], g.checked), el("p", t("gaps.count." + k)), el("p", t("gaps.weight." + k), "gaps-status"));
+      const reason = inLang(own1.verification[k === "air" ? "no2" : k], "reason");
+      d.append(el("p", t("gaps.blind." + k)), ...(reason ? [el("p", reason, "gaps-status")] : []));
+    } else d.append(count(g[k], g.checked), el("p", t("gaps.count." + k)), el("p", t("gaps.weight." + k), "gaps-status"));
+    d.append(...why.map(([c, n]) => el("p", t(`gaps.cause.${k}.${c}`, { n, mw }))));
     return d;
   }));
+  drawOsm(feats, one);
 
   $("pack-note").hidden = data.packId === country;
   $("pack-note").textContent = t(data.packId === "EU" ? "gaps.packEu" : "gaps.packOther", { country: countryName(country) });

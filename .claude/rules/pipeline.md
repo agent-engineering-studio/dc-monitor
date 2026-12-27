@@ -22,6 +22,8 @@ paths:
 - `pipeline/analysis.py`: aggregates, sensitivity, scenarios on one site (`SCENARIOS`, assumptions separate from the estimate), value checks and comparison between runs, as pure functions. Region boundaries are in `pipeline/boundaries/`.
 - `pipeline/zone.py`: the installation's zone (issue #115), a box read from `DC_MONITOR_BBOX`. The calculation stays national; the API filters what it shows. The range of a subset of sites is in `analysis.subset_powers` and, identical, in `web/sums.js`: change them together.
 - `pipeline/places.py`: region, province and municipality of each site from OpenStreetMap administrative boundaries, in any country (issue #113); levels in `PLACES`. It does not touch the estimate.
+- `pipeline/osm_missing.py` (issue #183): what each site lacks on OpenStreetMap, buildings near point sites (live runs only, never read by the estimate) and the MapRoulette task file written by `build_pages.py`. `web/gaps.js` repeats `missing` and a test compares them.
+- `pipeline/osm_bot.py` (issue #183): the only code that writes to OpenStreetMap, `operator` only. Off unless `DC_MONITOR_OSM_TOKEN` and `DC_MONITOR_OSM_DISCUSSION` are set; only the worker and a person run it, never the MCP server or the weekly check.
 
 ## Cited facts and searches
 
