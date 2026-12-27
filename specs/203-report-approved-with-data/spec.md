@@ -1,6 +1,6 @@
 # The report is approved together with the data pull request
 
-27 December 2026. Base commit 11e8b98. Issue #203. Status: draft. The maintainer chose the approach and asked for the issue to be solved on 27 December 2026; this text is approved by merging its pull request.
+27 December 2026. Base commit 11e8b98. Issue #203. Status: approved by the maintainer on 27 December 2026, after the code was written at their request.
 
 ## Why
 
