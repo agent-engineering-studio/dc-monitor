@@ -120,7 +120,8 @@ def test_a_documented_maximum_and_a_declared_consumption_of_an_idle_site():
                  "value_type": "a_regime"}}
     sites, a = [site("a"), site("b")], Assumptions()
     now, s = estimate(sites, 200, a, 100, declared=dec, idle={"a"}, energy={"a": 5000.0})
-    assert s["unattributed_by_reason"] == {"documented_limits": 40.0, "not_in_service": 10.0} and s["sites_capped"] == []
+    # 50 MW con valore alto 93,75: il massimo di 10 porta il centrale a 5,3 (issue #197), che esce perché il sito è fermo
+    assert s["unattributed_by_reason"] == {"documented_limits": 44.7, "not_in_service": 5.3} and s["sites_capped"] == []
     assert now[0]["properties"]["mwh_y"]["high"] == 0 and now[1]["properties"]["it_mw"]["central"] == 50
 
 

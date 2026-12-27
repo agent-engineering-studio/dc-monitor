@@ -22,7 +22,7 @@ export function steps(p, summary) {
       out.push({ key: "geometry", origin: "est", unit: "MW", value: spread(cb.geometry_mw, r), how: null });
     }
   }
-  const capped = how.key.startsWith("say.how.capped");
+  const capped = /^say\.how\.(capped|scaledCap)/.test(how.key);
   out.push({ key: "power", origin: said ? "decl" : "est", unit: "MW", value: p.it_mw, mw: how.mw,
     how: said || capped ? how.key : how.scaled ? "say.how.scaled" : null });
   const e = p.declared_energy, used = !!e && e.status === "used";

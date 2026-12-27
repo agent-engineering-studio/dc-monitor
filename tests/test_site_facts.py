@@ -130,9 +130,13 @@ def test_estimate_says_where_the_power_comes_from():
         True, False, False]
     electric = {**ENI, "declared": {**ENI["declared"], "power_kind": "elettrica", "bound_kind": "puntuale"}}      # issue #195
     assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", electric) == ["say.how.cappedElectric", "say.declared.maxElectric"]
+    for site, key in ((ENI, "say.how.scaledCap"), (electric, "say.how.scaledCapElectric")):                       # issue #197
+        assert run("m.basis(a[0])", {**site, "calibration": {**site["calibration"], "range_scale": 0.3}}) == {
+            "key": key, "mw": 30, "scaled": False}
     old = {**ENI, "declared": {**ENI["declared"], "bound_kind": None}}
     assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", old) == ["say.how.cappedOld", "say.declared.old"]
-    for key in ("building", "campus", "point", "capped", "cappedElectric", "cappedOld", "declared", "scaled"):
+    for key in ("building", "campus", "point", "capped", "cappedElectric", "scaledCap", "scaledCapElectric",
+                "cappedOld", "declared", "scaled"):
         assert "say.how." + key in IT and "say.how." + key in EN
     for key in ("used", "max", "target", "other", "old"):
         assert "say.declared." + key in IT and "say.declared." + key in EN

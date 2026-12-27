@@ -1,5 +1,5 @@
 {
- "nota": "Estratto fisso dell'istantanea, per gli esempi della wiki: non si aggiorna con i dati. Dati © OpenStreetMap contributors, ODbL 1.0.",
+ "nota": "Estratto fisso dell'istantanea, per gli esempi della wiki: non si aggiorna con i dati. La voce «eni» è ricalcolata con la regola della issue #197 dagli stessi dati. Dati © OpenStreetMap contributors, ODbL 1.0.",
  "generated_at": "2026-12-24T20:01:33+00:00",
  "s": {
   "national_it_mw_reference": 609.0,
@@ -123,18 +123,18 @@
   "kind": "building",
   "footprint_m2": 19383,
   "it_mw": {
-   "low": 19.417,
-   "central": 30.0,
+   "low": 6.0,
+   "central": 16.0,
    "high": 30.0
   },
   "mwh_y": {
-   "low": 81645.0,
-   "central": 236520.0,
+   "low": 25229.0,
+   "central": 126144.0,
    "high": 378432.0
   },
   "tco2_y": {
-   "low": 22467.0,
-   "central": 65086.0,
+   "low": 6943.0,
+   "central": 34713.0,
    "high": 104138.0
   },
   "ci_g_kwh": 275.2,
@@ -145,7 +145,8 @@
    "calibrated_mw": 51.779,
    "capped_at_mw": 30.0,
    "cap_value_type": "a_regime",
-   "range_limit_mw": 30.0
+   "range_limit_mw": 30.0,
+   "range_scale": 0.309
   },
   "verification": {
    "status": "coerente",

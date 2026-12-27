@@ -151,13 +151,14 @@ def test_an_announced_minimum_never_limits_the_estimate(tmp_path, monkeypatch):
     assert (d["status"], d["reason"], d["cap"], d["cap_reason"], d["bound_kind"]) == (
         "excluded", "obiettivo_di_progetto", False, "minimo_annunciato", "inferiore")
     assert d["it_mw"] == 48.0 and "48MW+" in d["quote"] and n["calibration"]["capped_at_mw"] is None
-    # Eni: «fino a 30MW» è un massimo, verificato: nessun valore della forbice lo supera
+    # Eni: «fino a 30MW» è un massimo, verificato: è il valore alto, e la forbice tiene le sue proporzioni (issue #197)
     eni = p[ENI]
-    assert eni["it_mw"]["central"] == eni["it_mw"]["high"] == 30.0 and eni["it_mw"]["low"] == p0[ENI]["it_mw"]["low"]
+    free, scale = p0[ENI]["it_mw"], 30 / p0[ENI]["it_mw"]["high"]
+    assert eni["it_mw"] == {k: pytest.approx(v * scale, abs=0.01) for k, v in free.items()} and eni["it_mw"]["high"] == 30.0
     assert eni["declared"]["cap"] is True and eni["declared"]["status"] == "excluded" and eni["confidence"] == "media"
     assert all(p[i]["it_mw"] == p0[i]["it_mw"] for i in p if i != ENI)
     assert s["sites_capped"] == [ENI] and s["total_it_mw"] == base["total_it_mw"]
-    assert s["unattributed_it_mw"] == pytest.approx(p0[ENI]["it_mw"]["central"] - 30, abs=0.1)
+    assert s["unattributed_it_mw"] == pytest.approx(free["central"] - eni["it_mw"]["central"], abs=0.1)
     assert s["unattributed_by_reason"] == {"documented_limits": s["unattributed_it_mw"]}
     assert sum(x["it_mw"]["central"] for x in p.values()) + s["unattributed_it_mw"] == pytest.approx(609, abs=0.1)
     dp = s["declared_power"]
@@ -205,11 +206,11 @@ def test_baseline_and_scenario_reconcile_with_the_national_total():
         x["properties"]["verification"] = {"status": "coerente", "building": {"result": "compatibile"},
                                            "no2": {"result": "non_verificabile"}}
         x["properties"]["criticality"] = {"signals": [{"code": "combustione"}, {"code": "aria"}]}
-    assert [round(p[i]["it_mw"]["central"], 2) for i in (NOVIGLIO, ENI, "w3")] == [116, 30, 441]
-    assert s["unattributed_it_mw"] == 22.0
+    assert [round(p[i]["it_mw"]["central"], 2) for i in (NOVIGLIO, ENI, "w3")] == [116, 16, 441]
+    assert s["unattributed_it_mw"] == 36.0
     before = json.dumps(s)
     [sc] = analysis.scenarios(SCENARIOS["IT"], st, f, s, CI, A, 609.0, declared=dec, no2_min_mw=20.0)
-    assert sc["moved_mw"] == 68.0 and sc["scenario"]["unattributed_it_mw"] == 90.0
+    assert sc["moved_mw"] == 68.0 and sc["scenario"]["unattributed_it_mw"] == 104.0
     assert sc["scenario"]["total_it_mw"]["central"] == 609.0 and json.dumps(s) == before      # la stima non si tocca
     # i segnali seguono la potenza dello scenario; l'aria attorno al sito non dipende dalla potenza
     assert sc["scenario"]["signals"] == ["combustione", "aria"]
@@ -232,7 +233,7 @@ def test_without_a_national_total_a_maximum_only_lowers_the_estimate():
     dec, _ = declared.attach({ENI: "building"}, [{**cap_row(30.0), "osm_id": ENI}], SCEN, AGE)
     f, s = estimate(st, CI, A, None, declared=dec)
     assert s["unattributed_it_mw"] == 0 and s["unattributed_by_reason"] == {}
-    assert s["total_it_mw"] == {"low": 19.5, "central": 30.0, "high": 30.0} == by_id(f)[ENI]["it_mw"]
+    assert s["total_it_mw"] == {"low": 6.0, "central": 16.0, "high": 30.0} == by_id(f)[ENI]["it_mw"]
 
 
 def test_an_installed_power_replaces_the_standard_value_of_a_point(tmp_path, monkeypatch):

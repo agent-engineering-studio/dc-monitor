@@ -100,6 +100,7 @@ CALIBRATION = {
     # valore è di uno di questi tipi. Un obiettivo di progetto non limita mai, nemmeno se è l'unico dato pubblico.
     # La parte oltre il massimo non si ridistribuisce sugli altri siti: resta «non attribuita», perché nessun dato
     # dice dove sia. Il totale nazionale non cambia.
+    # Ipotesi (issue #197): il massimo è il valore alto della forbice, e valori basso e centrale scendono in proporzione.
     "cap_value_types": ("a_regime", "autorizzata"),
     # Potenza elettrica totale (issue #195): quella IT ne è una parte, quindi non può superarla. Vale anche se installata
     # e anche come valore puntuale, sempre dopo la verifica di una persona. Non si converte in potenza IT con un PUE.

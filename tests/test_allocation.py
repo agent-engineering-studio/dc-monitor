@@ -12,29 +12,39 @@ def test_without_caps_every_site_gets_k_and_nothing_is_left_out():
     p, b, left = allocate(RAW, {}, 3.0, {}, None)
     assert {i: x.central for i, x in p.items()} == {"a": 30, "b": 60, "c": 90} and sum(left.values()) == 0
     assert b["a"] == {"geometry_mw": 10, "factor": 3.0, "calibrated_mw": 30, "capped_at_mw": None, "cap_value_type": None,
-                      "range_limit_mw": None}
+                      "range_limit_mw": None, "range_scale": None}
 
 
-def test_a_maximum_holds_for_the_whole_range_and_the_excess_is_not_redistributed():
+def test_a_maximum_is_the_top_of_the_range_and_the_excess_is_not_redistributed():
     dec = {"c": {"it_mw": 48, "cap": True, "value_type": "a_regime"}}
     p, b, left = allocate(RAW, {}, 3.0, dec, None)
-    assert p["c"] == Range(45, 48, 48)                       # 45–90–180: nessun valore supera il massimo
+    # 45–90–180 (issue #197): il massimo è il valore alto, gli altri scendono in proporzione
+    assert (p["c"].low, p["c"].central, p["c"].high) == pytest.approx((12, 24, 48))
     assert p["a"].central == 30 and p["b"].central == 60     # gli altri non cambiano
-    assert left == {"documented_limits": 42, "max_site_factor": 0, "scenario_assumption": 0}
+    assert left == {"documented_limits": pytest.approx(66), "max_site_factor": 0, "scenario_assumption": 0}
+    assert sum(x.central for x in p.values()) + sum(left.values()) == pytest.approx(180)          # il totale non cambia
     assert (b["c"]["capped_at_mw"], b["c"]["range_limit_mw"], b["c"]["calibrated_mw"]) == (48, 48, 90)
+    assert b["c"]["range_scale"] == pytest.approx(48 / 180, abs=1e-4)
 
 
-def test_a_maximum_below_the_whole_range_never_inverts_it():
+def test_a_maximum_below_the_whole_range_keeps_a_range():
     p, _, left = allocate(RAW, {}, 3.0, {"c": {"it_mw": 20, "cap": True, "value_type": "a_regime"}}, None)
-    assert p["c"] == Range(20, 20, 20) and left["documented_limits"] == 70
+    assert (p["c"].low, p["c"].central, p["c"].high) == pytest.approx((5, 10, 20))
+    assert left["documented_limits"] == pytest.approx(80)
 
 
-def test_a_maximum_above_the_central_value_only_stops_the_range():
+def test_a_maximum_above_the_central_value_reduces_it_without_jumps():
     p, b, left = allocate(RAW, {}, 3.0, {"c": {"it_mw": 100, "cap": True, "value_type": "a_regime"}}, None)
-    assert p["c"] == Range(45, 90, 100) and sum(left.values()) == 0
+    assert (p["c"].low, p["c"].central, p["c"].high) == pytest.approx((25, 50, 100)) and sum(left.values()) == pytest.approx(40)
     assert b["c"]["capped_at_mw"] is None and b["c"]["range_limit_mw"] == 100
     p, b, _ = allocate(RAW, {}, 3.0, {"c": {"it_mw": 200, "cap": True, "value_type": "a_regime"}}, None)
-    assert p["c"] == Range(45, 90, 180) and b["c"]["range_limit_mw"] is None
+    assert p["c"] == Range(45, 90, 180) and b["c"]["range_limit_mw"] is None and b["c"]["range_scale"] is None
+
+    def central(mw):
+        return allocate(RAW, {}, 3.0, {"c": {"it_mw": mw, "cap": True, "value_type": "a_regime"}}, None)[0]["c"].central
+    assert central(180) == 90                                                  # il massimo uguale al valore alto non cambia nulla
+    for mw in (89.9, 90, 90.1, 179.9, 180, 180.1):                             # né salti attorno al centrale e al valore alto
+        assert abs(central(mw + 0.1) - central(mw)) < 0.1
 
 
 def test_excluded_value_without_cap_flag_is_not_a_cap():
