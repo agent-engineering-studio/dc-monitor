@@ -645,10 +645,13 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .manifesto section > p, .manifesto section > ul, .manifesto section > ol { margin: var(--s-3) 0 0; font-size: 17px; line-height: 1.55; }
 .manifesto ul, .manifesto ol { padding-left: 24px; }
 .manifesto li + li { margin-top: 6px; }
-.manifesto .manifesto-goal { font-size: 22px; font-weight: 600; color: var(--accent); }
 .manifesto .gaps-n { margin: 0; font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1.2; }
 .manifesto section > .gaps-says { margin-top: var(--s-3); }
 .manifesto section > .gaps-note { font-size: 14px; }
+.manifesto h3 { margin: var(--s-5) 0 var(--s-2); font-size: 17px; }
+.share-text { margin: 0; padding: var(--s-4); border-left: 3px solid var(--link); border-radius: var(--r-2); background: var(--surface); font-size: 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-3); }
+.share-row .button { min-height: 44px; }
 .gaps-done { margin-left: var(--s-3); font-size: 14px; }
 @media (max-width: 760px) {
   .gaps { padding: var(--s-5) var(--s-4) 56px; }

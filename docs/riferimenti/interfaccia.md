@@ -98,7 +98,7 @@ Per aggiungere un paese c'è una [guida](nuovo-paese.md). I test controllano che
 
 ### Pagina «Manifesto»
 
-`web/manifesto.html` e `web/manifesto-en.html` (issue #128) dicono in poche righe perché servono dati aperti, che cosa chiediamo, i nostri impegni e che cosa può fare chi legge. Il testo è fisso e vale per ogni paese; norme ed enti stanno nella pagina «Cosa manca». Solo «A che punto siamo» si aggiorna: `web/manifesto.js` conta i siti con potenza installata e consumo dichiarati con la stessa regola della pagina «Cosa manca», `declaredCounts` in `web/gaps.js`.
+`web/manifesto.html` e `web/manifesto-en.html` (issue #128 e #178) sono un testo generale, che chiunque può firmare e condividere con licenza CC BY 4.0. Ha sei parti: che cosa chiediamo; che cosa dice già la legge, con il collegamento a ogni articolo; le Regioni da cui prendere esempio; che cosa chiediamo a Stato, Regioni, Comuni e gestori; gli obiettivi di una comunità civica; due testi da condividere. Gli obblighi di legge e le richieste stanno in parti diverse. I testi da condividere si copiano con un pulsante; dove il browser lo permette un altro apre il menu del dispositivo, senza script dei social network. Il testo è fisso. Solo i conteggi di dc-monitor in fondo si aggiornano: `web/manifesto.js` conta i siti con potenza installata e consumo dichiarati con la stessa regola della pagina «Cosa manca», `declaredCounts` in `web/gaps.js`. Quando una norma cambia si aggiornano insieme le due pagine e la data di lettura.
 
 I vecchi indirizzi `web/dati-aperti.html` e `web/open-data.html` restano come rimandi: le ancore dei segnali portano alla [pagina delle criticità](../algoritmi/criticita.md), tutto il resto al Manifesto. La guida a OpenStreetMap è in [Contribuire](../contribuire.md).
 
