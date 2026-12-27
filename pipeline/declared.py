@@ -8,7 +8,8 @@ perimetro e data NON sostituiscono la stima: restano visibili con il motivo dell
 
 Un dato che non è potenza installata può limitare la stima dall'alto solo se la fonte lo dà come massimo e una
 persona ha verificato che vale per il sito e per la sua configurazione (issue #103). Un minimo annunciato («48 MW+»),
-un obiettivo o un dato di cui non si sa se sia un minimo o un massimo non limitano nulla.
+un obiettivo o un dato di cui non si sa se sia un minimo o un massimo non limitano nulla. Con la stessa verifica limita
+la stima anche una potenza elettrica totale: quella IT ne è una parte e non può superarla (issue #195).
 
 Lo stesso vale per il consumo annuo (issue #126): è idoneo solo se copre l'anno dello scenario o il precedente, ha il
 perimetro del sito e una persona ha verificato che lo descrive.
@@ -104,7 +105,8 @@ def eligibility(row: dict, site_kind: str | None, scenario_date: str, max_age_da
     return ""
 
 
-def cap_reason(row: dict, site_kind: str | None, value_types: tuple[str, ...]) -> str:
+def cap_reason(row: dict, site_kind: str | None, value_types: tuple[str, ...],
+               electric_types: tuple[str, ...] = CALIBRATION["electric_cap_value_types"]) -> str:
     """Motivo per cui il dato non limita la stima dall'alto, oppure stringa vuota se è un massimo applicabile."""
     if site_kind is None:
         return "sito_non_trovato"
@@ -112,13 +114,17 @@ def cap_reason(row: dict, site_kind: str | None, value_types: tuple[str, ...]) -
         return "valore_non_valido"
     if not URL_RE.match(row["source_url"]):
         return "fonte_non_valida"
-    if row["power_kind"] != "it":
+    electric = row["power_kind"] == "elettrica"
+    if row["power_kind"] != "it" and not electric:
         return _not_it(row)
     if row["bound_kind"] == "inferiore":
         return "minimo_annunciato"
-    if row["bound_kind"] != "superiore":
+    # il totale elettrico contiene la potenza IT: basta che sia un valore puntuale, non serve un «fino a»
+    if row["bound_kind"] not in (("superiore", "puntuale") if electric else ("superiore",)):
         return "massimo_non_dichiarato"
-    if row["value_type"] not in value_types:
+    if electric and row["value_type"] == "non_indicato":
+        return "tipo_non_indicato"
+    if row["value_type"] not in (electric_types if electric else value_types):
         return "tipo_non_ammesso"
     if row["perimeter"] not in CAP_PERIMETER[site_kind]:
         return "perimetro_diverso"

@@ -128,9 +128,11 @@ def test_estimate_says_where_the_power_comes_from():
     assert "totale nazionale" in IT["say.how.capped"] and "national total" in EN["say.how.capped"]
     assert run("a.map((p) => m.basis(p).scaled)", {"calibration": {"factor": 3.3}}, {"calibration": {"factor": 1}}, {}) == [
         True, False, False]
+    electric = {**ENI, "declared": {**ENI["declared"], "power_kind": "elettrica", "bound_kind": "puntuale"}}      # issue #195
+    assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", electric) == ["say.how.cappedElectric", "say.declared.maxElectric"]
     old = {**ENI, "declared": {**ENI["declared"], "bound_kind": None}}
     assert run("[m.basis(a[0]).key, m.declaredRole(a[0])]", old) == ["say.how.cappedOld", "say.declared.old"]
-    for key in ("building", "campus", "point", "capped", "cappedOld", "declared", "scaled"):
+    for key in ("building", "campus", "point", "capped", "cappedElectric", "cappedOld", "declared", "scaled"):
         assert "say.how." + key in IT and "say.how." + key in EN
     for key in ("used", "max", "target", "other", "old"):
         assert "say.declared." + key in IT and "say.declared." + key in EN

@@ -15,8 +15,8 @@ export const outOfEstimate = (p) => ((p.verification || {}).status === "smentito
 export function basis(p) {
   const d = p.declared, cb = p.calibration, { limit } = declaredView(d, cb);
   if (d && d.status === "used") return { key: "say.how.declared", scaled: false };
-  if (limit && limit.key !== "calib.rangeLimited") {
-    return { key: limit.key === "calib.capped" ? "say.how.capped" : "say.how.cappedOld", mw: limit.mw, scaled: false };
+  if (limit && !limit.key.startsWith("calib.rangeLimited")) {
+    return { key: limit.key.replace("calib.", "say.how."), mw: limit.mw, scaled: false };
   }
   return { key: "say.how." + (p.kind in { building: 1, campus: 1 } ? p.kind : "point"),
     scaled: !!cb && cb.factor != null && cb.factor !== 1 };
@@ -25,6 +25,7 @@ export function basis(p) {
 export function declaredRole(p) {
   const { title } = declaredView(p.declared, p.calibration);
   return { "declared.used": "say.declared.used", "declared.cap": "say.declared.max", "declared.capLoose": "say.declared.max",
+    "declared.capElectric": "say.declared.maxElectric", "declared.capLooseElectric": "say.declared.maxElectric",
     "declared.target": "say.declared.target", "declared.oldCap": "say.declared.old" }[title] || "say.declared.other";
 }
 // Una fonte si cita solo se il collegamento si può mostrare: stesso controllo di safeLink in app.js.

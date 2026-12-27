@@ -11,6 +11,8 @@ NOVIGLIO = {"status": "excluded", "reason": "obiettivo_di_progetto", "value_type
             "cap_reason": "minimo_annunciato", "bound_kind": "inferiore", "it_mw": 48}
 ENI = {"status": "excluded", "reason": "potenza_a_regime", "value_type": "a_regime", "cap": True, "cap_reason": None,
        "bound_kind": "superiore", "it_mw": 30}
+ACILIA = {"status": "excluded", "reason": "non_potenza_it", "value_type": "installata", "power_kind": "elettrica", "cap": True,
+          "cap_reason": None, "bound_kind": "puntuale", "it_mw": 10}
 FREE = {"capped_at_mw": None, "range_limit_mw": None}
 
 
@@ -26,6 +28,14 @@ CASES = [
     ("solo la forbice", ENI, {"capped_at_mw": None, "range_limit_mw": 30}, "declared.cap", "calib.rangeLimited",
      "declared.upTo", ["declared.capNote"]),
     ("massimo sopra la stima", ENI, FREE, "declared.capLoose", None, "declared.upTo", ["declared.capNote"]),
+    # potenza elettrica totale (issue #195): limita, ma non è un «massimo di progetto»
+    ("elettrica", ACILIA, {"capped_at_mw": 10, "range_limit_mw": 10}, "declared.capElectric", "calib.cappedElectric",
+     "declared.plain", ["declared.capNoteElectric"]),
+    ("elettrica, solo la forbice", ACILIA, {"capped_at_mw": None, "range_limit_mw": 10}, "declared.capElectric",
+     "calib.rangeLimitedElectric", "declared.plain", ["declared.capNoteElectric"]),
+    ("elettrica sopra la stima", ACILIA, FREE, "declared.capLooseElectric", None, "declared.plain", ["declared.capNoteElectric"]),
+    ("elettrica non verificata", {**ACILIA, "cap": False, "cap_reason": "tipo_non_indicato"}, FREE, "declared.excluded", None,
+     "declared.plain", ["declaredReason.non_potenza_it", "declaredCap.tipo_non_indicato"]),
     # istantanea vecchia: mai «massimo», e mai «non usato» accanto a una stima fermata
     ("noviglio vecchio", old(NOVIGLIO), {"capped_at_mw": 48}, "declared.oldCap", "calib.cappedOld", "declared.plain", []),
     ("eni vecchio", old(ENI), {"capped_at_mw": 30}, "declared.oldCap", "calib.cappedOld", "declared.plain", []),
