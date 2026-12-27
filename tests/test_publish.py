@@ -69,6 +69,42 @@ def test_only_allowed_files_leave(data, tmp_path):
     assert pub.check_snapshot("IT", dest, env={}) == []
 
 
+def add_views(data, body=pub.PNG + b"x", after="2026-09-27"):
+    """Una coppia di immagini per il primo sito (issue #185), più una vecchia che nessun sito cita."""
+    (data / "views").mkdir(exist_ok=True)
+    sites = json.loads((data / "sites_IT.geojson").read_text(encoding="utf-8"))
+    i = sites["features"][0]["properties"]["id"]
+    for d in ("2023-09-28", "2025-09-20", after):
+        (data / "views" / f"IT_{i}_{d}.png").write_bytes(body)
+    edit(data / "sites_IT.geojson", lambda d: d["features"][0]["properties"].update(
+        views={"outline": [], "before": {"day": "2023-09-28", "read_at": "x"}, "after": {"day": after, "read_at": "x"}}))
+    return i
+
+
+def test_images_of_the_sites_leave_and_old_ones_are_removed(data, tmp_path):
+    dest = tmp_path / "pub"
+    i = add_views(data)
+    pub.publish("IT", data, dest, env={})
+    assert {n for n in names(dest) if n.startswith("views/")} == {f"views/IT_{i}_2023-09-28.png", f"views/IT_{i}_2026-09-27.png"}
+    assert pub.check_snapshot("IT", dest, env={}) == []
+    add_views(data, after="2027-09-20")
+    pub.publish("IT", data, dest, env={})
+    assert {n for n in names(dest) if n.startswith("views/")} == {f"views/IT_{i}_2023-09-28.png", f"views/IT_{i}_2027-09-20.png"}
+
+
+def test_a_heavy_or_missing_image_stops_the_snapshot(data, tmp_path):
+    i = add_views(data, body=pub.PNG + b"x" * 60_000)
+    with pytest.raises(SystemExit, match="oltre il massimo"):
+        pub.publish("IT", data, tmp_path / "pub", env={})
+    (data / "views" / f"IT_{i}_2026-09-27.png").unlink()
+    with pytest.raises(SystemExit, match="che manca"):
+        pub.publish("IT", data, tmp_path / "pub", env={})
+    add_views(data)
+    edit(data / "sites_IT.geojson", lambda d: d["features"][0]["properties"]["views"]["after"].update(day="../../.env"))
+    with pytest.raises(SystemExit, match="nome non valido"):
+        pub.publish("IT", data, tmp_path / "pub", env={})
+
+
 @pytest.mark.parametrize("name", ["personal/zonal_IT.json", "verification_IT.json", "../.env", "no2/../personal/zonal_IT.json",
                                   "sites_FR.geojson", "report_IT.md"])
 def test_owned_rejects_everything_else(name):

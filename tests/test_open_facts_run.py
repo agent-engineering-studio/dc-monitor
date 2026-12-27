@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from pipeline import air_stations, built, carbon, criticality, declared, osm, places, verify, zone
+from pipeline import air_stations, built, carbon, criticality, declared, osm, places, verify, views, zone
 from pipeline import run as run_mod
 
 FIX = Path(__file__).parent / "fixtures"
@@ -146,3 +146,29 @@ def test_a_live_run_with_the_check_reads_the_built_maps_and_changes_nothing_else
     names = [[x["name"] for x in s["sources"] if "Land Monitoring" in x["name"]] for s in (s1, s0)]
     assert [len(n) for n in names] == [2, 0]
     assert (tmp_path / "con" / "osm_tasks_IT.geojson").is_file()
+
+
+def test_images_before_and_after_change_neither_estimate_nor_status(tmp_path, live, monkeypatch):
+    """Issue #185: con e senza immagini la stima e lo stato sono gli stessi."""
+    monkeypatch.setenv("CDSE_CLIENT_ID", "id-di-prova")
+    monkeypatch.setenv("CDSE_CLIENT_SECRET", "segreto-di-prova")
+    monkeypatch.setattr(air_stations, "fetch", lambda *a, **k: ([], {}))
+    monkeypatch.setattr(built, "read_layer", lambda *a: "presente")
+    monkeypatch.setattr(verify, "check_buildings", lambda token, sites, *a, **k: {
+        s.osm_id: {"result": "compatibile", "built_since": "2023-11", "reason": "x", "reason_en": "x"} for s in sites})
+    monkeypatch.setattr(verify, "check_no2", lambda *a, **k: {})
+    monkeypatch.setattr(criticality, "air_levels", lambda *a, **k: {})
+    stats = {"mean": 1, "sampleCount": 9, "noDataCount": 0}
+    out = {}
+    for name, days in (("con", [{"interval": {"from": "2023-09-20T00:00:00Z"}, "outputs": {"clear": {"bands": {"B0": {"stats": stats}}}}}]),
+                       ("senza", [])):
+        monkeypatch.setattr(views.s5p, "post_statistics", lambda *a, days=days, **k: {"data": days})
+        monkeypatch.setattr(views.no2_layer, "post_process", lambda *a, **k: views.PNG + b"x")
+        s = run_mod.run("IT", 609, tmp_path / name, with_verify=True, verify_from="2025-01-01", verify_to="2026-12-01")
+        out[name] = s, props(tmp_path / name)
+    (s1, a), (s0, b) = out["con"], out["senza"]
+    assert s1["views"]["read"] > 0 and s1["views"]["failed"] == 0 and not s0["views"]["performed"]
+    assert any((tmp_path / "con" / "views").iterdir()) and not (tmp_path / "senza" / "views").exists()
+    for p in [*a.values(), *b.values()]:
+        p.pop("views", None)
+    assert a == b and s1["total_mtco2_y"] == s0["total_mtco2_y"] and s1["verification"]["by_status"] == s0["verification"]["by_status"]

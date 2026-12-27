@@ -22,6 +22,12 @@ The **NO2** check compares the ratio between the value on the site and the regio
 
 Three limits must be stated clearly. NDVI does not tell a finished building from a construction site or a yard: the check can refute, not certify that the data center is running. Without a documented entry-into-service date, the opening date is really the start of construction. The NDVI thresholds are calibrated on real cases; the NO2 ones are not, because there is no on-site combustion case to test them against (see below).
 
+### The images before and after
+
+When the check finds the month in which the vegetation was removed, `pipeline/views.py` reads two Sentinel-2 images of the same 1 km box (issue #185): one from the last May–September season that ended before that month, one from the last complete season. Each is a single clear day, with its date. They help to understand the site: they change neither the verification status nor the estimate, and they do not say what is inside the building.
+
+The trial of 27 December 2026 covered the 13 sites with works seen by the satellite. All of them had a clear day before and one after. The change is visible at 11 sites; it cannot be made out at the two with a footprint under 1500 m², which are therefore left out. An image already read is kept, and the recent one is renewed once a year. If the service does not answer, the previous one stays.
+
 ### Where Sentinel-2 cannot see
 
 A point without an outline and a footprint below 1000 m² cannot be checked with Sentinel-2. For these sites `pipeline/built.py` reads two ready-made Copernicus maps, within 50 m (issue #183). The result is in the `built` field, on its own: it changes neither the check status nor the estimate.

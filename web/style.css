@@ -507,6 +507,14 @@ body.doc { display: block; height: auto; overflow: visible; }   /* il blocco del
 .card-charts h4 { margin: var(--s-3) 0 var(--s-1); font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
 .chart { margin: 0; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--s-2); }
+.views figure { margin: 0; }
+.views figcaption { font-size: var(--t-xs); color: var(--muted); margin-top: var(--s-1); }
+.view { position: relative; }
+.view img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.view svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.view-edge, .view-line { fill: none; stroke: #000; stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.view-line { stroke: #fff; stroke-width: 2; }
 .chart figcaption { font-size: var(--t-xs); color: var(--muted); margin-top: var(--s-1); }
 /* scheda, issue #172: passi della stima, aria della zona, area sulla mappa */
 .card-q { margin: var(--s-4) 0 var(--s-1); font-size: 15px; font-weight: 600; color: var(--ink); }

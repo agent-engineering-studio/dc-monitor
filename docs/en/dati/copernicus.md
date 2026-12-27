@@ -39,7 +39,7 @@ The statuses are consistent, underestimated, refuted and not checkable. In the s
 The modules are [sentinel2.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/sentinel2.py), [s5p.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/s5p.py), [verify.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/verify.py), [no2_layer.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/no2_layer.py) and [verification_bundle.py](https://github.com/agent-engineering-studio/dc-monitor/blob/main/pipeline/verification_bundle.py).
 
 - **Statistical API** (returns numbers): monthly Sentinel-2 NDVI, without clouds, shadows and snow. Daily Sentinel-5P NO₂, with minimum quality 75, from which the monthly mean is computed.
-- **Process API** (returns images): one PNG a month over the country. The browser never talks to Copernicus.
+- **Process API** (returns images): one PNG a month over the country, and two Sentinel-2 images for the sites with works seen by the satellite. The browser never talks to Copernicus.
 - **Processing units**: the published verification made {{s:verification.cdse_usage.requests|0}} requests and spent {{s:verification.cdse_usage.processing_units|0}} units. The NO₂ layer spent {{s:no2_layer.cdse_usage.processing_units|0}}.
 - **Register of months**: the months already requested are kept, in files or in PostGIS. Only missing ones are requested, and recent ones (a window of {{c:VERIFY_UPDATE.refresh_months|0}} months) are read again if read in an earlier month.
 - **Bundle**: it carries observations, not verdicts. It has a SHA-256 fingerprint that detects a damaged file, not a forgery.

@@ -1,6 +1,6 @@
 # Before and after satellite images in the site card
 
-Date: 2026-12-27. Base commit: e682733. Issue: #185. Status: draft.
+Date: 2026-12-27. Base commit: e682733. Issue: #185. Status: approved by Giuseppe Zileni on 2026-12-27.
 
 ## Why
 
@@ -39,8 +39,8 @@ at a glance.
 - Weight: a test stops an image over 60 KB.
 - Trial on real data, 2026-12-27, all 13 sites with a month of removal: a clear day was found for all 26 images,
   24–28 KB each, 52 requests and 5.1 processing units in total. The change is visible at 11 sites; it is not at the
-  two under 1500 m² (w919169883, 1081 m²; w1115952168, 1451 m²). Expected weight for 11 sites: about 0.6 MB, on a
-  snapshot of 2.6 MB.
+  two under 1500 m² (w919169883, 1081 m²; w1115952168, 1451 m²). Final code on the 11
+  sites: 22 images, none failed, 0.58 MB, on a snapshot of 2.6 MB; a second run reads nothing.
 
 ## Must not happen
 

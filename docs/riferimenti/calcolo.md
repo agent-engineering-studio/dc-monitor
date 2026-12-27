@@ -190,6 +190,7 @@ Stanno in `pipeline/config.py` e sono scelte dichiarate, non dati misurati. Vann
 - Forbice attorno a un consumo annuo dichiarato (`DECLARED["energy_range"]`, issue #126): ±10%, per la distanza fra l'anno del dato e quello dello scenario e per piccole differenze di perimetro.
 - Aria al suolo (`AIR_STATIONS`, issue #126): si associa la centralina NO2 più vicina entro 10 km; la media annua si pubblica solo con almeno il 75% delle ore dell'anno valide.
 - Costruito attorno ai siti non controllabili (`BUILT`, issue #183): cerchio di 50 m attorno al punto o al centro dell'impronta; una zona senza edifici entro 1 km vale come non coperta dalla mappa delle altezze; dopo 3 errori di fila su una mappa non si insiste. Non entra nella stima.
+- Immagini prima e dopo i lavori (`VIEWS`, issue #185): riquadro di 1 km a 10 m per pixel; siti con un'impronta di almeno 1500 m²; stagione da maggio a settembre; un solo giorno, il più recente con almeno il 98% del riquadro senza nubi, ombre o neve; riprese con più del 30% di nubi non guardate; colori schiariti di 2,8 volte; dopo 3 errori di fila non si insiste; al massimo 60 KB per immagine. La stima non le legge.
 - Che cosa manca su OpenStreetMap (`OSM_GAPS`, issue #183): un edificio entro 50 m dal punto è un candidato da controllare, scelto fra quelli che Overpass trova entro 200 m, perché Overpass misura la distanza dai muri; al massimo 5 edifici per attività. Non entra nella stima.
 - Anno dei fattori ISPRA regionali (`REGIONAL_CI`): 2024, da aggiornare insieme a `data_reference/regional_ci_IT.csv`.
 

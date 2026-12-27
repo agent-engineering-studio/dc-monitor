@@ -126,6 +126,22 @@ def test_map_is_built_from_api_responses(snapshot, tmp_path):
     assert 'name="dc-monitor-static"' not in (WEB / "index.html").read_text(encoding="utf-8")
 
 
+def test_the_static_site_has_the_images_before_and_after(snapshot, tmp_path):
+    """Issue #185: solo le coppie complete, allo stesso indirizzo che chiede la pagina."""
+    path = snapshot / "sites_IT.geojson"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    one, two = (f["properties"] for f in d["features"][:2])
+    one["views"] = {"before": {"day": "2023-09-28"}, "after": {"day": "2026-09-27"}}
+    two["views"] = {"before": {"day": "2023-09-28"}, "after": None}
+    path.write_text(json.dumps(d), encoding="utf-8")
+    (snapshot / "views").mkdir()
+    for i, day in ((one["id"], "2023-09-28"), (one["id"], "2026-09-27"), (two["id"], "2023-09-28")):
+        (snapshot / "views" / f"IT_{i}_{day}.png").write_bytes(b"\x89PNG")
+    files = bp.build_map(snapshot, tmp_path / "mappa")
+    base = f"api/countries/IT/sites/{one['id']}/views/"
+    assert [f for f in files if "/views/" in f] == [base + "2023-09-28.png", base + "2026-09-27.png"]
+
+
 def test_the_map_is_the_first_page(snapshot, tmp_path):
     """Issue #110: la radice è la mappa, che cerca i suoi file in mappa/; i vecchi indirizzi restano."""
     site = tmp_path / "site"
