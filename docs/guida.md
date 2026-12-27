@@ -98,7 +98,7 @@ Gli altri comandi `make` funzionano come prima e parlano con questa macchina. Pe
 
     eval "$(make -s mac-env)"
 
-`make mac-start` controlla che tutto risponda. I calcoli del mese partono solo a macchina accesa: all'avvio il worker recupera quelli scaduti. Il calcolo dell'Italia si rifà anche se l'ultimo è fallito o se sono cambiati il codice della stima o le fonti. Il report torna allora in bozza.
+`make mac-start` controlla che tutto risponda. I calcoli del mese partono solo a macchina accesa: all'avvio il worker recupera quelli scaduti. Il calcolo dell'Italia si rifà anche se l'ultimo è fallito o se sono cambiati il codice della stima o le fonti. Si riscrive allora anche la bozza del report.
 
 **Hai già una base di dati in Docker Desktop?** Colima parte con una base di dati vuota. Per portare lo storico, prima del passo 2 crea una copia con `make backup` e ferma tutto con `make down`. Dopo il passo 4 ripristinala con `make restore FILE=backup/dcmonitor-AAAAMMGG-HHMM.dump`, con la data della tua copia. Se avevi già `DATA_ROOT`, la copia sta in `$DATA_ROOT/dc-monitor/backup/`: scrivi il percorso completo. Il volume di Docker Desktop resta dov'è.
 
@@ -265,7 +265,7 @@ Gli strumenti che scrivono:
 
 Nessuno strumento approva. Le proposte di potenza, i report e le differenze oltre soglia restano a una persona. Nessuno strumento modifica le ipotesi o annulla un lavoro.
 
-Un lavoro `paese` riscrive la bozza del report: un report già approvato va riletto e riapprovato. Il worker ne conserva una copia in `reports_approved/`, nella cartella dei dati.
+Un lavoro `paese` riscrive la bozza del report, senza i commenti.
 
 ## 7. Proporre dati e commentare il report
 
@@ -312,11 +312,9 @@ Claude confronta il record dell'elenco pubblico con quello di OpenStreetMap. La 
 1. Chiedi: «Scrivi i commenti al report dell'Italia, in italiano e in inglese.» La bozza la scrive il lavoro `paese`.
 2. Il server controlla ogni paragrafo: numeri presenti nei dati, nessuna conferma o misura attribuita al satellite, forbice accanto a ogni emissione. Un paragrafo respinto torna con il motivo.
 3. Leggi la bozza, nelle due lingue: http://127.0.0.1:8000/report.html?paese=IT
-4. Se va bene, approva. In cima a ogni bozza c'è un codice di 12 caratteri: copia quello italiano e quello inglese. Se il testo cambia dopo la lettura, il codice non vale più:
+4. Se va bene, pubblicala con i dati (passo 8). Chi unisce la pull request dei dati approva anche il report.
 
-        docker compose exec worker python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN
-
-Un report già approvato non si commenta più. Un nuovo lavoro `paese` riscrive la bozza senza i commenti.
+Un nuovo lavoro `paese` riscrive la bozza senza i commenti.
 
 ## 8. Pubblicare un'istantanea
 
@@ -370,11 +368,7 @@ I controlli confrontano i nuovi dati con quelli che sono nella cartella in quel 
 
 Altrimenti molte differenze piccole si sommano senza superare mai la soglia.
 
-Il report entra nell'istantanea solo se è approvato. Altrimenti resta fuori, e un report pubblicato in precedenza viene tolto dalla cartella. Per approvare, dopo averlo letto:
-
-    docker compose exec worker python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN
-
-Oppure, dal computer che ha i dati, `make report-approve`: apre le due bozze e chiede codici e nome, uno alla volta.
+Il report entra nell'istantanea con i dati, in italiano e in inglese. Lo approva la persona che unisce la pull request: con `make site-pr` la richiesta ne mostra il testo completo. Per pubblicare i dati senza report usa `make site-prepare REPORT=0`, oppure `--no-report` con `pipeline.publish`: il report già pubblicato viene tolto. Resta fuori anche una bozza modificata a mano o riferita ad altri dati.
 
 ### Se la preparazione si ferma
 

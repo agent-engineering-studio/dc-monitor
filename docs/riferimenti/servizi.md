@@ -42,7 +42,7 @@ I tipi di lavoro:
 - `riferimenti`, ogni anno dal 1° ottobre: controlla se `data_reference/regional_ci_IT.csv` (fattori ISPRA) e le medie ENTSO-E per zona coprono l'ultimo anno intero, e dice che cosa aggiornare. Non modifica nulla;
 - `entsoe`, ogni anno dal 1° ottobre e solo nella modalità personale: calcola le medie dell'ultimo anno intero e le scrive come proposta in `<dati>/proposals/zonal_IT_<anno>.json`. Se una zona non si legge, non propone nulla.
 
-Il worker non approva mai un report e non scrive in `data_reference/`: le medie proposte le porta lì una persona dopo averle controllate, e i fattori ISPRA si aggiornano a mano, insieme a `REGIONAL_CI` in `pipeline/config.py`. Ogni lavoro `paese` che arriva a scrivere la bozza sostituisce il report dei dati precedenti, che va riletto e riapprovato. Se era approvato, il worker ne conserva prima una copia in `<dati>/reports_approved/`; il comando `python -m pipeline.report` lanciato a mano invece non lo fa.
+Il worker non approva mai un report e non scrive in `data_reference/`: le medie proposte le porta lì una persona dopo averle controllate, e i fattori ISPRA si aggiornano a mano, insieme a `REGIONAL_CI` in `pipeline/config.py`. Ogni lavoro `paese` che arriva a scrivere la bozza sostituisce il report dei dati precedenti. I report pubblicati restano nella storia del repository.
 
 Se il giorno previsto la macchina è spenta, il lavoro parte alla riaccensione, finché dura il periodo: il mese per `paese`, l'anno per i lavori annuali. I periodi già chiusi non si recuperano. Lo stesso periodo non si pianifica due volte, qualunque sia stato l'esito.
 
@@ -109,8 +109,6 @@ I test non usano la rete. Il 24 dicembre 2026 la lettura e la proposta sono stat
 Il report è un documento per paese da leggere, stampare e citare (issue #23):
 
     python -m pipeline.report --country IT                      # scrive data/report_IT.json, .md e .en.md
-    python -m pipeline.report --country IT --approve "Nome" --read CODICE_IT CODICE_EN      # dopo la lettura di una persona
-    make report-approve                                         # lo stesso, con le domande una alla volta
 
 La struttura è fissa: sintesi, numeri principali con forbice, ripartizione, sensibilità alle ipotesi, verifica satellitare, limiti, fonti con licenza e data di lettura. Prosa ed elenchi, niente tabelle. Ogni numero entra dai testi fissi, costruiti da `summary_XX.json` e `analysis_XX.json`. Le percentuali della ripartizione hanno tutte la stessa base della mappa: le emissioni stimate di tutto il paese, compresa la parte non attribuita ad alcun sito, che ha una riga propria.
 
@@ -120,9 +118,9 @@ La pipeline e il worker scrivono la bozza con i soli testi fissi. Il commento si
 - nessuna frase attribuisce al satellite una conferma o una misura delle emissioni: le espressioni vietate sono in `REPORT` in `pipeline/config.py`;
 - ogni valore di emissione ha la sua forbice nella stessa frase.
 
-Un paragrafo che non passa torna con il motivo, e nel report resta il testo di prima. I paragrafi del modello sono segnalati con il nome del modello, dichiarato dal client e non verificato, e con la data. `comment_report` rifiuta un report già approvato, o dati diversi da quelli letti. Senza commenti il report è completo con i soli testi fissi, e i numeri sono gli stessi. Un nuovo lavoro `paese` riscrive la bozza, senza i commenti.
+Un paragrafo che non passa torna con il motivo, e nel report resta il testo di prima. I paragrafi del modello sono segnalati con il nome del modello, dichiarato dal client e non verificato, e con la data. `comment_report` rifiuta dati diversi da quelli letti. Senza commenti il report è completo con i soli testi fissi, e i numeri sono gli stessi. Un nuovo lavoro `paese` riscrive la bozza, senza i commenti.
 
-Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Diventa pubblicabile solo con `--approve` e i due codici scritti nelle bozze, italiana e inglese: se il testo è cambiato dopo la lettura, i codici non valgono più e l'approvazione è rifiutata. Il comando registra chi l'ha letto e quando. L'approvazione vale per quel contenuto: un report rigenerato torna bozza. La mappa lo collega nel piè di pagina solo quando è approvato. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
+Il report nasce come bozza. La pagina `report.html?paese=IT` lo mostra con l'avviso «BOZZA» e l'API lo serve con `X-Robots-Tag: noindex`. Esce insieme ai dati, nella stessa pull request, che ne mostra il testo in italiano e in inglese: chi la unisce approva dati e report (issue #203). Il controllo di uscita lo esclude se manca in una lingua, se il testo è stato modificato a mano o se si riferisce ad altri dati. `make site-prepare REPORT=0` pubblica i dati senza report. La copia sul sito dice che una persona ne ha approvato la pubblicazione, senza il nome. I report approvati con la procedura precedente lo conservano. La mappa lo collega nel piè di pagina solo quando è pubblicato. Il PDF si ottiene con la stampa del browser, senza nuove dipendenze, e la pagina non carica nulla da altri domini. Prima di pubblicare un report con operatori nominati valgono le cautele della issue #8.
 
 ## Sito su GitHub Pages
 
@@ -136,7 +134,7 @@ I dati della mappa sono l'istantanea in `pages/data/`: siti, riepilogo, analisi,
     python -m pipeline.run --country IT --national-mw 609 --out /tmp/dc --verify --verify-from 2018-07-01 --verify-to AAAA-MM-01 --no2-layer
     python -m pipeline.publish --country IT --from /tmp/dc --to pages/data
 
-**Controllo di uscita (issue #85).** `pipeline/publish.py` è l'unico passaggio fra chi calcola i dati e il sito. Copia solo da un elenco chiuso: siti, riepilogo, analisi, serie per i grafici, candidati, livello NO2 con le immagini citate dal suo indice, report approvato in entrambe le lingue. Tutto il resto resta fuori, compresi `data/personal/` e il pacchetto della verifica. Se un controllo non passa non scrive nulla:
+**Controllo di uscita (issue #85).** `pipeline/publish.py` è l'unico passaggio fra chi calcola i dati e il sito. Copia solo da un elenco chiuso: siti, riepilogo, analisi, serie per i grafici, candidati, livello NO2 con le immagini citate dal suo indice, report in entrambe le lingue. Tutto il resto resta fuori, compresi `data/personal/` e il pacchetto della verifica. Se un controllo non passa non scrive nulla:
 
 - ogni sito e ogni totale ha la sua forbice ordinata, e ogni sito la sua affidabilità;
 - riepilogo, analisi e siti vengono dalla stessa esecuzione, e non sono più vecchi dei dati pubblicati, compresa la data dei dati di OpenStreetMap;
@@ -149,4 +147,4 @@ Lo sfondo è un estratto dell'Italia fino allo zoom 10 (circa 116 MB), ricavato 
 
 **Nessun calcolo nel flusso (issue #86).** Il flusso costruisce il sito solo dall'istantanea: non chiama Copernicus né OpenStreetMap, non ha segreti e non ha un'esecuzione pianificata. Prima di costruire controlla l'istantanea con `--check` e, se non è in ordine, si ferma: resta in linea il sito precedente. I dati si aggiornano quando una persona unisce una pull request con una nuova istantanea. Il pacchetto dei risultati non si pubblica (#72): sul sito vanno gli esiti, le serie dei grafici e le immagini NO2, con l'attribuzione «Contains modified Copernicus Sentinel data».
 
-La versione statica ha lo storico delle pubblicazioni, che la scheda disegna da due voci in poi. Il report compare solo se approvato da una persona, con un collegamento nel piè di pagina della mappa. Un riquadro, solo nella versione statica (issue #87), dice la data dei dati e rimanda alle istruzioni per installare la versione completa. Ciò che manca la pagina lo tratta come assente.
+La versione statica ha lo storico delle pubblicazioni, che la scheda disegna da due voci in poi. Il report compare solo se pubblicato con i dati, con un collegamento nel piè di pagina della mappa. Un riquadro, solo nella versione statica (issue #87), dice la data dei dati e rimanda alle istruzioni per installare la versione completa. Ciò che manca la pagina lo tratta come assente.

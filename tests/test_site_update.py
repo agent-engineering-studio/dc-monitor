@@ -502,7 +502,8 @@ def test_make_targets_pass_options_and_data_root(tmp_path):
     assert make("refresh", "COUNTRY=FR") == f"{base} refresh --country FR | /disco/prova"
     assert make("site-status", "WAIT=540") == f"{base} status --country IT --wait 540 | /disco/prova"
     assert make("site-prepare", "ACCEPT=1", "COUNTRY=FR") == f"{base} prepare --country FR --accept-changes | /disco/prova"
-    assert make("site-prepare", "ACCEPT=0") == f"{base} prepare --country IT | /disco/prova"
+    assert make("site-prepare", "REPORT=0") == f"{base} prepare --country IT --no-report | /disco/prova"
+    assert make("site-prepare", "ACCEPT=0", "REPORT=1") == f"{base} prepare --country IT | /disco/prova"
     assert make("site-pr", "NOTE=n.md", "DRY=1") == f"{base} open-pr --country IT --note-file n.md --dry-run | /disco/prova"
 
 
@@ -672,3 +673,41 @@ def test_listed_sites_carry_their_confidence_and_totals_are_estimates(world):
     assert "«Uno» («n1», affidabilità «bassa») da «coerente» a «smentito»" in out
     _, out, _ = world.run("open-pr", "--dry-run")
     assert "stime con forbice" in out and "affidabilità `bassa`" in out
+
+
+def add_report(folder: Path, when: str, name="Uno"):
+    """Bozza nelle due lingue, con un paragrafo scritto da un modello in quella italiana."""
+    from pipeline import report
+    for lang in report.LANGS:
+        by = {"model": "modello-di-prova", "date": "2026-12-27"} if lang == "it" else None
+        sections = [{"id": "sintesi", "title": "Sintesi" if lang == "it" else "Summary",
+                     "fixed": [f"Primo sito: {name}.", "- 1 MW (0,5–2)"], "comment": {"text": f"Commento {lang}.", "by": by}}]
+        rep = {"country": "IT", "lang": lang, "title": f"Titolo {lang}", "data_generated_at": when, "sections": sections,
+               "content_hash": report.content_hash(sections), "status": "bozza", "approval": None}
+        (folder / report.file_name("IT", lang)).write_text(json.dumps(rep), encoding="utf-8")
+
+
+def drafted(world, name="Uno"):
+    add_report(world.data, json.loads((world.data / "summary_IT.json").read_text())["generated_at"], name)
+
+
+def test_the_pull_request_shows_the_report_it_approves(world):
+    drafted(world, "@qualcuno <img src=x> **grassetto** [a](http://x) #12")
+    assert "Report: presente" in world.run("prepare")[1]
+    code, out, _ = world.run("open-pr")
+    assert (code, last(out)) == (0, "esito: aperta"), out
+    body = Path(world.env["BODY"]).read_text()
+    assert "approva i dati e il report" in body and "### Report in italiano" in body and "### Report in inglese" in body
+    assert "Commento it." in body and "Commento en." in body and "- 1 MW (0,5–2)" in body
+    assert body.count("Paragrafo scritto da un modello (`modello-di-prova`") == 1
+    assert "@qualcuno" not in body and "<img" not in body.replace("\\<", "") and "**grassetto**" not in body
+    assert "\\[a\\](http" in body
+
+
+def test_the_data_can_go_out_without_the_report(world):
+    drafted(world)
+    out = world.run("prepare", "--no-report")[1]
+    assert "Report: assente" in out and "escluso su richiesta" in out
+    assert world.run("open-pr")[0] == 0
+    body = Path(world.env["BODY"]).read_text()
+    assert "Il report non è incluso" in body and "## Report" not in body and "approva i dati e il report" not in body

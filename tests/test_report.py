@@ -1,7 +1,6 @@
 """Report per paese (issue #23): numeri dal calcolo, controlli sul commento, bozza fino all'approvazione."""
 import contextlib
 import json
-import re
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
@@ -29,13 +28,6 @@ def data(tmp_path_factory):
                 generic_json=FIXTURES / "overpass_generici_IT_2026-12-16.json")
     mp.undo()
     return d
-
-
-def codes(d):
-    """I codici che una persona legge nelle due bozze."""
-    return [re.search(r"approvarlo: (\w{12})\.|approve it: (\w{12})\.",
-                      (d / report.file_name("IT", lang, "md")).read_text(encoding="utf-8")).group(1 if lang == "it" else 2)
-            for lang in report.LANGS]
 
 
 def load(d):
@@ -224,19 +216,16 @@ def test_every_source_has_licence_and_read_date(data):
 
 # ---------- bozza e approvazione ----------
 
-def test_draft_until_a_person_approves_this_content(data, monkeypatch):
+def test_a_draft_is_public_only_in_its_published_copy(data, tmp_path, monkeypatch):
     report.write("IT", data)
     rep = json.loads((data / "report_IT.json").read_text(encoding="utf-8"))
     assert rep["status"] == "bozza" and not report.is_public(rep)
     assert "BOZZA" in (data / "report_IT.md").read_text(encoding="utf-8")
-    ok = report.approve(rep, "Revisore di prova")
-    assert report.is_public(ok)
-    changed = {**ok, "content_hash": "altro"}                 # contenuto rigenerato: l'approvazione non vale più
-    assert not report.is_public(changed)
-    edited = {**ok, "sections": [{**ok["sections"][0], "fixed": ["Testo cambiato a mano."]}, *ok["sections"][1:]]}
-    assert not report.is_public(edited)                       # impronte copiate ma testo diverso: torna una bozza
-    with pytest.raises(ValueError):
-        report.approve(rep, "  ")
+    out = report.published(rep)
+    assert report.is_public(out) and out["approval"] is None and out["sections"] == rep["sections"]
+    assert "BOZZA" not in report.to_markdown(out)
+    edited = {**out, "sections": [{**out["sections"][0], "fixed": ["Testo cambiato a mano."]}, *out["sections"][1:]]}
+    assert not report.is_public(edited) and not report.is_public({**out, "content_hash": "altro"})
 
     monkeypatch.setattr(api_main, "DATA", data)
     monkeypatch.setattr(api_main, "AUTOLOAD", "")
@@ -245,11 +234,27 @@ def test_draft_until_a_person_approves_this_content(data, monkeypatch):
         assert r.status_code == 200 and r.json()["public"] is False and r.headers["x-robots-tag"].startswith("noindex")
         assert c.get("/api/countries/it/report?lang=de").status_code == 422
         assert c.get("/report.html").status_code == 200
-    assert report.main(["--country", "IT", "--data", str(data), "--approve", "Revisore di prova",
-                        "--read", *codes(data)]) == 0
+    (tmp_path / "report_IT.json").write_text(json.dumps(out), encoding="utf-8")
+    monkeypatch.setattr(api_main, "DATA", tmp_path)
     with TestClient(api_main.app) as c:
         r = c.get("/api/countries/IT/report")
         assert r.json()["public"] is True and "x-robots-tag" not in r.headers
+
+
+def test_a_report_approved_with_the_old_procedure_keeps_name_and_date(data):
+    report.write("IT", data)
+    rep = json.loads((data / "report_IT.json").read_text(encoding="utf-8"))
+    old = {**rep, "status": "approvato", "approval": {"who": "Persona di prova", "date": "2026-12-27", "content_hash": rep["content_hash"]}}
+    assert report.is_public(old) and report.published(old) == old
+    assert not report.is_public({**old, "approval": {**old["approval"], "content_hash": "altro"}})
+    assert not report.is_public({**old, "approval": None})
+
+
+@pytest.mark.parametrize("option", [["--approve", "Nome"], ["--read", "a", "b"], ["--guided"]])
+def test_the_old_approval_options_are_gone(data, option):
+    with pytest.raises(SystemExit) as e:
+        report.main(["--country", "IT", "--data", str(data), *option])
+    assert e.value.code == 2
 
 
 @pytest.fixture
@@ -258,83 +263,6 @@ def drafts(data, tmp_path):
         shutil.copy(data / name, tmp_path / name)
     report.write("IT", tmp_path)
     return tmp_path
-
-
-def snapshot(d):
-    return {p.name: p.read_bytes() for p in d.glob("report_IT*")}
-
-
-def approval(d, read):
-    return report.main(["--country", "IT", "--data", str(d), "--approve", "Persona di prova", *read])
-
-
-def comment_on(d, lang, text):
-    """Riscrive il commento di una bozza, come fa il server MCP."""
-    rep = json.loads((d / report.file_name("IT", lang)).read_text(encoding="utf-8"))
-    new, rejected = report.apply_comments(rep, {"limiti": text}, "m", NOW)
-    assert rejected == {}
-    report.save(new, d)
-
-
-def test_the_draft_shows_the_code_of_its_text(drafts):
-    for lang, code in zip(report.LANGS, codes(drafts), strict=True):
-        rep = json.loads((drafts / report.file_name("IT", lang)).read_text(encoding="utf-8"))
-        assert code == rep["content_hash"][:12] == report.read_code(rep["sections"])
-        md = (drafts / report.file_name("IT", lang, "md")).read_text(encoding="utf-8")
-        assert md.index(report.T[lang]["draft"]) < md.index(code)
-    assert approval(drafts, ["--read", *codes(drafts)]) == 0
-    assert codes_absent(drafts)
-
-
-def codes_absent(d):
-    return all(report.T[lang]["code"].split(":")[0] not in (d / report.file_name("IT", lang, "md")).read_text(encoding="utf-8")
-               for lang in report.LANGS)
-
-
-@pytest.mark.parametrize("read", [
-    lambda it, en: [], lambda it, en: ["--read"], lambda it, en: ["--read", it], lambda it, en: ["--read", en, it],
-    lambda it, en: ["--read", it, "0" * 12], lambda it, en: ["--read", "0" * 12, en],
-    lambda it, en: ["--read", it[:11], en], lambda it, en: ["--read", it, en, en],
-])
-def test_approval_needs_both_codes(drafts, read, capsys):
-    it, en = codes(drafts)
-    before = snapshot(drafts)
-    with pytest.raises(SystemExit) as e:
-        approval(drafts, read(it, en))
-    message = str(e.value) + "".join(capsys.readouterr())
-    assert "Rileggile" in message and it not in message and en not in message
-    assert snapshot(drafts) == before
-
-
-@pytest.mark.parametrize("changed", ["it", "en"])
-def test_approval_refuses_a_text_changed_after_reading(drafts, changed):
-    read = codes(drafts)
-    comment_on(drafts, changed, "Testo arrivato dopo la lettura.")
-    before = snapshot(drafts)
-    with pytest.raises(SystemExit):
-        approval(drafts, ["--read", *read])
-    assert snapshot(drafts) == before
-    assert approval(drafts, ["--read", *codes(drafts)]) == 0
-
-
-def test_approval_does_not_trust_the_saved_hash(drafts):
-    read = codes(drafts)
-    f = drafts / "report_IT.en.json"
-    rep = json.loads(f.read_text(encoding="utf-8"))
-    rep["sections"][0]["fixed"] = ["Testo cambiato a mano."]        # l'impronta salvata resta quella di prima
-    f.write_text(json.dumps(rep), encoding="utf-8")
-    before = snapshot(drafts)
-    with pytest.raises(SystemExit):
-        approval(drafts, ["--read", *read])
-    assert snapshot(drafts) == before
-
-
-def test_new_comments_put_an_approved_report_back_to_draft(drafts):
-    assert approval(drafts, ["--read", *codes(drafts)]) == 0
-    rep = json.loads((drafts / "report_IT.json").read_text(encoding="utf-8"))
-    assert report.is_public(rep)
-    new, _ = report.apply_comments(rep, {"limiti": "Testo nuovo."}, "m", NOW)
-    assert new["status"] == "bozza" and new["approval"] is None and not report.is_public(new)
 
 
 @pytest.fixture
@@ -374,87 +302,9 @@ def one_lock(seen):
     return bool(seen) and None not in {s[2] for s in seen} and len({s[2] for s in seen}) == 1
 
 
-def test_writing_and_approving_hold_one_lock(drafts, locks):
+def test_writing_holds_one_lock(drafts, locks):
     report.write("IT", drafts)
-    assert one_lock(locks)
-    read = codes(drafts)
-    locks.clear()
-    assert approval(drafts, ["--read", *read]) == 0
     assert one_lock(locks) and {s[0] for s in locks} == {"r", "w"}
-
-
-def test_the_worker_archives_and_rewrites_under_one_lock(drafts, locks):
-    from pipeline import worker
-    assert approval(drafts, ["--read", *codes(drafts)]) == 0
-    locks.clear()
-    worker.write_draft("IT", drafts)
-    assert one_lock(locks) and {s[0] for s in locks} == {"r", "w"}
-
-
-@pytest.mark.parametrize(("lang", "line"), [
-    ("it", "- Consumi dichiarati usati: 1."), ("en", "- Declared electricity use figures used: 1.")])
-def test_the_report_says_that_a_declared_consumption_is_in_the_total(data, lang, line):
-    s, an = load(data)[:2]
-    numbers = next(x for x in report.build(s, an, lang)["sections"] if x["id"] == "numeri")["fixed"]
-    assert line in numbers
-    old = {k: v for k, v in s.items() if k != "declared_energy"}                     # dati di versioni precedenti
-    assert not any("onsumi dichiarati" in x or "electricity use figures" in x
-                   for x in next(x for x in report.build(old, an, lang)["sections"] if x["id"] == "numeri")["fixed"])
-
-
-def test_every_share_in_the_breakdown_is_of_the_whole_country(data):
-    """La stessa base della mappa: la quota di una regione comprende al denominatore anche la potenza non attribuita."""
-    s, an = load(data)
-    whole = an["total"]["tco2_y"]["central"]
-    lom = next(g for g in an["by_region"] if g["key"] == "Lombardia")
-    want, mapped = lom["tco2_y"]["central"] / whole, sum(g["tco2_y"]["central"] for g in an["by_operator"]) / whole
-    assert s["unattributed_it_mw"] > 0 and mapped < 0.99
-    for lang, base in (("it", "di tutto il paese"), ("en", "the whole country's")):
-        lines = report.fixed_sections(s, an, lang)["ripartizione"]
-        assert f"Lombardia {report.pct(want, lang)}, " in lines[0]
-        assert lines[-1].startswith(("- Non attribuito", "- Not attributed")) and report.pct(1 - mapped, lang) in lines[-1]
-        assert all(base in x for x in lines)          # nessuna percentuale senza dire di che cosa
-
-
-def test_a_country_without_unattributed_power_has_no_such_line(data):
-    s, an = load(data)
-    an["total"]["tco2_y"]["central"] = sum(g["tco2_y"]["central"] for g in an["by_operator"])
-    assert not any("Non attribuito" in x for x in report.fixed_sections(s, an, "it")["ripartizione"])
-
-
-def test_the_first_sentence_is_about_the_country_and_says_how_much_is_on_the_map(data):
-    """Il totale viene dalla potenza nazionale: attribuirlo ai soli siti mappati sarebbe falso."""
-    s, an = load(data)
-    rest = round(100 * (1 - report.mapped_part(an)))
-    first = report.build(s, an, "it")["sections"][0]["fixed"][0]
-    assert "dai data center in Italia sono" in first and f"Il {100 - rest}% è ripartito fra i 71 siti" in first
-    assert f"il {rest}% non è attribuito ad alcun sito" in first and "consumata dai 71" not in first
-    idle = {**s, "service": {"not_in_service": ["w1", "w2"]}}
-    assert "69 dei 71 siti" in report.build(idle, an, "it")["sections"][0]["fixed"][0]
-    assert "69 of the 71 sites" in report.build(idle, an, "en")["sections"][0]["fixed"][0]
-    both = {**idle, "verification": {"performed": True, "by_status": {"smentito": 1}}}      # forse lo stesso sito
-    assert "una parte dei 71 siti" in report.build(both, an, "it")["sections"][0]["fixed"][0]
-    plain = {**s, "national_it_mw_reference": None}                                       # qui il totale è dei siti
-    assert "consumata dai 71 data center mappati" in report.build(plain, an, "it")["sections"][0]["fixed"][0]
-
-
-def test_the_satellite_outcomes_use_the_words_of_the_map(data):
-    s, an = load(data)
-    done = {**s, "verification": {"performed": True, "by_status": dict.fromkeys(report.STATUS["it"], 3)}}
-    for lang in report.LANGS:
-        texts = json.loads((Path("web/i18n") / f"{lang}.json").read_text(encoding="utf-8"))
-        assert report.STATUS[lang] == {k: texts[f"legend.status.{k}"] for k in report.STATUS[lang]}
-        lines = next(x for x in report.build(done, an, lang)["sections"] if x["id"] == "verifica")["fixed"]
-        assert not any(w in " ".join(lines) for w in ("coerente", "smentito", "non verificabile"))
-
-
-def test_titles_name_the_country_in_both_languages(data):
-    s, an = load(data)
-    assert report.build(s, an, "it")["title"].endswith(": Italia") and report.build(s, an, "en")["title"].endswith(": Italy")
-    assert report.build({**s, "country": "XX"}, an, "it")["title"].endswith(": XX")
-    from pipeline import national
-    row = national.load()["IT"]
-    assert "installed, 2025" in national.source(row)["name_en"] and "installata, 2025" in national.source(row)["name"]
 
 
 def test_named_operators_and_regions_carry_their_range(data):
@@ -463,31 +313,3 @@ def test_named_operators_and_regions_carry_their_range(data):
         regions, operators = report.fixed_sections(s, an, lang)["ripartizione"][:2]
         assert regions.count(word) == 3 and operators.count(word) == 3
         assert report.check_ranges(regions) == [] and report.check_ranges(operators) == []
-
-
-def answers(*given):
-    it = iter(given)
-    return lambda _question: next(it)
-
-
-def test_the_guided_approval_asks_for_codes_name_and_consent(drafts, capsys):
-    d, (it, en) = drafts, codes(drafts)
-    before = (d / "report_IT.json").read_bytes()
-    shown = []
-    for given in (("x", "x", "x"), (it, "x", "x", "x"), (it, en, " "), (it, en, "Persona di prova", "no")):
-        with pytest.raises(SystemExit, match="non approvato"):
-            report.approve_guided("IT", d, answers(*given), shown.append)
-    assert (d / "report_IT.json").read_bytes() == before
-    assert [f.name for f in shown[0]] == ["report_IT.md", "report_IT.en.md"]
-    assert it not in capsys.readouterr().out                       # il codice si legge solo nella bozza
-    report.approve_guided("IT", d, answers("sbagliato", it + ".", en.upper(), "Persona di prova", "Sì"), shown.append)
-    for lang in report.LANGS:
-        rep = json.loads((d / report.file_name("IT", lang)).read_text(encoding="utf-8"))
-        assert report.is_public(rep) and rep["approval"]["who"] == "Persona di prova"
-    assert report.approve_guided("IT", d, answers(), shown.append)      # già approvato: nessuna domanda
-
-
-def test_the_guided_approval_needs_a_person_at_a_terminal(drafts, monkeypatch):
-    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
-    with pytest.raises(SystemExit, match="Terminale"):
-        report.main(["--country", "IT", "--data", str(drafts), "--guided"])

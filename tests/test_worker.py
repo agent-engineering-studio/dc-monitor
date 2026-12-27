@@ -120,7 +120,7 @@ def test_country_jobs_keep_the_other_countries_and_draft_the_report_without_mode
     assert json.loads((out / "summary_WORLD.json").read_text())["countries_done"] == 2
 
     # la bozza esce con i soli testi fissi
-    drafts = worker.write_draft("IT", out)
+    drafts = report.write("IT", out)
     for p in drafts:
         if p.suffix == ".json":
             rep = json.loads(p.read_text())
@@ -331,16 +331,6 @@ def test_country_job_end_to_end_with_the_database(db_url, tmp_path, monkeypatch)
     assert query(db_url, "SELECT count(*) AS n FROM run WHERE country = 'IT'")[0]["n"] >= 1
 
 
-def approved_pair(out):
-    """Report approvato nelle due lingue, con i suoi md, come dopo `report --approve`."""
-    for suffix in ("", ".en"):
-        path = out / f"report_IT{suffix}.json"
-        rep = report.approve(json.loads(path.read_text()), "Nome Cognome")
-        path.write_text(json.dumps(rep, ensure_ascii=False, indent=2))
-        path.with_suffix(".md").write_text(report.to_markdown(rep))
-    return {p.name: p.read_bytes() for p in out.glob("report_IT*")}
-
-
 @pytest.fixture
 def files_only(tmp_path, monkeypatch):
     monkeypatch.setattr(carbon, "carbon_intensity", lambda iso2, cache: (284.78, 2025))
@@ -352,46 +342,15 @@ def files_only(tmp_path, monkeypatch):
     return tmp_path / "out", tmp_path
 
 
-def test_approved_report_is_archived_before_the_new_draft(files_only):
+def test_without_a_draft_the_job_is_partial(files_only, monkeypatch):
     out, osm_dir = files_only
-    assert worker.run_country("IT", out, osm_dir)[0] == "ok"
-    assert not (out / worker.APPROVED_DIR).exists()                       # una bozza non si archivia
-    approved = approved_pair(out)
-    date = json.loads(approved["report_IT.json"])["data_generated_at"].replace(":", "")
-    assert worker.run_country("IT", out, osm_dir)[0] == "ok"
-    archive = out / worker.APPROVED_DIR
-    names = {f"report_IT_{date}.json", f"report_IT_{date}.md", f"report_IT_{date}.en.json", f"report_IT_{date}.en.md"}
-    assert {p.name for p in archive.iterdir()} == names
-    for name, body in approved.items():
-        assert (archive / name.replace("report_IT", f"report_IT_{date}")).read_bytes() == body
-    assert json.loads((out / "report_IT.json").read_text())["status"] == "bozza"
-
-    # stessa data dei dati ma contenuto diverso: l'archivio di prima resta, il nuovo ha l'impronta nel nome
-    for name, body in approved.items():
-        (out / name).write_bytes(body.replace(b"Nome Cognome", b"Altra Persona"))
-    saved = worker.archive_approved("IT", out)
-    assert (archive / f"report_IT_{date}.json").read_bytes() == approved["report_IT.json"]
-    assert len(list(archive.iterdir())) == 8 and all("_" in p.name.split(date)[1] for p in saved)
-    assert worker.archive_approved("IT", out) == saved and len(list(archive.iterdir())) == 8      # ripetibile
-
-
-def test_without_archive_no_draft_and_the_job_is_partial(files_only, monkeypatch):
-    out, osm_dir = files_only
-    worker.run_country("IT", out, osm_dir)
-    approved = approved_pair(out)
-    (out / worker.APPROVED_DIR).write_text("un file al posto della cartella")
-    state, message, result = worker.run_country("IT", out, osm_dir)
-    assert state == "parziale" and "bozza del report non scritta" in message and "report" not in result
-    assert {p.name: p.read_bytes() for p in out.glob("report_IT*")} == approved
-
-    (out / worker.APPROVED_DIR).unlink()
 
     def broken(*a, **k):
         raise OSError("disco pieno")
 
-    monkeypatch.setattr(report, "write_unlocked", broken)
-    state, message, _ = worker.run_country("IT", out, osm_dir)
-    assert state == "parziale" and "disco pieno" in message
+    monkeypatch.setattr(report, "write", broken)
+    state, message, result = worker.run_country("IT", out, osm_dir)
+    assert state == "parziale" and "disco pieno" in message and "report" not in result
 
 
 def test_unreadable_state_file_does_not_block_the_redo(files_only):

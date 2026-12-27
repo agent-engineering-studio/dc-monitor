@@ -252,14 +252,11 @@ def load_source(data_dir: Path, source: str, source_url: str | None) -> dict:
 
 
 def write_comments(data_dir: Path, country: str, lang: str, texts: dict, model: str, data_generated_at: str) -> dict:
-    """Legge, controlla e riscrive la bozza tenendo il blocco: il worker e l'approvazione non si intromettono."""
+    """Legge, controlla e riscrive la bozza tenendo il blocco: il worker non si intromette."""
     with paths.exclusive(data_dir):
-        reports = {x: read_json(data_dir / report.file_name(country, x)) for x in report.LANGS}
-        rep = reports[lang]
+        rep = read_json(data_dir / report.file_name(country, lang))
         if rep is None:
             raise ToolError(f"nessuna bozza del report di {country}: la scrive il worker con un lavoro 'paese'")
-        if any(r and r.get("status") == "approvato" for r in reports.values()):
-            raise ToolError("il report è già approvato da una persona: non si modifica")
         if rep["data_generated_at"] != data_generated_at:
             raise ToolError(f"i dati del report sono cambiati (ora del {rep['data_generated_at']}): rileggilo con get_report")
         new, rejected = report.apply_comments(rep, texts, model, datetime.now(UTC))
@@ -477,8 +474,8 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
     @tool(WRITE)
     async def start_job(kind: str, country: str | None = None) -> dict[str, Any]:
         """Accoda un lavoro per il worker, solo se l'utente lo chiede. kind: paese (ricalcola un paese, serve
-        country), ember, riferimenti, entsoe (questi tre senza country). Un lavoro paese riscrive il report in
-        bozza: se era approvato, una persona deve rileggerlo e approvarlo di nuovo. Avvisa l'utente."""
+        country), ember, riferimenti, entsoe (questi tre senza country). Un lavoro paese riscrive la
+        bozza del report, senza i commenti. Avvisa l'utente."""
         if country is not None:
             country = country_code(country)
         try:
@@ -489,7 +486,7 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
             raise ToolError(f"{country} non è il codice ISO di un paese")
         async with db() as conn:
             job = await jobs.enqueue(conn, kind, country, requested_by="mcp")
-        redo = " Il report del paese torna in bozza e va riapprovato da una persona." if kind == "paese" else ""
+        redo = " La bozza del report si riscrive, senza i commenti." if kind == "paese" else ""
         return {"created": job.pop("created"), "job": job,
                 "note": "Il lavoro lo esegue il worker: può durare da pochi minuti a un'ora. Se è ancora in coda, una "
                         f"persona può annullarlo con: docker compose exec mcp python -m pipeline.jobs cancel {job['id']}.{redo}"}
@@ -623,7 +620,8 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
                              data_generated_at: str) -> dict[str, Any]:
         """Propone i paragrafi di commento della bozza del report, secondo lo schema di get_report. Solo numeri che
         compaiono nei testi fissi, ogni emissione con la sua forbice, nessuna conferma o misura attribuita al
-        satellite. I paragrafi che non passano tornano con il motivo. Il report resta in bozza: lo approva una persona."""
+        satellite. I paragrafi che non passano tornano con il motivo. Il report resta in bozza: lo approva
+        la persona che unisce la pull request dei dati."""
         country, model = country_code(country), model_name(model)
         if lang not in report.LANGS:
             raise ToolError("lang: it oppure en")
@@ -632,9 +630,8 @@ def create_server(dsn: str, data_dir: Path, pages_dir: Path = PAGES, pool_factor
             raise ToolError("commento fuori schema: " + "; ".join(errors[:10]))
         result = await asyncio.to_thread(write_comments, data_dir, country, lang, comments, model, data_generated_at)
         return {"country": country, "lang": lang, **result,
-                "next": "Una persona legge la bozza in italiano e in inglese: il codice da indicare per approvarla è "
-                        "scritto nella bozza (pagina del report e file .md). Se va bene: docker compose exec mcp python "
-                        f"-m pipeline.report --country {country} --approve \"Nome Cognome\" --read CODICE_IT CODICE_EN"}
+                "next": "Una persona legge la bozza in italiano e in inglese (pagina del report). Il report esce con la "
+                        "prossima pull request dei dati, che ne mostra il testo: chi la unisce lo approva."}
 
     return server
 

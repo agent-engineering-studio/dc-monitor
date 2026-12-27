@@ -60,7 +60,7 @@ paths:
 - `pipeline/jobs.py` and `pipeline/worker.py`: job queue in PostGIS and execution, one worker only (issue #89). Every month one job per country with a draft report; every year Ember, a check of the reference files and, in personal mode, ENTSO-E averages as a proposal. It does not approve reports and does not write to `data_reference/`.
 - `pipeline/scheduler.py`: monthly run without a database, and the single round that the worker reuses.
 - `pipeline/mcp_server.py`: local MCP server (issue #90) on 127.0.0.1. It reads from the database, queues jobs, prepares the snapshot and records the client's proposals. It approves nothing and never reads `personal/`, because what it returns reaches the model provider.
-- `pipeline/report.py` and `web/report.html`: country report with numbers from the calculation and a checked assisted comment; a draft until a person approves it.
+- `pipeline/report.py` and `web/report.html`: country report with numbers from the calculation and a checked assisted comment; a draft in the data folder. `publish.py` puts it in the snapshot, and the person who merges the data pull request approves it (issue #203).
 - `pipeline/export.py`: public data download.
 - `pipeline/workbook.py` and `workbook_texts.json` (issue #129): Excel file of a region, composed from published data with no further calculation. Empty means "not known", never zero; no ENTSO-E averages. Its rules on missing data repeat `web/facts.js` and a test compares them: change them together.
 - `pipeline/publish.py`: public snapshot in `pages/data/` (issue #85), the only passage to GitHub Pages: closed list of allowed files, checks, publication history and manifest. Never copy files into that folder by hand.
