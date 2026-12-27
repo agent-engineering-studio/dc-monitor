@@ -108,6 +108,17 @@ class TokenSource:
         return {"requests": self.requests, "processing_units": round(self.processing_units, 2)}
 
 
+def retry_wait_s(headers, attempt: int) -> float:
+    """Secondi da aspettare prima di riprovare. Copernicus scrive Retry-After in millisecondi, non in secondi come lo
+    standard HTTP: osservato 1913 il 27/12/2026 (issue #187), cioè 2 secondi e non 32 minuti.
+    Il margine cresce a ogni tentativo, come consiglia il servizio: più richieste in parallelo si contendono lo stesso
+    ritmo, e la sola attesa indicata esaurirebbe i tentativi (visto con 3 richieste insieme)."""
+    try:
+        return float(headers.get("Retry-After")) / 1000 + 5.0 * 2**attempt
+    except (TypeError, ValueError):       # intestazione assente, o una data come ammette lo standard
+        return 10.0 * (attempt + 1)
+
+
 def post_statistics(token, body: dict, timeout: float = 600, retries: int = 3, post=requests.post, sleep=time.sleep) -> dict:
     """Invia una richiesta alla Statistical API. Ripete su 429, sugli errori del servizio (5xx) e sui timeout di
     lettura o le connessioni cadute: il 23/12/2026 una richiesta Sentinel-5P di un anno non ha avuto risposta in 600 s."""
@@ -123,7 +134,7 @@ def post_statistics(token, body: dict, timeout: float = 600, retries: int = 3, p
             raise
         if r.status_code == 429 or r.status_code >= 500:
             if attempt < retries:
-                sleep(float(r.headers.get("Retry-After") or 10 * (attempt + 1)))
+                sleep(retry_wait_s(r.headers, attempt))
                 continue
         r.raise_for_status()
         if hasattr(token, "record"):
