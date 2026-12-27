@@ -395,6 +395,14 @@
       "sha256": "27ee2571a9bc340b91d26c98072dd761f09aef4a79dd866c9e9e73b7fb39a4b0",
       "bytes": 76029
     },
+    "report_IT.en.json": {
+      "sha256": "e32ed2f359ce1cef6ddd016710fce47863a9e5808621957b6d26224ec97a885f",
+      "bytes": 7759
+    },
+    "report_IT.json": {
+      "sha256": "ef1356e8c0ea9bf7658ed92840adf516233686f2cedd6e53ec5613aeabd03d57",
+      "bytes": 7821
+    },
     "sites_IT.geojson": {
       "sha256": "5aab461414a594e46c79aa168bacc7cc215954dccab6805853354d79caa29d8e",
       "bytes": 175472
