@@ -186,10 +186,17 @@ SENSITIVITY_PARAMS = ("density_kw_m2", "load_factor", "pue", "campus_coverage", 
 
 
 def _pinned(a: Assumptions, param: str, value: float) -> Assumptions:
-    """Ipotesi con tutte le forbici chiuse sul valore centrale e un solo parametro sul valore dato."""
-    fixed = {k: Range(v.central, v.central, v.central) for k, v in vars(a).items() if isinstance(v, Range)}
-    b = replace(a, **fixed)
-    return replace(b, **{param: Range(value, value, value) if isinstance(getattr(a, param), Range) else value})
+    """Ipotesi con tutte le forbici chiuse sul valore centrale e un solo parametro sul valore dato.
+
+    Densità e potenza dei punti tengono invece la proporzione fra basso, centrale e alto: un massimo documentato riduce la
+    stima guardando il valore alto (issue #197), e senza forbice tornerebbe a essere il valore centrale. Le letture usano
+    solo i valori centrali.
+    """
+    shaped = ("density_kw_m2", "point_mw")
+    fixed = {k: Range(v.central, v.central, v.central) for k, v in vars(a).items() if isinstance(v, Range) and k not in shaped}
+    r = getattr(a, param)
+    given = r.scale(value / r.central) if param in shaped else Range(value, value, value) if isinstance(r, Range) else value
+    return replace(a, **{**fixed, param: given})
 
 
 def _central(a: Assumptions, param: str) -> float:

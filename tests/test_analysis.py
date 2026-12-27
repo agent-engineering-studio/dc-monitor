@@ -142,6 +142,23 @@ def test_sensitivity_one_assumption_at_a_time():
     assert (rows["campus_coverage"]["low"], rows["campus_coverage"]["high"]) == ANALYSIS["campus_coverage_bounds"]
 
 
+def test_central_sensitivity_reading_matches_the_estimate_with_a_documented_maximum():
+    """Issue #197: anche qui il massimo è il valore alto, non quello centrale."""
+    from pipeline.estimate import estimate
+    from pipeline.osm import Site
+    sites = [Site(osm_id=i, lat=45.0, lon=9.0, kind=k, footprint_m2=m2, levels=1, name="", operator="")
+             for i, k, m2 in (("w1", "building", 40_000.0), ("w2", "building", 10_000.0), ("n1", "point", 0.0))]
+    cap = {"w1": {"status": "excluded", "cap": True, "it_mw": 30.0, "value_type": "a_regime", "pue": None}}
+    a = Assumptions()
+    feats, s = estimate(sites, 300.0, a, 60.0, declared=cap)
+    p = {f["properties"]["id"]: f["properties"] for f in feats}
+    assert p["w1"]["it_mw"] == {"low": 6.0, "central": 16.0, "high": 30.0}
+    share = sum(p[i]["tco2_y"]["central"] for i in ("w1", "w2")) / (sum(x["tco2_y"]["central"] for x in p.values())
+        + s["unattributed_it_mw"] * a.load_factor.central * a.pue.central * 8760 * 0.3)
+    for row in analysis.sensitivity(sites, 300.0, a, 60.0, declared=cap):
+        assert row["calibrated"]["central"]["share_by_kind"]["building"] == pytest.approx(share, abs=0.001), row["param"]
+
+
 def test_sensitivity_without_reference_has_no_calibrated_reading():
     rows = analysis.sensitivity(sites(), CI, A, national_mw=None)
     assert all("calibrated" not in r and "uncalibrated" in r for r in rows)

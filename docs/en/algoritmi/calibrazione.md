@@ -21,7 +21,7 @@ If the declared values alone exceeded the national total, one of the sources wou
 
 ## A ceiling where it is documented
 
-Data centres missing from the map leave their power to those that are there. A site can then receive more than it could hold. If a source says "up to" a certain value, and a person has verified that it applies to that site, that value becomes the top of the estimate. The low and central values go down in the same proportion, because a maximum says what the power does not exceed, not what it is.
+Data centres missing from the map leave their power to those that are there. A site can then receive more than it could hold. If a source says "up to" a certain value, and a person has verified that it applies to that site, when the estimate would exceed it that value becomes the top of the estimate. The low and central values go down in the same proportion, because a maximum says what the power does not exceed, not what it is.
 
 That is the case of the Eni building in Ferrera Erbognone. In the calculation of {{es:generated_at|data}}, calibration would give it {{es:eni.calibration.calibrated_mw|1}} MW; with the documented maximum the central value goes down to {{es:eni.it_mw.central|0}}, with a range from {{es:eni.it_mw.low|0}} to {{es:eni.it_mw.high|0}} and medium reliability.
 

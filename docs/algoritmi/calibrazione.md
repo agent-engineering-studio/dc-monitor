@@ -21,7 +21,7 @@ Se i valori dichiarati superassero da soli il totale nazionale, ci sarebbe un er
 
 ## Un tetto dove è documentato
 
-I data center che mancano dalla mappa lasciano la loro potenza a quelli presenti. Un sito può quindi riceverne più di quanta possa ospitare. Se una fonte dice «fino a» un certo valore, e una persona ha verificato che vale per quel sito, quel valore diventa il limite alto della stima. I valori basso e centrale scendono nella stessa proporzione, perché un massimo dice quanto la potenza non supera, non quanta è.
+I data center che mancano dalla mappa lasciano la loro potenza a quelli presenti. Un sito può quindi riceverne più di quanta possa ospitare. Se una fonte dice «fino a» un certo valore, e una persona ha verificato che vale per quel sito, quando la stima lo supererebbe quel valore diventa il limite alto della stima. I valori basso e centrale scendono nella stessa proporzione, perché un massimo dice quanto la potenza non supera, non quanta è.
 
 È il caso dell'edificio Eni di Ferrera Erbognone. Nel calcolo del {{es:generated_at|data}} la calibrazione gli darebbe {{es:eni.calibration.calibrated_mw|1}} MW; con il massimo documentato il valore centrale scende a {{es:eni.it_mw.central|0}}, con forbice da {{es:eni.it_mw.low|0}} a {{es:eni.it_mw.high|0}} e affidabilità media.
 
