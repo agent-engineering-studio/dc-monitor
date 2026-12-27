@@ -5,6 +5,7 @@
 #   make down       ferma e rimuove i contenitori (i dati restano nei volumi)
 #   make test       esegue i test in un contenitore senza rete
 #   make pipeline   esegue la pipeline per un paese, es. make pipeline COUNTRY=IT NATIONAL_MW=609
+#   make osm-login  rifà l'autorizzazione del bot su OpenStreetMap; la prima volta la chiede già make run
 #   make jobs       elenco dei lavori del worker (serve l'applicazione avviata)
 #   make job        accoda un lavoro, es. make job KIND=paese COUNTRY=IT (KIND: paese, ember, riferimenti, entsoe)
 #   make backup     copia di sicurezza della base di dati in backup/dcmonitor-AAAAMMGG-HHMM.dump
@@ -90,8 +91,10 @@ DATA_DIR   := $(DATA_ROOT)/dc-monitor
 BACKUP_DIR := $(DATA_DIR)/backup
 endif
 
+OSM_TOKEN = python3 scripts/osm_token.py --compose "$(COMPOSE)"
+
 .DEFAULT_GOAL := help
-.PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move \
+.PHONY: help build run down test pipeline jobs job backup restore logs smoke tiles check-data data-init data-move osm-login \
 	mac-start mac-stop mac-status mac-env refresh site-due site-status site-prepare site-pr site-weekly \
 	site-weekly-plist
 
@@ -128,8 +131,10 @@ else
 	@echo "copia finita in $(DATA_DIR); ./data non è stata toccata"
 endif
 
+# Se in .env ci sono le chiavi di OpenStreetMap ma non il token, prima di avviare si chiede l'autorizzazione (PR #186).
 # Nei contenitori non c'è git: la versione del codice, per il manifesto dell'istantanea, si passa da qui.
 run: check-data build
+	@$(OSM_TOKEN)
 	DC_MONITOR_VERSION="$${DC_MONITOR_VERSION:-$$(git rev-parse HEAD 2>/dev/null)}" $(COMPOSE) up -d --remove-orphans
 	@echo "dc-monitor avviato: https://$${DC_MONITOR_DOMAIN:-localhost} (diretto: http://127.0.0.1:$(WEB_PORT))"
 
@@ -146,6 +151,10 @@ pipeline: check-data build
 
 jobs:
 	$(COMPOSE) exec -T worker python -m pipeline.jobs list
+
+# Rifà l'autorizzazione del bot e sostituisce il token in .env, senza mostrarlo (PR #186). Poi serve make run.
+osm-login: check-data build
+	@$(OSM_TOKEN) --force
 
 # Il paese si passa solo al lavoro "paese": gli altri non ne vogliono.
 job:

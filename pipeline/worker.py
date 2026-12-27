@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
 
-from . import carbon, jobs, paths, report, run_all, scheduler, store, zonal
+from . import carbon, jobs, osm_bot, paths, report, run_all, scheduler, store, zonal
 from .config import REGIONAL_CI, SCHEDULE, WORKER
 
 LOCK_KEY = 890_089          # chiave del blocco consultivo: la stessa per tutti i worker di una base di dati
@@ -127,7 +127,7 @@ def write_draft(country: str, out_dir: Path) -> list[Path]:
 
 
 def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=scheduler.once,
-                runner=run_all.run_all) -> tuple[str, str, dict]:
+                runner=run_all.run_all, write_osm: bool = False) -> tuple[str, str, dict]:
     seen: dict = {}
 
     def only_this(countries, out, osm, restart, verify=None, no2_layer=False):
@@ -146,6 +146,13 @@ def run_country(country: str, out_dir: Path, osm_dir: Path | None, once=schedule
         result["report"] = [p.name for p in write_draft(country, out_dir)]
     except Exception as e:                 # i dati ci sono: non si rifà tutto il giro per il report
         return "parziale", f"dati aggiornati, bozza del report non scritta: {type(e).__name__}: {e}", result
+    # Solo i giri pianificati, mai quelli chiesti da MCP o a mano; spento senza token e discussione (PR #186).
+    if write_osm and osm_bot.settings():
+        try:
+            done = osm_bot.run(country, out_dir, write=True)
+            result["osm_bot"] = {k: done.get(k) for k in ("written", "skipped", "errors", "changesets")}
+        except Exception as e:             # i dati ci sono: la scrittura si ritenta al prossimo giro
+            result["osm_bot"] = {"errors": [f"{type(e).__name__}: {e}"]}
     note = " Verifica satellitare non eseguita: né credenziali né pacchetto." if entry["verification"] == "nessuna" else ""
     return entry["outcome"], (entry["message"] or f"dati aggiornati, report in bozza.{note}"), result
 
@@ -185,7 +192,7 @@ def execute(job: dict, out_dir: Path, osm_dir: Path | None) -> tuple[str, str, d
     """Esegue un lavoro e restituisce (esito, messaggio, risultato). Non solleva eccezioni."""
     try:
         if job["kind"] == "paese":
-            return run_country(job["country"], out_dir, osm_dir)
+            return run_country(job["country"], out_dir, osm_dir, write_osm=job.get("requested_by") == "pianificazione")
         if job["kind"] == "ember":
             return run_ember(out_dir)
         if job["kind"] == "riferimenti":

@@ -100,6 +100,13 @@ services:
     entrypoint: ["python", "-m", "pipeline.worker"]
     command: ["--countries", "${SCHEDULE_COUNTRIES:-IT}"]
     # Allo stop il lavoro in corso si interrompe subito e torna in coda: basta il tempo di chiudere.
+    environment:
+      <<: *app-env
+      # Scrittura del gestore su OpenStreetMap (PR #186): token o discussione vuoti = spenta. Solo nel worker.
+      DC_MONITOR_OSM_TOKEN: ${DC_MONITOR_OSM_TOKEN:-}
+      DC_MONITOR_OSM_DISCUSSION: ${DC_MONITOR_OSM_DISCUSSION:-}
+      DC_MONITOR_OSM_CLIENT_ID: ${DC_MONITOR_OSM_CLIENT_ID:-}
+      DC_MONITOR_OSM_CLIENT_SECRET: ${DC_MONITOR_OSM_CLIENT_SECRET:-}
     stop_grace_period: 30s
     healthcheck:
       disable: true

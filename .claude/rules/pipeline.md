@@ -30,6 +30,7 @@ paths:
 - `pipeline/propose_power.py`: protected reading of a source and checks on power proposals (issue #91), written to `proposals/` in the data folder and never read by the estimate.
 - `pipeline/ai.py`: checks on what the MCP client's model proposes (issue #91): schema, verbatim quotes, provenance. The project calls no model.
 - `pipeline/coverage.py` and `data_reference/known_sites.csv`: OSM coverage against data centres known from sources with a compatible licence. Candidates do not enter the estimate.
+- `pipeline/osm_bot.py` (PR #186): the only code that writes to OpenStreetMap, `operator` only. Off unless `DC_MONITOR_OSM_TOKEN` and `DC_MONITOR_OSM_DISCUSSION` are set; only scheduled worker jobs and a person run it, never the MCP server or the weekly check.
 - `pipeline/osm_gaps.py` (issue #183): what is missing on OpenStreetMap for each site, outlines already drawn around points, and the task file `osm_tasks_XX.geojson` that a person loads into MapRoulette. The estimate does not read them, no code writes to OpenStreetMap, and declared or cited values never enter the task file.
 
 ## Satellite

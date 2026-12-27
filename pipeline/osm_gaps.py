@@ -1,6 +1,7 @@
 """Che cosa manca su OpenStreetMap per ogni sito, e quali edifici già disegnati potrebbero essere il suo (issue #183).
 
-Sono proposte per chi mappa: la stima non le legge e nessuna funzione scrive su OpenStreetMap. Il file delle attività
+Sono proposte per chi mappa: la stima non le legge e questo modulo non scrive su OpenStreetMap.
+Il solo che scrive è osm_bot.py. Il file delle attività
 si carica a mano su MapRoulette, dove una persona controlla e corregge un sito alla volta.
 """
 from __future__ import annotations

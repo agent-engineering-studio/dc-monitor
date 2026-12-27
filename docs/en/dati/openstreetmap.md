@@ -51,6 +51,12 @@ The module is [pipeline/osm.py](https://github.com/agent-engineering-studio/dc-m
 - **Age of the data**: a reply with data older than {{c:OVERPASS_MAX_AGE_DAYS|0}} days is rejected and another server is used. If the date is missing, it is accepted with a warning.
 - **Refused requests**: Overpass can reply successfully even when it fails. The module checks the content, retries and uses two backup servers.
 
+## What gets written
+
+The worker can add the `operator` tag where it is missing and the project holds exactly one cited operator with a certain link. It overwrites no tag, touches no geometry and never writes the same object twice. It is **off** until there is a token and the community discussion the [automated edits code of conduct](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) asks for first.
+
+To switch it on, in the `.env` file: `DC_MONITOR_OSM_CLIENT_ID` and `DC_MONITOR_OSM_CLIENT_SECRET` of the OAuth 2 application registered on openstreetmap.org, then `make run` or `make mac-start`. If the token is missing, the command shows an address to open with the bot's account, asks for the code and writes `DC_MONITOR_OSM_TOKEN` to the `.env` file; later starts ask nothing. `make osm-login` repeats the authorisation. `DC_MONITOR_OSM_DISCUSSION` comes last. `python -m pipeline.osm_bot --country IT` lists what would change.
+
 ## If it is missing
 
 If no Overpass server replies with valid data, the run stops with an error and writes no new sites. What was there before stays. If Overpass replies but finds no data centres, a warning appears and the country map is empty. A missing OSM identifier in an extract leaves the site without a link to the map.

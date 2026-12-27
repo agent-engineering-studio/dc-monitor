@@ -270,6 +270,12 @@ BUILT = {
     },
 }
 
+# Scrittura del gestore mancante su OpenStreetMap (PR #186). Spenta senza token e discussione.
+OSM_BOT = {
+    "max_objects_per_run": 50,                   # ipotesi: pochi oggetti per giro, per poterli rileggere tutti
+    "countries": ("IT",),                        # solo i paesi di cui parla la discussione con la comunità
+}
+
 # Immagini Sentinel-2 prima e dopo i lavori, nella scheda del sito (issue #185). Non cambiano la stima né la verifica.
 VIEWS = {
     "half_m": 500.0,            # metà lato del riquadro: 1 km mostra il sito e i dintorni. È una scelta

@@ -110,9 +110,9 @@ def test_task_file_has_only_openstreetmap_data():
     assert "77.7" not in body and "Gestore Citato" not in body and "example.org" not in body
 
 
-def test_nothing_in_the_code_writes_to_openstreetmap():
+def test_only_the_bot_writes_to_openstreetmap():
     code = [p for d in ("pipeline", "api", "scripts") for p in (ROOT / d).rglob("*.py")] + list((ROOT / "web").glob("*.js"))
-    for p in code:
+    for p in (p for p in code if p.name != "osm_bot.py"):      # PR #186: spento senza token e discussione
         text = p.read_text(encoding="utf-8")
         assert not re.search(r"api(06)?(\.dev)?\.openstreetmap\.org|openstreetmap\.org/api|maproulette\.org", text), p.name
         assert not re.search(r"\.(post|put|patch|delete)\([^)]*openstreetmap\.org", text), p.name

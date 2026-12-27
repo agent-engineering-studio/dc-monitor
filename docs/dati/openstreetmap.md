@@ -51,6 +51,12 @@ Il modulo è [pipeline/osm.py](https://github.com/agent-engineering-studio/dc-mo
 - **Età dei dati**: una risposta con dati più vecchi di {{c:OVERPASS_MAX_AGE_DAYS|0}} giorni si rifiuta e si passa a un altro server. Se la data manca, si accetta con un avviso.
 - **Risposte rifiutate**: Overpass può rispondere con successo anche quando fallisce. Il modulo controlla il contenuto, riprova e usa due server di riserva.
 
+## Che cosa si scrive
+
+Il worker può aggiungere il tag `operator` dove manca e il progetto ha un solo gestore citato con legame certo. Non sovrascrive tag, non tocca geometrie, non riscrive un oggetto già scritto. È **spento** finché mancano il token e la discussione con la comunità che il [codice di condotta sulle modifiche automatiche](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) chiede prima di cominciare.
+
+Per accenderlo, nel file `.env`: `DC_MONITOR_OSM_CLIENT_ID` e `DC_MONITOR_OSM_CLIENT_SECRET` dell'applicazione OAuth 2 registrata su openstreetmap.org, poi `make run` o `make mac-start`. Se il token manca, il comando mostra un indirizzo da aprire con l'account del bot, chiede il codice e scrive `DC_MONITOR_OSM_TOKEN` nel file `.env`; agli avvii successivi non chiede più nulla. `make osm-login` rifà l'autorizzazione. Per ultimo si aggiunge `DC_MONITOR_OSM_DISCUSSION`. `python -m pipeline.osm_bot --country IT` elenca che cosa cambierebbe.
+
 ## Se manca
 
 Se nessun server Overpass risponde con dati validi, l'esecuzione si ferma con un errore e non scrive i siti nuovi. Resta ciò che c'era prima. Se Overpass risponde ma non trova data center, compare un avviso e la mappa del paese è vuota. Un identificativo OSM assente in un estratto lascia il sito senza collegamento alla mappa.
