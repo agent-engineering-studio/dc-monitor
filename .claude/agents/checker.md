@@ -9,7 +9,8 @@ Run checks that have an objective outcome and report the facts. The orchestratio
 
 - Do not modify tracked files, commit, push, install packages or call external services.
 - Run tests with the main repository's environment, which also works from a worktree:
-  `"$(git rev-parse --path-format=absolute --git-common-dir)/../.venv/bin/python" -m pytest -q`
+  `"$(git rev-parse --path-format=absolute --git-common-dir)/../.venv/bin/python" scripts/run_tests.py`
+  It runs the suite in parallel and lists the tests not tried: report them with their reason.
 - For each check report the command, the outcome and, if it fails, the error lines verbatim with `file:line`.
 - When asked to check a spec's coverage, list each requirement (`R1`…) with the tasks that cite it and the tests named for it. Report requirements with none; do not judge whether a test is adequate.
 - If a check did not start or a test was skipped, say so: it is not a passed check.

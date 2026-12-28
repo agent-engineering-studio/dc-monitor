@@ -1,0 +1,282 @@
+"""Controlli automatici delle sessioni di Claude Code (issue #206), su un repository temporaneo con programmi finti."""
+import importlib.util
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / ".claude" / "hooks" / "checks.py"
+# l'immagine di prova del Dockerfile non contiene .claude/
+pytestmark = pytest.mark.skipif(not (SCRIPT.is_file() and shutil.which("git")), reason="servono la cartella .claude e git")
+PR = {"tool_name": "Bash", "tool_input": {"command": "gh pr create --title x --body y"}}
+
+
+@pytest.fixture
+def checks():
+    spec = importlib.util.spec_from_file_location("checks", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def sh(root, *args):
+    return subprocess.run(["git", "-C", str(root), "-c", "user.name=x", "-c", "user.email=x@x", *args],  # noqa: S603, S607
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """Progetto con un ramo «lavoro» che cambia un file web; i test finti seguono il file test_esito, fuori dal progetto."""
+    root = tmp_path / "progetto"
+    (root / "pipeline").mkdir(parents=True)
+    (root / ".gitignore").write_text(".venv/\n")
+    (root / "pagina.js").write_text("1\n")
+    (root / "pipeline" / "a.py").write_text("A = 1\n")
+    sh(tmp_path, "init", "-q", "-b", "main", str(root))
+    sh(root, "add", "-A")
+    sh(root, "commit", "-qm", "inizio")
+    sh(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+    sh(root, "switch", "-qc", "lavoro")
+    (root / ".venv" / "bin").mkdir(parents=True)
+    python = root / ".venv" / "bin" / "python"
+    python.write_text(f'#!/bin/sh\necho giro >> "{tmp_path}/giri"\n[ ! -e "{tmp_path}/rotto" ] || {{ echo "No such file: x"; exit 1; }}\n')
+    python.chmod(0o755)
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(root))
+    monkeypatch.chdir(root)
+    return root
+
+
+def runs(repo):
+    path = repo.parent / "giri"
+    return len(path.read_text().splitlines()) if path.exists() else 0
+
+
+def change(repo, name="pagina.js", text="2\n", commit=True):
+    (repo / name).write_text(text)
+    if commit:
+        sh(repo, "add", "-A")
+        sh(repo, "commit", "-qm", "modifica")
+
+
+def review(checks, repo, model="claude-opus-5-6", text="Nessun difetto.\n\nReview: complete", during=None, agent="a1"):
+    data = {"cwd": str(repo), "agent_id": agent, "agent_type": "reviewer"}
+    checks.review_start(data)
+    if during:
+        during()
+    checks.review_stop({**data, "model": model, "last_assistant_message": text}, wait_s=0)
+
+
+def refusal(checks, repo, data=PR):
+    out = checks.pr({"cwd": str(repo), **data})
+    return out and out["hookSpecificOutput"]["permissionDecisionReason"]
+
+
+# ---- fine turno
+
+def test_an_unchanged_turn_runs_no_tests(checks, repo):
+    change(repo, commit=False)
+    checks.turn({"session_id": "s"})
+    assert checks.stop({"session_id": "s"}) is None and runs(repo) == 0
+
+
+def test_changed_files_are_tested_once_until_they_change_again(checks, repo):
+    checks.turn({"session_id": "s"})
+    change(repo, commit=False)
+    assert checks.stop({"session_id": "s"}) is None and checks.stop({"session_id": "s"}) is None and runs(repo) == 1
+    sh(repo, "add", "-A")
+    sh(repo, "commit", "-qm", "stesso contenuto")
+    assert checks.stop({"session_id": "s"}) is None and runs(repo) == 1
+    (repo / "nuovo.txt").write_text("non ancora in git")
+    assert checks.stop({"session_id": "s"}) is None and runs(repo) == 2
+
+
+def test_failed_tests_send_back_once_and_then_tell_the_person(checks, repo):
+    checks.turn({"session_id": "s"})
+    change(repo, commit=False)
+    (repo.parent / "rotto").touch()
+    first = checks.stop({"session_id": "s"})
+    assert first["decision"] == "block" and "No such file" in first["reason"]
+    second = checks.stop({"session_id": "s", "stop_hook_active": True})
+    assert "decision" not in second and "test falliti" in second["systemMessage"]
+
+
+def test_a_missing_environment_is_not_a_success(checks, repo):
+    shutil.rmtree(repo / ".venv")
+    checks.turn({"session_id": "s"})
+    change(repo, commit=False)
+    assert "non provati" in checks.stop({"session_id": "s"})["reason"]
+
+
+def test_the_index_of_the_person_is_not_touched(checks, repo):
+    change(repo, commit=False)
+    checks.tree(repo)
+    assert sh(repo, "diff", "--cached", "--name-only") == ""
+
+
+# ---- pull request
+
+def test_tests_and_one_review_open_a_small_pull_request(checks, repo):
+    change(repo)
+    assert "0 di 1" in refusal(checks, repo)
+    review(checks, repo)
+    assert refusal(checks, repo) is None
+
+
+def test_code_that_counts_needs_two_reviews_by_different_models(checks, repo):
+    change(repo, "pipeline/a.py", "A = 2\n")
+    review(checks, repo)
+    review(checks, repo, agent="a2")
+    assert "1 di 2 (opus)" in refusal(checks, repo)
+    review(checks, repo, "claude-sonnet-5-6", agent="a3")
+    assert refusal(checks, repo) is None
+
+
+def test_failed_tests_stop_the_pull_request(checks, repo):
+    change(repo)
+    review(checks, repo)
+    (repo.parent / "rotto").touch()
+    assert "test falliti" in refusal(checks, repo)
+
+
+def test_a_change_after_the_review_needs_a_new_one(checks, repo):
+    change(repo)
+    review(checks, repo)
+    change(repo, text="3\n")
+    assert "0 di 1" in refusal(checks, repo)
+
+
+@pytest.mark.parametrize("text", ["Serve la issue.", "Review: incomplete", "End with `Review: complete` if all is read"])
+def test_an_unfinished_review_does_not_count(checks, repo, text):
+    change(repo)
+    review(checks, repo, text=text)
+    assert "0 di 1" in refusal(checks, repo)
+
+
+def test_a_review_of_files_that_changed_meanwhile_does_not_count(checks, repo):
+    change(repo)
+    review(checks, repo, during=lambda: change(repo, text="3\n"))
+    assert "0 di 1" in refusal(checks, repo)
+
+
+def test_report_and_model_are_also_read_from_the_transcript(checks, repo, tmp_path):
+    change(repo)
+    log = tmp_path / "t.jsonl"
+    call = {"type": "tool_use", "name": "SubagentHandback", "input": {"message": "Bene.\nReview: complete"}}
+    log.write_text("rotto\n" + json.dumps({"message": {"role": "assistant", "model": "claude-opus-5-6", "content": [call]}}) + "\n")
+    data = {"cwd": str(repo), "agent_id": "a"}
+    checks.review_start(data)
+    checks.review_stop({**data, "agent_transcript_path": str(log), "last_assistant_message": "Fatto."}, wait_s=0)
+    assert refusal(checks, repo) is None
+
+
+def test_uncommitted_files_are_not_what_is_proposed(checks, repo):
+    change(repo)
+    review(checks, repo)
+    change(repo, text="4\n", commit=False)
+    assert "altro contenuto" in refusal(checks, repo)
+
+
+def test_a_branch_must_be_pushed_and_have_changes(checks, repo):
+    assert "non ha modifiche" in refusal(checks, repo)
+    sh(repo, "update-ref", "refs/remotes/origin/lavoro", "HEAD")
+    change(repo)
+    assert "git push" in refusal(checks, repo)
+
+
+def test_branch_and_folder_come_from_the_command(checks, repo, tmp_path):
+    change(repo)
+    review(checks, repo)
+    checks.run_tests(repo)
+    other = tmp_path / "altra copia"
+    sh(repo, "worktree", "add", "-q", "-b", "altro", str(other), "main")
+    (other / "pagina.js").write_text("9\n")
+    sh(other, "commit", "-qam", "altro")
+
+    def ask(command):
+        return refusal(checks, repo, {"tool_name": "Bash", "tool_input": {"command": command}})
+    assert ask("gh pr create --head lavoro --fill") is None
+    assert "0 di 1" in ask("gh pr create -H altro --fill")
+    assert "0 di 1" in ask(f"cd '{other}' && gh pr create --fill")
+    body = "cat > b.md <<'EOF'\ngit commit e git push\nEOF\ngh pr create --head lavoro --body-file b.md"
+    assert ask(body) is None and ask('echo "git push" && gh pr create --head "lavoro"') is None
+    assert "da solo" in ask("git commit -am x && gh pr create --fill")
+    assert "non esiste" in ask("gh pr create --head nessuno")
+
+
+@pytest.mark.parametrize("command", ["ls", "gh pr view 3", "echo 'poi gh pr create'", "make site-pr COUNTRY=IT", "gh pr list && git push",
+                                     "cat > t.py <<'EOF'\nx && gh pr create\nEOF\nls", 'git commit -m "usa\ngh pr create"'])
+def test_other_commands_are_left_alone(checks, repo, command):
+    assert refusal(checks, repo, {"tool_name": "Bash", "tool_input": {"command": command}}) is None
+
+
+@pytest.mark.parametrize("command", ["gh pr new -f", "GH_TOKEN=x gh pr create", "cd . && gh -R a/b pr create", "echo a\ngh pr create"])
+def test_every_way_of_writing_the_command_is_seen(checks, repo, command):
+    assert refusal(checks, repo, {"tool_name": "Bash", "tool_input": {"command": command}})
+
+
+def test_github_tools_follow_the_same_rule(checks, repo):
+    change(repo)
+
+    def ask(**given):
+        return refusal(checks, repo, {"tool_name": "mcp__x__create_pull_request", "tool_input": given})
+    assert "0 di 1" in ask(head="lavoro")
+    review(checks, repo)
+    assert ask(head="lavoro") is None and "gh pr create" in ask(prompt="fai tu")
+
+
+def test_an_error_in_the_check_refuses(checks, repo, monkeypatch):
+    monkeypatch.setattr(checks, "missing", lambda *_: 1 / 0)
+    assert "division" in refusal(checks, repo)
+
+
+# ---- ruff
+
+def test_ruff_errors_reach_claude_and_the_file_stays_as_it_is(checks, repo):
+    ruff = shutil.which("ruff") or ROOT / ".venv" / "bin" / "ruff"
+    if not Path(ruff).exists():
+        pytest.skip("serve ruff")
+    (repo / ".venv" / "bin" / "ruff").symlink_to(ruff)
+    bad = repo / "pipeline" / "a.py"
+    bad.write_text("import os\n")
+    out = checks.lint({"tool_input": {"file_path": str(bad)}})
+    assert out["decision"] == "block" and "F401" in out["reason"] and bad.read_text() == "import os\n"
+    bad.write_text("A = 1\n")
+    assert checks.lint({"tool_input": {"file_path": str(bad)}}) is None
+
+
+def test_ruff_skips_other_files_and_says_when_it_is_missing(checks, repo, monkeypatch):
+    outside = repo.parent / "fuori.py"
+    outside.write_text("import os\n")
+    assert checks.lint({"tool_input": {"file_path": str(outside)}}) is None
+    assert checks.lint({"tool_input": {"file_path": str(repo / "pagina.js")}}) is None
+    monkeypatch.setattr(checks.shutil, "which", lambda _: None)
+    assert "non provato" in checks.lint({"tool_input": {"file_path": str(repo / "pipeline" / "a.py")}})["reason"]
+
+
+# ---- collegamento agli eventi
+
+def test_settings_call_actions_that_exist_with_enough_time(checks):
+    hooks = json.loads((ROOT / ".claude" / "settings.json").read_text())["hooks"]
+    called = {}
+    for event, groups in hooks.items():
+        for group in groups:
+            for hook in group["hooks"]:
+                assert "$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py" in hook["command"]
+                called[hook["command"].split()[-1]] = (event, group.get("matcher"), hook["timeout"])
+    assert set(called) == set(checks.ACTIONS)
+    assert min(called["stop"][2], called["pr"][2]) > checks.TESTS_MAX_S
+    assert all(re.fullmatch(called["pr"][1], t) for t in ("Bash", "mcp__claude_ai_GitHub__create_pull_request"))
+    assert called["review-start"][:2] == ("SubagentStart", "reviewer") and called["review-stop"][:2] == ("SubagentStop", "reviewer")
+
+
+def test_the_script_answers_in_json_and_never_breaks_a_session(repo):
+    def call(action, text):
+        return subprocess.run(["python3", str(SCRIPT), action], input=text, capture_output=True, text=True, check=False)  # noqa: S603, S607
+    bad = call("stop", "non json")
+    assert bad.returncode == 0 and "non eseguito" in json.loads(bad.stdout)["systemMessage"]
+    quiet = call("pr", json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}}))
+    assert (quiet.returncode, quiet.stdout) == (0, "")
