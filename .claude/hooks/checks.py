@@ -281,9 +281,8 @@ def default_base(root):
         return "main"
 
 
-def merge_base_setting(root):
-    """Destinazione scelta per il ramo in cui ci si trova (gh-merge-base), vuota se non c'è."""
-    branch = git(root, "branch", "--show-current")
+def merge_base_setting(root, branch):
+    """Destinazione scelta nella configurazione di git per il ramo proposto (gh-merge-base), vuota se non c'è."""
     try:
         return git(root, "config", f"branch.{branch}.gh-merge-base") if branch else ""
     except RuntimeError:
@@ -324,7 +323,7 @@ def proposed(data):
             raise RuntimeError("esegui commit e push prima, e gh pr create da solo in un altro comando")
         root = project({"cwd": str(place)})
         head = option("-H|--head")
-        base = option("-B|--base") or merge_base_setting(root)
+        base = option("-B|--base")
     else:
         if given.get("repo") and not ours(root, f"{given.get('owner') or ''}/{given['repo']}"):
             return None
@@ -332,6 +331,8 @@ def proposed(data):
         if not head:
             raise RuntimeError("questo strumento non dice quale ramo propone: usa gh pr create")
     branch = head.split(":")[-1] or git(root, "branch", "--show-current")
+    if not base and data.get("tool_name") == "Bash":
+        base = merge_base_setting(root, branch)
     refs = [f"refs/heads/{branch}", f"refs/remotes/origin/{branch}"]
     known = [r for r in refs if subprocess.run(["git", "-C", str(root), "rev-parse", "-q", "--verify", r],  # noqa: S603, S607
                                                capture_output=True, check=False).returncode == 0]

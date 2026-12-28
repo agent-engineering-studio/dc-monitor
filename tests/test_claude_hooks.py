@@ -354,14 +354,15 @@ def test_a_base_that_cannot_be_computed_is_refused(checks, release, command):
     assert "per esteso il valore di -B o --base" in refusal(checks, release, bash(command))
 
 
-def test_the_base_of_the_current_branch_comes_from_git_config(checks, release):
+def test_the_base_of_the_proposed_branch_comes_from_git_config(checks, release):
     sh(release, "config", "branch.lavoro.gh-merge-base", "release")
     assert "0 di 2" in refusal(checks, release, bash("gh pr create --fill"))
     assert "0 di 1" in refusal(checks, release, bash("gh pr create --base main --fill"))
-    # conta il ramo in cui ci si trova, non quello proposto
+    # conta il ramo proposto, non quello in cui ci si trova: gh 2.108.0 legge l'impostazione dal ramo di --head
     sh(release, "switch", "-q", "main")
     sh(release, "config", "branch.main.gh-merge-base", "main")
-    assert "0 di 1" in refusal(checks, release, bash("gh pr create --head lavoro --fill"))
+    assert "0 di 2" in refusal(checks, release, bash("gh pr create --head lavoro --fill"))
+    assert "0 di 2" in refusal(checks, release, bash("gh pr create --head chi:lavoro --fill"))
 
 
 def test_the_default_base_comes_from_origin_head(checks, release):
