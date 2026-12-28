@@ -241,6 +241,9 @@ def test_branch_and_folder_come_from_the_command(checks, repo, tmp_path):
     assert "non esiste" in ask("gh pr create --head nessuno")
     assert ask('gh pr create --head lavoro --title x --body "curl -H Accept:json --head altro"') is None
     assert ask("gh pr create --head lavoro --fill && gh api x -H Accept:json -R chi/altro") is None
+    long = "gh pr create --title x --body \"$(cat <<'EOF'\nuno; due (tre)\nEOF\n)\" --head "
+    assert "0 di 1" in ask(long + "altro") and ask(long + "lavoro") is None
+    assert "0 di 1" in ask(f'url="$({long}altro)"; echo --head lavoro')
     assert "per esteso" in ask('gh pr create --head "$(git branch --show-current)"')
     assert "da solo" in ask("git -c user.name=x commit -am x && gh pr create --fill")
     assert ask("git merge-base origin/main HEAD; gh pr create --head lavoro") is None

@@ -275,7 +275,11 @@ def proposed(data):
         command = given.get("command") or ""
         text = bare(command)
         found = CREATE.search(text)
-        end = re.compile(r"[;&|\n]|$").search(text, found.end()).start()
+        # il comando finisce al primo separatore fuori dai $(…) che contiene, per esempio un testo su più righe
+        rest, inner = text[found.end():], 1
+        while inner:
+            rest, inner = re.subn(r"\$\([^()]*\)|(?<!\$)\([^()]*\)", lambda m: "_" * len(m[0]), rest)
+        end = found.end() + re.search(r"[;&|\n)]|$", rest).start()
 
         def option(names):
             at = re.compile(rf"\s(?:{names})[ =]*").search(text, found.start(), end)
