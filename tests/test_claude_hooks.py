@@ -1,9 +1,11 @@
 """Controlli automatici delle sessioni di Claude Code (issue #206), su un repository temporaneo con programmi finti."""
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -173,6 +175,31 @@ def test_report_and_model_are_also_read_from_the_transcript(checks, repo, tmp_pa
     assert refusal(checks, repo) is None
 
 
+def test_only_the_last_word_of_this_run_counts(checks, repo, tmp_path):
+    """Un revisore ripreso dopo una correzione: vale la conclusione nuova, non quella che aveva scritto prima."""
+    change(repo)
+    log = tmp_path / "t.jsonl"
+
+    def entry(text, when, name=None):
+        block = {"type": "tool_use", "name": name, "input": {"message": text}} if name else {"type": "text", "text": text}
+        return json.dumps({"timestamp": when, "message": {"role": "assistant", "model": "claude-opus-5-6", "content": [block]}}) + "\n"
+    old, now = "2020-01-01T00:00:00.000Z", "2999-01-01T00:00:00.000Z"
+    data = {"cwd": str(repo), "agent_id": "a", "agent_transcript_path": str(log)}
+    for lines, last in [
+            ([entry("Review: complete", old, "SubagentHandback")], "Fatto."),
+            ([entry("Review: complete", old), entry("Review: incomplete", now, "SubagentHandback")], ""),
+            ([entry("Finirò con:\nReview: complete", now), entry("Mi manca la issue.", now)], "Mi manca la issue."),
+            ([entry("Review: complete", now, "SubagentHandback")], "Review: incomplete")]:
+        log.write_text("".join(lines))
+        checks.review_start(data)
+        checks.review_stop({**data, "last_assistant_message": last}, wait_s=0)
+        assert "0 di 1" in refusal(checks, repo), lines
+    log.write_text(entry("Review: incomplete", old) + entry("Review: complete", now, "SubagentHandback"))
+    checks.review_start(data)
+    checks.review_stop({**data, "last_assistant_message": "Fatto."}, wait_s=0)
+    assert refusal(checks, repo) is None
+
+
 def test_uncommitted_files_are_not_what_is_proposed(checks, repo):
     change(repo)
     review(checks, repo)
@@ -205,6 +232,30 @@ def test_branch_and_folder_come_from_the_command(checks, repo, tmp_path):
     assert ask(body) is None and ask('echo "git push" && gh pr create --head "lavoro"') is None
     assert "da solo" in ask("git commit -am x && gh pr create --fill")
     assert "non esiste" in ask("gh pr create --head nessuno")
+    assert ask('gh pr create --head lavoro --title x --body "curl -H Accept:json --head altro"') is None
+    assert ask("git merge-base origin/main HEAD; gh pr create --head lavoro") is None
+
+
+def test_pull_requests_of_other_projects_are_not_judged(checks, repo, tmp_path):
+    change(repo)
+    sh(repo, "remote", "add", "origin", "https://github.com/chi/dc.git")
+    sh(tmp_path, "init", "-q", str(tmp_path / "altro progetto"))
+
+    def ask(command, **more):
+        return refusal(checks, repo, {"tool_name": "Bash", "tool_input": {"command": command}, **more})
+    assert ask(f"cd '{tmp_path}/altro progetto' && gh pr create --fill") is None
+    assert ask("gh pr create --fill", cwd=str(tmp_path / "altro progetto")) is None
+    assert ask("gh pr create -R chi/altro --fill") is None and ask("gh pr create -R chi/dc --fill")
+    tool = {"tool_name": "mcp__x__create_pull_request"}
+    assert refusal(checks, repo, {**tool, "tool_input": {"owner": "chi", "repo": "altro", "head": "lavoro"}}) is None
+    assert refusal(checks, repo, {**tool, "tool_input": {"owner": "chi", "repo": "dc", "head": "lavoro"}})
+
+
+def test_files_outside_the_commit_are_named(checks, repo):
+    change(repo)
+    (repo / "appunti.txt").write_text("x")
+    review(checks, repo)
+    assert "appunti.txt" in refusal(checks, repo)
 
 
 @pytest.mark.parametrize("command", ["ls", "gh pr view 3", "echo 'poi gh pr create'", "make site-pr COUNTRY=IT", "gh pr list && git push",
@@ -213,8 +264,13 @@ def test_other_commands_are_left_alone(checks, repo, command):
     assert refusal(checks, repo, {"tool_name": "Bash", "tool_input": {"command": command}}) is None
 
 
-@pytest.mark.parametrize("command", ["gh pr new -f", "GH_TOKEN=x gh pr create", "cd . && gh -R a/b pr create", "echo a\ngh pr create"])
-def test_every_way_of_writing_the_command_is_seen(checks, repo, command):
+@pytest.mark.parametrize("command", [
+    "gh pr new -f", "GH_TOKEN=x gh pr create", "echo a\ngh pr create", "gh pr --repo=x/dc create",
+    "# apri la PR dell'issue 206\ngh pr create --title 'x' --fill", 'url="$(gh pr create --fill)"', "url=`gh pr create --fill`",
+    "GH_TOKEN=$(gh auth token) gh pr create", "if gh pr create --fill; then echo ok; fi", "env X=y gh pr create", "timeout 60 gh pr create",
+    "/opt/homebrew/bin/gh pr create", 'cat <<<"testo"\ngh pr create', "gh pr \\\n  create --fill",
+    'gh pr create --body "$(cat <<\'EOF\'\nl\'ultimo "caso"\nEOF\n)"', "echo 'virgolette aperte\ngh pr create"])
+def test_usual_ways_of_writing_the_command_are_seen(checks, repo, command):
     assert refusal(checks, repo, {"tool_name": "Bash", "tool_input": {"command": command}})
 
 
@@ -271,6 +327,29 @@ def test_settings_call_actions_that_exist_with_enough_time(checks):
     assert min(called["stop"][2], called["pr"][2]) > checks.TESTS_MAX_S
     assert all(re.fullmatch(called["pr"][1], t) for t in ("Bash", "mcp__claude_ai_GitHub__create_pull_request"))
     assert called["review-start"][:2] == ("SubagentStart", "reviewer") and called["review-stop"][:2] == ("SubagentStop", "reviewer")
+
+
+def test_a_missing_script_never_blocks_the_session(tmp_path):
+    """Tornando a un commit precedente lo script sparisce, ma la sessione tiene gli hook: un codice 2 bloccherebbe ogni comando."""
+    hooks = json.loads((ROOT / ".claude" / "settings.json").read_text())["hooks"]
+    for command in [h["command"] for groups in hooks.values() for g in groups for h in g["hooks"]]:
+        out = subprocess.run(["sh", "-c", command], input="{}", capture_output=True, text=True, check=False,  # noqa: S603, S607
+                             env={"PATH": os.environ["PATH"], "CLAUDE_PROJECT_DIR": str(tmp_path)})
+        assert (out.returncode, out.stdout, out.stderr) == (0, "", "")
+
+
+def test_a_timeout_closes_every_process(checks, repo, monkeypatch):
+    pid = repo.parent / "pid"
+    (repo / ".venv" / "bin" / "python").write_text(f'#!/bin/sh\nsleep 60 &\necho $! > "{pid}"\nwait\n')
+    monkeypatch.setattr(checks, "TESTS_MAX_S", 1)
+    ok, text = checks.run_tests(repo)
+    assert ok is None and "oltre 1 secondi" in text
+    for _ in range(50):
+        if subprocess.run(["ps", "-o", "stat=", "-p", pid.read_text().strip()],  # noqa: S603, S607
+                          capture_output=True, text=True, check=False).stdout.strip()[:1] in ("", "Z"):
+            return
+        time.sleep(0.1)
+    pytest.fail("un processo dei test è rimasto acceso")
 
 
 def test_the_script_answers_in_json_and_never_breaks_a_session(repo):

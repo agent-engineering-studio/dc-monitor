@@ -30,7 +30,7 @@ A rule loads when you read or write a matching file, not from a `git diff`, a sh
 
 ## Commands
 
-    python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt
+    python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt ruff==0.17.7
     python scripts/run_tests.py     # whole suite in parallel, same outcome as python -m pytest -q
     python -m pipeline.run --country IT --national-mw 609
     python -m pipeline.run_all --countries IT,FR,DE --osm-dir estratti/

@@ -16,8 +16,8 @@ Leave the working tree as you found it: no edits, commits, stashes or checkouts.
 
 End with one verdict:
 
-- `verified`: the original reproduction and the new test both failed before and pass now, and the suite passes.
-- `partial`: something was not tried or a case is left. Name it. If the original reproduction was not repeated the verdict is never better than this, even with a green suite.
+- `verified`: the original reproduction and the new test both failed before and pass now, and the suite passes. Tests skipped or already failing in the same way on the starting commit do not lower the verdict if they have nothing to do with the symptom: list them.
+- `partial`: something about the symptom was not tried, or a case is left. Name it. If the original reproduction was not repeated the verdict is never better than this, even with a green suite.
 - `failed`: the symptom is still there, the test does not detect it, or something else broke.
 
 Give the commands and the lines of output that prove it. Skipped tests were not tried: list them with their reason.

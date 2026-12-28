@@ -13,20 +13,22 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 RISKY = ("pipeline/", "api/", "db/")      # qui servono due revisori, di modelli diversi
 REVIEWERS_RISKY, REVIEWERS = 2, 1
 TESTS_MAX_S = 420       # sotto il limite degli hook in settings.json: un hook scaduto non blocca nulla
-CREATE = re.compile(r"(?:^|[;&|(\n])\s*(?:\w+=\S*\s+)*gh\s+(?:(?:-R|--repo)[ =]\S+\s+)?pr\s+(?:create|new)\b")
-MOVES = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|merge|rebase|reset|checkout|switch|cherry-pick|pull|push|am)\b")
-HEREDOC = re.compile(r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*\n)(.*?)(^\s*\3\s*$|\Z)", re.M | re.S)
-QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"", re.S)
-DONE = re.compile(r"^\W*Review: complete\W*$", re.M)
+REPO = r"(?:(?:-R|--repo)[ =]+\S+\s+)*"
+CREATE = re.compile(rf"(?<![\w.-])gh\s+{REPO}pr\s+{REPO}(?:create|new)(?![\w-])")
+MOVES = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|merge|rebase|reset|checkout|switch|cherry-pick|pull|push|am)(?![\w-])")
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_]\w*)\1")
+VERDICT = re.compile(r"^[\s*_#>-]*Review: (complete|incomplete)\b", re.M)
 
 
 def git(root, *args, **env):
@@ -80,6 +82,17 @@ def tool(root, name):
     return str(path) if path.exists() else None
 
 
+def execute(command, root):
+    """Esegue con un tempo massimo; alla scadenza chiude anche i processi aperti dal comando."""
+    with subprocess.Popen(command, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,  # noqa: S603
+                          start_new_session=True) as proc:
+        try:
+            return proc.communicate(timeout=TESTS_MAX_S)[0], proc.returncode
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            raise
+
+
 def run_tests(root):
     """(esito, testo): esito vero, falso o None se i test non sono partiti. Segna solo quelli riusciti sui file di adesso."""
     before = tree(root)
@@ -91,14 +104,14 @@ def run_tests(root):
     script = Path(root) / "scripts" / "run_tests.py"
     command = [python, str(script)] if script.exists() else [python, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
     try:
-        out = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False, timeout=TESTS_MAX_S)  # noqa: S603
+        out, code = execute(command, root)
     except subprocess.TimeoutExpired:
         return None, f"test non provati: oltre {TESTS_MAX_S} secondi"
-    if out.returncode:
-        return False, "test falliti:\n" + (out.stdout + out.stderr)[-6000:]
+    if code:
+        return False, "test falliti:\n" + out[-6000:]
     if tree(root) != before:
         return None, "test non provati: i file sono cambiati mentre giravano"
-    write(record(root, "trees", before, "tests"), out.stdout[-2000:])
+    write(record(root, "trees", before, "tests"), out[-2000:])
     return True, ""
 
 
@@ -143,24 +156,31 @@ def stop(data):
 
 def review_start(data):
     root = project(data)
-    write(record(root, "reviews", data.get("agent_id") or "?"), tree(root))
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")  # noqa: UP017 - python3 di sistema può essere 3.9
+    write(record(root, "reviews", data.get("agent_id") or "?"), f"{tree(root)} {now}")
 
 
-def said(data):
-    """Testi del revisore e modello usato. Il rapporto può passare da uno strumento, quindi si legge anche la trascrizione."""
-    texts, model = [data.get("last_assistant_message") or ""], data.get("model") or ""
+def said(data, since):
+    """(rapporto finale, modello) di questa esecuzione. Il rapporto può passare da uno strumento, quindi si legge la trascrizione;
+    un revisore ripreso ha nella stessa trascrizione anche le conclusioni di prima, che non contano."""
+    report, last, model = "", "", data.get("model") or ""
     path = Path(data.get("agent_transcript_path") or "")
     for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
         try:
-            message = json.loads(line).get("message") or {}
+            entry = json.loads(line)
+            message = entry.get("message") or {}
         except (ValueError, AttributeError):
             continue
         if message.get("role") != "assistant" or not isinstance(message.get("content"), list):
             continue
         model = model or message.get("model") or ""
+        if (entry.get("timestamp") or since) < since:
+            continue
         for block in message["content"]:
-            texts += [block.get("text") or "", (block.get("input") or {}).get("message") or ""]
-    return [t for t in texts if isinstance(t, str)], model
+            if block.get("name") == "SubagentHandback":
+                report = (block.get("input") or {}).get("message") or ""
+            last = block.get("text") or last
+    return f"{report or last}\n{data.get('last_assistant_message') or ''}", model
 
 
 def review_stop(data, wait_s=0.5):
@@ -168,41 +188,110 @@ def review_stop(data, wait_s=0.5):
     start = record(root, "reviews", data.get("agent_id") or "?")
     if not start.exists():
         return
+    before, since = start.read_text(encoding="utf-8").split()
     for _ in range(6):      # la trascrizione si scrive con un po' di ritardo
-        texts, model = said(data)
-        if model and any(DONE.search(t) for t in texts):
+        text, model = said(data, since)
+        verdicts = VERDICT.findall(text)
+        if model and verdicts:
             break
         time.sleep(wait_s)
-    else:
-        return
-    before = start.read_text(encoding="utf-8")
     start.unlink()
-    if tree(root) == before:
+    if model and verdicts and verdicts[-1] == "complete" and tree(root) == before:
         family = next((f for f in ("opus", "sonnet", "haiku", "fable") if f in model), model)
         write(record(root, "trees", before, f"review-{family}"))
 
 
-def shell(command):
-    """(testo senza heredoc, testo anche senza virgolette): scrivere di un comando non è eseguirlo. Le posizioni non cambiano."""
-    plain = HEREDOC.sub(lambda m: m[1] + " " * len(m[4]) + m[5], command)
-    return plain, QUOTED.sub(lambda m: "_" * len(m[0]), plain)
+def bare(command):
+    """Il comando con le sole parti che la shell esegue: commenti, heredoc e testi tra virgolette diventano «_», mentre il
+    contenuto di $(…) e degli apici inversi resta. Le posizioni non cambiano. Nel dubbio restituisce il testo intero."""
+    out, modes, pending, i = list(command), ["code"], [], 0
+
+    def blank(start, end):
+        out[start:end] = "_" * (min(end, len(out)) - start)
+        return end
+    while i < len(command):
+        c, mode = command[i], modes[-1]
+        if command.startswith("$(", i):
+            modes.append("sub")
+            i += 2
+        elif c == "`":
+            modes.pop() if mode == "tick" else modes.append("tick")
+            i += 1
+        elif c == "\\":
+            out[i:i + 2] = "  " if command[i + 1:i + 2] == "\n" else "_" * len(out[i:i + 2])
+            i += 2
+        elif mode == "text":
+            if c == '"':
+                modes.pop()
+            i = blank(i, i + 1)
+        elif c == '"':
+            modes.append("text")
+            i = blank(i, i + 1)
+        elif c == "'":
+            end = command.find("'", i + 1)
+            if end < 0:
+                return command
+            i = blank(i, end + 1)
+        elif c == "#" and (i == 0 or command[i - 1] in " \t\n;&|()"):
+            end = command.find("\n", i)
+            i = blank(i, len(command) if end < 0 else end)
+        elif command.startswith("<<<", i):
+            i += 3
+        elif HEREDOC.match(command, i):
+            found = HEREDOC.match(command, i)
+            pending.append(found[2])
+            i = blank(i, found.end())
+        elif c == "\n" and pending:
+            i += 1
+            for word in pending:
+                end = re.compile(rf"^\s*{word}[ \t]*$", re.M).search(command, i)
+                i = blank(i, end.end() if end else len(command))
+            pending = []
+        else:
+            if c == "(":
+                modes.append("sub")
+            elif c == ")" and mode == "sub":
+                modes.pop()
+            i += 1
+    return command if "text" in modes else "".join(out)
+
+
+def ours(root, name):
+    """Falso solo se il nome «proprietario/progetto» è di un altro progetto su GitHub."""
+    try:
+        url = git(root, "remote", "get-url", "origin")
+    except RuntimeError:
+        return True
+    mine = re.search(r"[:/]([^/:]+/[^/]+?)(?:\.git)?/?$", url)
+    return not name or not mine or name.lower().split("/")[-2:] == mine[1].lower().split("/")
 
 
 def proposed(data):
-    """(cartella, commit) della pull request, oppure un errore che dice che cosa fare."""
+    """(cartella, commit) della pull request, None se riguarda un altro progetto, oppure un errore che dice che cosa fare."""
     given, root = data.get("tool_input") or {}, project(data)
     if data.get("tool_name") == "Bash":
-        command, bare = shell(given.get("command") or "")
-        found = CREATE.search(bare)
-        if MOVES.search(bare[:found.start()]):
-            raise RuntimeError("esegui commit e push prima, e gh pr create da solo in un altro comando")
+        command = given.get("command") or ""
+        text = bare(command)
+        found = CREATE.search(text)
+
+        def option(names):
+            at = re.compile(rf"\s(?:{names})[ =]*").search(text, found.start())
+            value = at and re.compile(r"""["']?([^\s"';&|)]+)""").match(command, at.end())
+            return value[1] if value else ""
+        place = Path(data.get("cwd") or root)
         moved = re.match(r"""\s*cd\s+("[^"]+"|'[^']+'|[^\s;&]+)\s*(?:&&|;|\n)""", command)
         if moved:
-            place = Path(data.get("cwd") or root) / Path(moved[1].strip("\"'")).expanduser()
-            root = project({"cwd": str(place)})
-        head = re.search(r"""(?:--head|-H)[ =]+["']?([^\s"']+)""", command[found.end():])
-        head = head[1] if head else ""
+            place = place / Path(moved[1].strip("\"'")).expanduser()
+        other = option("-R|--repo")
+        if not ours(root, other) or not other and place.is_dir() and common_root(place / "x") not in (None, common_dir(root)):
+            return None
+        if MOVES.search(text[:found.start()]):
+            raise RuntimeError("esegui commit e push prima, e gh pr create da solo in un altro comando")
+        root = project({"cwd": str(place)})
+        head = option("-H|--head")
     else:
+        if given.get("repo") and not ours(root, f"{given.get('owner') or ''}/{given['repo']}"):
+            return None
         head = given.get("head") or ""
         if not head:
             raise RuntimeError("questo strumento non dice quale ramo propone: usa gh pr create")
@@ -225,9 +314,12 @@ def missing(root, commit):
     if not changed:
         return ["il ramo non ha modifiche rispetto a origin/main"]
     out = []
+    here = tree(root)
     if not record(root, "trees", files, "tests").exists():
-        if tree(root) != files:
-            out.append("test sui file proposti: la copia di lavoro ha altro contenuto, quindi non si possono eseguire qui")
+        if here != files:
+            extra = git(root, "diff", "--name-only", files, here).splitlines()
+            out.append("test sui file proposti: la copia di lavoro ha altro contenuto, quindi test e revisioni fatti qui non valgono "
+                       f"per la pull request. File diversi: {', '.join(extra[:10])}")
         else:
             ok, text = run_tests(root)
             out += [] if ok else [text]
@@ -241,10 +333,11 @@ def missing(root, commit):
 
 
 def pr(data):
-    if data.get("tool_name") == "Bash" and not CREATE.search(shell((data.get("tool_input") or {}).get("command") or "")[1]):
+    if data.get("tool_name") == "Bash" and not CREATE.search(bare((data.get("tool_input") or {}).get("command") or "")):
         return None
     try:
-        gaps = missing(*proposed(data))
+        found = proposed(data)
+        gaps = missing(*found) if found else []
     except Exception as e:  # noqa: BLE001 - nel dubbio la pull request non parte
         gaps = [str(e)]
     if not gaps:

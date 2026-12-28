@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\" turn",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\"; [ ! -f \"$f\" ] || python3 \"$f\" turn",
             "timeout": 20
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\" lint",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\"; [ ! -f \"$f\" ] || python3 \"$f\" lint",
             "timeout": 30
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\" pr",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\"; [ ! -f \"$f\" ] || python3 \"$f\" pr",
             "timeout": 500
           }
         ]
@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\" review-start",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\"; [ ! -f \"$f\" ] || python3 \"$f\" review-start",
             "timeout": 20
           }
         ]
@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\" review-stop",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\"; [ ! -f \"$f\" ] || python3 \"$f\" review-stop",
             "timeout": 30
           }
         ]
@@ -64,7 +64,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\" stop",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/checks.py\"; [ ! -f \"$f\" ] || python3 \"$f\" stop",
             "timeout": 500
           }
         ]

@@ -6,6 +6,7 @@
 - `.claude/hooks/checks.py <lint|turn|stop|review-start|review-stop|pr>`: standard library only, hook input on stdin, decision as JSON on stdout. It always exits with 0: Claude Code ignores exit code 2 from a `Stop` hook when the error text contains "No such file", which a failed test can print.
 - Fingerprint: the git tree of all files that are tracked or not ignored, written through a temporary index. A commit with the same content has the same tree.
 - Records, in `<git common dir>/claude-checks/`, shared by all worktrees: `trees/<tree>/tests`, `trees/<tree>/review-<model family>`, `sessions/<session>` (tree at the start of the turn), `reviews/<agent>` (tree at the start of the review).
+- Each command in `settings.json` does nothing if the script is missing: after a checkout of an older commit the session keeps its hooks, and a missing script would block every command.
 - A review counts if the files did not change while it ran and the report ends with `Review: complete`.
 - The pull request hook runs the tests itself when no record exists for the proposed files. If anything goes wrong inside it, it refuses.
 
