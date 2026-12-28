@@ -21,6 +21,7 @@ These are the project's constitution. Specs, reviews and agents cite them by num
 - `pipeline/`, `data_reference/`, `db/`: calculation, sources, checks, archive, worker, MCP server. Details in `.claude/rules/pipeline.md`.
 - `web/`: map and pages, no build step. Details in `.claude/rules/web.md`.
 - `api/`, `docs/`, `pages/`, `scripts/`, containers and CI: serving, publishing, wiki, operations. Details in `.claude/rules/site.md`.
+- `tests/`, and the automatic checks in `.claude/hooks/`: how to prove that code works. Details in `.claude/rules/tests.md`.
 - `specs/`: specs and plans of large issues.
 
 A rule loads when you read or write a matching file, not from a `git diff`, a shell edit such as `sed -i`, or reliably from a separate worktree. Before planning, changing or reviewing something in an area, make sure you have read its rule: open the file yourself if it did not load.
@@ -29,8 +30,8 @@ A rule loads when you read or write a matching file, not from a `git diff`, a sh
 
 ## Commands
 
-    python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt
-    python -m pytest -q
+    python -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt ruff==0.17.7
+    python scripts/run_tests.py     # whole suite in parallel, same outcome as python -m pytest -q
     python -m pipeline.run --country IT --national-mw 609
     python -m pipeline.run_all --countries IT,FR,DE --osm-dir estratti/
     uvicorn api.main:app --reload
@@ -48,6 +49,7 @@ Archive tests run when `DC_MONITOR_TEST_DATABASE_URL` points to a PostGIS contai
 - Text from OpenStreetMap enters the page only through `textContent`, never as HTML.
 - The page uses no scripts or styles from external domains. If a new origin is needed, update the Content-Security-Policy in `api/main.py` and explain why in the pull request.
 - If a real service answers differently from what the code expects, fix the code and add a test with the observed response.
+- A defect is handled with the `fix-bug` skill, without waiting to be asked: reproduction first, then a failing test, then the fix, then independent proof.
 
 ### Product languages
 
@@ -73,7 +75,9 @@ The lead reads the issue, decides interfaces and numeric assumptions, writes the
 - `developer` (Sonnet): a bounded piece of code with its tests.
 - `docs-writer` (Sonnet): README, `docs/` and interface texts in both languages.
 - `checker` (Haiku): mechanical read-only checks.
-- `reviewer` (Opus): full reading of the diff with a clean context, before the pull request.
+- `reviewer` (Opus): full reading of the diff with a clean context, before every pull request. If the diff touches `pipeline/`, `api/` or `db/`, start a second one in parallel with `model: sonnet`, and tell neither about the other.
+- `debugger` (Opus): finds and proves the cause of a defect, before any fix.
+- `verifier` (Sonnet): proves that a fix removes the defect, after every fix.
 
 How to delegate:
 
@@ -83,6 +87,8 @@ How to delegate:
 - At most three agents together; those writing in parallel work in separate worktrees.
 - The lead reads the diff and runs the tests personally before the pull request: an agent's report is not proof.
 - After two failed attempts by an agent, the work returns to the lead.
+
+Hooks in `.claude/settings.json` check edited Python files with `ruff`, run the tests at the end of a turn that changed files, and refuse a pull request whose exact files were not tested and reviewed. Do what they ask; never work around them.
 
 ## Status
 

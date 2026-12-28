@@ -23,4 +23,4 @@ Start with the outcome: how many requirements are met out of the total. Then lis
 - **Partial:** a case is not covered, or no test proves it.
 - **Unrequested:** present in the diff, absent from the spec.
 
-Each gap has the requirement or principle number, `file:line` and a concrete example. Separate what you verified from what you suspect, and name what you could not check. If there are no gaps, say so. The lead decides whether to fix the code or ask for a change to the spec.
+Each gap has the requirement or principle number, `file:line` and a concrete example. Separate what you verified from what you suspect, and name what you could not check. If the branch already has a pull request, list its review comments that nobody has fixed or answered. If there are no gaps, say so. The lead decides whether to fix the code or ask for a change to the spec.

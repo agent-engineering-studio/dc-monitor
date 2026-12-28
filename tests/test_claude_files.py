@@ -11,7 +11,8 @@ CLAUDE = ROOT / ".claude"
 RULES = sorted((CLAUDE / "rules").glob("*.md"))
 AGENTS = sorted((CLAUDE / "agents").glob("*.md"))
 SKILLS = sorted((CLAUDE / "skills").glob("*/SKILL.md"))
-MODELS = {"developer": "sonnet", "docs-writer": "sonnet", "checker": "haiku", "reviewer": "opus"}
+MODELS = {"developer": "sonnet", "docs-writer": "sonnet", "checker": "haiku", "reviewer": "opus",
+          "debugger": "opus", "verifier": "sonnet"}
 # l'immagine di prova del Dockerfile non contiene .claude/; in un checkout la cartella c'è sempre
 pytestmark = pytest.mark.skipif(not CLAUDE.is_dir(), reason="serve la cartella .claude")
 
@@ -46,18 +47,33 @@ def test_every_pipeline_module_is_described():
 def test_agents_and_skills_have_the_name_of_their_file():
     assert {front(p)["name"] for p in AGENTS} == {p.stem for p in AGENTS} == set(MODELS)
     assert {front(p)["name"]: front(p)["model"] for p in AGENTS} == MODELS
-    assert {front(p)["name"] for p in SKILLS} == {p.parent.name for p in SKILLS} == {"dc-monitor", "write-spec", "check-spec"}
+    assert {front(p)["name"] for p in SKILLS} == {p.parent.name for p in SKILLS} == {
+        "dc-monitor", "write-spec", "check-spec", "fix-bug"}
     assert all(f"`{p.stem}`" in (ROOT / "CLAUDE.md").read_text() for p in AGENTS)
 
 
 def test_claude_md_points_to_every_rule():
     named = set(re.findall(r"`\.claude/rules/([\w-]+)\.md`", (ROOT / "CLAUDE.md").read_text()))
-    assert named == {p.stem for p in RULES} == {"pipeline", "web", "site"}
+    assert named == {p.stem for p in RULES} == {"pipeline", "web", "site", "tests"}
 
 
 def test_who_works_on_a_diff_is_told_to_read_the_rules():
-    files = [CLAUDE / "agents" / f"{n}.md" for n in ("developer", "docs-writer", "reviewer")]
+    files = [CLAUDE / "agents" / f"{n}.md" for n in ("developer", "docs-writer", "reviewer", "debugger")]
     assert all("`.claude/rules/`" in p.read_text() for p in [*files, CLAUDE / "skills" / "check-spec" / "SKILL.md"])
+
+
+def test_only_the_lead_starts_agents_and_who_judges_cannot_edit():
+    tools = {p.stem: set(front(p)["tools"].split(", ")) for p in AGENTS}
+    assert not any("Agent" in t for t in tools.values())
+    assert all(tools[n] == {"Read", "Grep", "Glob", "Bash"} for n in ("debugger", "verifier", "reviewer", "checker"))
+
+
+def test_a_defect_starts_the_skill_and_every_agent_has_its_step():
+    skill = CLAUDE / "skills" / "fix-bug" / "SKILL.md"
+    assert all(t in front(skill)["description"] for t in ("non funziona", "numero sbagliato", "crashes", "test or CI fails"))
+    steps = [skill.read_text().index(f"`{n}`") for n in ("debugger", "developer", "checker", "reviewer", "verifier")]
+    assert steps == sorted(steps) and "`fix-bug`" in (ROOT / "CLAUDE.md").read_text()
+    assert all("`.claude/rules/tests.md`" in (CLAUDE / "agents" / f"{n}.md").read_text() for n in ("developer", "debugger", "reviewer"))
 
 
 def test_old_agent_names_are_gone():
