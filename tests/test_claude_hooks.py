@@ -168,7 +168,9 @@ def test_report_and_model_are_also_read_from_the_transcript(checks, repo, tmp_pa
     change(repo)
     log = tmp_path / "t.jsonl"
     call = {"type": "tool_use", "name": "SubagentHandback", "input": {"message": "Bene.\nReview: complete"}}
-    log.write_text("rotto\n" + json.dumps({"message": {"role": "assistant", "model": "claude-opus-5-6", "content": [call]}}) + "\n")
+    row = {"type": "assistant", "timestamp": "2999-01-01T00:00:00.000Z",
+           "message": {"role": "assistant", "model": "claude-opus-5-6", "content": [call]}}
+    log.write_text("rotto\n" + json.dumps(row) + "\n")
     data = {"cwd": str(repo), "agent_id": "a"}
     checks.review_start(data)
     checks.review_stop({**data, "agent_transcript_path": str(log), "last_assistant_message": "Fatto."}, wait_s=0)
@@ -182,11 +184,15 @@ def test_only_the_last_word_of_this_run_counts(checks, repo, tmp_path):
 
     def entry(text, when, name=None):
         block = {"type": "tool_use", "name": name, "input": {"message": text}} if name else {"type": "text", "text": text}
-        return json.dumps({"timestamp": when, "message": {"role": "assistant", "model": "claude-opus-5-6", "content": [block]}}) + "\n"
+        if not when:      # forma osservata il 28/12/2026: ripete i messaggi vecchi, senza data né modello
+            return json.dumps({"type": "api-request-blob", "message": {"role": "assistant", "content": [block]}}) + "\n"
+        return json.dumps({"type": "assistant", "timestamp": when,
+                           "message": {"role": "assistant", "model": "claude-opus-5-6", "content": [block]}}) + "\n"
     old, now = "2020-01-01T00:00:00.000Z", "2999-01-01T00:00:00.000Z"
     data = {"cwd": str(repo), "agent_id": "a", "agent_transcript_path": str(log)}
     for lines, last in [
             ([entry("Review: complete", old, "SubagentHandback")], "Fatto."),
+            ([entry("Review: complete", old, "SubagentHandback"), entry("Review: complete", None, "SubagentHandback")], "Fatto."),
             ([entry("Review: complete", old), entry("Review: incomplete", now, "SubagentHandback")], ""),
             ([entry("Finirò con:\nReview: complete", now), entry("Mi manca la issue.", now)], "Mi manca la issue."),
             ([entry("Review: complete", now, "SubagentHandback")], "Review: incomplete")]:
@@ -194,7 +200,8 @@ def test_only_the_last_word_of_this_run_counts(checks, repo, tmp_path):
         checks.review_start(data)
         checks.review_stop({**data, "last_assistant_message": last}, wait_s=0)
         assert "0 di 1" in refusal(checks, repo), lines
-    log.write_text(entry("Review: incomplete", old) + entry("Review: complete", now, "SubagentHandback"))
+    log.write_text(entry("Review: incomplete", old) + entry("`Review: complete`", now, "SubagentHandback")
+                   + entry("Review: incomplete", None, "SubagentHandback"))
     checks.review_start(data)
     checks.review_stop({**data, "last_assistant_message": "Fatto."}, wait_s=0)
     assert refusal(checks, repo) is None
@@ -233,6 +240,9 @@ def test_branch_and_folder_come_from_the_command(checks, repo, tmp_path):
     assert "da solo" in ask("git commit -am x && gh pr create --fill")
     assert "non esiste" in ask("gh pr create --head nessuno")
     assert ask('gh pr create --head lavoro --title x --body "curl -H Accept:json --head altro"') is None
+    assert ask("gh pr create --head lavoro --fill && gh api x -H Accept:json -R chi/altro") is None
+    assert "per esteso" in ask('gh pr create --head "$(git branch --show-current)"')
+    assert "da solo" in ask("git -c user.name=x commit -am x && gh pr create --fill")
     assert ask("git merge-base origin/main HEAD; gh pr create --head lavoro") is None
 
 
@@ -246,6 +256,8 @@ def test_pull_requests_of_other_projects_are_not_judged(checks, repo, tmp_path):
     assert ask(f"cd '{tmp_path}/altro progetto' && gh pr create --fill") is None
     assert ask("gh pr create --fill", cwd=str(tmp_path / "altro progetto")) is None
     assert ask("gh pr create -R chi/altro --fill") is None and ask("gh pr create -R chi/dc --fill")
+    assert ask("gh pr create -R https://github.com/chi/dc.git --fill")
+    assert "per esteso" in ask('gh pr create -R "$REPO" --fill') and "per esteso" in ask('gh pr create --repo "$(gh repo view)" --fill')
     tool = {"tool_name": "mcp__x__create_pull_request"}
     assert refusal(checks, repo, {**tool, "tool_input": {"owner": "chi", "repo": "altro", "head": "lavoro"}}) is None
     assert refusal(checks, repo, {**tool, "tool_input": {"owner": "chi", "repo": "dc", "head": "lavoro"}})

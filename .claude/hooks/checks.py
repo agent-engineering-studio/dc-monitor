@@ -26,9 +26,9 @@ REVIEWERS_RISKY, REVIEWERS = 2, 1
 TESTS_MAX_S = 420       # sotto il limite degli hook in settings.json: un hook scaduto non blocca nulla
 REPO = r"(?:(?:-R|--repo)[ =]+\S+\s+)*"
 CREATE = re.compile(rf"(?<![\w.-])gh\s+{REPO}pr\s+{REPO}(?:create|new)(?![\w-])")
-MOVES = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|merge|rebase|reset|checkout|switch|cherry-pick|pull|push|am)(?![\w-])")
+MOVES = re.compile(r"\bgit\s+(?:-[cC]\s+\S+\s+)*(?:commit|merge|rebase|reset|checkout|switch|cherry-pick|pull|push|am)(?![\w-])")
 HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_]\w*)\1")
-VERDICT = re.compile(r"^[\s*_#>-]*Review: (complete|incomplete)\b", re.M)
+VERDICT = re.compile(r"^[\s*_#>`-]*Review: (complete|incomplete)\b", re.M)
 
 
 def git(root, *args, **env):
@@ -171,10 +171,11 @@ def said(data, since):
             message = entry.get("message") or {}
         except (ValueError, AttributeError):
             continue
-        if message.get("role") != "assistant" or not isinstance(message.get("content"), list):
+        # le righe di altro tipo ripetono messaggi vecchi, senza data
+        if entry.get("type") != "assistant" or not isinstance(message.get("content"), list):
             continue
         model = model or message.get("model") or ""
-        if (entry.get("timestamp") or since) < since:
+        if (entry.get("timestamp") or "") < since:
             continue
         for block in message["content"]:
             if block.get("name") == "SubagentHandback":
@@ -263,7 +264,8 @@ def ours(root, name):
     except RuntimeError:
         return True
     mine = re.search(r"[:/]([^/:]+/[^/]+?)(?:\.git)?/?$", url)
-    return not name or not mine or name.lower().split("/")[-2:] == mine[1].lower().split("/")
+    name = re.sub(r"(?:\.git)?/*$", "", name.lower())
+    return not name or not mine or name.split("/")[-2:] == mine[1].lower().split("/")
 
 
 def proposed(data):
@@ -273,10 +275,13 @@ def proposed(data):
         command = given.get("command") or ""
         text = bare(command)
         found = CREATE.search(text)
+        end = re.compile(r"[;&|\n]|$").search(text, found.end()).start()
 
         def option(names):
-            at = re.compile(rf"\s(?:{names})[ =]*").search(text, found.start())
+            at = re.compile(rf"\s(?:{names})[ =]*").search(text, found.start(), end)
             value = at and re.compile(r"""["']?([^\s"';&|)]+)""").match(command, at.end())
+            if value and re.search(r"[$`]", value[1]):
+                raise RuntimeError(f"scrivi per esteso il valore di {names.replace('|', ' o ')}: qui non si può calcolare")
             return value[1] if value else ""
         place = Path(data.get("cwd") or root)
         moved = re.match(r"""\s*cd\s+("[^"]+"|'[^']+'|[^\s;&]+)\s*(?:&&|;|\n)""", command)
