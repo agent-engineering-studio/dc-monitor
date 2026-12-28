@@ -9,7 +9,7 @@ argument-hint: "<issue number>"
 Read-only: do not edit code, spec or plan, and do not comment on GitHub. Report in the user's language.
 
 1. Open `specs/<issue>-<slug>/spec.md` and `plan.md`. If there is no spec, say so and stop. If its status is not approved, say so first.
-2. Take the branch's changes: `git diff $(git merge-base origin/main HEAD)`, plus untracked files from `git status --short`.
+2. Take the branch's changes: `git diff $(git merge-base origin/main HEAD)`, with the pull request's target branch in place of `main` if it is another one, plus untracked files from `git status --short`.
 3. For every requirement, find the code that satisfies it and the test that would fail without it. A ticked task or an agent's report is not evidence. Run the relevant tests.
 4. Read the files in `.claude/rules/` for the areas the diff touches, because a diff does not load them. Check their constraints, the principles in `CLAUDE.md` that the change touches, and the "Must not happen" section.
 5. Look for behaviour in the diff that no requirement asks for.

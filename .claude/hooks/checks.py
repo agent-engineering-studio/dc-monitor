@@ -268,8 +268,29 @@ def ours(root, name):
     return not name or not mine or name.split("/")[-2:] == mine[1].lower().split("/")
 
 
+def has_ref(root, ref):
+    return subprocess.run(["git", "-C", str(root), "show-ref", "-q", "--verify", ref],  # noqa: S603, S607
+                          capture_output=True, check=False).returncode == 0
+
+
+def default_base(root):
+    """Ramo predefinito del progetto su GitHub, per come lo conosce questa copia."""
+    try:
+        return git(root, "symbolic-ref", "-q", "refs/remotes/origin/HEAD")[len("refs/remotes/origin/"):]
+    except RuntimeError:
+        return "main"
+
+
+def merge_base_setting(root, branch):
+    """Destinazione scelta nella configurazione di git per il ramo proposto (gh-merge-base), vuota se non c'è."""
+    try:
+        return git(root, "config", f"branch.{branch}.gh-merge-base") if branch else ""
+    except RuntimeError:
+        return ""
+
+
 def proposed(data):
-    """(cartella, commit) della pull request, None se riguarda un altro progetto, oppure un errore che dice che cosa fare."""
+    """(cartella, commit, ramo di destinazione) della pull request, None se è di un altro progetto; un errore dice che fare."""
     given, root = data.get("tool_input") or {}, project(data)
     if data.get("tool_name") == "Bash":
         command = given.get("command") or ""
@@ -280,9 +301,13 @@ def proposed(data):
         while inner:
             rest, inner = re.subn(r"\$\([^()]*\)|(?<!\$)\([^()]*\)", lambda m: "_" * len(m[0]), rest)
         end = found.end() + re.search(r"[;&|\n)]|$", rest).start()
+        masked = text[:found.end()] + rest      # stesse posizioni, senza le opzioni dei comandi dentro $(…)
 
         def option(names):
-            at = re.compile(rf"\s(?:{names})[ =]*").search(text, found.start(), end)
+            # i flag brevi senza valore di gh (d, e, f, w) si possono unire a quello cercato; se ripetuta, vale l'ultima
+            flags = names.replace("-", "-[defw]*", 1)
+            every = list(re.compile(rf"\s(?:{flags})[ =]*").finditer(masked, found.start(), end))
+            at = every[-1] if every else None
             value = at and re.compile(r"""["']?([^\s"';&|)]+)""").match(command, at.end())
             if value and re.search(r"[$`]", value[1]):
                 raise RuntimeError(f"scrivi per esteso il valore di {names.replace('|', ' o ')}: qui non si può calcolare")
@@ -298,13 +323,16 @@ def proposed(data):
             raise RuntimeError("esegui commit e push prima, e gh pr create da solo in un altro comando")
         root = project({"cwd": str(place)})
         head = option("-H|--head")
+        base = option("-B|--base")
     else:
         if given.get("repo") and not ours(root, f"{given.get('owner') or ''}/{given['repo']}"):
             return None
-        head = given.get("head") or ""
+        head, base = given.get("head") or "", given.get("base") or ""
         if not head:
             raise RuntimeError("questo strumento non dice quale ramo propone: usa gh pr create")
     branch = head.split(":")[-1] or git(root, "branch", "--show-current")
+    if not base and data.get("tool_name") == "Bash":
+        base = merge_base_setting(root, branch)
     refs = [f"refs/heads/{branch}", f"refs/remotes/origin/{branch}"]
     known = [r for r in refs if subprocess.run(["git", "-C", str(root), "rev-parse", "-q", "--verify", r],  # noqa: S603, S607
                                                capture_output=True, check=False).returncode == 0]
@@ -313,15 +341,19 @@ def proposed(data):
     commits = {git(root, "rev-parse", r) for r in known}
     if len(commits) > 1:
         raise RuntimeError(f"il ramo {branch} è diverso su GitHub: fai prima git push")
-    return root, commits.pop()
+    return root, commits.pop(), base or default_base(root)
 
 
-def missing(root, commit):
-    """Che cosa manca per proporre questo commit."""
+def missing(root, commit, base):
+    """Che cosa manca per proporre questo commit verso il ramo di destinazione."""
+    target = f"refs/remotes/origin/{base}"
+    if not has_ref(root, target):
+        return [f"il ramo di destinazione {base} non c'è in questa copia come origin/{base}: fai git fetch origin, "
+                "oppure controlla il nome"]
     files = git(root, "rev-parse", f"{commit}^{{tree}}")
-    changed = git(root, "diff", "--name-only", git(root, "merge-base", "origin/main", commit), commit).splitlines()
+    changed = git(root, "diff", "--name-only", git(root, "merge-base", target, commit), commit).splitlines()
     if not changed:
-        return ["il ramo non ha modifiche rispetto a origin/main"]
+        return [f"il ramo non ha modifiche rispetto a origin/{base}"]
     out = []
     here = tree(root)
     if not record(root, "trees", files, "tests").exists():

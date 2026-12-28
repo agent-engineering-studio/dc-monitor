@@ -304,6 +304,105 @@ def test_an_error_in_the_check_refuses(checks, repo, monkeypatch):
     assert "division" in refusal(checks, repo)
 
 
+# ---- ramo di destinazione (issue #208)
+
+def bash(command):
+    return {"tool_name": "Bash", "tool_input": {"command": command}}
+
+
+def github(**given):
+    return {"tool_name": "mcp__x__create_pull_request", "tool_input": given}
+
+
+@pytest.fixture
+def release(repo):
+    """main ha un cambio in pipeline/ che «release» non ha ancora; «lavoro» parte da main e cambia solo il web."""
+    sh(repo, "switch", "-q", "main")
+    sh(repo, "branch", "release")
+    sh(repo, "update-ref", "refs/remotes/origin/release", "HEAD")
+    change(repo, "pipeline/a.py", "A = 2\n")
+    sh(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    sh(repo, "switch", "-qC", "lavoro")
+    change(repo)
+    return repo
+
+
+# «lavoro» rispetto a main cambia solo il web (1 revisore), rispetto a release anche pipeline/ (2)
+@pytest.mark.parametrize("options", [
+    "--base release", "--base=release", "-B release", "-B=release", "-Brelease", '--base "release"', "-fB release", "-dfBrelease",
+    "-ewB release", "--base main --base release", "-B main -fB release", "--base release --body \"$(echo --base main)\""])
+def test_the_base_is_read_from_the_command(checks, release, options):
+    assert "0 di 2" in refusal(checks, release, bash(f"gh pr create {options} --fill"))
+
+
+@pytest.mark.parametrize("options", ["--base main", "--base release --base main", "-B release -dB main", '--title "-B release"',
+                                     "-tBozza"])
+def test_the_last_base_wins_and_texts_are_not_options(checks, release, options):
+    assert "0 di 1" in refusal(checks, release, bash(f"gh pr create {options} --fill"))
+
+
+def test_grouped_and_repeated_head_and_repo(checks, release):
+    sh(release, "remote", "add", "origin", "https://github.com/chi/dc.git")
+    assert "nessuno" in refusal(checks, release, bash("gh pr create -dfH nessuno"))
+    assert "nessuno" in refusal(checks, release, bash("gh pr create --head lavoro --head nessuno --fill"))
+    assert refusal(checks, release, bash("gh pr create -fR chi/altro")) is None
+    assert refusal(checks, release, bash("gh pr create -R chi/dc -R chi/altro --fill")) is None
+
+
+@pytest.mark.parametrize("command", ['gh pr create --base "$BASE"', "gh pr create -fB `cat base`", "gh pr create -B main -B $B"])
+def test_a_base_that_cannot_be_computed_is_refused(checks, release, command):
+    assert "per esteso il valore di -B o --base" in refusal(checks, release, bash(command))
+
+
+def test_the_base_of_the_proposed_branch_comes_from_git_config(checks, release):
+    sh(release, "config", "branch.lavoro.gh-merge-base", "release")
+    assert "0 di 2" in refusal(checks, release, bash("gh pr create --fill"))
+    assert "0 di 1" in refusal(checks, release, bash("gh pr create --base main --fill"))
+    # conta il ramo proposto, non quello in cui ci si trova: gh 2.108.0 legge l'impostazione dal ramo di --head
+    sh(release, "switch", "-q", "main")
+    sh(release, "config", "branch.main.gh-merge-base", "main")
+    assert "0 di 2" in refusal(checks, release, bash("gh pr create --head lavoro --fill"))
+    assert "0 di 2" in refusal(checks, release, bash("gh pr create --head chi:lavoro --fill"))
+
+
+def test_the_default_base_comes_from_origin_head(checks, release):
+    assert "0 di 1" in refusal(checks, release, bash("gh pr create --fill"))
+    sh(release, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/release")
+    assert "0 di 2" in refusal(checks, release, bash("gh pr create --fill"))
+    assert "0 di 2" in refusal(checks, release, github(head="lavoro"))
+
+
+def test_github_tools_say_their_base(checks, release):
+    assert "0 di 1" in refusal(checks, release, github(head="lavoro"))
+    assert "0 di 2" in refusal(checks, release, github(head="lavoro", base="release"))
+
+
+def test_changes_are_measured_against_the_target(checks, release):
+    """main verso release ha modifiche, anche se è uguale a origin/main."""
+    sh(release, "switch", "-q", "main")
+    for data in (bash("gh pr create --base release --head main --fill"), github(head="main", base="release")):
+        assert "0 di 2" in refusal(checks, release, data)
+    assert "non ha modifiche rispetto a origin/release" in refusal(checks, release, bash("gh pr create -B release -H release"))
+
+
+def test_a_branch_stacked_on_a_pipeline_branch_needs_one_review(checks, repo):
+    change(repo, "pipeline/a.py", "A = 2\n")
+    sh(repo, "update-ref", "refs/remotes/origin/lavoro", "HEAD")
+    sh(repo, "switch", "-qc", "sopra")
+    change(repo)
+    assert "0 di 1" in refusal(checks, repo, bash("gh pr create --base lavoro --fill"))
+    review(checks, repo)
+    assert refusal(checks, repo, bash("gh pr create --base lavoro --fill")) is None
+
+
+@pytest.mark.parametrize("base", ["inesistente", "solo-locale", "release~1"])
+def test_a_base_missing_from_origin_is_named(checks, release, base):
+    sh(release, "branch", "solo-locale", "main")
+    for data in (bash(f"gh pr create --base {base} --fill"), github(head="lavoro", base=base)):
+        said = refusal(checks, release, data)
+        assert f"origin/{base}" in said and "git fetch origin" in said and "fatal" not in said
+
+
 # ---- ruff
 
 def test_ruff_errors_reach_claude_and_the_file_stays_as_it_is(checks, repo):
